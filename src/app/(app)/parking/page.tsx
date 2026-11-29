@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { easternDayKey } from "@/lib/tz";
-import { nextParkingArrival } from "@/lib/parking-visit";
+import { nextParkingArrival, liveParkingFreeStatus } from "@/lib/parking-visit";
 import ParkingCostComparison from "@/components/parking/ParkingCostComparison";
 import GarageDirectory from "@/components/parking/GarageDirectory";
 import {
@@ -52,6 +52,7 @@ function SourceLink({ href, children }: { href: string; children: ReactNode }) {
 export default function ParkingPage() {
   const now = new Date();
   const holidaySeason = showHolidayParking(now);
+  const liveStatus = liveParkingFreeStatus(now);
   return (
     <div className="relative mx-auto w-full max-w-screen-md space-y-8 py-6">
 
@@ -70,6 +71,17 @@ export default function ParkingPage() {
           style={{ color: "var(--app-ink-2)" }}
         >
           Pay at a garage station. ParkMobile is for on-street spaces.
+        </p>
+        <p
+          className="md:col-start-1 flex items-center gap-2 text-[13.5px] font-semibold"
+          style={{ color: liveStatus.isFreeNow ? "var(--app-forest-text)" : "var(--app-ink-2)" }}
+        >
+          <span
+            aria-hidden="true"
+            className="inline-block h-2 w-2 shrink-0 rounded-full"
+            style={{ background: liveStatus.isFreeNow ? "var(--app-forest)" : "var(--app-cool)" }}
+          />
+          <span>{liveStatus.headline}. {liveStatus.detail}</span>
         </p>
         {holidaySeason && (
           <aside aria-labelledby="holiday-parking-heading" className="md:col-start-2 md:row-start-1 md:row-span-4 rounded-[var(--app-radius-lg)] border-l-4 px-4 py-3" style={{ borderColor: "var(--app-cool-text)", background: "var(--app-bg-sunken)" }}>

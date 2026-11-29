@@ -116,4 +116,59 @@ describe("extractJsonLdHoursFromHtml", () => {
       }),
     ).toBeNull();
   });
+
+  it("extracts Schema.org microdata openingHours when page phone/address match", () => {
+    const html = `<html><body>
+      <h1>Market Street Cafe</h1>
+      <p>123 N Market St, Frederick, MD 21701 | (301) 555-0199</p>
+      <meta itemprop="openingHours" content="Mo-Fr 08:00-18:00" />
+      <meta itemprop="openingHours" content="Sa 09:00-17:00" />
+    </body></html>`;
+
+    const record = extractJsonLdHoursFromHtml(PLACE, {
+      url: "https://www.marketstreetcafe.example/",
+      html,
+      observedAt: OBSERVED,
+    });
+    expect(record?.hours.mon).toEqual([{ open: "08:00", close: "18:00" }]);
+    expect(record?.hours.sat).toEqual([{ open: "09:00", close: "17:00" }]);
+    expect(record?.hours.sun).toEqual([]);
+  });
+
+  it("extracts unambiguous full 7-day visible weekly hours on verified pages", () => {
+    const html = `<html><body>
+      <h2>Market Street Cafe</h2>
+      <p>123 N Market St, Frederick, MD 21701 · Call 301-555-0199</p>
+      <div>
+        <p>Monday - Friday: 11:00 AM - 9:00 PM</p>
+        <p>Saturday: 12:00 PM - 10:00 PM</p>
+        <p>Sunday: Closed</p>
+      </div>
+    </body></html>`;
+
+    const record = extractJsonLdHoursFromHtml(PLACE, {
+      url: "https://www.marketstreetcafe.example/",
+      html,
+      observedAt: OBSERVED,
+    });
+    expect(record?.hours.mon).toEqual([{ open: "11:00", close: "21:00" }]);
+    expect(record?.hours.sat).toEqual([{ open: "12:00", close: "22:00" }]);
+    expect(record?.hours.sun).toEqual([]);
+  });
+
+  it("rejects conflicting visible weekly hours blocks on the same page", () => {
+    const html = `<html><body>
+      <p>123 N Market St, Frederick, MD 21701 · 301-555-0199</p>
+      <div><p>Monday - Sunday: 9:00 AM - 5:00 PM</p></div>
+      <div><p>Monday - Sunday: 10:00 AM - 6:00 PM</p></div>
+    </body></html>`;
+
+    expect(
+      extractJsonLdHoursFromHtml(PLACE, {
+        url: "https://www.marketstreetcafe.example/",
+        html,
+        observedAt: OBSERVED,
+      }),
+    ).toBeNull();
+  });
 });

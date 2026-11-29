@@ -5,6 +5,7 @@ import { FREDERICK_CENTER } from "@/lib/geo";
 import { sunTimes } from "@/lib/sun";
 import { currentSkyPalette } from "@/components/today/SkyHero";
 import AnimatedSkyGlyph from "@/components/today/AnimatedSkyGlyph";
+import SolarArc from "@/components/pulse/SolarArc";
 import CollapsibleSection from "@/components/ui/CollapsibleSection";
 
 /**
@@ -307,12 +308,7 @@ export default async function PulseWeatherPanel({
               </div>
 
               {/* sun */}
-              {(sun.sunrise || sun.sunset) && (
-                <div className="flex items-center justify-between border-t pt-3 font-mono text-[11px] tabular-nums" style={{ borderColor: "var(--app-border)", color: "var(--app-ink-2)" }}>
-                  {sun.sunrise && <span className="uppercase tracking-[0.06em]">↑ Sunrise {fmtClock(sun.sunrise)}</span>}
-                  {sun.sunset && <span className="uppercase tracking-[0.06em]">Sunset {fmtClock(sun.sunset)} ↓</span>}
-                </div>
-              )}
+              <SolarArc sunrise={sun.sunrise} sunset={sun.sunset} />
 
               {/* 7-day */}
               {days.length > 0 && (

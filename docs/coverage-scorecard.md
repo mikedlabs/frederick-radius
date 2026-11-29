@@ -9,26 +9,26 @@ currently allowed to support an open-now claim. Regenerate with
 
 _Generated 2026-11-29 — 1571 places._
 
-Current checked schedules: 101. Current qualified schedules: 4.
+Current checked schedules: 146. Current qualified schedules: 4.
 Qualified venue or service tables retain their conditions and expiry. They
 are counted separately and cannot support generic Open now claims.
 
 | Municipality | Places | Stored schedule | Published fresh hours | With rating | Publishable photo | Field-notes | Local favorites |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Frederick | 855 | 680 (80%) | 63 (7%) | 711 (83%) | 714 (84%) | 50 | 297 |
-| Thurmont | 110 | 75 (68%) | 3 (3%) | 100 (91%) | 99 (90%) | 3 | 30 |
+| Frederick | 855 | 680 (80%) | 88 (10%) | 711 (83%) | 714 (84%) | 50 | 297 |
+| Thurmont | 110 | 75 (68%) | 5 (5%) | 100 (91%) | 99 (90%) | 3 | 30 |
 | Brunswick | 97 | 65 (67%) | 5 (5%) | 84 (87%) | 78 (80%) | 2 | 24 |
-| Walkersville | 86 | 66 (77%) | 5 (6%) | 81 (94%) | 78 (91%) | 2 | 29 |
-| Middletown | 85 | 52 (61%) | 7 (8%) | 72 (85%) | 74 (87%) | 4 | 27 |
-| New Market | 75 | 51 (68%) | 1 (1%) | 62 (83%) | 60 (80%) | 4 | 13 |
-| Mount Airy | 62 | 47 (76%) | 5 (8%) | 57 (92%) | 57 (92%) | 5 | 26 |
-| Emmitsburg | 57 | 39 (68%) | 2 (4%) | 52 (91%) | 51 (89%) | 2 | 18 |
+| Walkersville | 86 | 66 (77%) | 7 (8%) | 81 (94%) | 78 (91%) | 2 | 29 |
+| Middletown | 85 | 52 (61%) | 10 (12%) | 72 (85%) | 74 (87%) | 4 | 27 |
+| New Market | 75 | 51 (68%) | 2 (3%) | 62 (83%) | 60 (80%) | 4 | 13 |
+| Mount Airy | 62 | 47 (76%) | 7 (11%) | 57 (92%) | 57 (92%) | 5 | 26 |
+| Emmitsburg | 57 | 39 (68%) | 6 (11%) | 52 (91%) | 51 (89%) | 2 | 18 |
 | Myersville | 46 | 33 (72%) | 3 (7%) | 40 (87%) | 40 (87%) | 2 | 9 |
-| Woodsboro | 36 | 20 (56%) | 1 (3%) | 30 (83%) | 26 (72%) | 1 | 10 |
-| Urbana | 30 | 21 (70%) | 2 (7%) | 24 (80%) | 25 (83%) | 2 | 10 |
-| Burkittsville | 30 | 15 (50%) | 0 (0%) | 28 (93%) | 30 (100%) | 2 | 8 |
+| Woodsboro | 36 | 20 (56%) | 2 (6%) | 30 (83%) | 26 (72%) | 1 | 10 |
+| Urbana | 30 | 21 (70%) | 5 (17%) | 24 (80%) | 25 (83%) | 2 | 10 |
+| Burkittsville | 30 | 15 (50%) | 2 (7%) | 28 (93%) | 30 (100%) | 2 | 8 |
 | Rosemont | 2 | 0 (0%) | 0 (0%) | 1 (50%) | 1 (50%) | 0 | 1 |
-| **Total** | **1571** | 1164 (74%) | 97 (6%) | 1342 (85%) | 1333 (85%) | **79** | **502** |
+| **Total** | **1571** | 1164 (74%) | 142 (9%) | 1342 (85%) | 1333 (85%) | **79** | **502** |
 
 ## Coverage by category
 
@@ -41,8 +41,7 @@ successful image loading is a separate browser check.
 | Category | Places | Fresh hours | Publishable photo | Useful copy | Direct action |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Lodging | 34 | 0 (0%) | 31 (91.2%) | 2 (5.9%) | 34 (100%) |
-| Salon & barber | 28 | 2 (7.1%) | 22 (78.6%) | 0 (0%) | 27 (96.4%) |
-| Bars | 23 | 0 (0%) | 22 (95.7%) | 2 (8.7%) | 22 (95.7%) |
+| Salon & barber | 28 | 5 (17.9%) | 22 (78.6%) | 0 (0%) | 27 (96.4%) |
 | Live music | 23 | 0 (0%) | 20 (87%) | 1 (4.3%) | 21 (91.3%) |
 | Trails | 22 | 0 (0%) | 17 (77.3%) | 4 (18.2%) | 11 (50%) |
 | Massage | 19 | 2 (10.5%) | 15 (78.9%) | 0 (0%) | 19 (100%) |
@@ -62,24 +61,25 @@ successful image loading is a separate browser check.
 | Tours & rides | 2 | 0 (0%) | 1 (50%) | 2 (100%) | 2 (100%) |
 | Transit | 1 | 0 (0%) | 1 (100%) | 0 (0%) | 0 (0%) |
 | Churches & worship | 162 | 1 (0.6%) | 130 (80.2%) | 1 (0.6%) | 149 (92%) |
-| Parks | 138 | 1 (0.7%) | 120 (87%) | 16 (11.6%) | 100 (72.5%) |
-| Civic & public | 75 | 1 (1.3%) | 62 (82.7%) | 2 (2.7%) | 67 (89.3%) |
-| Shopping | 176 | 9 (5.1%) | 161 (91.5%) | 2 (1.1%) | 169 (96%) |
-| Services | 59 | 1 (1.7%) | 38 (64.4%) | 6 (10.2%) | 55 (93.2%) |
-| Wellness | 137 | 3 (2.2%) | 109 (79.6%) | 6 (4.4%) | 135 (98.5%) |
-| Bakeries | 36 | 1 (2.8%) | 33 (91.7%) | 4 (11.1%) | 33 (91.7%) |
-| Yoga & fitness | 42 | 3 (7.1%) | 40 (95.2%) | 1 (2.4%) | 40 (95.2%) |
+| Shopping | 176 | 15 (8.5%) | 161 (91.5%) | 2 (1.1%) | 169 (96%) |
+| Parks | 138 | 2 (1.4%) | 120 (87%) | 16 (11.6%) | 100 (72.5%) |
+| Yoga & fitness | 42 | 5 (11.9%) | 40 (95.2%) | 1 (2.4%) | 40 (95.2%) |
+| Civic & public | 75 | 3 (4%) | 62 (82.7%) | 2 (2.7%) | 67 (89.3%) |
+| Services | 59 | 2 (3.4%) | 38 (64.4%) | 6 (10.2%) | 55 (93.2%) |
 | Galleries | 27 | 1 (3.7%) | 23 (85.2%) | 1 (3.7%) | 26 (96.3%) |
-| Farms & pick-your-own | 22 | 1 (4.5%) | 19 (86.4%) | 1 (4.5%) | 21 (95.5%) |
+| Bars | 23 | 1 (4.3%) | 22 (95.7%) | 2 (8.7%) | 22 (95.7%) |
+| Wellness | 137 | 6 (4.4%) | 109 (79.6%) | 6 (4.4%) | 135 (98.5%) |
 | Family | 39 | 2 (5.1%) | 32 (82.1%) | 7 (17.9%) | 39 (100%) |
-| Breweries | 16 | 1 (6.3%) | 12 (75%) | 5 (31.3%) | 16 (100%) |
-| Theaters | 12 | 1 (8.3%) | 11 (91.7%) | 1 (8.3%) | 10 (83.3%) |
-| Ice cream & treats | 28 | 7 (25%) | 25 (89.3%) | 3 (10.7%) | 26 (92.9%) |
-| Restaurants | 178 | 23 (12.9%) | 162 (91%) | 42 (23.6%) | 171 (96.1%) |
-| Markets | 57 | 8 (14%) | 53 (93%) | 21 (36.8%) | 56 (98.2%) |
+| Farms & pick-your-own | 22 | 2 (9.1%) | 19 (86.4%) | 1 (4.5%) | 21 (95.5%) |
+| Theaters | 12 | 2 (16.7%) | 11 (91.7%) | 1 (8.3%) | 10 (83.3%) |
+| Bakeries | 36 | 4 (11.1%) | 33 (91.7%) | 4 (11.1%) | 33 (91.7%) |
+| Breweries | 16 | 2 (12.5%) | 12 (75%) | 5 (31.3%) | 16 (100%) |
+| Ice cream & treats | 28 | 8 (28.6%) | 25 (89.3%) | 3 (10.7%) | 26 (92.9%) |
 | Libraries | 15 | 9 (60%) | 12 (80%) | 2 (13.3%) | 14 (93.3%) |
-| Coffee | 37 | 6 (16.2%) | 33 (89.2%) | 6 (16.2%) | 31 (83.8%) |
-| Pizza | 18 | 3 (16.7%) | 18 (100%) | 3 (16.7%) | 16 (88.9%) |
+| Restaurants | 178 | 33 (18.5%) | 162 (91%) | 42 (23.6%) | 171 (96.1%) |
+| Coffee | 37 | 8 (21.6%) | 33 (89.2%) | 6 (16.2%) | 31 (83.8%) |
+| Pizza | 18 | 4 (22.2%) | 18 (100%) | 3 (16.7%) | 16 (88.9%) |
+| Markets | 57 | 14 (24.6%) | 53 (93%) | 21 (36.8%) | 56 (98.2%) |
 | Auto care | 16 | 8 (50%) | 9 (56.3%) | 7 (43.8%) | 16 (100%) |
 
 ## Hours refresh artifact
@@ -137,14 +137,14 @@ after deployment.
 | Missing category | 0 | The event cannot enter a useful browse lane. |
 | Placeholder category | 0 | Generic labels hide the event's real purpose. |
 | Missing venue name | 0 | A user cannot tell where to go. |
-| No native venue join | 6 | Radius cannot inherit venue details; review whether a standalone event location is intentional. |
-| Area-centroid location | 1 | The event may be listed, but must not claim precise distance. |
+| No native venue join | 9 | Radius cannot inherit venue details; review whether a standalone event location is intentional. |
+| Area-centroid location | 2 | The event may be listed, but must not claim precise distance. |
 | Unknown location | 0 | The event should not appear on a precise map. |
 | Invalid time | 0 | The event cannot be ordered safely. |
 | Zero duration | 0 | Often signals a lost end time. |
 | End before start | 0 | The schedule is internally contradictory. |
 
-Category distribution (39 rows): arts: 5, family: 5, music: 27, outdoors: 1, theater: 1.
+Category distribution (43 rows): arts: 6, community: 2, family: 5, music: 28, outdoors: 1, theater: 1.
 
 ## Core amenity coverage by town
 

@@ -13,6 +13,7 @@ import EventCard from "@/components/event/EventCard";
 import Image from "next/image";
 import { getTownPhoto, curatedPhotoUrl } from "@/lib/integrations/wikimedia";
 import CountyLocator from "@/components/map/CountyLocator";
+import TownEmblem from "@/components/town/TownEmblem";
 import PhotoCreditLine from "@/components/place/PhotoCreditLine";
 import { curatedPhotoCredit } from "@/lib/curated-photo-source";
 import TownStrip from "@/components/municipality/TownStrip";
@@ -182,8 +183,9 @@ export default async function MunicipalityPage(
       {/* Town identity leads the first viewport; keep the image with its attribution. */}
       <header className="grid items-center gap-3 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:gap-8">
         <div className="min-w-0 space-y-1.5">
-          <p className="text-[0.8125rem] font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--app-ink-2)" }}>
-            {m.type === "city" ? "City" : m.type === "town" ? "Town" : m.type === "village" ? "Village" : "Community"} · Frederick County
+          <p className="inline-flex items-center gap-2 text-[0.8125rem] font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--app-ink-2)" }}>
+            <TownEmblem slug={m.slug} size={18} style={{ color: "var(--app-cool-text)" }} />
+            <span>{m.type === "city" ? "City" : m.type === "town" ? "Town" : m.type === "village" ? "Village" : "Community"} · Frederick County</span>
           </p>
           <h1 className="break-words text-[2rem] font-extrabold leading-[1.08] tracking-[-0.025em] sm:text-[2.5rem]" style={{ color: "var(--app-ink)" }}>
             {m.name}

@@ -113,18 +113,33 @@ export function validateWebsiteHoursArtifact(value: unknown): asserts value is W
   }
 }
 
-export function websiteHoursForPlace(
-  place: Pick<Place, "slug">,
-  artifact: unknown,
-  now = new Date(),
-): { enrolled: false } | { enrolled: true; hours?: Hours; observedAt?: string } {
+export type WebsiteHoursIndex = ReadonlyMap<string, WebsiteHoursRecord>;
+
+export function indexWebsiteHoursArtifact(artifact: unknown): WebsiteHoursIndex | null {
   try {
     validateWebsiteHoursArtifact(artifact);
   } catch {
-    return { enrolled: false };
+    return null;
   }
+  return new Map(artifact.places.map((row) => [row.slug, row]));
+}
 
-  const record = artifact.places.find((row) => row.slug === place.slug);
+export function websiteHoursForPlace(
+  place: Pick<Place, "slug">,
+  artifactOrIndex: unknown,
+  now = new Date(),
+): { enrolled: false } | { enrolled: true; hours?: Hours; observedAt?: string } {
+  let record: WebsiteHoursRecord | undefined;
+  if (artifactOrIndex instanceof Map) {
+    record = (artifactOrIndex as WebsiteHoursIndex).get(place.slug);
+  } else {
+    try {
+      validateWebsiteHoursArtifact(artifactOrIndex);
+    } catch {
+      return { enrolled: false };
+    }
+    record = artifactOrIndex.places.find((row) => row.slug === place.slug);
+  }
   if (!record) return { enrolled: false };
 
   const observedMs = Date.parse(record.observed_at);

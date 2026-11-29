@@ -11,7 +11,8 @@ import { merchantHoursForPlace } from "@/lib/merchant-hours";
 import OFFICIAL_HOURS_RAW from "@/data/places-official-hours.json" with { type: "json" };
 import { officialHoursForPlace } from "@/lib/official-hours";
 import WEBSITE_HOURS_RAW from "@/data/places-website-hours.json" with { type: "json" };
-import { websiteHoursForPlace } from "@/lib/website-hours";
+import { indexWebsiteHoursArtifact, websiteHoursForPlace } from "@/lib/website-hours";
+const WEBSITE_HOURS_INDEX = indexWebsiteHoursArtifact(WEBSITE_HOURS_RAW);
 import { isDisplayOnlyHours, isScheduleEvidenceCurrent } from "@/lib/hours";
 import { PLACES, type Place, type OperationalStatus } from "@/data/places";
 import { CATEGORY_BY_SLUG, CATEGORIES } from "@/data/categories";
@@ -1141,7 +1142,7 @@ export function decoratePlace(p: Place, origin?: LngLat, now: Date = new Date())
     : undefined;
   const library = officialHoursForPlace(enriched, OFFICIAL_HOURS_RAW, now);
   const merchant = library.enrolled ? library : merchantHoursForPlace(enriched, MERCHANT_HOURS_RAW, now);
-  const official = merchant.enrolled ? merchant : websiteHoursForPlace(enriched, WEBSITE_HOURS_RAW, now);
+  const official = merchant.enrolled ? merchant : websiteHoursForPlace(enriched, WEBSITE_HOURS_INDEX, now);
   // Enrolled first-party identities never fall back to a holiday-blind weekly
   // provider schedule when their closure evidence is absent, invalid or stale.
   const hours = official.enrolled ? official.hours : refreshedHours ?? enriched.hours;

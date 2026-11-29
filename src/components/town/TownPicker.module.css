@@ -43,8 +43,15 @@
 
 .profile h2, .directory h2, .rowHeading h3 { margin: 0; letter-spacing: -.035em; font-weight: 700; }
 .profile h2 { font-size: clamp(1.5rem, 3.2vw, 2.2rem); line-height: 1.14; }
-.guideLink { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; color: var(--app-ink); }
-.guideLink svg, .rowHeading svg { flex: none; color: var(--app-link); }
+.guideLink { display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; color: var(--app-ink); }
+.emblem { flex: none; color: var(--app-cool-text); }
+.arrow { flex: none; color: var(--app-link); transition: transform 160ms ease; }
+.guideLink:hover .arrow, .row:hover .arrow { transform: translateX(3px); }
+.rowTitleGroup { display: inline-flex; align-items: center; gap: .45rem; min-width: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .arrow { transition: none; }
+  .guideLink:hover .arrow, .row:hover .arrow { transform: none; }
+}
 .fact { margin: .15rem 0; color: var(--app-ink-2); font-size: .9375rem; line-height: 1.42; overflow-wrap: break-word; }
 .counts { display: flex; align-items: baseline; flex-wrap: wrap; gap: .1rem .6rem; margin: .4rem 0 0; color: var(--app-ink-2); font-size: .8125rem; line-height: 1.45; font-variant-numeric: tabular-nums; }
 .counts span:first-child { font-weight: 700; color: var(--app-ink); }

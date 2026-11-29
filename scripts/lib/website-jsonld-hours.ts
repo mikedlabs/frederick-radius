@@ -385,11 +385,32 @@ export function extractJsonLdHoursFromHtml(
     }
   }
 
-  if (!entities.length) return null;
+  if (!entities.length) {
+    const fallback = extractMicrodataOrVisibleHours(place, receipt.html, receipt.observedAt);
+    if (!fallback) return null;
+    const observedAt = new Date(receipt.observedAt).toISOString();
+    const expiresAt = websiteHoursExpiry(observedAt);
+    const sha256 = createHash("sha256").update(receipt.html).digest("hex");
+    return {
+      slug: place.slug,
+      source_url: receipt.url,
+      source_name: place.name,
+      source_sha256: sha256,
+      observed_at: observedAt,
+      expires_at: expiresAt,
+      coverage_from: easternDayKey(new Date(observedAt)),
+      coverage_through: easternDayKey(new Date(expiresAt)),
+      identity_proof: {
+        hostname: receiptHost,
+        matched_fields: fallback.matchedFields,
+      },
+      hours: fallback.hours,
+    };
+  }
 
+  // Reject entities with unparsed specialOpeningHoursSpecification so we never hide holiday overrides.
   const matchedResults: { hours: Hours; matchedFields: ("phone" | "street" | "postal" | "name")[] }[] = [];
   for (const entity of entities) {
-    // Reject entities with unparsed specialOpeningHoursSpecification so we never hide holiday overrides.
     if ("specialOpeningHoursSpecification" in entity) return null;
     const matchedFields = matchIdentity(entity, place, receiptHost);
     if (!matchedFields) continue;
@@ -401,13 +422,19 @@ export function extractJsonLdHoursFromHtml(
     matchedResults.push({ hours, matchedFields });
   }
 
-  if (!matchedResults.length) return null;
-
-  // Reject conflicting schedules across multiple matching JSON-LD entities on the same page.
-  const firstSerialized = JSON.stringify(matchedResults[0].hours);
-  if (matchedResults.some((item) => JSON.stringify(item.hours) !== firstSerialized)) {
-    return null;
+  let resolved: { hours: Hours; matchedFields: ("phone" | "street" | "postal" | "name")[] } | null = null;
+  if (matchedResults.length > 0) {
+    // Reject conflicting schedules across multiple matching JSON-LD entities on the same page.
+    const firstSerialized = JSON.stringify(matchedResults[0].hours);
+    if (matchedResults.some((item) => JSON.stringify(item.hours) !== firstSerialized)) {
+      return null;
+    }
+    resolved = matchedResults[0];
+  } else {
+    resolved = extractMicrodataOrVisibleHours(place, receipt.html, receipt.observedAt);
   }
+
+  if (!resolved) return null;
 
   const observedAt = new Date(receipt.observedAt).toISOString();
   const expiresAt = websiteHoursExpiry(observedAt);
@@ -424,8 +451,189 @@ export function extractJsonLdHoursFromHtml(
     coverage_through: easternDayKey(new Date(expiresAt)),
     identity_proof: {
       hostname: receiptHost,
-      matched_fields: matchedResults[0].matchedFields,
+      matched_fields: resolved.matchedFields,
     },
-    hours: matchedResults[0].hours,
+    hours: resolved.hours,
   };
+}
+
+function stripHtmlToText(html: string): string {
+  return html
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<noscript[\s\S]*?<\/noscript>/gi, " ")
+    .replace(/<\/?(?:p|div|li|br|tr|td|th|h[1-6]|section|footer|dt|dd)\b[^>]*>/gi, "\n")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&#8211;|&ndash;|&#8212;|&mdash;/gi, "-")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n+/g, "\n")
+    .trim();
+}
+
+function matchPageIdentity(
+  visibleText: string,
+  place: PlaceIdentityCandidate,
+): ("phone" | "street" | "postal" | "name")[] | null {
+  const matched: ("phone" | "street" | "postal" | "name")[] = [];
+  const digitsOnly = visibleText.replace(/\D/g, "");
+  const expectedPhone = place.phone ? phoneDigits(place.phone) : "";
+  if (expectedPhone.length === 10 && digitsOnly.includes(expectedPhone)) {
+    matched.push("phone");
+  }
+
+  const expectedPostal = extractPostalCode(place.address);
+  if (expectedPostal && new RegExp(`\\b${expectedPostal}\\b`).test(visibleText)) {
+    matched.push("postal");
+  }
+
+  const expectedStreetNum = extractStreetNumber(place.address);
+  const streetWord = place.address
+    ?.replace(/^\d+\s+/, "")
+    .split(",")[0]
+    ?.replace(/\b(?:N|S|E|W|North|South|East|West|St|Street|Rd|Road|Ave|Avenue|Blvd|Boulevard|Dr|Drive|Ln|Lane|Pike|Way|Ct|Court|Ste|Suite)\b\.?/gi, "")
+    .trim()
+    .split(/\s+/)[0];
+  if (
+    expectedStreetNum &&
+    streetWord &&
+    streetWord.length >= 4 &&
+    new RegExp(`\\b${expectedStreetNum}\\b[^\\n]{0,45}\\b${streetWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(visibleText)
+  ) {
+    matched.push("street");
+  }
+
+  const cExpected = compact(place.name);
+  if (cExpected.length >= 4 && compact(visibleText).includes(cExpected)) {
+    matched.push("name");
+  }
+
+  // Require either exact 10-digit phone or street number+name match (never postal alone).
+  const hasStrongAnchor =
+    matched.includes("phone") ||
+    (matched.includes("street") && (matched.includes("postal") || matched.includes("name")));
+
+  return hasStrongAnchor ? matched : null;
+}
+
+function parseVisibleWeeklyHours(visibleText: string): Hours | null {
+  const lines = visibleText.split("\n").map((line) => line.trim()).filter(Boolean);
+  const clock12 = "(\\d{1,2}(?::\\d{2})?\\s*(?:a\\.?m\\.?|p\\.?m\\.?))";
+  const dayToken = "(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Mon|Tue|Tues|Wed|Thu|Thur|Thurs|Fri|Sat|Sun)";
+  const lineRe = new RegExp(
+    `^${dayToken}(?:\\s*(?:-|to|through|thru)\\s*${dayToken})?\\s*[:|]?\\s*(closed|${clock12}\\s*(?:-|to|through|thru)\\s*${clock12})$`,
+    "i",
+  );
+
+  const normalizeDayName = (raw: string): DayOfWeek | null => {
+    const cleaned = raw.toLowerCase().replace(/^tues$/, "tue").replace(/^thurs?$/, "thu");
+    return parseDayToken(cleaned);
+  };
+  const normalize12h = (raw: string): string | null =>
+    normalizeClock(raw.replace(/\./g, "").replace(/\s+/g, " ").trim());
+
+  // Find contiguous blocks of day-schedule lines (allow up to 1 non-matching line gap within a 7-day table).
+  const parsedBlocks: Hours[] = [];
+  let i = 0;
+  while (i < lines.length) {
+    if (!lineRe.test(lines[i])) {
+      i++;
+      continue;
+    }
+    const raw: Partial<Record<DayOfWeek, HoursWindow[]>> = {};
+    let coveredDays = 0;
+    let valid = true;
+    let j = i;
+    let gaps = 0;
+    while (j < lines.length && j - i < 14 && coveredDays < 7) {
+      const m = lines[j].match(lineRe);
+      if (!m) {
+        gaps++;
+        if (gaps > 1) break;
+        j++;
+        continue;
+      }
+      gaps = 0;
+      const startDay = normalizeDayName(m[1]);
+      const endDay = m[2] ? normalizeDayName(m[2]) : startDay;
+      if (!startDay || !endDay) {
+        valid = false;
+        break;
+      }
+      const days = expandDayRange(startDay, endDay);
+      if (m[3].toLowerCase() === "closed") {
+        for (const d of days) {
+          if (raw[d]) {
+            valid = false;
+            break;
+          }
+          raw[d] = [];
+          coveredDays++;
+        }
+      } else {
+        const open = normalize12h(m[4]);
+        const close = normalize12h(m[5]);
+        if (!open || !close || open === close) {
+          valid = false;
+          break;
+        }
+        for (const d of days) {
+          if (raw[d]) {
+            valid = false;
+            break;
+          }
+          raw[d] = [{ open, close }];
+          coveredDays++;
+        }
+      }
+      if (!valid) break;
+      j++;
+    }
+    if (!valid) return null;
+    if (coveredDays === 7) {
+      const finalized = finalizeHours(raw);
+      if (finalized) parsedBlocks.push(finalized);
+    }
+    i = Math.max(i + 1, j);
+  }
+
+  if (!parsedBlocks.length) return null;
+  const first = JSON.stringify(parsedBlocks[0]);
+  if (parsedBlocks.some((b) => JSON.stringify(b) !== first)) return null;
+  return parsedBlocks[0];
+}
+
+function extractMicrodataOrVisibleHours(
+  place: PlaceIdentityCandidate,
+  html: string,
+  observedAt: string,
+): { hours: Hours; matchedFields: ("phone" | "street" | "postal" | "name")[] } | null {
+  const visibleText = stripHtmlToText(html);
+  const matchedFields = matchPageIdentity(visibleText, place);
+  if (!matchedFields) return null;
+
+  // 1. Try Schema.org Microdata itemprop="openingHours" attributes first.
+  const microdataValues: string[] = [];
+  const metaRe = /<(?:meta|link|time|span|div|li)\b[^>]*\bitemprop\s*=\s*["']openingHours["'][^>]*>/gi;
+  for (const match of html.matchAll(metaRe)) {
+    const tag = match[0];
+    const attr = tag.match(/\b(?:content|datetime)\s*=\s*["']([^"']+)["']/i);
+    if (attr?.[1]) microdataValues.push(attr[1].trim());
+  }
+  if (microdataValues.length > 0) {
+    const microdataHours = parseOpeningHoursStrings(microdataValues);
+    if (microdataHours && mayPublishVisitabilityHours(place.slug, microdataHours, new Date(observedAt))) {
+      return { hours: microdataHours, matchedFields };
+    }
+  }
+
+  // 2. Fallback to unambiguous full 7-day visible weekly schedule blocks on single-location pages.
+  const visibleHours = parseVisibleWeeklyHours(visibleText);
+  if (visibleHours && mayPublishVisitabilityHours(place.slug, visibleHours, new Date(observedAt))) {
+    return { hours: visibleHours, matchedFields };
+  }
+
+  return null;
 }
