@@ -87,7 +87,7 @@ describe("Tools request-to-action flow", () => {
     const heading = panel.querySelector<HTMLElement>("#compass-tools-decide h3")!;
     heading.scrollIntoView = vi.fn();
     const select = panel.querySelector<HTMLSelectElement>("select")!;
-    expect(select.options).toHaveLength(10);
+    expect(select.options).toHaveLength(8);
     await act(async () => {
       select.value = "decide";
       select.dispatchEvent(new Event("change", { bubbles: true }));
@@ -129,16 +129,16 @@ describe("Tools request-to-action flow", () => {
   it("keeps Enter inside the shortcut editor by focusing the Pin control", async () => {
     await render(); const input = await openFilter("Edit");
     expect(input.hasAttribute("enterkeyhint")).toBe(false);
-    await type(input, "brunch");
+    await type(input, "bus");
     expect(toolLinks(dialog()!)).toHaveLength(1);
-    const pin = dialog()!.querySelector<HTMLButtonElement>('button[aria-label="Pin Brunch guide"]')!;
+    const pin = dialog()!.querySelector<HTMLButtonElement>('button[aria-label="Pin Check buses & trains"]')!;
     for (const key of ["Enter", "ArrowDown"]) {
       input.focus(); expect((await press(input, key)).defaultPrevented).toBe(true);
       expect(document.activeElement).toBe(pin);
     }
     expect(recents()).toEqual([]); expect(window.location.search).toBe("?deck=all");
     await click(pin);
-    expect(dialog()!.querySelector('button[aria-label="Unpin Brunch guide"]')?.getAttribute("aria-pressed")).toBe("true");
+    expect(dialog()!.querySelector('button[aria-label="Unpin Check buses & trains"]')?.getAttribute("aria-pressed")).toBe("true");
   });
   it("runs the single match from the index inside an existing Tools drawer", async () => {
     await render(true); const input = await openFilter("Browse the full tool index", () => host);
@@ -299,7 +299,7 @@ describe("Tools request-to-action flow", () => {
     const first = document.getElementById(toggle("go-out").getAttribute("aria-controls")!)!;
     expect(first.hidden).toBe(false);
     expect([...first.querySelectorAll("a")].map((a) => [a.textContent?.trim(), a.getAttribute("href")])).toEqual([
-      ["Book a table", "/reserve"], ["Find food trucks", "/food-trucks"], ["Find live music", "/live-music"],
+      ["Open now", "/open-now"], ["Events", "/events"], ["Parks", "/parks"],
     ]);
     expect(dialog()).toBeNull();
     await click(toggle("get-around"));
@@ -328,7 +328,7 @@ describe("Tools request-to-action flow", () => {
     expect(outside.textContent).toContain("GasBuddy"); expect(outside.textContent).toContain("Opens in a new tab");
     expect(host.querySelector('[role="searchbox"]')).toBeNull();
   });
-  it.each(["food", "go-out", "all"])("preserves the cold legacy deck=%s deep link", async (deck) => {
+  it.each(["events", "go-out", "all"])("preserves the cold legacy deck=%s deep link", async (deck) => {
     window.history.replaceState({}, "", `/compass?deck=${deck}`); await render();
     expect(dialog()).not.toBeNull(); expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(1);
     expect(window.location.search).toBe(`?deck=${deck}`);

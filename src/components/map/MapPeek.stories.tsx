@@ -8,7 +8,7 @@ import type { PlaceCardPhotoPlan } from "@/lib/place-card-photo";
 // Controlled local image transports exercise the actual image/credit/CSS
 // lifecycle. Neither photograph depicts the invented fixture venue. There
 // are no provider image calls, current venue claims, or credential reads.
-const googleFixture = "/from-above/photos/pg-046-3317@800.webp";
+const googleFixture = "/place-photos/brewers-alley-2004.jpg";
 const curatedFixture = "/images/seasons/summer/SUMMER CARROL CREEK.jpg";
 
 /** Keep the real image optimizer. The workshop loader encodes local paths

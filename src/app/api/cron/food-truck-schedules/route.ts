@@ -40,7 +40,7 @@ async function runFoodTruckScheduleRefresh() {
   const persistenceFailed = !write.stored;
 
   if (write.stored) {
-    revalidatePath("/food-trucks");
+    revalidatePath("/map");
     revalidatePath("/today");
     revalidateTag("food-truck-source", "max");
   }

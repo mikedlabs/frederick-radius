@@ -35,7 +35,7 @@ export const COMMUNITY_NOTES: CommunityNote[] = [
     priority: 10, // a once-a-year month leads the weekly rhythm
     icon: "pride-flag",
     lead: "Pride Month.",
-    href: "/collections/lgbtq-frederick",
+    href: "/map",
     ctaLabel: "Explore LGBTQ+ Frederick",
   },
   {

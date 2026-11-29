@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "data_version": "sha256:7d01e6e092a41e83a25e89580be25e8703fb393ca2cb46678fc7de0cd6e02302",
+  "data_version": "sha256:de9fe28895fcc5fc4931dc5b7214d384412fac476b637853bbe1221ea4b49c49",
   "streams": {
     "basemap": {
       "promoted_at": "2026-08-06T00:00:00Z",
@@ -14,7 +14,7 @@
       ]
     },
     "places": {
-      "promoted_at": "2026-11-25T01:35:52.624Z",
+      "promoted_at": "2026-11-29T19:22:54.933Z",
       "artifacts": [
         {
           "path": "src/data/places.ts",
@@ -126,9 +126,9 @@
         },
         {
           "path": "src/data/categories.ts",
-          "sha256": "bbf1b69e747da99333a9f2ef1b3b04983f105f61515d32d978d8e5aa5cb95023",
+          "sha256": "ebf2ec19e2e09d7674ae1585d311f26f1d9560e67ef0d794e841b59401ea8fc9",
           "records": null,
-          "bytes": 18157
+          "bytes": 18165
         },
         {
           "path": "src/data/municipalities.ts",

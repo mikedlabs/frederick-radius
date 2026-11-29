@@ -4,7 +4,6 @@ test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
 
 for (const [name, path] of [
   ["community report", "/report?c=-77.410,39.414,14"],
-  ["letter", "/dear-frederick/submit"],
 ]) {
   test(`${name} photo can be chosen by touch or keyboard`, async ({ page }) => {
     await page.goto(path);

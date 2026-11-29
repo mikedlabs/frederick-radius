@@ -200,21 +200,12 @@ const nextConfig: NextConfig = {
       // route validates its own params and rejects bad input there.
       { pathname: "/api/place-photo" },
       { pathname: "/images/**", search: "" },
-      { pathname: "/from-above/**", search: "" },
       { pathname: "/history-photos/**", search: "" },
       // Next's installed picomatch matcher supports this closed brace union.
       // Only these 29 reviewed files are admitted, within both platform bounds.
       ...REVIEWED_LOCAL_PLACE_PHOTO_GROUPS.map(files => ({
         pathname: `/place-photos/{${files.join(",")}}`, search: "",
       })),
-      // Brewery logo marks (the breweries' own site icons, committed with
-      // provenance in src/data/brewery-marks.json) — the /beer passport.
-      { pathname: "/brewery-marks/**", search: "" },
-      // Curated food-truck identity marks sourced from each vendor's official
-      // site. Photography remains separately permission-gated.
-      { pathname: "/food-truck-marks/**", search: "" },
-      // Dear Frederick letter scans (public/dear-frederick/*.jpg).
-      { pathname: "/dear-frederick/**", search: "" },
     ],
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
@@ -381,13 +372,8 @@ const nextConfig: NextConfig = {
       // redirected so PWA installs, push notifications, and crawler
       // links never 404.
       { source: "/now", destination: "/today", permanent: true },
-      // /water → /rivers (May 2026). Both rendered "Rivers & streams"
-      // USGS gauge data but /rivers is the canonical richer surface
-      // (trend sparklines, 24h history, MetricCards). /water was a
-      // stripped-down list that duplicated the data without adding
-      // value. Redirect kills the duplication; the Field Guide
-      // drawer's "Water" tile now points at /rivers directly.
-      { source: "/water", destination: "/rivers", permanent: true },
+      // /water previously pointed to /rivers, which is now retired to /parks.
+      { source: "/water", destination: "/parks", permanent: true },
       // /radius → /map?mode=radius (May 2026 Radius-first /map). The
       // brand review's Option A: Radius is the signature mode INSIDE
       // /map, not a separate route. /map now defaults to radius mode
@@ -436,14 +422,40 @@ const nextConfig: NextConfig = {
         destination: "/events/first-friday-june-2026-frederick",
         permanent: true,
       },
-      // The 2026 Great Frederick Fair workspace was retired after the fair
-      // ended on September 26, 2026. /fair was printed and spoken, so it stays
-      // a real page that says the fair is over. Every other fair address a
-      // visitor could still hold folds into it. A trailing ":path*" also
-      // matches the bare address.
-      { source: "/moments/great-frederick-fair-2026/:path*", destination: "/fair", permanent: true },
-      { source: "/fair-photo-viewer", destination: "/fair", permanent: true },
-      { source: "/fair/:path+", destination: "/fair", permanent: true },
+      // Retired MVP cuts — permanent redirects to closest core surfaces.
+      { source: "/concept/wlr", destination: "/today", permanent: true },
+      { source: "/pitch", destination: "/about", permanent: true },
+      { source: "/wheel", destination: "/today", permanent: true },
+      { source: "/fair/:path*", destination: "/events", permanent: true },
+      { source: "/fair-photo-viewer", destination: "/events", permanent: true },
+      { source: "/overhead", destination: "/pulse", permanent: true },
+      { source: "/rhythm", destination: "/map", permanent: true },
+      { source: "/numbers", destination: "/about", permanent: true },
+      { source: "/signals", destination: "/pulse", permanent: true },
+      { source: "/collect", destination: "/about", permanent: true },
+      { source: "/from-above/:path*", destination: "/map", permanent: true },
+      { source: "/dear-frederick/:path*", destination: "/about", permanent: true },
+      { source: "/archive", destination: "/towns", permanent: true },
+      { source: "/history", destination: "/towns", permanent: true },
+      { source: "/markers", destination: "/map", permanent: true },
+      { source: "/nonprofits/:path*", destination: "/contacts", permanent: true },
+      { source: "/moments/:path*", destination: "/events", permanent: true },
+      { source: "/collections/:path*", destination: "/map", permanent: true },
+      { source: "/beer", destination: "/search?q=brewery", permanent: true },
+      { source: "/food-trucks/:path*", destination: "/search?q=food+truck", permanent: true },
+      { source: "/brunch", destination: "/search?q=brunch", permanent: true },
+      { source: "/happy-hour", destination: "/search?q=happy+hour", permanent: true },
+      { source: "/deals", destination: "/search?q=food", permanent: true },
+      { source: "/reserve", destination: "/search?q=restaurant", permanent: true },
+      { source: "/live-music", destination: "/events", permanent: true },
+      { source: "/movies", destination: "/events", permanent: true },
+      { source: "/sports", destination: "/events", permanent: true },
+      { source: "/check-a-date", destination: "/events/calendar", permanent: true },
+      { source: "/shipping", destination: "/search?q=shipping", permanent: true },
+      { source: "/cameras", destination: "/pulse", permanent: true },
+      { source: "/scanner", destination: "/pulse", permanent: true },
+      { source: "/rivers", destination: "/parks", permanent: true },
+      { source: "/emergency-vet", destination: "/emergency", permanent: true },
       // Push notifications were retired in November 2026. The alert settings
       // page is gone, and its one surviving control (phone feedback) now
       // lives on /settings.

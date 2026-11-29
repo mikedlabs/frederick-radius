@@ -82,15 +82,12 @@ describe("deterministic map search actions", () => {
   it("does not turn short utility nouns into unrelated quick actions", () => {
     const er = qualifiedSearchIndex("ER", 10, []).results;
     const ev = qualifiedSearchIndex("EV", 10, []).results;
-    const ups = qualifiedSearchIndex("UPS", 10, []).results;
 
     expect(er[0]?.href).toBe("/emergency");
     expect(er.slice(0, 10).some((result) => result.href === "/tonight")).toBe(false);
     expect(er.slice(0, 10).some((result) => /erica/i.test(result.title))).toBe(false);
     expect(ev[0]?.href).toBe("/map?amenity=ev");
     expect(ev.slice(0, 10).some((result) => result.href === "/events")).toBe(false);
-    expect(ups[0]?.href).toBe("/shipping");
-    expect(ups).toHaveLength(1);
   });
 
   it("routes ATM to live map search without presenting banks as confirmed ATMs", () => {

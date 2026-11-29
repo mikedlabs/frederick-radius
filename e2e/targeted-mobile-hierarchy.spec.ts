@@ -269,29 +269,9 @@ test.describe("compact page entrances", () => {
     expect((await alerts.boundingBox())?.width ?? 0).toBeGreaterThanOrEqual(40);
   });
 
-  test("Dear Frederick puts the submission path before the lower quarter", async ({ page }) => {
-    await page.goto("/dear-frederick", { waitUntil: "domcontentloaded" });
-    await expectTopBefore(page.getByRole("link", { name: "Submit a letter" }), 425);
-  });
-
   test("About keeps the primary way into Radius near its promise", async ({ page }) => {
     await page.goto("/about", { waitUntil: "domcontentloaded" });
     await expectTopBefore(page.getByRole("link", { name: "See what's useful right now" }), 425);
-  });
-
-  test("Food trucks exposes its three journeys before the fixed navigation", async ({ page }) => {
-    await page.goto("/food-trucks", { waitUntil: "domcontentloaded" });
-    await expectTopBefore(page.getByRole("tab", { name: "Near me" }), 390);
-  });
-
-  test("Rivers keeps the official forecast path with the live summary", async ({ page }) => {
-    await page.goto("/rivers", { waitUntil: "domcontentloaded" });
-    await expectTopBefore(page.getByRole("link", { name: "NWS’s" }), 380);
-  });
-
-  test("Markers reaches its first contextual path before the search controls", async ({ page }) => {
-    await page.goto("/markers", { waitUntil: "domcontentloaded" });
-    await expectTopBefore(page.getByRole("link", { name: "Frederick history" }), 330);
   });
 
   test("Weekend keeps its selected time and county filters readable", async ({ page }) => {

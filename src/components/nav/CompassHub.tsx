@@ -19,7 +19,6 @@ import {
   CalendarDays,
   ChevronDown,
   ExternalLink,
-  History,
   Landmark,
   ListChecks,
   MapPinned,
@@ -40,7 +39,6 @@ import {
   type RadiusTool,
   type RadiusToolTone,
 } from "@/data/radius-tools";
-import { CITY_AERIAL_IMAGERY_LICENSE_CONFIRMED } from "@/lib/feature-access";
 import { haptic } from "@/lib/haptics";
 import { getOwnedPlacePhoto } from "@/lib/owned-place-photos";
 import { requestFind } from "@/lib/findBridge";
@@ -88,13 +86,11 @@ const GROUP_META: Record<
   { icon: LucideIcon; color: string }
 > = {
   decide: { icon: ListChecks, color: "var(--app-brand-text)" },
-  food: { icon: UtensilsCrossed, color: "var(--app-accent-text)" },
   events: { icon: CalendarDays, color: "var(--app-brand-text)" },
   "getting-around": { icon: Route, color: "var(--app-cool-text)" },
   amenities: { icon: MapPinned, color: "var(--app-cool-text)" },
   live: { icon: RadioTower, color: "var(--app-brand-text)" },
   community: { icon: Landmark, color: "var(--app-cool-text)" },
-  stories: { icon: History, color: "var(--app-accent-text)" },
   yours: { icon: Bookmark, color: "var(--app-forest-text)" },
 };
 
@@ -105,20 +101,20 @@ export const COMPASS_INTENT_DEFINITIONS = [
   {
     id: "go-out",
     label: "Eat, drink & go out",
-    description: "Find restaurants, drinks, food trucks, events, and live music.",
+    description: "Find open spots, plan an outing, or browse upcoming events and parks.",
     moreLabel: "More food, drinks & events",
     icon: UtensilsCrossed,
-    groupIds: ["food", "events"],
-    featuredIds: ["reserve", "food-trucks", "live-music"],
+    groupIds: ["decide", "events"],
+    featuredIds: ["open-now", "events", "parks"],
   },
   {
     id: "get-around",
     label: "Get around",
-    description: "Use the map, parking, transit, or road cameras.",
+    description: "Use the map, parking, or transit across the county.",
     moreLabel: "More ways to get around",
     icon: Route,
     groupIds: ["getting-around"],
-    featuredIds: ["parking", "transit", "road-cameras"],
+    featuredIds: ["county-map", "parking", "transit"],
   },
   {
     id: "local-help",
@@ -132,11 +128,11 @@ export const COMPASS_INTENT_DEFINITIONS = [
   {
     id: "explore-yours",
     label: "Explore & save",
-    description: "Browse towns, history, local data, saved places, and settings.",
+    description: "Browse towns, places, saved items, and settings.",
     moreLabel: "More to explore & save",
     icon: Landmark,
-    groupIds: ["stories", "yours"],
-    featuredIds: ["history", "from-above-preview", "numbers"],
+    groupIds: ["community", "yours"],
+    featuredIds: ["towns", "saved", "settings"],
   },
 ] as const satisfies ReadonlyArray<{
   id: string;
@@ -226,16 +222,6 @@ const ASK_RADIUS: DirectoryItem = {
   keywords: ["ask", "help me choose", "plan", "recommendation"],
 };
 
-const TIME_MACHINE: DirectoryItem = {
-  id: "time-machine",
-  href: "/from-above/time-machine",
-  label: "Time Machine",
-  description: "Scrub a block through decades of aerial imagery.",
-  icon: History,
-  color: "var(--app-cool-text)",
-  keywords: ["time machine", "aerial", "historic imagery"],
-};
-
 /**
  * The tools directory has one resident-facing organization. It resolves every row
  * from the shared registry, then places Ask Radius at the decision front door.
@@ -262,12 +248,6 @@ export function buildToolDeckGroups(homeSlug: string | null): ToolDeckGroup[] {
       const item = itemById.get(id);
       return item ? [item] : [];
     });
-    if (
-      definition.id === "stories" &&
-      CITY_AERIAL_IMAGERY_LICENSE_CONFIRMED
-    ) {
-      items.push(TIME_MACHINE);
-    }
     return {
       id: definition.id,
       label: definition.label,

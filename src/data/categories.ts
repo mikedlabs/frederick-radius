@@ -142,7 +142,7 @@ export function isAmenityCategory(slug: string): boolean {
  * instead of rendering an indexed zero-result page.
  */
 export const CATEGORY_ROUTE_OVERRIDES: Readonly<Record<string, string>> = {
-  "food-truck": "/food-trucks",
+  "food-truck": "/search?q=food+truck",
   "public-art": "/map?mode=browse&layers=art",
   sports: "/events?intent=sports",
   community: "/events?intent=community",

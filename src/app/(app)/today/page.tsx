@@ -8,11 +8,7 @@ import TodayPlanTonightLink from "@/components/today/TodayPlanTonightLink";
 import { easternDayKey } from "@/lib/tz";
 import { buildHorizonBounds } from "@/lib/eventHorizon";
 import OnNowBand from "@/components/today/OnNowBand";
-import KeysScore from "@/components/today/KeysScore";
-import LocalSportsScoreboard from "@/components/today/LocalSportsScoreboard";
 import CivicAlerts from "@/components/today/CivicAlerts";
-import MomentSpotlight from "@/components/today/MomentSpotlight";
-import { activeMoment } from "@/data/civic-moments";
 import MastheadNotes from "@/components/today/MastheadNotes";
 import CollapsibleSection from "@/components/ui/CollapsibleSection";
 import FromYourSaved from "@/components/today/FromYourSaved";
@@ -21,11 +17,7 @@ import FromYourSaved from "@/components/today/FromYourSaved";
 // reorder makes the divider unnecessary.
 
 import { loadTodayEventSnapshot } from "@/lib/loaders/todayEventSnapshot";
-import PoolsToday from "@/components/today/PoolsToday";
-import TodayLocalGuides, { LocalGuideMarks, TodayFoodTruckGuide } from "@/components/today/TodayLocalGuides";
 import guideIndex from "@/components/today/TodayGuideIndex.module.css";
-import { BREWERIES } from "@/data/beers";
-import { FOOD_TRUCKS } from "@/data/food-trucks";
 import FreshnessGuard from "@/components/today/FreshnessGuard";
 import TomorrowPreview from "@/components/today/TomorrowPreview";
 import WeatherSafeGoldenHour from "@/components/today/WeatherSafeGoldenHour";
@@ -41,8 +33,6 @@ import { formatEasternDateline } from "@/lib/format/easternClock";
 import DaypartNeeds from "@/components/today/DaypartNeeds";
 import CravingStrip from "@/components/now/CravingStrip";
 import { buildDaypartRows } from "@/lib/loaders/daypartPicks";
-import { getStoredFoodTruckSchedule } from "@/lib/food-trucks/schedule-loader";
-import { nextPublishedFoodTruckStop } from "@/lib/food-trucks/today-summary";
 import TodayEventsRecovery from "@/components/today/TodayEventsRecovery";
 import {
   selectTodayEvents,
@@ -139,10 +129,6 @@ export default async function HomePage({ searchParams }: {
   const now = new Date();
   const downtown = downtownFeatureForToday(now);
   const frame = todayFrame(easternStartHour(now.toISOString()));
-  const civicMoment = activeMoment(now);
-  const civicMomentLeadsToday =
-    civicMoment?.slug === "in-the-street-2026" &&
-    civicMoment.ends === easternDayKey(now);
 
   // ONE bounded snapshot read, created here but intentionally NOT awaited.
   // The expensive live-feed fan-out belongs to the warm/archive crons, never a
@@ -184,18 +170,11 @@ export default async function HomePage({ searchParams }: {
   // published special, market, or parking plan may still be hours away. Keep
   // them out of the first decision slot so it remains one honest answer.
   const availableToday = (
-    <>
-      <div id="on-now" style={{ scrollMarginTop: "calc(var(--app-topbar-h, 56px) + 12px)" }}>
-        <Suspense fallback={null}>
-          <OnNowBand now={now} eventsPromise={eventsPromise} />
-        </Suspense>
-      </div>
-      <div className="today-sports-stack">
-        <h2 className="today-sports-stack__heading">Local sports</h2>
-        <KeysScore />
-        <LocalSportsScoreboard />
-      </div>
-    </>
+    <div id="on-now" style={{ scrollMarginTop: "calc(var(--app-topbar-h, 56px) + 12px)" }}>
+      <Suspense fallback={null}>
+        <OnNowBand now={now} eventsPromise={eventsPromise} />
+      </Suspense>
+    </div>
   );
 
   // The event program streams inside its own Suspense boundary.
@@ -234,15 +213,6 @@ export default async function HomePage({ searchParams }: {
           <CivicAlerts compact />
         </div>
       </Suspense>
-
-      {/* In The Streets is the county's shared plan today, so it takes the
-          lead over the normal daily briefing. Active alerts remain above it
-          because they can change the plan. */}
-      {civicMoment && civicMomentLeadsToday && (
-        <div className="mb-5">
-          <MomentSpotlight moment={civicMoment} isDayOf />
-        </div>
-      )}
 
       {/* The daily heading is separate from the evergreen archive scene.
           Current conditions belong to the forecast, not the scenic photograph. */}
@@ -301,16 +271,6 @@ export default async function HomePage({ searchParams }: {
         </div>
       </section>
 
-      {/* Secondary context follows the useful place and event answers.
-          Find and nearby choices remain ahead of a live civic moment. */}
-      {civicMoment && (
-      <div className={styles.context}>
-        <div>
-          <MomentSpotlight moment={civicMoment} />
-        </div>
-      </div>
-      )}
-
       </div>
 
       <CollapsibleSection
@@ -338,35 +298,7 @@ export default async function HomePage({ searchParams }: {
           <Suspense fallback={null}>
             <TomorrowPreview now={now} eventsPromise={eventsPromise} />
           </Suspense>
-        </div>
-      </CollapsibleSection>
 
-      {/* Secondary doors share one deliberate reveal. The old lower page also
-          repeated generated collections, a rotating place list, and a taste
-          nudge; those made the briefing feel endless without improving the
-          immediate decision. Their dedicated routes remain available. */}
-      <CollapsibleSection
-        title="More local guides"
-        preview={<LocalGuideMarks />}
-        storageKey="fr.today.more-ideas"
-        defaultOpen={false}
-        mountOnOpen
-        headingLevel={2}
-        className="today-disclosure mt-6 border-t pt-2 [&>h2>button]:min-h-11"
-      >
-        <div className="space-y-5">
-          <TodayLocalGuides
-            breweryCount={BREWERIES.length}
-            foodTruckCount={FOOD_TRUCKS.length}
-            foodTruckGuide={
-              <Suspense fallback={<TodayFoodTruckGuide foodTruckCount={FOOD_TRUCKS.length} />}>
-                <TodayFoodTruckGuideWithSchedule now={now} />
-              </Suspense>
-            }
-          />
-          <Suspense fallback={null}>
-            <PoolsToday now={now} />
-          </Suspense>
           <MastheadNotes now={now} />
         </div>
       </CollapsibleSection>
@@ -441,34 +373,6 @@ async function WeatherAwareOpenPlaceLead({
           : "It is a hot one out there."
         : null;
   return <OpenPlaceLead rows={rows} note={note} />;
-}
-
-/** Upgrade only the food-truck sentence from the cron-built snapshot. The row
- * itself is already present in the Suspense fallback, so this bounded Blob read
- * cannot hold up Today or trigger publisher fetches. */
-async function TodayFoodTruckGuideWithSchedule({ now }: { now: Date }) {
-  let nextStop: ReturnType<typeof nextPublishedFoodTruckStop> = null;
-  try {
-    const schedule = await getStoredFoodTruckSchedule(now);
-    nextStop = schedule
-      ? nextPublishedFoodTruckStop(schedule.stops, now)
-      : null;
-    if (
-      nextStop &&
-      easternDayKey(new Date(nextStop.startsAt)) !== easternDayKey(now)
-    ) {
-      nextStop = null;
-    }
-  } catch {
-    // The immediate roster door remains useful if the stored snapshot is unavailable.
-  }
-  return (
-    <TodayFoodTruckGuide
-      nextFoodTruckStop={nextStop}
-      asOf={now.toISOString()}
-      foodTruckCount={FOOD_TRUCKS.length}
-    />
-  );
 }
 
 /** Eastern wall-clock hour (0-23) of an ISO instant — the program's

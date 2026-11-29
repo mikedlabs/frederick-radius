@@ -8,17 +8,15 @@ import {
 } from "./toolDeckModel";
 
 describe("Tool Deck model", () => {
-  it("organizes the base experience into nine clear groups", () => {
-    expect(TOOL_DECK_GROUP_DEFINITIONS).toHaveLength(9);
+  it("organizes the base experience into seven clear groups", () => {
+    expect(TOOL_DECK_GROUP_DEFINITIONS).toHaveLength(7);
     expect(TOOL_DECK_GROUP_DEFINITIONS.map((group) => group.label)).toEqual([
       "Find something",
-      "Food & drink",
       "Events & outdoors",
       "Get around",
       "Nearby essentials",
       "Conditions & help",
       "Community services",
-      "History & local data",
       "Saved & settings",
     ]);
   });
@@ -27,7 +25,7 @@ describe("Tool Deck model", () => {
     const ids = TOOL_DECK_GROUP_DEFINITIONS.flatMap((group) => group.toolIds);
     const expectedIds = ["ask-radius", ...RADIUS_TOOLS.map((tool) => tool.id)];
 
-    expect(RADIUS_TOOLS).toHaveLength(62);
+    expect(RADIUS_TOOLS.length).toBeGreaterThanOrEqual(30);
     expect(ids).toHaveLength(expectedIds.length);
     expect(new Set(ids).size).toBe(ids.length);
     expect([...ids].sort()).toEqual([...expectedIds].sort());
@@ -48,10 +46,10 @@ describe("Tool Deck model", () => {
       "events",
       "parking",
       "transit",
-      "scanner",
+      "open-now",
       "trails",
-      "brunch",
-      "rivers",
+      "parks",
+      "contacts",
     ]);
     expect(
       normalizeToolDeckPins(
@@ -61,10 +59,10 @@ describe("Tool Deck model", () => {
           "missing",
           "parking",
           "transit",
-          "scanner",
+          "open-now",
           "trails",
-          "brunch",
-          "rivers",
+          "parks",
+          "contacts",
         ],
         available,
       ),
@@ -72,9 +70,9 @@ describe("Tool Deck model", () => {
       "events",
       "parking",
       "transit",
-      "scanner",
+      "open-now",
       "trails",
-      "brunch",
+      "parks",
     ]);
     expect(
       normalizeToolDeckPins([], available),

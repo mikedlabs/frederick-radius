@@ -1862,9 +1862,6 @@ export default async function PulsePage() {
         <div className="space-y-4">
           <p className="text-sm text-[var(--app-ink-2)]">{riverCoverageSummary(floodCoverage, rivers.length)}</p>
           <RiverGaugeExplorer sites={rivers} initialGauge={riverPeekSite?.id} end={requestNow.toISOString()} />
-          <Link href="/rivers" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-[var(--app-link)] underline">
-            Open the river gauge page <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-          </Link>
           <div>
             <Link href="/map?show=roads" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-[var(--app-link)] underline">
               See county-mapped high-water areas <ChevronRight className="h-3.5 w-3.5" aria-hidden />

@@ -17,7 +17,6 @@ const ROUTES = [
   "/ask",
   "/transit",
   "/my-radius",
-  "/deals",
   "/places/brewers-alley-frederick",
 ] as const;
 
@@ -397,7 +396,7 @@ test.describe("outside app route-group hard navigation", () => {
   });
 
   for (const destination of [
-    { path: "/concept/wlr", heading: "Car care, without the hunt." },
+    { path: "/offline", heading: "No connection" },
   ]) {
     test(`${destination.path} keeps its own page outside app chrome`, async ({ page }) => {
       const response = await page.goto(destination.path, { waitUntil: "domcontentloaded" });

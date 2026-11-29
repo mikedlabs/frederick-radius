@@ -14,16 +14,18 @@ describe("sitemap (T2) — only canonical, indexable, non-redirecting URLs", () 
     expect(urls.some((u) => /\/$/.test(u))).toBe(false); // no bare-root "…/"
   });
 
-  it("includes canonical public tools and excludes the legacy /guide", () => {
+  it("includes canonical public tools and excludes the legacy and retired routes", () => {
     expect(urls.some((u) => u.endsWith("/today"))).toBe(true);
     expect(urls.some((u) => u.endsWith("/today/weekend"))).toBe(true);
     expect(urls.some((u) => u.endsWith("/today/two-hours-downtown"))).toBe(true);
     expect(urls.some((u) => u.endsWith("/ask"))).toBe(true);
-    expect(urls.some((u) => u.endsWith("/collections"))).toBe(true);
     expect(urls.some((u) => u.endsWith("/access"))).toBe(true);
     expect(urls.some((u) => u.endsWith("/parks"))).toBe(true);
-    // /guide now redirects to /ask; never list a redirecting URL.
+    // /guide and retired MVP routes redirect; never list a redirecting URL.
     expect(urls.some((u) => u.endsWith("/guide"))).toBe(false);
+    for (const retired of ["/beer", "/deals", "/from-above/preview", "/dear-frederick", "/sports", "/history", "/collections"]) {
+      expect(urls.some((u) => u.endsWith(retired))).toBe(false);
+    }
   });
 
   it("includes town + category + event detail pages", () => {

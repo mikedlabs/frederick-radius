@@ -616,7 +616,7 @@ for (const outcome of ["success", "failure"] as const) {
       if (outcome === "failure") {
         return route.fulfill({ contentType: "image/gif", headers: { "X-Photo-Fallback": "controlled-local-qa" }, body: Buffer.from("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", "base64") });
       }
-      return route.fulfill({ contentType: "image/webp", body: await readFile("public/from-above/photos/pg-046-3317@800.webp") });
+      return route.fulfill({ contentType: "image/webp", body: await readFile("public/history-photos/frederick-county-established.webp") });
     });
     await page.goto(`/map?in=county&intent=coffee&place=${slug}`, { waitUntil: "domcontentloaded" });
     await expectHealthyMap(page);

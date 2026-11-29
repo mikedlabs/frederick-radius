@@ -375,18 +375,6 @@ export default function ScannerTimeline({
           <MapPinned aria-hidden className="h-4 w-4" />
           Open live map
         </Link>
-        <Link
-          href="/scanner"
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-3 text-center text-[12px] font-semibold transition active:scale-[0.98]"
-          style={{
-            borderColor: "var(--app-border)",
-            color: "var(--app-ink)",
-            background: "var(--app-bg-elevated)",
-          }}
-        >
-          <Radio aria-hidden className="h-4 w-4" />
-          Full public board
-        </Link>
       </div>
 
       <p

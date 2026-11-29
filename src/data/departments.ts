@@ -90,7 +90,7 @@ const EMERGENCY: DepartmentContact[] = [
     jurisdiction: "emergency",
     name: "Pet emergency",
     about: "The two 24/7 animal ERs, urgent care, and pet poison lines. Verified.",
-    website: "/emergency-vet",
+    website: "/emergency",
   },
 ];
 

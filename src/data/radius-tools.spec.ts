@@ -9,7 +9,6 @@ import {
 } from "./radius-tools";
 import { APP_PAGES } from "./app-pages";
 import { AMENITY_GROUPS } from "@/components/map/constants";
-import { momentBySlug } from "@/data/civic-moments";
 
 const SPECIAL_ROUTE_FILES: Record<string, string> = {
   "/events": "src/app/(app)/events/(list)/page.tsx",
@@ -17,19 +16,10 @@ const SPECIAL_ROUTE_FILES: Record<string, string> = {
   "/report": "src/app/report/page.tsx",
   "/submit/event": "src/app/submit/event/page.tsx",
   "/submit/place": "src/app/submit/place/page.tsx",
-  // From Above lives outside the (app) route group so the full-bleed book
-  // experience runs without the app chrome.
-  "/from-above/preview": "src/app/from-above/preview/page.tsx",
 };
 
 function routeFile(href: string): string {
   const pathname = new URL(href, "https://frederickradius.app").pathname;
-  // Moments use a closed dynamic route. Require a real registered slug,
-  // matching generateStaticParams, before resolving its shared route file.
-  const momentSlug = pathname.match(/^\/moments\/([^/]+)$/)?.[1];
-  if (momentSlug && momentBySlug(momentSlug)) {
-    return "src/app/(app)/moments/[slug]/page.tsx";
-  }
   return (
     SPECIAL_ROUTE_FILES[pathname] ?? `src/app/(app)${pathname}/page.tsx`
   );
@@ -47,21 +37,12 @@ describe("Radius tool registry", () => {
   });
 
   it("assigns secondary tools to a stable primary journey", () => {
-    expect(radiusJourneyForPath("/beer")).toBe("today");
     expect(radiusJourneyForPath("/pulse")).toBe("today");
     expect(radiusJourneyForPath("/access")).toBe("today");
-    expect(radiusJourneyForPath("/signals")).toBe("today");
     expect(radiusJourneyForPath("/parks")).toBe("map");
     expect(radiusJourneyForPath("/amenities")).toBe("map");
-    expect(radiusJourneyForPath("/sports")).toBe("events");
     expect(radiusJourneyForPath("/settings")).toBe("saved");
     expect(radiusJourneyForPath("/search")).toBeNull();
-  });
-
-  it("requires a registered moment for a dynamic guide destination", () => {
-    expect(routeFile("/moments/in-the-street-2026")).toBe("src/app/(app)/moments/[slug]/page.tsx");
-    expect(existsSync(join(process.cwd(), routeFile("/moments/great-frederick-fair-2026")))).toBe(false);
-    expect(existsSync(join(process.cwd(), routeFile("/moments/not-a-real-moment")))).toBe(false);
   });
 
   it("only exposes working internal tool routes, or declared external doors", () => {
@@ -93,13 +74,10 @@ describe("Radius tool registry", () => {
       "plan",
       "events",
       "event-calendar",
-      "check-a-date",
-      "reserve",
       "county-map",
       "parking",
       "transit",
       "contacts",
-      "shipping",
       "search",
       "restrooms",
       "water",
@@ -111,25 +89,12 @@ describe("Radius tool registry", () => {
       "bike-racks",
       "seating",
       "play-areas",
-      "brunch",
-      "happy-hour",
-      "deals",
-      "food-trucks",
-      "live-music",
       "places",
       "towns",
       "parks",
       "trails",
-      "markers",
-      "history",
-      "nonprofits",
-      "collections",
       "saved",
       "keep-radius",
-      "rivers",
-      "overhead",
-      "beer-tools",
-      "archive",
       "mark-a-spot",
       "add-event",
       "add-place",

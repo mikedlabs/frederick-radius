@@ -25,7 +25,6 @@ function orNull(v: string): string | null {
 function revalidateAll(): void {
   revalidatePath("/admin/field-notes");
   revalidatePath("/today");
-  revalidatePath("/deals");
 }
 
 export async function addFieldNote(formData: FormData): Promise<void> {

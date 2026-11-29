@@ -104,8 +104,8 @@ export default function SubmitPlaceForm({ variant = "place" }: { variant?: "plac
             ? "We’ll verify the details and contact you before the listing goes live."
             : "We’ll cross-check the details and reach out if anything needs clarification."}
         </p>
-        <Link href={isFoodTruck ? "/food-trucks" : "/"} className="inline-flex min-h-11 items-center text-sm font-semibold" style={{ color: "var(--app-cool)" }}>
-          {isFoodTruck ? "Back to the truck board" : "Back to Frederick Radius"} <ArrowRight aria-hidden className="ml-1 inline h-3.5 w-3.5 -translate-y-px" strokeWidth={2.25} />
+        <Link href="/" className="inline-flex min-h-11 items-center text-sm font-semibold" style={{ color: "var(--app-cool)" }}>
+          Back to Frederick Radius <ArrowRight aria-hidden className="ml-1 inline h-3.5 w-3.5 -translate-y-px" strokeWidth={2.25} />
         </Link>
       </div>
     );

@@ -31,7 +31,6 @@ const PUBLIC_ROUTES = [
   "/today",
   "/events",
   "/parks",
-  "/history",
   "/about",
   "/access",
   "/tonight",

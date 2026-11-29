@@ -667,7 +667,7 @@ describe("askFrederick structured answers", () => {
     const pet = await askFrederick("My dog ate chocolate. I need an emergency vet", downtown);
     expect(pet.usedModel).toBe(false);
     expect(pet.sources.some((source) => source.name === "ASPCA Animal Poison Control")).toBe(true);
-    expect(pet.actions?.some((action) => action.href === "/emergency-vet")).toBe(true);
+    expect(pet.actions?.some((action) => action.href === "/emergency")).toBe(true);
 
     const human = await askFrederick("Who do I call for a possible poisoning?", downtown);
     expect(human.answer).toContain("1-800-222-1222");
@@ -1083,7 +1083,7 @@ describe("askFrederick structured answers", () => {
     expect(result.sources.find((source) => source.name === "The Alley Wagon")).toMatchObject({
       href: "/places/monocacy-brewing-frederick",
     });
-    expect(result.actions?.some((action) => action.href === "/food-trucks")).toBe(true);
+    expect(result.actions?.some((action) => action.href === "/search?q=food+truck")).toBe(true);
   });
 
   it("puts an operator-confirmed truck ahead of a separately labeled published stop", async () => {

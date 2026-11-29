@@ -6,8 +6,6 @@ import { venueEventsAsCards } from "@/lib/loaders/venueEvents";
 import { upcomingArchivedEventRoutes } from "@/lib/events/event-identity";
 import { MUNICIPALITIES } from "@/data/municipalities";
 import { CATEGORIES, categoryRouteOverride, isAmenityCategory } from "@/data/categories";
-import { COLLECTIONS } from "@/data/collections";
-import { CIVIC_MOMENTS } from "@/data/civic-moments";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_URL ?? "https://frederickradius.app";
 
@@ -28,18 +26,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/compass`, lastModified: now, changeFrequency: "weekly", priority: 0.6 },
     { url: `${BASE}/events`, lastModified: now, changeFrequency: "hourly", priority: 0.9 },
     { url: `${BASE}/open-now`, lastModified: now, changeFrequency: "hourly", priority: 0.8 },
-    { url: `${BASE}/live-music`, lastModified: now, changeFrequency: "hourly", priority: 0.7 },
-    { url: `${BASE}/beer`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
-    // Keys schedule + county sports events turn over daily in season.
-    { url: `${BASE}/sports`, lastModified: now, changeFrequency: "daily", priority: 0.6 },
-    // Field Notes moat content surfaces — verified, self-canonical, indexable.
-    { url: `${BASE}/happy-hour`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
-    { url: `${BASE}/brunch`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
-    { url: `${BASE}/deals`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
-    { url: `${BASE}/collections`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
-    { url: `${BASE}/nonprofits`, lastModified: now, changeFrequency: "weekly", priority: 0.6 },
-    { url: `${BASE}/history`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${BASE}/archive`, lastModified: now, changeFrequency: "monthly", priority: 0.65 },
     { url: `${BASE}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
     // Public content surfaces with self-canonicals: the directory index and
     // county-reference pages for amenities, contacts, and communication access.
@@ -49,18 +35,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/parking`, changeFrequency: "weekly", priority: 0.6 },
     { url: `${BASE}/transit`, changeFrequency: "daily", priority: 0.6 },
     { url: `${BASE}/towns`, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${BASE}/dear-frederick`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE}/install`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE}/contacts`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE}/access`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE}/pulse`, lastModified: now, changeFrequency: "hourly", priority: 0.75 },
-    { url: `${BASE}/signals`, lastModified: now, changeFrequency: "daily", priority: 0.65 },
-    // Mobile-vendor roster (roaming trucks live here, not in the places catalog).
-    { url: `${BASE}/food-trucks`, lastModified: now, changeFrequency: "weekly", priority: 0.6 },
     // Dropped: "/now" (308→/today), "/radius" (308→
     // /map?mode=radius) — never list a redirect. /trails remains noindex;
-    // /my-radius is user-state; /submit, /welcome, /settings,
-    // /business, /pitch, /from-above now carry robots:{index:false}.
+    // /my-radius is user-state; /submit, /settings, /business carry robots:{index:false}.
   ];
   const places = publicPlaces().map((p) => ({
     url: `${BASE}/places/${p.slug}`,
@@ -127,23 +108,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.6,
     }));
-  // Editorial collections — each /collections/[slug] is self-canonical and
-  // indexable, but only the /collections index was listed, so the individual
-  // collection pages never entered the sitemap. (audit SEO finding)
-  const collections = COLLECTIONS.map((c) => ({
-    url: `${BASE}/collections/${c.slug}`,
-    lastModified: now,
-    changeFrequency: "weekly" as const,
-    priority: 0.6,
-  }));
-  // Civic-moment hubs (/moments/[slug]) — closed, prerendered set, indexable,
-  // self-canonical. High-intent timely content ("the Fourth in Frederick
-  // County") that was never advertised to crawlers. (audit 2026-07)
-  const moments = CIVIC_MOMENTS.map((m) => ({
-    url: `${BASE}/moments/${m.slug}`,
-    lastModified: now,
-    changeFrequency: "weekly" as const,
-    priority: 0.7,
-  }));
-  return [...top, ...munis, ...cats, ...collections, ...moments, ...places, ...events];
+  return [...top, ...munis, ...cats, ...places, ...events];
 }

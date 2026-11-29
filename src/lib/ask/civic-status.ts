@@ -824,7 +824,7 @@ export function publicSafetyActivityAskResult(
         name: "Radius Scanner",
         category: "public-safety",
         city: "Frederick County",
-        href: "/scanner",
+        href: "/pulse",
         eyebrow: "Limited public dispatch feed",
         reason: "Private medical and crime calls are not included",
         confidence: "medium",
@@ -832,7 +832,7 @@ export function publicSafetyActivityAskResult(
     ],
     actions: [
       { label: "Open the city calls map", kind: "open", href: FPD_CALLS_FOR_SERVICE_URL },
-      { label: "Open Radius Scanner", kind: "open", href: "/scanner" },
+      { label: "Open County status", kind: "open", href: "/pulse" },
     ],
     intelligence: {
       tools: ["public-safety", "scanner"],

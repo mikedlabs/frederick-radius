@@ -929,7 +929,7 @@ export function search(
   {
     const ql = query.toLowerCase();
     for (const { page, words, phrases } of PAGE_INDEX) {
-      if (datedEventRequest && !["/events", "/events/calendar", "/live-music"].includes(page.href)) continue;
+      if (datedEventRequest && !["/events", "/events/calendar"].includes(page.href)) continue;
       let s = 0;
       for (const t of terms) if (words.has(t)) s += 14;
       // A typed multi-word keyword ("ev charging", "post office") is the

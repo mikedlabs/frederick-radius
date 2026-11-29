@@ -155,7 +155,7 @@ export default function HappyHourWallet({ now }: { now: Date }) {
           <h3 id="hh-wallet-eyebrow" className="text-[15px] font-semibold" style={{ color: "var(--app-ink)" }}>
             Happy hour
           </h3>
-          <Link href="/happy-hour" className="tap-44 shrink-0 font-mono text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--app-accent-press)" }}>
+          <Link href="/search?q=happy+hour" className="tap-44 shrink-0 font-mono text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--app-accent-press)" }}>
             All pours <ArrowRight aria-hidden className="ml-1 inline h-3.5 w-3.5 -translate-y-px" strokeWidth={2.25} />
           </Link>
         </div>
@@ -223,7 +223,7 @@ export default function HappyHourWallet({ now }: { now: Date }) {
             {n} {n === 1 ? "deal" : "deals"} available now
           </p>
         </div>
-        <Link href="/happy-hour" className="tap-44 shrink-0 font-mono text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--app-accent-press)" }}>
+        <Link href="/search?q=happy+hour" className="tap-44 shrink-0 font-mono text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--app-accent-press)" }}>
           All pours <ArrowRight aria-hidden className="ml-1 inline h-3.5 w-3.5 -translate-y-px" strokeWidth={2.25} />
         </Link>
       </div>
@@ -310,7 +310,7 @@ export default function HappyHourWallet({ now }: { now: Date }) {
       </ul>
 
       {overflow > 0 && (
-        <Link href="/happy-hour" className="tap-44 block text-center font-mono text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--app-ink-3)" }}>
+        <Link href="/search?q=happy+hour" className="tap-44 block text-center font-mono text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--app-ink-3)" }}>
           +{overflow} more live deals <ArrowRight aria-hidden className="ml-1 inline h-3.5 w-3.5 -translate-y-px" strokeWidth={2.25} />
         </Link>
       )}

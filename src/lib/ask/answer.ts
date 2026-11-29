@@ -441,7 +441,7 @@ function answerHappyHourRequest(
         ? `in ${MUNICIPALITY_BY_SLUG[context.municipality]?.name ?? context.municipality}`
         : "around Frederick County";
   const actions: AskAction[] = [
-    { label: "Open the happy-hour guide", kind: "open", href: "/happy-hour" },
+    { label: "Search happy hours", kind: "open", href: "/search?q=happy+hour" },
     { label: "See today’s deals on the map", kind: "open", href: "/map?deals=today" },
   ];
 
@@ -537,7 +537,7 @@ function answerEmergencyRequest(
       context: context.contextLabel ?? "Frederick County",
       intent,
       actions: [
-        { label: "Open verified pet emergency care", kind: "open", href: "/emergency-vet" },
+        { label: "Open emergency contacts", kind: "open", href: "/emergency" },
         { label: `Call ${emergencyRooms[0].name}`, kind: "open", href: telHref(emergencyRooms[0].phone) },
       ],
       intelligence: { tools: ["emergency"], confidence: "high", retrieval: "keyword" },
@@ -927,7 +927,7 @@ function answerShippingRequest(request: ShippingRequest, intent: AskIntent, cont
     context: context.origin ? context.contextLabel ?? "your location" : context.contextLabel ?? "Frederick County",
     intent,
     actions: [
-      { label: "Open the shipping guide", kind: "open", href: "/shipping" },
+      { label: "Search post & shipping", kind: "open", href: "/search?q=shipping" },
       { label: "Nearest post office", kind: "refine", query: "Where is the nearest post office?" },
       { label: "Nearest blue mailbox", kind: "refine", query: "Where is the nearest blue USPS mailbox?" },
     ],
@@ -1166,7 +1166,7 @@ function answerBrunchRequest(
     context: context.origin ? context.contextLabel ?? "your location" : context.contextLabel ?? "Frederick County",
     intent,
     actions: [
-      { label: "Open the brunch guide", kind: "open", href: "/brunch" },
+      { label: "Search brunch spots", kind: "open", href: "/search?q=brunch" },
       { label: "Weekend brunch", kind: "refine", query: "Who has verified brunch this weekend near me?" },
       { label: "Build a brunch plan", kind: "refine", query: "Plan an easy brunch and one interesting stop nearby" },
     ],
@@ -1333,7 +1333,7 @@ async function answerFoodTruckRequest(
       context: context.origin ? context.contextLabel ?? "your location" : context.contextLabel ?? "Frederick County",
       intent,
       actions: [
-        { label: "Open the food-truck guide", kind: "open", href: "/food-trucks" },
+        { label: "Search food trucks", kind: "open", href: "/search?q=food+truck" },
         { label: "Food events this weekend", kind: "refine", query: "What food events are happening this weekend?" },
       ],
       intelligence: { tools: ["food-trucks"], confidence: "high", retrieval: "keyword" },
@@ -1380,7 +1380,7 @@ async function answerFoodTruckRequest(
         // social feed, while the full profile still exposes that feed.
         href: isResident && home
           ? `/places/${home.slug}`
-          : feed ?? (home ? `/places/${home.slug}` : "/food-trucks"),
+          : feed ?? (home ? `/places/${home.slug}` : `/search?q=${encodeURIComponent(truck.name)}`),
         eyebrow: isResident && home
           ? `Resident at ${home.name}`
           : home
@@ -1422,7 +1422,7 @@ async function answerFoodTruckRequest(
     context: context.origin ? context.contextLabel ?? "your location" : context.contextLabel ?? "Frederick County",
     intent,
     actions: [
-      { label: "Open the food-truck guide", kind: "open", href: "/food-trucks" },
+      { label: "Search food trucks", kind: "open", href: "/search?q=food+truck" },
       { label: "Food trucks with a home base", kind: "refine", query: "Which local food trucks have a reliable home base?" },
       { label: "Events with food", kind: "refine", query: "What food events are happening this weekend?" },
     ],
@@ -2557,7 +2557,7 @@ export async function askFrederick(
           kind: "refine",
           query: "Plan one date night near downtown with dinner and easy parking",
         },
-        { label: "Check live music", kind: "open", href: "/live-music" },
+        { label: "Browse events", kind: "open", href: "/events" },
       ],
       plan: null,
       intelligence: {
@@ -3550,7 +3550,7 @@ export async function askFrederick(
       intent,
       actions: [
         { label: "Open tonight’s events", kind: "open", href: "/events?when=today" },
-        { label: "Open live music", kind: "open", href: "/live-music" },
+        { label: "Browse all events", kind: "open", href: "/events" },
       ],
     });
   }

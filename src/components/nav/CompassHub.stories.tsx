@@ -59,18 +59,18 @@ const intentFlow = async ({ canvasElement }: { canvasElement: HTMLElement }) => 
   await expect(food).toHaveAttribute("aria-expanded", "true");
   const actions = document.getElementById(food.getAttribute("aria-controls")!)!;
   const foodActions = within(actions);
-  for (const name of ["Book a table", "Find food trucks", "Find live music"]) {
+  for (const name of ["Open now", "Events", "Parks"]) {
     const action = foodActions.getByRole("link", { name });
     await expect(action).toBeVisible();
     await expect(action.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
   }
-  const table = foodActions.getByRole("link", { name: "Book a table" });
+  const openNow = foodActions.getByRole("link", { name: "Open now" });
   await expect(within(document.body).queryByRole("dialog")).not.toBeInTheDocument();
   const around = canvas.getByRole("button", { name: /^Get around/ });
   await userEvent.click(around);
   await expect(food).toHaveAttribute("aria-expanded", "false");
   await expect(around).toHaveAttribute("aria-expanded", "true");
-  await expect(table).not.toBeVisible();
+  await expect(openNow).not.toBeVisible();
   await expect(canvasElement.scrollWidth - canvasElement.clientWidth).toBeLessThanOrEqual(1);
 };
 export const IntentAt320: Story = { globals: { viewport: { value: "radiusMobileNarrow", isRotated: false } }, play: intentFlow };
@@ -106,7 +106,7 @@ function indexSheetAt(width: number, height: number, viewport: string): Story {
           await expect(Math.round(box.width)).toBe(document.documentElement.clientWidth);
           await expect(box.top).toBeGreaterThanOrEqual(window.innerHeight * 0.1 - 1);
           const picker = index.getByRole("combobox", { name: "Jump to a tool category" });
-          await expect(within(picker).getAllByRole("option")).toHaveLength(10);
+          await expect(within(picker).getAllByRole("option")).toHaveLength(8);
           await userEvent.selectOptions(picker, "decide");
           await expect(index.getByRole("heading", { name: "Find something" })).toHaveFocus();
         } else {
@@ -177,14 +177,14 @@ export const ShortcutEditor: Story = {
     const filter = editor.getByRole("searchbox", { name: "Search tools in this section" });
     // People filter here in order to pin, so the keyboard never offers "go".
     await expect(filter).not.toHaveAttribute("enterkeyhint");
-    await userEvent.type(filter, "brunch");
-    const pin = editor.getByRole("button", { name: "Pin Brunch guide" });
+    await userEvent.type(filter, "bus");
+    const pin = editor.getByRole("button", { name: "Pin Check buses & trains" });
     // Enter lands on the row's Pin control instead of leaving the editor; a second Enter pins.
     await userEvent.keyboard("{Enter}");
     await expect(pin).toHaveFocus();
     await expect(within(document.body).getByRole("dialog", { name: "Edit shortcuts" })).toBeVisible();
     await userEvent.keyboard("{Enter}");
-    await expect(editor.getByRole("button", { name: "Unpin Brunch guide" })).toHaveAttribute("aria-pressed", "true");
+    await expect(editor.getByRole("button", { name: "Unpin Check buses & trains" })).toHaveAttribute("aria-pressed", "true");
   },
 };
 

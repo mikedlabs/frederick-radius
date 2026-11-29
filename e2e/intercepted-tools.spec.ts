@@ -133,8 +133,8 @@ for (const width of [320, 390, 1366]) {
     await expect(drawer).toHaveCount(1); await expect(index).toBeFocused();
     const edit = drawer.getByRole("button", { name: "Edit", exact: true }); await edit.click();
     panel = drawer.getByRole("region", { name: "Edit shortcuts", exact: true });
-    await panel.getByRole("searchbox", { name: "Search tools in this section" }).fill("brunch");
-    await expect(panel.getByRole("button", { name: "Pin Brunch guide", exact: true })).toBeVisible();
+    await panel.getByRole("searchbox", { name: "Search tools in this section" }).fill("trails");
+    await expect(panel.getByRole("button", { name: "Pin Trails", exact: true })).toBeVisible();
     await expect(page.getByRole("dialog")).toHaveCount(1);
     await panel.getByRole("button", { name: "Back to Tools", exact: true }).click();
     await expect(drawer.locator("[data-tool-deck-inline]")).toHaveCount(0); await expect(edit).toBeFocused();
