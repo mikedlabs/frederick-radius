@@ -95,8 +95,8 @@ for (const width of [320, 375, 390, 430]) {
     await expect(compass.locator("[data-compass-intent] a:visible")).toHaveCount(0);
     await activate(foodButton); await expect(foodButton).toHaveAttribute("aria-expanded", "true");
     await expect(food.getByRole("link")).toHaveCount(3);
-    const table = food.getByRole("link", { name: "Book a table", exact: true });
-    await expect(table).toHaveAttribute("href", "/reserve");
+    const openNow = food.getByRole("link", { name: "Open now", exact: true });
+    await expect(openNow).toHaveAttribute("href", "/open-now");
     for (const control of [foodButton, ...await food.locator("a:visible, button:visible").all()]) {
       const geometry = await control.evaluate((node) => {
         const box = node.getBoundingClientRect();
@@ -112,7 +112,7 @@ for (const width of [320, 375, 390, 430]) {
     await activate(aroundButton);
     await expect(foodButton).toHaveAttribute("aria-expanded", "false");
     await expect(aroundButton).toHaveAttribute("aria-expanded", "true");
-    await expect(food.getByRole("link", { name: "Book a table" })).toBeHidden();
+    await expect(food.getByRole("link", { name: "Open now" })).toBeHidden();
     const parking = around.getByRole("link", { name: "Find parking", exact: true });
     await activate(parking); await expect(page).toHaveURL(/\/parking(?:[?#]|$)/);
     await page.goBack();
@@ -144,7 +144,7 @@ test("Tools keeps the full index secondary, filters tools and returns to the sel
   const picker = dialog.getByRole("combobox", { name: "Jump to a tool category" });
   await expect(picker).toBeVisible();
   const lastOption = picker.getByRole("option").last();
-  await expect(picker.getByRole("option")).toHaveCount(10);
+  await expect(picker.getByRole("option")).toHaveCount(8);
   await picker.selectOption((await lastOption.getAttribute("value"))!);
   const lastGroup = dialog.locator('[id^="compass-tools-"]').last();
   await expect(lastGroup.getByRole("heading")).toBeFocused();
@@ -165,7 +165,7 @@ test("Tools keeps the full index secondary, filters tools and returns to the sel
   await expect(page).toHaveURL(/chapter=go-out$/); await expect(more).toBeFocused();
 });
 
-for (const deck of ["food", "go-out", "all"]) {
+for (const deck of ["events", "go-out", "all"]) {
   test(`Tools preserves the legacy ${deck} deep link and a single overlay`, async ({ page }) => {
     await page.goto(`/compass?deck=${deck}`, { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("dialog")).toHaveCount(1);
@@ -187,15 +187,15 @@ test("Tools persists pinned tools through the deliberate editor", async ({ page 
   const edit = pinned.getByRole("button", { name: "Edit", exact: true });
   await activate(edit);
   const dialog = page.getByRole("dialog", { name: "Edit shortcuts", exact: true });
-  await dialog.getByRole("searchbox", { name: "Search tools in this section" }).fill("brunch");
-  await activate(dialog.getByRole("button", { name: "Pin Brunch guide", exact: true }));
-  await expect(dialog.getByRole("button", { name: "Unpin Brunch guide", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await expect.poll(() => page.evaluate((key) => window.localStorage.getItem(key), COMPASS_PINS_KEY)).toBe(JSON.stringify(["ask-radius", "nearby", "county-pulse", "public-essentials", "brunch"]));
+  await dialog.getByRole("searchbox", { name: "Search tools in this section" }).fill("trails");
+  await activate(dialog.getByRole("button", { name: "Pin Trails", exact: true }));
+  await expect(dialog.getByRole("button", { name: "Unpin Trails", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => page.evaluate((key) => window.localStorage.getItem(key), COMPASS_PINS_KEY)).toBe(JSON.stringify(["ask-radius", "nearby", "county-pulse", "public-essentials", "trails"]));
   await activate(dialog.getByRole("button", { name: "Close Edit shortcuts", exact: true }));
   await expect(page.getByRole("dialog")).toHaveCount(0); await expect(edit).toBeFocused();
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.locator("[data-compass-ready]")).toHaveAttribute("data-compass-ready", "true");
-  await expect(pinned.locator("li")).toHaveCount(5); await expect(pinned.getByRole("link", { name: /^Brunch guide/ })).toBeVisible();
+  await expect(pinned.locator("li")).toHaveCount(5); await expect(pinned.getByRole("link", { name: /^Trails/ })).toBeVisible();
 });
 
 test("Tools sends a typed need through shared Find without making people choose Search or AI", async ({ page }) => {

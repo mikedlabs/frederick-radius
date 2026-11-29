@@ -622,7 +622,7 @@ const QUICK_ACTIONS: readonly QuickAction[] = [
     id: "action:emergency-vet",
     title: "Pet emergency care",
     subtitle: "See verified emergency and urgent-care options for pets.",
-    href: "/emergency-vet",
+    href: "/emergency",
     keywords: ["vet", "vets", "veterinarian", "veterinary", "emergency vet", "animal hospital", "pet emergency", "dog emergency", "cat emergency", "pet poison", "urgent care pets"],
   },
   {

@@ -91,7 +91,7 @@ describe("GET /api/cron/food-truck-schedules", () => {
     const response = await GET(request());
 
     expect(response.status).toBe(200);
-    expect(mocks.revalidatePath).toHaveBeenCalledWith("/food-trucks");
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/map");
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/today");
     expect(mocks.revalidateTag).toHaveBeenCalledWith(
       "food-truck-source",

@@ -998,12 +998,12 @@ export default function EventsBoardDock(props: EventsBoardDockProps) {
 
               <p className="dock-hint">
                 Planning an event of your own?{" "}
-                <Link href="/check-a-date" prefetch={false} style={{ color: "var(--app-link)", fontWeight: 600 }} onClick={(event) => {
+                <Link href="/events/calendar" prefetch={false} style={{ color: "var(--app-link)", fontWeight: 600 }} onClick={(event) => {
                   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                   event.preventDefault();
-                  historyLayer.leaveTo("/check-a-date");
+                  historyLayer.leaveTo("/events/calendar");
                 }}>
-                  Check a date
+                  Open the event calendar
                 </Link>{" "}
                 to see what&rsquo;s already scheduled.
               </p>

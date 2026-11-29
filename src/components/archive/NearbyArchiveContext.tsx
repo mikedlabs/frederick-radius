@@ -1,6 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import {
   findNearbyLocArchiveRecords,
   formatLocAttribution,
@@ -96,14 +95,6 @@ export default function NearbyArchiveContext({
             {record.summary}
           </p>
           <div className="flex flex-wrap items-center gap-x-5 text-[14px] font-semibold">
-            <Link
-              prefetch={false}
-              href="/archive#building-records"
-              className="tap-44-y inline-flex min-h-11 items-center gap-1 underline-offset-2 hover:underline"
-              style={{ color: "var(--app-cool-text)" }}
-            >
-              See it in Archive Lens <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden />
-            </Link>
             <a
               href={record.itemUrl}
               target="_blank"

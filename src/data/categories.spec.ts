@@ -7,7 +7,7 @@ describe("category route overrides", () => {
     ["sports", "/events?intent=sports"],
     ["community", "/events?intent=community"],
     ["hardware", "/category/services"],
-    ["food-truck", "/food-trucks"],
+    ["food-truck", "/search?q=food+truck"],
     ["voting", "/contacts"],
   ])("routes %s to a surface with usable content", (slug, destination) => {
     expect(categoryRouteOverride(slug)).toBe(destination);

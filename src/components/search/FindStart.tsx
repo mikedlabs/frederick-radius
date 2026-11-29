@@ -6,8 +6,8 @@ import DiscoveryPlacePhoto from "@/components/places/DiscoveryPlacePhoto";
 import styles from "./FindStart.module.css";
 
 const guides = [
-  { label: "Out with kids", href: "/collections/kid-energy-burners", place: "Sophie & Madigan’s Playground", slug: "sophie-madigans-playground-frederick" },
-  { label: "Walkable date night", href: "/collections/walkable-date-night", place: "Carroll Creek Linear Park", slug: "carroll-creek-linear-park-frederick" },
+  { label: "Out with kids", href: "/parks", place: "Sophie & Madigan’s Playground", slug: "sophie-madigans-playground-frederick" },
+  { label: "Walkable date night", href: "/today/two-hours-downtown", place: "Carroll Creek Linear Park", slug: "carroll-creek-linear-park-frederick" },
 ] as const;
 
 export default function FindStart({ town, nearMe = false }: { town: string | null; nearMe?: boolean }) {
@@ -39,7 +39,7 @@ export default function FindStart({ town, nearMe = false }: { town: string | nul
             {showFrederickPhotos && <span className={styles.subject}>{guide.place} · Frederick City</span>}
           </Link></li>)}
         </ul>
-        <Link className={styles.more} href="/collections/rainy-day-frederick">Rainy-day ideas<ArrowRight aria-hidden size={15} /></Link>
+        <Link className={styles.more} href="/search?q=indoor">Rainy-day ideas<ArrowRight aria-hidden size={15} /></Link>
       </section>
     </div>
   );

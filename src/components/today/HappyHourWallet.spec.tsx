@@ -45,7 +45,7 @@ describe("Today happy-hour appearance eligibility", () => {
     expect(html).toContain("lucide-martini"); expect(html).toContain("1 deal available now");
     expect(html).toContain("Fixture offline-taproom"); expect(html).toContain("On now · till 6 PM");
     expect(html).toContain("$2 off fixture drinks"); expect(html).toContain('href="/places/offline-taproom"');
-    expect(html).toContain('href="/happy-hour"'); expect(fetch).not.toHaveBeenCalled();
+    expect(html).toContain('href="/search?q=happy+hour"'); expect(fetch).not.toHaveBeenCalled();
   });
 
   it("shows only an explicitly approved exact live source inside its review window", () => {

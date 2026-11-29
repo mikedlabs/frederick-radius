@@ -5,7 +5,6 @@ import {
   ExternalLink,
   MessageSquareText,
   Navigation,
-  PawPrint,
   Phone,
 } from "lucide-react";
 import { DEPARTMENTS, FREDERICK_HEALTH_URGENT_CARE_URL, POISON_CONTROL } from "@/data/departments";
@@ -307,23 +306,6 @@ export default function EmergencyPage() {
           ) : null}
         </div>
       </section>
-
-      {/* Pets — point at the sibling guide rather than fold it in. */}
-      <Link
-        href="/emergency-vet"
-        className="flex items-center justify-between gap-3 rounded-[var(--app-radius-md)] border px-3.5 py-3"
-        style={{ borderColor: "var(--app-border)", background: "var(--app-bg-sunken)" }}
-      >
-        <span className="inline-flex items-center gap-2.5">
-          <PawPrint className="h-4 w-4 shrink-0" style={{ color: "var(--app-link)" }} strokeWidth={2} aria-hidden />
-          <span className="text-[14px] font-semibold" style={{ color: "var(--app-ink)" }}>
-            Pet emergency?
-          </span>
-        </span>
-        <span className="text-[12px] font-medium" style={{ color: "var(--app-ink-3)" }}>
-          The animal ERs &rsquo;round here
-        </span>
-      </Link>
 
       <p className="text-[11px] leading-relaxed" style={{ color: "var(--app-ink-3)" }}>
         Text-to-911 guidance comes from Frederick County. The hospital and

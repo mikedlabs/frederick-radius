@@ -5,20 +5,6 @@ const read = (path: string) =>
   readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
 describe("business photo follow-through", () => {
-  it("keeps every reserve row connected to its place media", () => {
-    const source = read("src/app/(app)/reserve/page.tsx");
-
-    expect(source).toContain("<PlaceMedallion place={p} size={44} />");
-  });
-
-  it("gives directory and source-only brunch spots an identity visual", () => {
-    const source = read("src/app/(app)/brunch/page.tsx");
-
-    expect(source).toContain("<PlaceMedallion place={place} size={44} />");
-    expect(source).toContain('data-place-media="fallback"');
-    expect(source).toContain("<BrunchIdentity spot={s} />");
-  });
-
   it("carries the next happy-hour venue photo into its card", () => {
     const source = read("src/components/today/HappyHourWallet.tsx");
 

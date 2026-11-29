@@ -3,8 +3,8 @@ import { Suspense } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
   Inbox, Flag, PenLine, Copy as CopyIcon, GitCompare, Sparkles,
-  BarChart3, MessageSquare, Mail,
-  Activity, MapPinned, Receipt, StickyNote, MapPin, Truck, SearchX, Nfc, Radar, Link2,
+  BarChart3, MessageSquare,
+  Activity, MapPinned, Receipt, StickyNote, SearchX, Nfc, Radar, Link2,
   MousePointerClick,
 } from "lucide-react";
 import Link from "next/link";
@@ -54,8 +54,6 @@ const DOOR_GROUPS: { label: string; doors: { href: string; title: string; icon: 
       { href: "/admin/claims", title: "Submissions", icon: Inbox },
       { href: "/admin/reports", title: "Reports", icon: Flag },
       { href: "/admin/link-reports", title: "Links", icon: Link2 },
-      { href: "/admin/food-trucks", title: "Truck claims", icon: Truck },
-      { href: "/admin/dear-frederick", title: "Letters", icon: Mail },
       { href: "/admin/copy-review", title: "Copy", icon: PenLine },
       { href: "/admin/dedup-review", title: "Dedup", icon: CopyIcon },
       { href: "/admin/drift-review", title: "Drift", icon: GitCompare },
@@ -80,7 +78,6 @@ const DOOR_GROUPS: { label: string; doors: { href: string; title: string; icon: 
       { href: "/admin/coverage", title: "Coverage", icon: MapPinned },
       { href: "/admin/costs", title: "Costs", icon: Receipt },
       { href: "/admin/field-notes", title: "Field notes", icon: StickyNote },
-      { href: "/collect", title: "Collect", icon: MapPin },
     ],
   },
 ];

@@ -47,7 +47,7 @@ describe("installed Next image configuration schema", () => {
     const localPatterns = resolvedLocalPatterns();
     const result = configSchema.safeParse({ images: { ...config.images, localPatterns } });
     expect(result.success, result.success ? undefined : JSON.stringify(result.error.issues)).toBe(true);
-    expect(localPatterns).toHaveLength(15);
+    expect(localPatterns).toHaveLength(11);
     expect(localPatterns.length).toBeLessThanOrEqual(25);
   });
 

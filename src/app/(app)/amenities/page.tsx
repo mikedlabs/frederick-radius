@@ -249,7 +249,7 @@ export default async function AmenitiesPage({
 
       {SHIP_COUNT > 0 && (
         <Link
-          href="/shipping"
+          href="/search?q=shipping"
           className="flex min-h-16 items-center gap-3 rounded-[var(--app-radius-md)] border px-3.5 py-3"
           style={{
             borderColor: "var(--app-border)",

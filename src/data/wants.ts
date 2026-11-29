@@ -55,8 +55,8 @@ export const WANTS: WantCategory[] = [
       { label: "Ice cream", icon: "IceCream", href: "/nearby?c=ice-cream" },
       { label: "Bakeries", icon: "Cookie", href: "/category/bakery" },
       { label: "Groceries", icon: "ShoppingCart", href: "/nearby?c=grocery" },
-      { label: "Brunch", icon: "Croissant", href: "/brunch" },
-      { label: "Book a table", icon: "CalendarCheck", href: "/reserve" },
+      { label: "Brunch", icon: "Croissant", href: "/search?q=brunch" },
+      { label: "Book a table", icon: "CalendarCheck", href: "/search?q=restaurant" },
     ],
   },
   {
@@ -70,7 +70,7 @@ export const WANTS: WantCategory[] = [
       { label: "Wineries", icon: "Wine", href: "/nearby?c=wineries" },
       { label: "Distilleries", icon: "FlaskConical", href: "/category/distillery" },
       { label: "Wine & liquor shops", icon: "ShoppingBag", href: "/nearby?c=liquor" },
-      { label: "Happy hour", icon: "Martini", href: "/happy-hour" },
+      { label: "Happy hour", icon: "Martini", href: "/search?q=happy+hour" },
     ],
   },
   {
@@ -88,7 +88,7 @@ export const WANTS: WantCategory[] = [
       // intent into the map instead of asking the smaller place catalog which
       // playground has business hours.
       { label: "Playgrounds", icon: "ToyBrick", href: "/map?intent=outside&sub=playgrounds&amenity=play&in=nearme" },
-      { label: "Rivers & creeks", icon: "Waves", href: "/rivers" },
+      { label: "Rivers & creeks", icon: "Waves", href: "/pulse" },
       { label: "Dog parks", icon: "PawPrint", href: "/nearby?c=outside&facet=dog" },
       { label: "Pools & swimming", icon: "Waves", href: "/nearby?c=pools" },
       { label: "Golf", icon: "Flag", href: "/nearby?c=golf" },
@@ -102,10 +102,10 @@ export const WANTS: WantCategory[] = [
     color: "var(--app-accent)",
     subs: [
       { label: "Family fun", icon: "FerrisWheel", href: "/nearby?c=family" },
-      { label: "Live music", icon: "Music", href: "/live-music" },
+      { label: "Live music", icon: "Music", href: "/events" },
       { label: "Movies", icon: "Film", href: "/nearby?c=movies" },
       { label: "Arts & museums", icon: "Palette", href: "/nearby?c=art" },
-      { label: "Markers & landmarks", icon: "Landmark", href: "/markers" },
+      { label: "Markers & landmarks", icon: "Landmark", href: "/map" },
       { label: "Hotels & B&Bs", icon: "Hotel", href: "/nearby?c=stay" },
       { label: "Plan a day", icon: "Route", href: "/plan" },
     ],

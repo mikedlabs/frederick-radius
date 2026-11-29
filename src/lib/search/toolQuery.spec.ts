@@ -44,7 +44,6 @@ describe("toolMatchesQuery", () => {
     ["road closures", "county-pulse"],
     ["power outage", "county-pulse"],
     ["anything fun tonight", "events"],
-    ["food truck tonight", "food-trucks"],
     ["events tomorrow", "events"],
     ["closest trash can", "trash-cans"],
     ["I need to pee", "restrooms"],
@@ -72,11 +71,10 @@ describe("toolMatchesQuery", () => {
   it.each([
     ["where can I charge an iPhone", "power-outlets", "ev-charging"],
     ["where can I charge my car", "ev-charging", "power-outlets"],
-    ["where can I refill my water bottle", "water", "rivers"],
+    ["where can I refill my water bottle", "water", "county-pulse"],
     ["where can I park downtown", "parking", "parks"],
     ["I need Wi-Fi to work", "public-wifi", "public-essentials"],
     ["find public transit schedules", "transit", "event-calendar"],
-    ["where can I mail a letter", "shipping", "dear-frederick"],
   ])("routes %s to %s instead of %s", (query, expected, rejected) => {
     const matches = matchingToolIds(query);
     expect(matches).toContain(expected);
@@ -92,7 +90,6 @@ describe("toolMatchesQuery", () => {
 
   it("does not turn river-level language into a drinking-water request", () => {
     const matches = matchingToolIds("river water levels");
-    expect(matches).toContain("rivers");
     expect(matches).not.toContain("water");
   });
 
@@ -109,7 +106,6 @@ describe("toolMatchesQuery", () => {
 
   it.each([
     ["anything fun tonight", ["events"]],
-    ["food truck tonight", ["food-trucks"]],
     ["events tomorrow", ["events"]],
     ["closest trash can", ["trash-cans"]],
     ["I need to pee", ["restrooms"]],

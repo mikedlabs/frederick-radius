@@ -41,9 +41,9 @@ describe("daypartNeeds", () => {
     ]);
     expect(daypartNeeds(14, "hot")[0].href).toBe("/nearby?c=ice-cream");
   });
-  it("keeps the evening brewery row on the /beer product surface", () => {
+  it("keeps the evening brewery row on the brewery search surface", () => {
     const evening = daypartNeeds(18);
-    expect(evening.find((n) => n.category === "brewery")?.href).toBe("/beer");
+    expect(evening.find((n) => n.category === "brewery")?.href).toBe("/search?q=brewery");
     expect(evening.find((n) => n.category === "restaurant")?.href).toBe(
       "/nearby?c=dinner",
     );
@@ -77,11 +77,11 @@ describe("daypartBrowseHref", () => {
       "/nearby?c=art&facet=museum",
     );
   });
-  it("keeps breweries on /beer even when a scope is active", () => {
-    expect(daypartBrowseHref("brewery", "Breweries & taprooms")).toBe("/beer");
+  it("keeps breweries on brewery search even when a scope is active", () => {
+    expect(daypartBrowseHref("brewery", "Breweries & taprooms")).toBe("/search?q=brewery");
     expect(
       daypartBrowseHref("brewery", "Breweries & taprooms", "town:brunswick"),
-    ).toBe("/beer");
+    ).toBe("/search?q=brewery");
   });
   it("returns null for a category without a Nearby mapping", () => {
     expect(daypartBrowseHref("hardware-store", "Hardware")).toBeNull();

@@ -319,7 +319,7 @@ export function OsmPopup({ p }: { p: SelectedOsm }) {
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 8 }}>
           {isGauge ? (
             <Link
-              href="/rivers"
+              href="/pulse"
               style={{ fontSize: 11, color: "var(--app-cool-text)", fontWeight: 700 }}
             >
               Live reading

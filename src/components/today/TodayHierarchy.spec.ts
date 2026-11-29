@@ -145,12 +145,12 @@ describe("Today decision hierarchy", () => {
     const lead = renderedPage.indexOf("{decisionLead}");
     const saved = renderedPage.indexOf("<FromYourSaved />");
     const events = renderedPage.indexOf("{whatsOn}");
-    const secondaryGuides = renderedPage.indexOf('title="More local guides"');
+    const planRest = renderedPage.indexOf('title="Plan the rest"');
     expect(saved).toBeGreaterThan(lead);
     expect(saved).toBeLessThan(events);
-    expect(saved).toBeLessThan(secondaryGuides);
+    expect(saved).toBeLessThan(planRest);
     expect(renderedPage.match(/<FromYourSaved\b/g)).toHaveLength(1);
-    expect(renderedPage.slice(secondaryGuides)).not.toContain("<FromYourSaved");
+    expect(renderedPage.slice(planRest)).not.toContain("<FromYourSaved");
   });
 
   it("does not stack a second weather-safety panel below the active alert", () => {
@@ -158,48 +158,28 @@ describe("Today decision hierarchy", () => {
     expect(renderedPage).not.toContain("<WeatherNeeds");
   });
 
-  it("keeps alerts first and the photograph ahead of the one civic moment slot", () => {
+  it("keeps alerts first and the photograph below the masthead", () => {
     const alerts = renderedPage.indexOf("<CivicAlerts compact />");
-    const context = renderedPage.indexOf("className={styles.context}");
     const masthead = renderedPage.indexOf("<TodayMasthead");
     const photo = renderedPage.indexOf("<TodayGeographicDoorway guidePhotos=");
     const weather = renderedPage.indexOf('<TodayCard density="masthead"');
 
     expect(masthead).toBeGreaterThan(alerts);
     expect(photo).toBeGreaterThan(masthead);
-    expect(context).toBeGreaterThan(renderedPage.indexOf("{whatsOn}"));
     expect(weather).toBeLessThan(photo);
-    expect(weather).toBeLessThan(context);
-    expect(renderedPage).toContain("{civicMoment && (");
-    // The retired Fair campaign no longer has a slot on Today.
-    expect(todayPage).not.toMatch(/TodayFairFeature|fairPromotionPhase|fair-promotion/);
+    // The retired Fair campaign and moments no longer have a slot on Today.
+    expect(todayPage).not.toMatch(/TodayFairFeature|fairPromotionPhase|fair-promotion|MomentSpotlight/);
   });
 
-  it("puts In The Streets ahead of the ordinary briefing on its actual day", () => {
-    const alerts = renderedPage.indexOf("<CivicAlerts compact />");
-    const dayOfLead = renderedPage.indexOf("civicMomentLeadsToday && (");
-    const masthead = renderedPage.indexOf("<TodayMasthead");
-
-    expect(dayOfLead).toBeGreaterThan(alerts);
-    expect(dayOfLead).toBeLessThan(masthead);
-    expect(todayPage).toContain('civicMoment?.slug === "in-the-street-2026"');
-    expect(todayPage).toContain("civicMoment.ends === easternDayKey(now)");
-  });
-
-  it("gives each part of the briefing one purpose and keeps a live civic moment", () => {
+  it("gives each part of the briefing one purpose", () => {
     const decide = renderedPage.indexOf("data-today-briefing");
     const follow = renderedPage.indexOf("data-today-events");
     const plan = renderedPage.indexOf('title="Plan the rest"');
-    const more = renderedPage.indexOf('title="More local guides"');
 
     expect(decide).toBeGreaterThan(-1);
     expect(follow).toBeGreaterThan(decide);
     expect(renderedPage).not.toContain('label="Follow the day"');
     expect(plan).toBeGreaterThan(follow);
-    expect(more).toBeGreaterThan(plan);
-    // Day-of In The Streets leads above the masthead; the context slot after
-    // the local answers carries any live moment on every other day.
-    expect(renderedPage.match(/<MomentSpotlight\b/g)).toHaveLength(2);
   });
 
   it("keeps the town-aware place answer mounted instead of replacing it with an event", () => {
@@ -217,7 +197,7 @@ describe("Today decision hierarchy", () => {
     expect(decision).not.toContain("<TodayDecisionLead");
     expect(decision).not.toContain("eventsPromise={eventsPromise}");
     expect(decision).not.toMatch(
-      /<(?:OnNowBand|KeysScore|LocalSportsScoreboard|TomorrowPreview)\b/,
+      /<(?:OnNowBand|TomorrowPreview)\b/,
     );
   });
 
@@ -232,15 +212,12 @@ describe("Today decision hierarchy", () => {
     expect(events).not.toContain("Some event sources are still updating.");
   });
 
-  it("puts current utilities before the broader sports board", () => {
+  it("puts current utilities inside the optional plan chapter", () => {
     const availableStart = todayPage.indexOf("const availableToday =");
     const availableEnd = todayPage.indexOf("const whatsOn =", availableStart);
     const available = todayPage.slice(availableStart, availableEnd);
 
     expect(available.indexOf("<OnNowBand")).toBeGreaterThan(-1);
-    expect(available.indexOf("<KeysScore")).toBeGreaterThan(
-      available.indexOf("<OnNowBand"),
-    );
   });
 
   it("hides the optional plan chapter when every time-gated child is empty", () => {
@@ -265,28 +242,10 @@ describe("Today decision hierarchy", () => {
   });
 
   it("keeps low-value repeated discovery rails off the briefing", () => {
-    const disclosureStart = todayPage.indexOf(
-      'title="More local guides"',
-    );
-    const disclosureEnd = todayPage.indexOf(
-      "</CollapsibleSection>",
-      disclosureStart,
-    );
-    const disclosure = todayPage.slice(disclosureStart, disclosureEnd);
-
-    expect(disclosureStart).toBeGreaterThan(-1);
-    expect(disclosureEnd).toBeGreaterThan(disclosureStart);
-    expect(disclosure).toContain("<TodayLocalGuides");
-    expect(disclosure).toContain("fallback={<TodayFoodTruckGuide foodTruckCount={FOOD_TRUCKS.length} />}");
-    expect(disclosure).toContain("breweryCount={BREWERIES.length}");
-    expect(disclosure).toContain("foodTruckCount={FOOD_TRUCKS.length}");
-    expect(disclosure).toContain("<TodayFoodTruckGuideWithSchedule");
-    expect(disclosure).not.toContain("<FromYourSaved");
-    expect(disclosure).not.toContain("<WeekendPreview");
-    expect(disclosure).toContain("<PoolsToday");
-    expect(disclosure).toContain("<MastheadNotes");
-    expect(disclosure).not.toMatch(
-      /<(?:CuratedPicks|WorthALook|TasteNudge|EmergencyPrompt|VisitorStayPrompt|PartnerAppsRow|ToolboxTeaser)\b/,
+    expect(todayPage).not.toContain('title="More local guides"');
+    expect(todayPage).toContain("<MastheadNotes");
+    expect(todayPage).not.toMatch(
+      /<(?:TodayLocalGuides|PoolsToday|KeysScore|LocalSportsScoreboard|CuratedPicks|WorthALook|TasteNudge|EmergencyPrompt|VisitorStayPrompt|PartnerAppsRow|ToolboxTeaser)\b/,
     );
   });
 

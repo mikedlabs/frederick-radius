@@ -493,8 +493,8 @@ export function buildDeckKeys(input: DeckInputs, now: Date = new Date()): DeckKe
       {
         id: "water",
         name: "Creeks",
-        href: "/rivers",
-        hrefLabel: "Open river gauges",
+        href: "/pulse",
+        hrefLabel: "Open county status",
         icon: "waves",
         accent: FOREST,
         live: true,

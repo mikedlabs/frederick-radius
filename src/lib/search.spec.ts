@@ -283,14 +283,9 @@ describe("search — short utility intents do not leak prefix coincidences", () 
     expect(top.some((hit) => hit.type === "place" && /evangelical/i.test(hit.place.name))).toBe(false);
   });
 
-  it("answers UPS with the shipping guide and no padded place rows", () => {
-    const top = search("UPS", 10);
-    expect(top).toEqual([
-      expect.objectContaining({
-        type: "page",
-        page: expect.objectContaining({ href: "/shipping" }),
-      }),
-    ]);
+  it("answers ER with the emergency guide", () => {
+    const top = search("ER", 10);
+    expect(top.some((hit) => hit.type === "page" && hit.page.href === "/emergency")).toBe(true);
   });
 });
 
@@ -651,15 +646,14 @@ describe("search — app-page guides", () => {
 
   it("everyday needs resolve to the right guide", () => {
     expect(topPage("public restroom")).toBe("/amenities");
-    expect(topPage("post office")).toBe("/shipping");
     expect(topPage("power outage")).toBe("/pulse");
-    expect(topPage("happy hour")).toBe("/happy-hour");
-    expect(topPage("covered bridges")).toBe("/markers");
+    expect(topPage("emergency room")).toBe("/emergency");
+    expect(topPage("transit")).toBe("/transit");
   });
 
   it("the guide leads its own noun above keyword place matches", () => {
-    const hits = search("brunch", 10);
-    const pageIdx = hits.findIndex((h) => h.type === "page" && h.page.href === "/brunch");
+    const hits = search("communication access", 10);
+    const pageIdx = hits.findIndex((h) => h.type === "page" && h.page.href === "/access");
     expect(pageIdx).toBeGreaterThanOrEqual(0);
     const firstPlaceIdx = hits.findIndex((h) => h.type === "place");
     if (firstPlaceIdx >= 0) expect(pageIdx).toBeLessThan(firstPlaceIdx);
@@ -680,10 +674,9 @@ describe("search — app-page guides", () => {
 
 describe("guide keyword phrase boundaries", () => {
   it.each([
-    ["swimming pools", "/sports"],
     ["bike racks", "/amenities"],
     ["power outages", "/pulse"],
-    ["drop boxes", "/shipping"],
+    ["event calendar", "/events/calendar"],
   ])("preserves the existing guide for the plural phrase %s", (query, href) => {
     expect(search(query, 100, []).some((hit) => hit.type === "page" && hit.page.href === href)).toBe(true);
   });

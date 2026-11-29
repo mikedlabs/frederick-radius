@@ -163,7 +163,7 @@ export default function TodaysDealsStack({
       </ol>
 
       <Link
-        href="/deals"
+        href="/search?q=food"
         className="tap-44 flex min-h-11 items-center justify-between px-0.5 text-[13px] font-semibold"
         style={{ color: "var(--app-link)" }}
       >

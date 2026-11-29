@@ -40,7 +40,7 @@ export function daypartBrowseHref(
   label: string,
   scope: Scope | null = null,
 ): string | null {
-  if (category === "brewery") return "/beer";
+  if (category === "brewery") return "/search?q=brewery";
   const normalizedLabel = label.toLowerCase();
   const target =
     category === "coffee"

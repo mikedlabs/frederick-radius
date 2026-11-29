@@ -63,7 +63,6 @@ export const TABS: readonly Tab[] = [
 const SECTION_PREFIXES: ReadonlyArray<readonly [string, number]> = [
   ["/places", 1],
   ["/category", 1],
-  ["/collections", 1],
   ["/m/", 1],
   // Today's fast lane. Every "I want…" tile and live-layer door on /today
   // lands on one of these; without an entry the nav went dark and the TopBar
@@ -72,12 +71,7 @@ const SECTION_PREFIXES: ReadonlyArray<readonly [string, number]> = [
   // are extensions of the front door's answer, not places to explore the map.
   ["/nearby", 0],
   ["/open-now", 0],
-  ["/brunch", 0],
-  ["/happy-hour", 0],
-  ["/deals", 0],
-  ["/live-music", 2],
   ["/trails", 1],
-  ["/rivers", 1],
   ["/parking", 1],
   ["/transit", 1],
 ];

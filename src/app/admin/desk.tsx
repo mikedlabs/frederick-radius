@@ -404,7 +404,7 @@ export async function DeskSections() {
         </SystemLine>
 
         {desk.core !== null && (
-          <SystemLine href="/collect" icon={MapPinned}>
+          <SystemLine href="/map" icon={MapPinned}>
             {desk.core.fieldPoints} field-collected points on the map
             {desk.core.fieldPoints7d > 0 && (
               <span style={{ color: "var(--app-positive)", fontWeight: 600 }}> · +{desk.core.fieldPoints7d} this week</span>

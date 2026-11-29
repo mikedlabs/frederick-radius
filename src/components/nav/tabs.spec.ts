@@ -33,26 +33,23 @@ describe("Ask Radius navigation context", () => {
     });
   });
 
-  it("keeps mapped utilities and live music in the expected primary section", () => {
+  it("keeps mapped utilities in the expected primary section", () => {
     expect(tabIndexForPath("/trails")).toBe(1);
-    expect(tabIndexForPath("/rivers")).toBe(1);
     expect(tabIndexForPath("/parking")).toBe(1);
     expect(tabIndexForPath("/transit")).toBe(1);
-    expect(tabIndexForPath("/live-music")).toBe(2);
   });
 
-  it("leaves the retired Fair address outside every primary tab", () => {
+  it("leaves retired addresses outside every primary tab", () => {
     expect(tabIndexForPath("/fair")).toBe(-1);
+    expect(tabIndexForPath("/beer")).toBe(-1);
     expect(TABS).toHaveLength(4);
   });
 
   it("keeps registered secondary tools inside their parent journey", () => {
-    expect(tabIndexForPath("/beer")).toBe(0);
     expect(tabIndexForPath("/pulse")).toBe(0);
     expect(tabIndexForPath("/access")).toBe(0);
     expect(tabIndexForPath("/parks")).toBe(1);
     expect(tabIndexForPath("/amenities")).toBe(1);
-    expect(tabIndexForPath("/sports")).toBe(2);
     expect(tabIndexForPath("/settings")).toBe(3);
     expect(tabIndexForPath("/search")).toBe(-1);
   });

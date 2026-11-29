@@ -9,13 +9,11 @@ const SURFACES = [
   "/today",
   "/map",
   "/events",
-  "/fair",
   "/ask",
   "/access",
   "/pulse",
   "/compass",
   "/my-radius",
-  "/deals",
 ] as const;
 
 const CONTROL_SELECTOR = "main a[href], main button, main [role='tab']";

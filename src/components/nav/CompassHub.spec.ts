@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { APP_PAGES } from "@/data/app-pages";
 import { RADIUS_TOOLS } from "@/data/radius-tools";
-import { CITY_AERIAL_IMAGERY_LICENSE_CONFIRMED } from "@/lib/feature-access";
 import {
   DEFAULT_TOOL_DECK_PIN_IDS,
   TOOL_DECK_GROUP_DEFINITIONS,
@@ -24,7 +23,6 @@ type ToolDeckGroups = ReturnType<typeof buildToolDeckGroups>;
 type ToolDeckItem = ToolDeckGroups[number]["items"][number];
 
 const ASK_RADIUS_ID = "ask-radius";
-const TIME_MACHINE_ID = "time-machine";
 
 describe("Compass request ownership", () => {
   it("keeps the tool filter in the deliberate index and uses the shared Find bridge", () => {
@@ -92,10 +90,6 @@ describe("Compass Tool Deck model", () => {
       const group = groups.find((candidate) => candidate.id === definition.id);
       const expectedIds = [
         ...definition.toolIds,
-        ...(definition.id === "stories" &&
-        CITY_AERIAL_IMAGERY_LICENSE_CONFIRMED
-          ? [TIME_MACHINE_ID]
-          : []),
         ...(definition.id === "community" ? unassignedRegistryIds : []),
       ];
 
@@ -163,10 +157,8 @@ describe("Compass Tool Deck model", () => {
     expect(directory.label).toBe("All tools");
     expect(directory.groups).toEqual(groups);
     expect(directory.total).toBe(flattenTools(groups).length);
-    expect(RADIUS_TOOLS).toHaveLength(62);
-    expect(directory.total).toBe(
-      63 + (CITY_AERIAL_IMAGERY_LICENSE_CONFIRMED ? 1 : 0),
-    );
+    expect(RADIUS_TOOLS).toHaveLength(37);
+    expect(directory.total).toBe(38);
     expect(tasks.map((item) => item.id)).toEqual(
       DEFAULT_TOOL_DECK_PIN_IDS,
     );
@@ -234,36 +226,6 @@ describe("Compass Tool Deck model", () => {
       expect(tool.description.toLowerCase()).toContain(brand.toLowerCase());
     }
   });
-});
-
-describe("Compass feature gates", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    vi.resetModules();
-  });
-
-  it.each([
-    { flag: "false", expectedCount: 0 },
-    { flag: "true", expectedCount: 1 },
-  ])(
-    "renders Time Machine $expectedCount time(s) when the license flag is $flag",
-    async ({ flag, expectedCount }) => {
-      vi.stubEnv(
-        "NEXT_PUBLIC_CITY_AERIAL_IMAGERY_LICENSE_CONFIRMED",
-        flag,
-      );
-      vi.resetModules();
-
-      const { buildToolDeckGroups: buildGroups } = await import(
-        "./CompassHub"
-      );
-      const ids = buildGroups(null).flatMap((group) =>
-        group.items.map((item) => item.id),
-      );
-
-      expect(occurrences(ids, TIME_MACHINE_ID)).toBe(expectedCount);
-    },
-  );
 });
 
 describe("compass live lines", () => {

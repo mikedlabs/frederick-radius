@@ -29,11 +29,11 @@ export default async function SubmitPlacePage({
       }}
     >
       <Link
-        href={isFoodTruck ? "/food-trucks" : "/"}
+        href="/"
         className="inline-flex min-h-11 items-center text-xs"
         style={{ color: "var(--app-cool)" }}
       >
-        ← {isFoodTruck ? "Back to food trucks" : "Back to Frederick Radius"}
+        ← Back to Frederick Radius
       </Link>
       <header className="mt-4 space-y-2">
         <h1 className="font-serif text-[28px] font-semibold leading-tight tracking-tight" style={{ color: "var(--app-ink)" }}>

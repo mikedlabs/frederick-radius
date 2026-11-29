@@ -12,10 +12,4 @@ describe("compact business photo surfaces", () => {
     expect(source).toContain("place={place}");
     expect(source).toContain('surface="paper"');
   });
-
-  it("keeps every Places to play group connected to place media", () => {
-    const source = read("src/app/(app)/sports/page.tsx");
-
-    expect(source.match(/leading=\{<PlaceMedallion place=\{p\} \/>}/g)).toHaveLength(3);
-  });
 });

@@ -4,7 +4,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import EmergencyPage from "@/app/(app)/emergency/page";
-import EmergencyVetPage from "@/app/(app)/emergency-vet/page";
 import ContactsDirectory from "@/components/contacts/ContactsDirectory";
 import { DEPARTMENTS } from "@/data/departments";
 import { clientPlaceBySlug } from "@/lib/loaders/places-client";
@@ -42,17 +41,5 @@ describe("urgent contact links", () => {
     expect(call?.parentElement?.textContent).toContain("501 West 7th St, Suite 104, Frederick");
     expect(call?.parentElement?.querySelector(`a[href="${website}"]`)).not.toBeNull();
     expect(section?.querySelector('a[href="tel:+12405663300"]')).toBeNull();
-  });
-
-  it("pairs Mountain View's overnight hours with its call-first policy and the date checked", () => {
-    const root = renderPage(<EmergencyVetPage />);
-    const limited = root.querySelector('section[aria-label="Emergency rooms with limited hours"]');
-    expect(limited?.querySelector("h2")?.textContent).toBe("Emergency rooms with limited hours");
-    expect(limited?.textContent).toContain("Daily, 10 a.m. to 2 a.m.");
-    expect(limited?.textContent).toContain("Call before you leave");
-    expect(limited?.querySelector("time")?.dateTime).toBe("2026-11-24");
-    expect(limited?.querySelector('a[href="tel:+13017337339"]')?.textContent).toContain("(301) 733-7339");
-    expect(limited?.querySelector('a[href="https://mountainviewemergency.com/"]')).not.toBeNull();
-    expect(limited?.textContent).not.toMatch(/midnight/i);
   });
 });

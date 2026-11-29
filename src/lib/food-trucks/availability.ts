@@ -164,9 +164,7 @@ function scheduleItems(
         sourceName: stop.sourceName.trim(),
         sourceUrl,
         sourceConfidence: stop.confidence,
-        href: truckSlug
-          ? `/food-trucks#truck-${truckSlug}`
-          : "/food-trucks#this-week",
+        href: `/search?q=${encodeURIComponent(name)}`,
       }];
     });
   });

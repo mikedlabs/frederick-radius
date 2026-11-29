@@ -12,11 +12,10 @@ export type SourceArtifactConsumerContract = {
 export const SOURCE_ARTIFACT_CONSUMERS: readonly SourceArtifactConsumerContract[] = [
   {
     sourceIds: ["business_info_extraction"],
-    powers: "Published business details on place and reservation surfaces",
+    powers: "Published business details on place surfaces",
     artifactPath: "src/data/business-info.json",
     consumerPaths: [
       "src/app/(app)/places/[slug]/page.tsx",
-      "src/app/(app)/reserve/page.tsx",
     ],
   },
   {
