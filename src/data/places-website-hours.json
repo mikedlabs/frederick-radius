@@ -1,0 +1,3457 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-29T22:37:26.340Z",
+  "places": [
+    {
+      "slug": "alison-j-bomba-psyd-llc",
+      "source_url": "https://www.drbomba.com/",
+      "source_name": "Alison J Bomba Psyd LLC",
+      "source_sha256": "8646eec1b359843d7cac6fc2d54a3501a04300303c894ee1c9621a9ee88e3678",
+      "observed_at": "2026-11-29T22:35:52.407Z",
+      "expires_at": "2026-12-06T22:35:52.407Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "drbomba.com",
+        "matched_fields": [
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "16:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "10:00",
+            "close": "15:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "10:00",
+            "close": "15:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "09:00",
+            "close": "13:00"
+          }
+        ],
+        "fri": [],
+        "sat": [],
+        "sun": []
+      }
+    },
+    {
+      "slug": "ardor-home",
+      "source_url": "https://ardorhome.com/",
+      "source_name": "Ardor Home",
+      "source_sha256": "499de727364abf8a9e1eadb18a6a22a4c2f54e6c4bb2b69a6d96742ff53401f3",
+      "observed_at": "2026-11-29T22:36:06.324Z",
+      "expires_at": "2026-12-06T22:36:06.324Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "ardorhome.com",
+        "matched_fields": [
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [],
+        "tue": [],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "18:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "18:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "18:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "18:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "12:00",
+            "close": "17:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "baileys-treasures",
+      "source_url": "https://baileystreasures.com/",
+      "source_name": "Baileys Treasures",
+      "source_sha256": "b8556caba428d4c22d4022131c9d159bbb5a319dc93c99d124b32e6bc7bc366c",
+      "observed_at": "2026-11-29T22:35:51.727Z",
+      "expires_at": "2026-12-06T22:35:51.727Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "baileystreasures.com",
+        "matched_fields": [
+          "phone",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thu": [],
+        "fri": [
+          {
+            "open": "12:00",
+            "close": "18:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "12:00",
+            "close": "18:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "12:00",
+            "close": "17:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "bjs-restaurant-brewhouse-frederick",
+      "source_url": "https://www.bjsrestaurants.com/locations/md/frederick",
+      "source_name": "BJ's Restaurant & Brewhouse",
+      "source_sha256": "8aa29ef89749ad78cce4d84d1b109f8ffe025d12b606a485197fd9eee3c61135",
+      "observed_at": "2026-11-29T22:35:49.353Z",
+      "expires_at": "2026-12-06T22:35:49.353Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "bjsrestaurants.com",
+        "matched_fields": [
+          "phone",
+          "street"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "23:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "23:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "23:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "23:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "00:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "00:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:00",
+            "close": "23:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "bollingers-restaurant-and-uncle-dirtys-brew-works-thurmont",
+      "source_url": "https://bollingersrestaurant.com/",
+      "source_name": "Bollinger's Restaurant and Uncle Dirtys Brew Works",
+      "source_sha256": "49d5b5a8ae4d0423d0047c373de72dfb6f895540349d4ba30df35ea95bf80ef6",
+      "observed_at": "2026-11-29T22:36:13.672Z",
+      "expires_at": "2026-12-06T22:36:13.672Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "bollingersrestaurant.com",
+        "matched_fields": [
+          "phone",
+          "postal",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "07:00",
+            "close": "20:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "07:00",
+            "close": "20:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "07:00",
+            "close": "20:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "08:00",
+            "close": "14:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "briq-haus-pilates",
+      "source_url": "https://www.briqhauspilates.com/",
+      "source_name": "Briq Haus Pilates",
+      "source_sha256": "1ea09c306e7eada0f9f9acc00409d53cc0826627dc7175c6d469fe0c454dda63",
+      "observed_at": "2026-11-29T22:35:54.610Z",
+      "expires_at": "2026-12-06T22:35:54.610Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "briqhauspilates.com",
+        "matched_fields": [
+          "phone",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "07:00",
+            "close": "19:30"
+          }
+        ],
+        "tue": [
+          {
+            "open": "07:00",
+            "close": "19:30"
+          }
+        ],
+        "wed": [
+          {
+            "open": "07:00",
+            "close": "19:30"
+          }
+        ],
+        "thu": [
+          {
+            "open": "07:00",
+            "close": "19:30"
+          }
+        ],
+        "fri": [
+          {
+            "open": "07:00",
+            "close": "19:30"
+          }
+        ],
+        "sat": [
+          {
+            "open": "08:00",
+            "close": "14:30"
+          }
+        ],
+        "sun": [
+          {
+            "open": "08:00",
+            "close": "14:30"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "brunswick-psychiatry-and-wellness-services",
+      "source_url": "https://brunswickpsychiatry.com/",
+      "source_name": "Brunswick Psychiatry and Wellness Services",
+      "source_sha256": "cb1cd9b01d62f12f908e521fb4c4bb7b2e23d9cc52e03a9d381f4115bbe907f6",
+      "observed_at": "2026-11-29T22:35:58.983Z",
+      "expires_at": "2026-12-06T22:35:58.983Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "brunswickpsychiatry.com",
+        "matched_fields": [
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "09:00",
+            "close": "16:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "16:00"
+          }
+        ],
+        "fri": [],
+        "sat": [],
+        "sun": []
+      }
+    },
+    {
+      "slug": "brusters-real-ice-cream-frederick",
+      "source_url": "https://brusters.com/locations/frederick/269/",
+      "source_name": "Bruster's Real Ice Cream",
+      "source_sha256": "a3041cad179fa1fd05c416d4bb681213c3d9333121536748bad3beeb4df67947",
+      "observed_at": "2026-11-29T22:36:26.426Z",
+      "expires_at": "2026-12-06T22:36:26.426Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "brusters.com",
+        "matched_fields": [
+          "phone",
+          "postal",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "chick-fil-a-frederick",
+      "source_url": "https://www.chick-fil-a.com/locations/md/ballenger-creek?utm_source=google&utm_medium=gmb",
+      "source_name": "Chick-fil-A",
+      "source_sha256": "535cceb5280dafdeb6ab28d07208995adbbbd90df7b1abbc249cd1ed8737a3fd",
+      "observed_at": "2026-11-29T22:37:25.844Z",
+      "expires_at": "2026-12-06T22:37:25.844Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "chick-fil-a.com",
+        "matched_fields": [
+          "phone",
+          "postal",
+          "street"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "sun": []
+      }
+    },
+    {
+      "slug": "christ-church-childrens-center-middletown",
+      "source_url": "https://christchurchchildrenscenter.net/",
+      "source_name": "Christ Church Children's Center",
+      "source_sha256": "f84180b01f0ef95346719125ad905dd7beffc45e5e988aecf8366cdce67f3995",
+      "observed_at": "2026-11-29T22:37:20.798Z",
+      "expires_at": "2026-12-06T22:37:20.798Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "christchurchchildrenscenter.net",
+        "matched_fields": [
+          "phone",
+          "postal",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "06:30",
+            "close": "18:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "06:30",
+            "close": "18:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "06:30",
+            "close": "18:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "06:30",
+            "close": "18:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "06:30",
+            "close": "18:00"
+          }
+        ],
+        "sat": [],
+        "sun": []
+      }
+    },
+    {
+      "slug": "cold-stone-creamery-frederick",
+      "source_url": "https://www.coldstonecreamery.com/stores/ice-cream-near-frederick/20941?utm_source=gmb&utm_medium=gmb&utm_campaign=gmb&utm_id=gmb",
+      "source_name": "Cold Stone Creamery",
+      "source_sha256": "d60f3b5690ebed1db3c58b84d1a1296672dd619c814ac0a78055358e6a8aef04",
+      "observed_at": "2026-11-29T22:36:27.155Z",
+      "expires_at": "2026-12-06T22:36:27.155Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "coldstonecreamery.com",
+        "matched_fields": [
+          "phone",
+          "postal",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "critters-reptiles-exotics",
+      "source_url": "https://www.crepets.com/",
+      "source_name": "Critters Reptiles Exotics",
+      "source_sha256": "7eb6e58e027efcfd9abfa87034377178b243c355ed57162c4366d18c66a88003",
+      "observed_at": "2026-11-29T22:35:57.426Z",
+      "expires_at": "2026-12-06T22:35:57.426Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "crepets.com",
+        "matched_fields": [
+          "phone",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:00",
+            "close": "19:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "emporium-antiques",
+      "source_url": "https://emporiumantiques.com/",
+      "source_name": "Emporium Antiques",
+      "source_sha256": "24a148b0d437dc02c0644c2bf9bd94f616ce0df2479f45b4a44b10bc3e9e46cf",
+      "observed_at": "2026-11-29T22:36:04.013Z",
+      "expires_at": "2026-12-06T22:36:04.013Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "emporiumantiques.com",
+        "matched_fields": [
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "18:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "18:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "18:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "18:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "18:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "18:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "12:00",
+            "close": "18:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "frederick-auto-repair",
+      "source_url": "https://www.washluberepair.com/location/frederick-auto-repair/",
+      "source_name": "Frederick Auto Repair",
+      "source_sha256": "e1564709b3ea9402652f92e2291d3b35819e7b319fea8507641c6e52ae808c42",
+      "observed_at": "2026-11-29T22:35:48.125Z",
+      "expires_at": "2026-12-06T22:35:48.125Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "washluberepair.com",
+        "matched_fields": [
+          "phone",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "sat": [],
+        "sun": []
+      }
+    },
+    {
+      "slug": "frederick-auto-spa-express-route-26",
+      "source_url": "https://www.washluberepair.com/location/frederick-auto-spa-express-rt-26-2/",
+      "source_name": "Frederick Auto Spa Express – Route 26",
+      "source_sha256": "336fc083ea1d24cf6f8589243bc911162ed924fbbf7bc924eae5f4802286a493",
+      "observed_at": "2026-11-29T22:35:48.167Z",
+      "expires_at": "2026-12-06T22:35:48.167Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "washluberepair.com",
+        "matched_fields": [
+          "phone",
+          "street"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "sat": [],
+        "sun": []
+      }
+    },
+    {
+      "slug": "frederick-auto-spa-express-route-85",
+      "source_url": "https://www.washluberepair.com/location/frederick-auto-spa-express-rt-85/",
+      "source_name": "Frederick Auto Spa Express – Route 85",
+      "source_sha256": "02cabc38a2aa4e96531db4be11cf1f9a8e2ce0740552cf96b4a947808287af34",
+      "observed_at": "2026-11-29T22:35:48.224Z",
+      "expires_at": "2026-12-06T22:35:48.224Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "washluberepair.com",
+        "matched_fields": [
+          "phone",
+          "street"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "sat": [],
+        "sun": []
+      }
+    },
+    {
+      "slug": "frederick-auto-spa-route-40",
+      "source_url": "https://www.washluberepair.com/location/frederick-auto-spa-rt-40/",
+      "source_name": "Frederick Auto Spa – Route 40",
+      "source_sha256": "2a3cd3da83f37048fa1c62875c14d096a6271cfe3cfd9005ca58bc676fcbd432",
+      "observed_at": "2026-11-29T22:35:48.063Z",
+      "expires_at": "2026-12-06T22:35:48.063Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "washluberepair.com",
+        "matched_fields": [
+          "phone",
+          "street"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "sat": [],
+        "sun": []
+      }
+    },
+    {
+      "slug": "frederick-discount-liquors",
+      "source_url": "https://liquor-stores.cmac.ws/frederick-discount-liquors/13483/",
+      "source_name": "Frederick Discount Liquors",
+      "source_sha256": "82d9bf7b9ed917047960faf64f614fb24da6dfbdde611a84b3df6a7aac751859",
+      "observed_at": "2026-11-29T22:35:55.028Z",
+      "expires_at": "2026-12-06T22:35:55.028Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "liquor-stores.cmac.ws",
+        "matched_fields": [
+          "phone",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "10:00",
+            "close": "20:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "10:00",
+            "close": "20:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "10:00",
+            "close": "20:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "10:00",
+            "close": "20:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "10:00",
+            "close": "20:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "10:00",
+            "close": "20:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "frederick-wine-house-frederick",
+      "source_url": "https://frederickwinehouse.com/",
+      "source_name": "Frederick Wine House",
+      "source_sha256": "dcdc99532a859f8e35a6ffa2f37e5bdeab136bac14bda6b523cd87500783e881",
+      "observed_at": "2026-11-29T22:36:22.582Z",
+      "expires_at": "2026-12-06T22:36:22.582Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "frederickwinehouse.com",
+        "matched_fields": [
+          "phone",
+          "postal",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "09:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "09:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "09:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "09:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "09:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "09:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "09:00",
+            "close": "20:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ggs-pastry-shop-mount-airy",
+      "source_url": "https://ggspastryshop.com/",
+      "source_name": "GG's Pastry Shop",
+      "source_sha256": "5bbaf49d94150d1e2d1751f23c87ef8840770ab1ffb07f4aa7a36e811c95a75f",
+      "observed_at": "2026-11-29T22:36:14.889Z",
+      "expires_at": "2026-12-06T22:36:14.889Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "ggspastryshop.com",
+        "matched_fields": [
+          "phone",
+          "postal",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "16:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "16:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "16:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "16:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "16:00"
+          }
+        ],
+        "sat": [],
+        "sun": [
+          {
+            "open": "09:00",
+            "close": "16:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "goat-for-the-soul-goat-yoga-woodsboro",
+      "source_url": "https://goatforthesoul.com/",
+      "source_name": "Goat for the Soul, Goat Yoga",
+      "source_sha256": "89f593cfdb34ae6e6e6d25ee8be679fc491ea3141106aa2db675c87f4cfd5773",
+      "observed_at": "2026-11-29T22:36:44.103Z",
+      "expires_at": "2026-12-06T22:36:44.103Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "goatforthesoul.com",
+        "matched_fields": [
+          "phone",
+          "postal",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "09:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "09:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "09:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "09:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "18:00",
+            "close": "20:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "09:00",
+            "close": "12:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "09:00",
+            "close": "12:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "grasshopper-grove-frederick",
+      "source_url": "https://grasshopper-grove.com/",
+      "source_name": "Grasshopper Grove",
+      "source_sha256": "0fb1ffb41811ccdc74c62aa91e804c3c3b9e99818141b8b74a86adb320755d1c",
+      "observed_at": "2026-11-29T22:36:39.183Z",
+      "expires_at": "2026-12-06T22:36:39.183Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "grasshopper-grove.com",
+        "matched_fields": [
+          "postal",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [],
+        "tue": [
+          {
+            "open": "09:30",
+            "close": "18:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "17:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "09:30",
+            "close": "15:30"
+          }
+        ],
+        "fri": [
+          {
+            "open": "09:30",
+            "close": "15:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "09:15",
+            "close": "12:45"
+          }
+        ],
+        "sun": [
+          {
+            "open": "09:15",
+            "close": "14:30"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "harmony-lodge-massage-wellness-studio-myersville",
+      "source_url": "https://harmonylodgemassage.com/",
+      "source_name": "Harmony Lodge Massage & Wellness Studio",
+      "source_sha256": "e561d558cb71375ac7536594a1d7cbb3455e4ca7e8eaf1f810d717d7dbe8e8d0",
+      "observed_at": "2026-11-29T22:36:43.589Z",
+      "expires_at": "2026-12-06T22:36:43.589Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "harmonylodgemassage.com",
+        "matched_fields": [
+          "postal",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "10:00",
+            "close": "19:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "10:00",
+            "close": "19:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "10:00",
+            "close": "19:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "10:00",
+            "close": "19:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "10:00",
+            "close": "19:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "10:00",
+            "close": "19:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "13:00",
+            "close": "17:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "italia-new-york-pizza-walkersville",
+      "source_url": "https://italianewyorkpizza.com/",
+      "source_name": "Italia New York Pizza",
+      "source_sha256": "8b37b26caa051013c5a57fd13e80b66a008c39d31e9fc35f404251d2284deeb8",
+      "observed_at": "2026-11-29T22:36:14.224Z",
+      "expires_at": "2026-12-06T22:36:14.224Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "italianewyorkpizza.com",
+        "matched_fields": [
+          "postal",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:30",
+            "close": "20:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "jefferson-street-lube-center-frederick",
+      "source_url": "https://www.washluberepair.com/location/jefferson-street-lube-center/",
+      "source_name": "Jefferson Street Lube Center",
+      "source_sha256": "69a217fb7d39e192de65f713b4f3ce90bbdbe72f09673c21f63d241fd9b34ced",
+      "observed_at": "2026-11-29T22:35:48.144Z",
+      "expires_at": "2026-12-06T22:35:48.144Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "washluberepair.com",
+        "matched_fields": [
+          "phone",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "sat": [],
+        "sun": []
+      }
+    },
+    {
+      "slug": "ledo-pizza-ijamsville",
+      "source_url": "https://ledopizza.com/store/md-lake-linganore/",
+      "source_name": "Ledo Pizza",
+      "source_sha256": "2a128c14aa49e27c935b259fe03a0726d46c4406df4c2a57fa3802ab079def84",
+      "observed_at": "2026-11-29T22:37:25.155Z",
+      "expires_at": "2026-12-06T22:37:25.155Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "ledopizza.com",
+        "matched_fields": [
+          "phone",
+          "postal",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "10:30",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "10:30",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "10:30",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "10:30",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "10:30",
+            "close": "00:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "10:30",
+            "close": "00:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "10:30",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "leslie-home-gallery-mount-airy",
+      "source_url": "https://lesliehomegallery.com/",
+      "source_name": "Leslie Home Gallery",
+      "source_sha256": "06826ac18f5b752f7d61764614df31ea75a797288c28080bc92999d54a1cc088",
+      "observed_at": "2026-11-29T22:36:32.381Z",
+      "expires_at": "2026-12-06T22:36:32.381Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "lesliehomegallery.com",
+        "matched_fields": [
+          "postal",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [],
+        "tue": [],
+        "wed": [
+          {
+            "open": "10:00",
+            "close": "17:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "10:00",
+            "close": "17:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "10:00",
+            "close": "17:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "10:00",
+            "close": "17:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:00",
+            "close": "16:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "los-aztecas-ii-mount-airy",
+      "source_url": "https://losaztecasmd.com/",
+      "source_name": "Los Aztecas II",
+      "source_sha256": "9733ec63cd798bd0b8efc511798fd81b334c007611ac027464a4c40e98450c0a",
+      "observed_at": "2026-11-29T22:36:20.907Z",
+      "expires_at": "2026-12-06T22:36:20.907Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "losaztecasmd.com",
+        "matched_fields": [
+          "phone",
+          "postal",
+          "street"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "23:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "12:00",
+            "close": "23:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "12:00",
+            "close": "22:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "lynns-automotive",
+      "source_url": "https://www.lynnsautomotivemd.com/",
+      "source_name": "Lynns Automotive",
+      "source_sha256": "e9a814678efad93548d47d91e037b539bc130b1235356ea778cf05a1e653602b",
+      "observed_at": "2026-11-29T22:35:55.667Z",
+      "expires_at": "2026-12-06T22:35:55.667Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "lynnsautomotivemd.com",
+        "matched_fields": [
+          "phone",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "09:00",
+            "close": "14:00"
+          }
+        ],
+        "sun": []
+      }
+    },
+    {
+      "slug": "maria-hawkins-aesthetics",
+      "source_url": "https://hawkinsaesthetics.com/",
+      "source_name": "Maria Hawkins Aesthetics",
+      "source_sha256": "85869fa42d7b0ff82d8c0a22d0fc1597ed7272cca63649c36e085d8acc70cc5d",
+      "observed_at": "2026-11-29T22:35:51.499Z",
+      "expires_at": "2026-12-06T22:35:51.499Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "hawkinsaesthetics.com",
+        "matched_fields": [
+          "phone",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "09:30",
+            "close": "16:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:30",
+            "close": "16:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "09:30",
+            "close": "17:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "09:30",
+            "close": "17:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "09:30",
+            "close": "16:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "09:30",
+            "close": "16:00"
+          }
+        ],
+        "sun": []
+      }
+    },
+    {
+      "slug": "mcclintock-distillery",
+      "source_url": "https://mcclintockdistilling.com/",
+      "source_name": "McClintock Distillery",
+      "source_sha256": "1ab0b8868ae971f736ecc3f27cdb326582868d1ea6035cd8bdc00b67ed1abbe2",
+      "observed_at": "2026-11-29T22:36:04.628Z",
+      "expires_at": "2026-12-06T22:36:04.628Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "mcclintockdistilling.com",
+        "matched_fields": [
+          "street"
+        ]
+      },
+      "hours": {
+        "mon": [],
+        "tue": [
+          {
+            "open": "12:00",
+            "close": "18:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "12:00",
+            "close": "18:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "12:00",
+            "close": "18:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "12:00",
+            "close": "20:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "12:00",
+            "close": "20:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "12:00",
+            "close": "18:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "new-market-united-methodist-new-market",
+      "source_url": "https://newmarketumc.com/",
+      "source_name": "New Market United Methodist",
+      "source_sha256": "2360c70e4ddf03ae0bddab42dfa81635f4f7f7a58d90b3b075a3ee89a20a2152",
+      "observed_at": "2026-11-29T22:37:22.131Z",
+      "expires_at": "2026-12-06T22:37:22.131Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "newmarketumc.com",
+        "matched_fields": [
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "16:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "16:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "16:00"
+          }
+        ],
+        "fri": [],
+        "sat": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "oaxaca-florist",
+      "source_url": "https://www.oaxacafrederick.com/",
+      "source_name": "Oaxaca Florist",
+      "source_sha256": "2f654029d45b47cb2cfd47702895455d852ac57a13b31d4a16d9e6b30c37e3df",
+      "observed_at": "2026-11-29T22:35:51.831Z",
+      "expires_at": "2026-12-06T22:35:51.831Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "oaxacafrederick.com",
+        "matched_fields": [
+          "phone",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "odin-crossfit",
+      "source_url": "https://www.odincrossfit.com/",
+      "source_name": "Odin Crossfit",
+      "source_sha256": "92a9cd4850e6e4f8ef7bbcde51454e19dddf88fafac8f9697fcd60a20efa0f9b",
+      "observed_at": "2026-11-29T22:35:50.955Z",
+      "expires_at": "2026-12-06T22:35:50.955Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "odincrossfit.com",
+        "matched_fields": [
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "05:00",
+            "close": "19:30"
+          }
+        ],
+        "tue": [
+          {
+            "open": "05:00",
+            "close": "19:30"
+          }
+        ],
+        "wed": [
+          {
+            "open": "05:00",
+            "close": "19:30"
+          }
+        ],
+        "thu": [
+          {
+            "open": "05:00",
+            "close": "18:30"
+          }
+        ],
+        "fri": [
+          {
+            "open": "05:00",
+            "close": "18:30"
+          }
+        ],
+        "sat": [
+          {
+            "open": "07:30",
+            "close": "10:30"
+          }
+        ],
+        "sun": [
+          {
+            "open": "08:30",
+            "close": "10:30"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "papa-johns-pizza-brunswick",
+      "source_url": "https://locations.papajohns.com/united-states/md/21716/brunswick/1201-dutchmans-creek-drive?utm_source=gmb&utm_medium=organic&y_source=1_MTA2OTA1NTMtNzE1LWxvY2F0aW9uLndlYnNpdGU%3D",
+      "source_name": "Papa Johns Pizza",
+      "source_sha256": "904cb2a3d31adfaacec65423ca49e8d0d53445a0ac2275a971849491853f6041",
+      "observed_at": "2026-11-29T22:36:19.299Z",
+      "expires_at": "2026-12-06T22:36:19.299Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "locations.papajohns.com",
+        "matched_fields": [
+          "phone",
+          "postal",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "10:00",
+            "close": "23:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "10:00",
+            "close": "23:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "10:00",
+            "close": "23:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "10:00",
+            "close": "23:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "10:00",
+            "close": "23:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "10:00",
+            "close": "23:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "10:00",
+            "close": "23:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "paris-baguette-frederick",
+      "source_url": "https://parisbaguette.com/locations/md/frederick/520-snowshill-street",
+      "source_name": "Paris Baguette",
+      "source_sha256": "03cb3de87746376c4dff20c412888c4de86e1b672ba198129b3ad73c0b174aba",
+      "observed_at": "2026-11-29T22:36:13.211Z",
+      "expires_at": "2026-12-06T22:36:13.211Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "parisbaguette.com",
+        "matched_fields": [
+          "phone",
+          "postal",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "06:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "06:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "06:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "06:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "06:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "06:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "06:00",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "pleasant-hill-produce-walkersville",
+      "source_url": "https://pleasanthillproduce.com/",
+      "source_name": "Pleasant Hill Produce",
+      "source_sha256": "a772f23f6e25bf33a1c52a662c2dcbc1fb2299c8a4468ca2ebd99fffa4564e48",
+      "observed_at": "2026-11-29T22:36:26.926Z",
+      "expires_at": "2026-12-06T22:36:26.926Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "pleasanthillproduce.com",
+        "matched_fields": [
+          "phone",
+          "postal",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "10:00",
+            "close": "18:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "10:00",
+            "close": "18:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "10:00",
+            "close": "18:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "10:00",
+            "close": "18:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "10:00",
+            "close": "18:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "10:00",
+            "close": "18:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "10:00",
+            "close": "18:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "promise-land-feed-seed-myersville",
+      "source_url": "https://promiselandfeed.com/",
+      "source_name": "Promise Land Feed & Seed",
+      "source_sha256": "c1f816c94934dc1d314987baf30e47a35fd9107ba485997d99ddd400615cb44d",
+      "observed_at": "2026-11-29T22:37:17.364Z",
+      "expires_at": "2026-12-06T22:37:17.364Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "promiselandfeed.com",
+        "matched_fields": [
+          "postal",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "18:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "18:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "09:00",
+            "close": "15:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "18:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "18:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "08:00",
+            "close": "13:00"
+          }
+        ],
+        "sun": []
+      }
+    },
+    {
+      "slug": "que-chivo-pupuseria-restaurant-frederick",
+      "source_url": "https://quechivopupuseria.com/",
+      "source_name": "Que Chivo Pupuseria & Restaurant",
+      "source_sha256": "0af47950c9d6e3ed9183ab3931d6998ba93c8eb8428bed8f049848c818d02df7",
+      "observed_at": "2026-11-29T22:37:24.295Z",
+      "expires_at": "2026-12-06T22:37:24.295Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "quechivopupuseria.com",
+        "matched_fields": [
+          "postal",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "09:30",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "09:30",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "09:30",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "09:30",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "10:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "10:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "roggenart-european-bakery-bistro-cafe-frederick",
+      "source_url": "https://roggenart.com/locations/frederick/",
+      "source_name": "Roggenart European Bakery, Bistro & Cafe",
+      "source_sha256": "0557dea9722d33f1f3f865cc0c25d97abbb29406a7b79fc63f8821bed27afa9c",
+      "observed_at": "2026-11-29T22:36:13.369Z",
+      "expires_at": "2026-12-06T22:36:13.369Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "roggenart.com",
+        "matched_fields": [
+          "phone",
+          "postal",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "07:00",
+            "close": "16:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "07:00",
+            "close": "16:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "07:00",
+            "close": "16:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "07:00",
+            "close": "16:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "07:00",
+            "close": "16:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "07:00",
+            "close": "16:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "07:00",
+            "close": "16:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "route-40-lube-center-frederick",
+      "source_url": "https://www.washluberepair.com/location/route-40-lube-center/",
+      "source_name": "Route 40 Lube Center",
+      "source_sha256": "413a2c0155e62f1acaaaa5aad79430d5d1e2020585cfb7cebdb9098add621c81",
+      "observed_at": "2026-11-29T22:35:48.114Z",
+      "expires_at": "2026-12-06T22:35:48.114Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "washluberepair.com",
+        "matched_fields": [
+          "phone",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "sat": [],
+        "sun": []
+      }
+    },
+    {
+      "slug": "route-85-lube-center-frederick",
+      "source_url": "https://www.washluberepair.com/location/route-85-lube-center/",
+      "source_name": "Route 85 Lube Center",
+      "source_sha256": "88e40b76f7adb6c760c52476c3913fb09f21658a64e12aecb3d7fe95f6fea386",
+      "observed_at": "2026-11-29T22:35:48.101Z",
+      "expires_at": "2026-12-06T22:35:48.101Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "washluberepair.com",
+        "matched_fields": [
+          "phone",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "sat": [],
+        "sun": []
+      }
+    },
+    {
+      "slug": "sabor-de-cuba-restaurant-frederick",
+      "source_url": "https://sabordecubarestaurant.com/",
+      "source_name": "Sabor de Cuba Restaurant",
+      "source_sha256": "e5a272d455a5b471e0f207fbaba43200cb863c8124ebc5e9147e8a26aca53a79",
+      "observed_at": "2026-11-29T22:36:19.302Z",
+      "expires_at": "2026-12-06T22:36:19.302Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "sabordecubarestaurant.com",
+        "matched_fields": [
+          "phone",
+          "postal",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "11:30",
+            "close": "20:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:30",
+            "close": "20:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:30",
+            "close": "20:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:30",
+            "close": "20:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:30",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:30",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "12:00",
+            "close": "20:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "smoketown-brewing-brunswick",
+      "source_url": "https://www.smoketownbrewing.com/",
+      "source_name": "Smoketown Brewing Station",
+      "source_sha256": "c2859451231ff3e9d611f9017c271830bd50aa8b12a62cfec8e9a25650d712e0",
+      "observed_at": "2026-11-29T22:35:49.398Z",
+      "expires_at": "2026-12-06T22:35:49.398Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "smoketownbrewing.com",
+        "matched_fields": [
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [],
+        "tue": [],
+        "wed": [
+          {
+            "open": "15:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "15:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "15:00",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "12:00",
+            "close": "22:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "spot-laundromat",
+      "source_url": "https://spotlaundromats.com/east-street-laundromat/",
+      "source_name": "Spot Laundromat",
+      "source_sha256": "417978bd62d26bcddabbd958ccd5653caeb20433d719bc0416a1deccdef6574f",
+      "observed_at": "2026-11-29T22:36:03.206Z",
+      "expires_at": "2026-12-06T22:36:03.206Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "spotlaundromats.com",
+        "matched_fields": [
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "stadler-nurseries-frederick",
+      "source_url": "https://www.stadlergardencenters.com/?utm_source=google&utm_medium=organic&utm_campaign=gbp&utm_content=frederick",
+      "source_name": "Stadler Nurseries",
+      "source_sha256": "c3638381e301169e43aae59ddd6baa4fda3b4041416ab659fa45215836592783",
+      "observed_at": "2026-11-29T22:37:17.379Z",
+      "expires_at": "2026-12-06T22:37:17.379Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "stadlergardencenters.com",
+        "matched_fields": [
+          "phone",
+          "postal",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "10:00",
+            "close": "17:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "subway-196",
+      "source_url": "https://restaurants.subway.com/united-states/md/frederick/913-w-7th-street",
+      "source_name": "Subway",
+      "source_sha256": "acdc18c64786d0605e6ec08f315efbbaa435966342a3ff5d52de601f4d742401",
+      "observed_at": "2026-11-29T22:35:57.308Z",
+      "expires_at": "2026-12-06T22:35:57.308Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "restaurants.subway.com",
+        "matched_fields": [
+          "phone",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "subway-middletown",
+      "source_url": "https://restaurants.subway.com/united-states/md/middletown/5-e-main-st?utm_source=yxt-goog&utm_medium=local&utm_term=acq&utm_content=12388&utm_campaign=evergreen-2020&y_source=1_MTQ4OTY4ODQtNzE1LWxvY2F0aW9uLndlYnNpdGU%3D",
+      "source_name": "Subway",
+      "source_sha256": "851bad4cfb77e229f3bc2dbb0a32f258b4b0982f2a8222bf922cc4fd7fec2fdb",
+      "observed_at": "2026-11-29T22:36:19.439Z",
+      "expires_at": "2026-12-06T22:36:19.439Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "restaurants.subway.com",
+        "matched_fields": [
+          "phone",
+          "postal",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "sweetfrog-frederick",
+      "source_url": "https://www.sweetfrog.com/stores/frozen-yogurt-frederick/35377?utm_source=gmb&utm_medium=gmb&utm_campaign=gmb&utm_id=gmb",
+      "source_name": "sweetFrog",
+      "source_sha256": "cfc7bda813a0620294779c9a8fdb6af1402ce74c7b795cec69042d9dd8012b87",
+      "observed_at": "2026-11-29T22:36:26.788Z",
+      "expires_at": "2026-12-06T22:36:26.788Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "sweetfrog.com",
+        "matched_fields": [
+          "phone",
+          "postal",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "the-garage-frederick",
+      "source_url": "https://www.thegaragemd.com/",
+      "source_name": "The Garage",
+      "source_sha256": "2b39fb33d5ac4dd68331aff028ca19f8e1a03e15f5bb94a4db765e467ac6501f",
+      "observed_at": "2026-11-29T22:36:19.515Z",
+      "expires_at": "2026-12-06T22:36:19.515Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "thegaragemd.com",
+        "matched_fields": [
+          "phone",
+          "postal",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "12:00",
+            "close": "19:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "the-healing-storm-holistic-wellness",
+      "source_url": "https://thehealingstorm.com/",
+      "source_name": "The Healing Storm Holistic Wellness",
+      "source_sha256": "b1093cc7335bceb5a1df5f922092b27903bfdceb12ed1b177f71b86cb322521f",
+      "observed_at": "2026-11-29T22:36:02.959Z",
+      "expires_at": "2026-12-06T22:36:02.959Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "thehealingstorm.com",
+        "matched_fields": [
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "09:30",
+            "close": "20:00"
+          }
+        ],
+        "tue": [],
+        "wed": [
+          {
+            "open": "09:00",
+            "close": "19:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "12:00",
+            "close": "19:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "09:30",
+            "close": "19:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "09:30",
+            "close": "18:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "09:30",
+            "close": "17:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "the-perfect-blend-cafe",
+      "source_url": "https://theperfectblendfrederick.com/",
+      "source_name": "The Perfect Blend Cafe",
+      "source_sha256": "e02684d753a619f81e6c4a49f17e25b04e8ff416fd33a47f1779d9155f958027",
+      "observed_at": "2026-11-29T22:36:03.520Z",
+      "expires_at": "2026-12-06T22:36:03.520Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "theperfectblendfrederick.com",
+        "matched_fields": [
+          "phone",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "07:00",
+            "close": "16:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "07:00",
+            "close": "16:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "07:00",
+            "close": "16:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "07:00",
+            "close": "16:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "07:00",
+            "close": "16:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "08:00",
+            "close": "15:00"
+          }
+        ],
+        "sun": []
+      }
+    },
+    {
+      "slug": "the-station-market-and-cafe",
+      "source_url": "https://thestationmarketandcafe.com/",
+      "source_name": "The Station Market and Cafe",
+      "source_sha256": "5e79903aea9c9d4855e6bdba7ae1f8eff55679ca4c643daed48b322ad05a126e",
+      "observed_at": "2026-11-29T22:35:54.294Z",
+      "expires_at": "2026-12-06T22:35:54.294Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "thestationmarketandcafe.com",
+        "matched_fields": [
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [],
+        "tue": [],
+        "wed": [
+          {
+            "open": "09:00",
+            "close": "16:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "09:00",
+            "close": "16:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "09:00",
+            "close": "16:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "threaded-by-melissa",
+      "source_url": "https://threaded.glossgenius.com/",
+      "source_name": "Threaded by Melissa",
+      "source_sha256": "1ef04a627e094c946f3f28269b0d74c2569c2d682d09788fd737a17b5e03fc56",
+      "observed_at": "2026-11-29T22:36:05.871Z",
+      "expires_at": "2026-12-06T22:36:05.871Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "threaded.glossgenius.com",
+        "matched_fields": [
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "17:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "09:30",
+            "close": "16:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "12:00",
+            "close": "16:30"
+          }
+        ],
+        "thu": [
+          {
+            "open": "09:30",
+            "close": "16:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "09:30",
+            "close": "15:00"
+          }
+        ],
+        "sat": [],
+        "sun": []
+      }
+    },
+    {
+      "slug": "toniq",
+      "source_url": "https://toniq.site/",
+      "source_name": "Toniq",
+      "source_sha256": "f05de66d3e2095bdc5214c458c22cb759094413dbc66af0023c673f7a3840bab",
+      "observed_at": "2026-11-29T22:36:04.122Z",
+      "expires_at": "2026-12-06T22:36:04.122Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "toniq.site",
+        "matched_fields": [
+          "phone",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "sun": []
+      }
+    },
+    {
+      "slug": "ttk-nails-middletown",
+      "source_url": "https://ttandknailssalon.com/",
+      "source_name": "TT&K Nails",
+      "source_sha256": "decfefe13637d881f16e6f5b7866902fb9a76a63ae07155f83b93b1fdb92cd3e",
+      "observed_at": "2026-11-29T22:36:34.176Z",
+      "expires_at": "2026-12-06T22:36:34.176Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "ttandknailssalon.com",
+        "matched_fields": [
+          "phone",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "10:00",
+            "close": "19:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "10:00",
+            "close": "19:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "10:00",
+            "close": "19:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "10:00",
+            "close": "19:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "10:00",
+            "close": "19:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "09:00",
+            "close": "18:00"
+          }
+        ],
+        "sun": []
+      }
+    },
+    {
+      "slug": "urban-air-adventure-park-frederick",
+      "source_url": "https://www.urbanair.com/maryland-frederick/",
+      "source_name": "Urban Air Trampoline and Adventure Park",
+      "source_sha256": "e3a91920e07baf47fefae27db4b0d21d27d6c3778e365240f4af44f5b51f5054",
+      "observed_at": "2026-11-29T22:35:50.145Z",
+      "expires_at": "2026-12-06T22:35:50.145Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "urbanair.com",
+        "matched_fields": [
+          "street"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "16:00",
+            "close": "20:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "14:00",
+            "close": "20:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "16:00",
+            "close": "20:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "16:00",
+            "close": "20:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "14:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "10:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "walkers-on-main-mount-airy",
+      "source_url": "https://walkersonmain.com/",
+      "source_name": "Walker’s on Main",
+      "source_sha256": "5bcc5e4fa4242722465067a9bdf1358cd1228ae7e7b35bd6a125794ed52e37ba",
+      "observed_at": "2026-11-29T22:36:18.993Z",
+      "expires_at": "2026-12-06T22:36:18.993Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "walkersonmain.com",
+        "matched_fields": [
+          "phone",
+          "postal",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "16:00",
+            "close": "20:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "16:00",
+            "close": "20:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "16:00",
+            "close": "20:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "16:00",
+            "close": "20:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "12:00",
+            "close": "20:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "weinberg-center-for-the-arts-frederick",
+      "source_url": "https://weinbergcenter.org/",
+      "source_name": "Weinberg Center for the Arts",
+      "source_sha256": "dd90bc0737b9d2796ba520401974902c178be9c3036d471c579b3f96808949d2",
+      "observed_at": "2026-11-29T22:35:48.733Z",
+      "expires_at": "2026-12-06T22:35:48.733Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "weinbergcenter.org",
+        "matched_fields": [
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [],
+        "tue": [
+          {
+            "open": "10:00",
+            "close": "16:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "10:00",
+            "close": "16:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "10:00",
+            "close": "18:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "10:00",
+            "close": "18:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "10:00",
+            "close": "14:00"
+          }
+        ],
+        "sun": []
+      }
+    },
+    {
+      "slug": "your-wellness-by-tea-spa-frederick-prospect-blvd-frederick",
+      "source_url": "https://teaspawellness.com/locations/frederick-prospect/?utm_source=google&utm_medium=gbp&utm_campaign=frederick_prospect",
+      "source_name": "Your Wellness by Tea Spa - Frederick (Prospect Blvd)",
+      "source_sha256": "250c0e1262b92eddd70541a9ada0dc9629c5fbce51af2daa38002e27054ee34f",
+      "observed_at": "2026-11-29T22:36:43.031Z",
+      "expires_at": "2026-12-06T22:36:43.031Z",
+      "coverage_from": "2026-11-29",
+      "coverage_through": "2026-12-06",
+      "identity_proof": {
+        "hostname": "teaspawellness.com",
+        "matched_fields": [
+          "phone",
+          "postal",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "10:00",
+            "close": "19:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "10:00",
+            "close": "19:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "10:00",
+            "close": "19:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "10:00",
+            "close": "19:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "10:00",
+            "close": "20:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "10:00",
+            "close": "20:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "10:00",
+            "close": "19:00"
+          }
+        ]
+      }
+    }
+  ]
+}
