@@ -1,73 +1,43 @@
 import { unstable_cache } from "next/cache";
-import {
-  allUpcoming,
-  dedupeLiveAgainstCurated,
-  type EventWithMeta,
-} from "@/lib/loaders/events";
+import { allUpcoming } from "@/lib/loaders/events";
 import { isPublicEvent } from "@/lib/events/classify";
-import { getLiveEvents } from "@/lib/integrations/ical-live";
-import { liveToCardEvent } from "@/lib/loaders/liveEvents";
 import { venueEventsAsCards } from "@/lib/loaders/venueEvents";
-import { collapseRecurringEvents } from "@/lib/events/normalize";
+import { loadEventArchiveSnapshot } from "@/lib/loaders/todayEventSnapshot";
 import { isInNextSevenDayTownWindow } from "@/lib/guided/town-event-window";
 import { isPromotedDataBuild } from "@/lib/data-release-mode";
-import { withDeadlineOutcome } from "@/lib/promise-deadline";
-
-const TOWN_LIVE_EVENTS_DEADLINE_MS = 2_500;
+import type { EventWithMeta } from "@/lib/loaders/events";
 
 /**
  * Per-municipality rolling seven-day event counts for the town cards.
  *
- * The town picker used to count from `allUpcoming` (the curated seed set
- * ONLY), so a town whose only events came from a live feed read "No events
- * this week" even though /events listed a farmers market there — the audit's
- * "the towns page looks dead when the county is not" bug.
- *
- * This counts from the SAME sources /events unifies — curated + the live
- * county/municipal iCal feeds (where town farmers markets, markets and the
- * like live) + scraped venue lineups — deduped the same way, classified so
- * only PUBLIC events count (meetings/rentals are laned out, never inflate a
- * town's listing count), within the next 7 days, grouped by the event's
- * inferred municipality.
- *
- * Deliberately NOT pulling the Ticketmaster/Bandsintown music feeds: those
- * are venue concerts that resolve to Frederick and would only add fetch cost
- * + a small Frederick over-count, never affect the smaller towns this fixes.
- * Cached (revalidate hourly, tagged "events") so /towns never pays the live
- * fetch on a normal render.
+ * Counts from the durable event archive snapshot (the same pre-warmed
+ * unified curated + county/municipal iCal + venue-lineup set /events reads),
+ * falling back cleanly to curated + venue cards during promoted builds or
+ * archive hiccups. Avoiding synchronous live iCal fan-out keeps /towns fast.
  */
 export async function buildNextSevenDayPublicEventCounts(): Promise<Record<string, number>> {
   const now = new Date();
 
-  const curatedUpcoming = allUpcoming(now);
-  const venueCards = venueEventsAsCards(now);
-  const liveOutcome = isPromotedDataBuild()
-    ? null
-    : await withDeadlineOutcome(
-        getLiveEvents(60),
-        TOWN_LIVE_EVENTS_DEADLINE_MS,
-      );
-  const liveRaw =
-    liveOutcome?.status === "fulfilled"
-      ? liveOutcome.value.events
-      : ([] as Awaited<ReturnType<typeof getLiveEvents>>["events"]);
-  // Same boundary mapping + dedup against curated that /events does.
-  const liveCards = dedupeLiveAgainstCurated(
-    collapseRecurringEvents(liveRaw.map(liveToCardEvent)),
-    curatedUpcoming,
-  );
+  let pool: EventWithMeta[];
+  if (isPromotedDataBuild()) {
+    pool = [...allUpcoming(now), ...venueEventsAsCards(now)];
+  } else {
+    const snapshot = await loadEventArchiveSnapshot(now, {
+      cache: true,
+      horizonDays: 10,
+    }).catch(() => null);
+    pool = snapshot?.publicEvents.length
+      ? snapshot.publicEvents
+      : [...allUpcoming(now), ...venueEventsAsCards(now)];
+  }
 
-  // One set, deduped by slug (mirrors the /events unified map).
   const bySlug = new Map<string, EventWithMeta>();
-  for (const e of [...curatedUpcoming, ...liveCards, ...venueCards]) {
+  for (const e of pool) {
     if (!bySlug.has(e.slug)) bySlug.set(e.slug, e);
   }
 
   const counts: Record<string, number> = {};
   for (const e of bySlug.values()) {
-    // Only PUBLIC events are "what's on" — meetings, town reminders and
-    // private rentals are laned out so a council meeting never reads as a
-    // thing to do this week.
     if (!isPublicEvent(e)) continue;
     if (!isInNextSevenDayTownWindow(e, now)) continue;
     const muni = e.municipality;

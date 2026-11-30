@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import type { Hours } from "@/data/places";
 import { formatFullHours, formatWindows, getOpenStatus, hoursForDate, isDisplayOnlyHours, isScheduleEvidenceCurrent, needsThanksgivingConfirmation } from "@/lib/hours";
-import { easternDayKey } from "@/lib/tz";
+import { easternDayKey, easternParts } from "@/lib/tz";
+
+const WEEKDAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
 import { placeHoursTrust } from "@/lib/trust";
 import TrustChip from "@/components/ui/TrustChip";
 import { ChevronDown, AlertCircle } from "lucide-react";
@@ -62,6 +64,7 @@ export default function HoursBlock({
     return () => window.clearInterval(timer);
   }, []);
   const week = formatFullHours(hours);
+  const currentDay = now ? WEEKDAY_KEYS[easternParts(now).weekday] : null;
   const qualification = isDisplayOnlyHours(hours) ? hours._official?.qualification : undefined;
   const todayFacts = now ? hoursTodayFacts(hours, verified, Boolean(qualification), now) : null;
   const label = qualification ? qualification.label : "Hours";
@@ -115,14 +118,37 @@ export default function HoursBlock({
           </p>
         )}
         <ul aria-label={qualification ? `${qualification.label} by day` : "Weekly hours"} className="divide-y divide-[var(--app-border)] border-t text-[15px]" style={{ borderColor: "var(--app-border)" }}>
-          {week.map((row) => (
-            <li key={row.day} className="flex items-center justify-between gap-3 py-2">
-              <span style={{ color: "var(--app-ink-2)" }}>{row.label}</span>
-              <span className="text-right tabular-nums" style={{ color: "var(--app-ink)" }}>
-                {formatWindows(row.windows)}
-              </span>
-            </li>
-          ))}
+          {week.map((row) => {
+            const isToday = currentDay === row.day;
+            return (
+              <li
+                key={row.day}
+                aria-current={isToday ? "date" : undefined}
+                className="flex items-center justify-between gap-3 py-2"
+              >
+                <span
+                  className={isToday ? "font-semibold" : undefined}
+                  style={{ color: isToday ? "var(--app-ink)" : "var(--app-ink-2)" }}
+                >
+                  {row.label}
+                  {isToday && (
+                    <span
+                      className="ml-2 font-mono text-[10px] font-semibold uppercase tracking-[0.1em]"
+                      style={{ color: "var(--app-cool-text)" }}
+                    >
+                      Today
+                    </span>
+                  )}
+                </span>
+                <span
+                  className={`text-right tabular-nums${isToday ? " font-semibold" : ""}`}
+                  style={{ color: "var(--app-ink)" }}
+                >
+                  {formatWindows(row.windows)}
+                </span>
+              </li>
+            );
+          })}
         </ul>
         {hours._official && (
           <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">

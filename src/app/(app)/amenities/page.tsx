@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { unstable_cache } from "next/cache";
 import Link from "next/link";
 import {
   Baby,
@@ -114,6 +115,12 @@ function groupedMoreAmenities(points: Amenity[]) {
   });
 }
 
+const getCachedFieldAmenities = unstable_cache(
+  getFieldAmenities,
+  ["field-amenities-approved-v1"],
+  { revalidate: 300 },
+);
+
 export default async function AmenitiesPage({
   searchParams,
 }: {
@@ -123,7 +130,7 @@ export default async function AmenitiesPage({
   const needValue = Array.isArray(query.need) ? query.need[0] : query.need;
   const initialNeed = essentialNeed(needValue)?.id as EssentialNeedId | undefined;
 
-  const fieldPoints = await getFieldAmenities();
+  const fieldPoints = await getCachedFieldAmenities();
   const points = dedupeAmenities([...allAmenities(), ...fieldPoints], []);
   const moreAmenities = groupedMoreAmenities(points);
 
