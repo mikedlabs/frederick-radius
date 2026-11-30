@@ -63,7 +63,8 @@ for (const viewport of [
     await expect(compass).toBeVisible();
     const menuBox = await disclosure.locator("summary + div").boundingBox();
     expect(menuBox).not.toBeNull();
-    await page.mouse.click(2, menuBox!.y + menuBox!.height + 8);
+    // Click outside the menu on the right side so desktop left SideRail links are never hit.
+    await page.mouse.click(viewport.width - 12, menuBox!.y + menuBox!.height + 8);
     await expect(disclosure).not.toHaveAttribute("open");
     await expect(compass).toBeHidden();
 
