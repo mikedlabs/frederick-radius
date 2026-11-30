@@ -12,7 +12,7 @@ import TodaySectionHeading from "@/components/today/TodaySectionHeading";
 import type { DaypartPick, DaypartRow } from "@/lib/loaders/daypartPicks";
 import { getWantAnswer } from "@/lib/want-cache";
 import { GEOLOCATION_CHANGE_EVENT } from "@/hooks/useGeolocation";
-import { daypartBrowseHref } from "@/lib/today/daypart-needs";
+import { daypartBrowseHref, openNowBrowseHref } from "@/lib/today/daypart-needs";
 import { getScope, parseScope, scopeInSentence, scopeLabel, scopeTownSlug, subscribeScopeChange, type Scope } from "@/lib/scope";
 import Skeleton from "@/components/ui/Skeleton";
 import { persistOfflineTodaySnapshot } from "@/lib/offline-snapshot";
@@ -811,6 +811,21 @@ function DaypartNeedsShelf({
         : 3,
   );
   const showCategoryTabs = variant === "full" && rows.length > 1;
+  // Brief mode hides category tabs and prints a generic open-now heading
+  // ("Confirmed open now" / "Places likely open"), so its action should open
+  // the countywide or town-scoped /open-now list rather than a single
+  // daypart category such as bars.
+  const briefOpenScope: Scope = !liveActive
+    ? "county"
+    : liveActive.contextSource === "county"
+      ? "county"
+      : requestedScope;
+  const headingHref =
+    variant === "brief" &&
+    !briefUsesOpeningSoon &&
+    (shelfTier === "confirmed" || shelfTier === "likely")
+      ? openNowBrowseHref(briefOpenScope)
+      : browseHref;
   // When the transition leads visually, a reason about picks[0] would explain
   // the wrong card. The opening-soon card already carries its actionable hours
   // evidence, so reserve "Why it leads" for a current place that truly leads.
@@ -830,7 +845,7 @@ function DaypartNeedsShelf({
       <TodaySectionHeading
         title={shelfHeading.title}
         meta={shelfContextLabel}
-        href={browseHref}
+        href={headingHref}
         cta={variant === "brief" ? "Browse places" : "See all"}
       />
       {note ? (

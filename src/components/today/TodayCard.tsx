@@ -149,6 +149,12 @@ export default async function TodayCard({ density = "standard" }: { density?: To
   const freshAir = (airObservations ?? []).filter((obs) => isFreshAqiObservation(obs, now));
   const worstAir = pickWorstAqi(freshAir);
   const airQualityAvailable = airObservations !== null && freshAir.length > 0;
+  const airQualitySummary = worstAir ? {
+    aqi: worstAir.aqi,
+    category: worstAir.category.name,
+    parameter: worstAir.parameter,
+    observedAt: airQualityObservedAt(worstAir)?.toISOString() ?? null,
+  } : null;
   const hasSafetySignal =
     alertResult.alerts.length > 0 ||
     (worstAir !== null && worstAir.aqi > 100);
@@ -158,7 +164,14 @@ export default async function TodayCard({ density = "standard" }: { density?: To
   // unavailable, collapse to the small handoff above instead of manufacturing
   // a weather read from defaults.
   if (!cur && !hasSafetySignal) {
-    return <WeatherUnavailable density={density} {...dayFacts} />;
+    return (
+      <WeatherUnavailable
+        density={density}
+        {...dayFacts}
+        airQuality={airQualitySummary}
+        airQualityUnavailable={!airQualityAvailable}
+      />
+    );
   }
 
   // The standard weather card also carries a cue for the next sun event.
@@ -221,12 +234,7 @@ export default async function TodayCard({ density = "standard" }: { density?: To
       issuedAt={forecast?.asOf ?? null}
       safetyNote={weatherRead.safetyNote}
       safetyNoteRoutine={weatherRead.safetyNoteRoutine}
-      airQuality={worstAir ? {
-        aqi: worstAir.aqi,
-        category: worstAir.category.name,
-        parameter: worstAir.parameter,
-        observedAt: airQualityObservedAt(worstAir)?.toISOString() ?? null,
-      } : null}
+      airQuality={airQualitySummary}
       daylight={density === "standard" && cur && (highF != null || sun) ? <DaylightLeftInline /> : undefined}
     >
       <OfflineTodayCapture

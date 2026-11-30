@@ -62,7 +62,6 @@ import { formatDistance, haversineMeters, isInFrederickCountyArea } from "@/lib/
 import { isOpenNow } from "@/lib/hours";
 import { mayAssertNoneOpen } from "@/lib/hours-availability";
 import {
-  keepListedRows,
   nearbyCountSentence,
   OPEN_NOW_NEARBY_RADIUS_M,
   OPEN_NOW_THIN_COUNT,
@@ -531,17 +530,17 @@ export default function RightNow({
       }).length
     : closingSoonCount;
 
-  // Open now must not leave one far result with nothing after it (the audit's
-  // 6.2 mile dinner). "Nearby" is about three miles of a device fix, the whole
-  // town for a town lens, and the whole set without an origin. When fewer than
-  // OPEN_NOW_THIN_COUNT places there are confirmed open, the nearest places
-  // stay listed under one plain line, and confirmed-open rows are marked.
+  // Confirmed open must remain strictly truthful: when active, only places
+  // with confirmed open hours appear in the list. When zero match, the honest
+  // empty state explains coverage and offers one-tap recovery to all matches.
+  // When only 1-2 match (or none within 3 miles of a device fix), show those
+  // confirmed rows under one plain observation line plus a "Show all" control.
   const openNearbyCount = useMemo(
     () => matched.filter((m) => m.open && (!hasFix || m.dist <= OPEN_NOW_NEARBY_RADIUS_M)).length,
     [matched, hasFix],
   );
   const openThin = openOnly && supportsHours && !closingSoonOnly &&
-    openNearbyCount < OPEN_NOW_THIN_COUNT && matched.length > openNearbyCount;
+    openCount > 0 && openNearbyCount < OPEN_NOW_THIN_COUNT && matched.length > openCount;
   const closestOpenBeyond = useMemo(() => {
     if (!openThin || openNearbyCount > 0 || !hasFix) return null;
     const nearest = matched
@@ -557,22 +556,15 @@ export default function RightNow({
   const results = useMemo(() => {
     const list = closingSoonOnly
       ? matched.filter((m) => m.p.open_status.state === "closing-soon")
-      : openOnly && !openThin
+      : openOnly && supportsHours
         ? matched.filter((m) => m.open)
         : matched;
-    // In the thin state the note counts the confirmed-open places nearby and
-    // says they are marked in the list, so any the limit would cut are kept
-    // (at most OPEN_NOW_THIN_COUNT - 1 extra rows), in list order.
-    const shown = openThin
-      ? keepListedRows(list, RESULT_LIMIT, (m) => m.open && (!hasFix || m.dist <= OPEN_NOW_NEARBY_RADIUS_M))
-      : list.slice(0, RESULT_LIMIT);
-    return (
-      shown
-        // Attach distance for the card ONLY when we have a real fix — never
-        // print a distance measured from a place the user isn't standing at.
-        .map(({ p, dist }) => ({ ...p, distance_m: hasFix ? dist : undefined }))
-    );
-  }, [matched, openOnly, openThin, closingSoonOnly, hasFix]);
+    return list
+      .slice(0, RESULT_LIMIT)
+      // Attach distance for the card ONLY when we have a real fix — never
+      // print a distance measured from a place the user isn't standing at.
+      .map(({ p, dist }) => ({ ...p, distance_m: hasFix ? dist : undefined }));
+  }, [matched, openOnly, supportsHours, closingSoonOnly, hasFix]);
 
   const parksRows = useMemo(() => parksExplorer ? nearbyParksRows(results) : [], [parksExplorer, results]);
 
@@ -651,9 +643,7 @@ export default function RightNow({
   // vintage") when one is set, otherwise the craving/meal ("Shops"). Without
   // this, arriving from a Today sub like Shop → Thrift still read "Shops".
   const headingNoun = facetDefs.find((f) => f.key === facetKey)?.label ?? active.label;
-  // The thin Open now state lists the full matched set, so the open-first
-  // tier applies to it exactly as it does with Open now off.
-  const openFirst = (!openOnly || openThin) && !craving?.alwaysOpen &&
+  const openFirst = !openOnly && !craving?.alwaysOpen &&
     rightNowHasOpenTier(rankingAvailability, hasRankingOrigin);
   const orderSentence = rightNowOrderSentence(sort, hasRankingOrigin, {
     openFirst,
@@ -666,7 +656,7 @@ export default function RightNow({
         ? "no-hours"
         : closingSoonOnly
           ? "closing-soon"
-          : openOnly && !openThin
+          : openOnly
             ? "open-only"
             : "hours",
     total: matched.length,
@@ -756,7 +746,7 @@ export default function RightNow({
       <div className={styles.filterDock} data-nearby-filter-dock>
         <div className={styles.quickFilters}>
           {supportsHours && (
-            <FilterChip label="Open now" active={openOnly} onClick={() => updateQuery({ openOnly: !openOnly })} />
+            <FilterChip label="Confirmed open" active={openOnly} onClick={() => updateQuery({ openOnly: !openOnly })} />
           )}
           <p className={styles.filterSummary}>
             {[
@@ -898,15 +888,21 @@ export default function RightNow({
       )}
 
       {openThin && (
-        <p className={styles.thinNote} data-nearby-open-thin role="status">
-          {openNowThinNote({
-            nearbyOpen: openNearbyCount,
-            area: thinArea,
-            phrase: meal?.phrase,
-            closestOpen: closestOpenBeyond,
-            order: sort === "rated" ? "rated" : hasRankingOrigin ? "nearest" : "best",
-          })}
-        </p>
+        <div className={styles.thinNote} data-nearby-open-thin role="status">
+          <p>
+            {openNowThinNote({
+              nearbyOpen: openNearbyCount,
+              area: thinArea,
+              phrase: meal?.phrase,
+              closestOpen: closestOpenBeyond,
+            })}
+          </p>
+          <div className={styles.emptyActions}>
+            <Button variant="secondary" onClick={() => updateQuery({ openOnly: false })}>
+              Show all {matched.length} matches
+            </Button>
+          </div>
+        </div>
       )}
 
       {results.length > 0 && !townName && !parksExplorer && <PlaceTownSummary
@@ -938,34 +934,50 @@ export default function RightNow({
           </ul>
         </section>
       ) : results.length === 0 ? (
-        <div className={styles.emptyState}>
+        <div className={styles.emptyState} data-nearby-empty-state>
+          {openOnly && !closingSoonOnly && matched.length > 0 && (
+            <h2 className={styles.emptyTitle}>
+              {mayReportNoneOpen ? "None open right now" : "No confirmed open hours right now"}
+            </h2>
+          )}
           <p className={styles.emptyText}>
             {townName
               ? matched.length === 0
                 ? `Radius has no verified listing for ${activeNoun} in ${townName} yet.`
                 : openOnly && !closingSoonOnly
-                  ? `No matches for ${activeNoun} in ${townName} are confirmed open right now.`
+                  ? mayReportNoneOpen
+                    ? `None of the ${matched.length} ${activeNoun} ${matched.length === 1 ? "listing" : "listings"} in ${townName} ${matched.length === 1 ? "is" : "are"} open right now.`
+                    : `None of the ${matched.length} ${activeNoun} ${matched.length === 1 ? "listing" : "listings"} in ${townName} have confirmed open hours right now. Show all matches to browse every listing and check hours directly.`
                   : `Radius found no options for ${activeNoun} in ${townName} right now.`
               : closingSoonOnly
                 ? `Radius found no options for ${activeNoun} that are closing soon${hasFix ? " near you" : ""}.`
                 : openOnly && matched.length > 0
-                  ? `No matches for ${activeNoun} are confirmed open right now.`
+                  ? mayReportNoneOpen
+                    ? `None of the ${matched.length} ${activeNoun} ${matched.length === 1 ? "listing" : "listings"} ${matched.length === 1 ? "is" : "are"} open right now.`
+                    : `None of the ${matched.length} ${activeNoun} ${matched.length === 1 ? "listing" : "listings"} have confirmed open hours right now. Show all matches to browse every listing and check hours directly.`
                   : meal
                     ? `No matches for ${activeNoun} ${meal.phrase} are confirmed open near you right now.`
                     : `Radius found no options for ${activeNoun} ${hasFix ? "near you right now" : "in Frederick County with these filters"}.`}
           </p>
-          {/* Clear the town lens, the closing-soon filter, or Open now. Never
+          {/* Clear Confirmed open, the town lens, or closing soon. Never
               dead-end. */}
           {townName ? (
             <div className={styles.emptyActions}>
-              <Button variant="secondary" onClick={searchWholeCounty}>Search the whole county</Button>
+              {openOnly && !closingSoonOnly && matched.length > 0 && (
+                <Button variant="secondary" onClick={() => updateQuery({ openOnly: false })}>
+                  Show all {matched.length} matches
+                </Button>
+              )}
+              <Button variant={openOnly && !closingSoonOnly && matched.length > 0 ? "quiet" : "secondary"} onClick={searchWholeCounty}>
+                Search the whole county
+              </Button>
               {matched.length === 0 ? (
                 <Button variant="quiet" href="/submit/place">Tell us what&rsquo;s missing</Button>
               ) : null}
             </div>
           ) : closingSoonOnly ? (
             <div className={styles.emptyActions}>
-              <Button variant="secondary" onClick={() => updateQuery({ closingSoonOnly: false })}>Show all open</Button>
+              <Button variant="secondary" onClick={() => updateQuery({ closingSoonOnly: false })}>Show all confirmed open</Button>
             </div>
           ) : (
             openOnly && matched.length > 0 && (

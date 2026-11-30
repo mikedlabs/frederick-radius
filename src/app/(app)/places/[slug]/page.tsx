@@ -13,7 +13,8 @@ import { googleMapsDirections, appleMapsDirections, actionsForPlace } from "@/li
 import { isCommerceSearchLink, resolveCommerceLinks } from "@/lib/commerce/links";
 import LiveOpenStatus from "@/components/place/LiveOpenStatus";
 import HoursBlock from "@/components/place/HoursBlock";
-import { placeHoursProvenance } from "@/lib/place-hours-provenance";
+import HoursCheckAction from "@/components/place/HoursCheckAction";
+import { placeHoursProvenance, placeHoursVerificationLabel } from "@/lib/place-hours-provenance";
 import GoogleHours from "@/components/place/GoogleHours";
 import PlaceCard from "@/components/place/PlaceCard";
 import EventCard from "@/components/event/EventCard";
@@ -170,6 +171,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
     place.description_reviewed ?? false,
   );
   const hoursConfirmed = placeHoursProvenance(place);
+  const hoursStamp = placeHoursVerificationLabel(place, place.hours_verified ?? false);
   const cityGarage = isCityGarage(place.slug);
   const directionsMode = cityGarage ? "driving" : undefined;
   const googleUrl = googleMapsDirections(place.geom.lat, place.geom.lng, directionsMode);
@@ -551,15 +553,26 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
         />
       )}
 
-      {/* With no schedule to show, the status line under the title already
-          says "Hours not recently confirmed" with its date, so there is no
-          second hours block repeating it. The phone bar and the desktop row
-          carry Call and Website. */}
-      {cityGarage ? null : place.hours ? (
-        <HoursBlock hours={place.hours} verified={place.hours_verified ?? false} provenance={hoursConfirmed ?? undefined} />
-      ) : hasGoogleHours ? (
-        <GoogleHours lines={place.google_hours!} />
-      ) : null}
+      {/* Hours schedule (when present) paired with the field-guide dated
+          verification stamp ("Verified [date] via [source]" or "Unverified,
+          call ahead") and a one-tap "Still right?" confirm/flag control. */}
+      {cityGarage ? null : (
+        <section aria-label="Hours verification" className="space-y-2">
+          {place.hours ? (
+            <HoursBlock hours={place.hours} verified={place.hours_verified ?? false} provenance={hoursConfirmed ?? undefined} />
+          ) : hasGoogleHours ? (
+            <GoogleHours lines={place.google_hours!} />
+          ) : null}
+          <HoursCheckAction
+            key={place.slug}
+            placeSlug={place.slug}
+            placeName={place.name}
+            verificationLabel={hoursStamp.label}
+            verified={hoursStamp.verified}
+            bordered={Boolean(place.hours || hasGoogleHours)}
+          />
+        </section>
+      )}
 
       {/* On a phone whose bar has no Website cell (the place has an email or a
           commerce link), this plain link is the only way to the official

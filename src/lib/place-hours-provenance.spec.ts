@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { OfficialHoursEvidence } from "@/data/places";
-import { placeHoursProvenance } from "./place-hours-provenance";
+import { placeHoursProvenance, placeHoursVerificationLabel } from "./place-hours-provenance";
 
 const now = Date.parse("2026-10-20T20:00:00Z");
 const evidence: OfficialHoursEvidence = {
@@ -94,5 +94,49 @@ describe("place hours provenance", () => {
 
   it("omits provenance when no actual source is recorded", () => {
     expect(placeHoursProvenance({ hours_updated_at: evidence.observed_at }, now)).toBeUndefined();
+  });
+});
+
+describe("placeHoursVerificationLabel", () => {
+  it("formats Verified [date] via [source] for current verified official hours", () => {
+    expect(placeHoursVerificationLabel(merchant, true, now)).toEqual({
+      verified: true,
+      label: "Verified Oct 20, 2026 via Thai Meric Eatery & Bar",
+    });
+  });
+
+  it("formats Verified [date] via Google for verified Google hours", () => {
+    expect(
+      placeHoursVerificationLabel(
+        { hours_source: "google_places", hours_updated_at: "2026-10-20T12:00:00Z" },
+        true,
+        now,
+      ),
+    ).toEqual({
+      verified: true,
+      label: "Verified Oct 20, 2026 via Google",
+    });
+  });
+
+  it("falls back to Verified via [source] when verified without a valid observation date", () => {
+    expect(placeHoursVerificationLabel({ hours_source: "google_places" }, true, now)).toEqual({
+      verified: true,
+      label: "Verified via Google",
+    });
+  });
+
+  it("returns Unverified, call ahead when unchecked, expired, or missing a source", () => {
+    expect(placeHoursVerificationLabel(merchant, false, now)).toEqual({
+      verified: false,
+      label: "Unverified, call ahead",
+    });
+    expect(placeHoursVerificationLabel(merchant, true, Date.parse("2026-11-15T20:00:00Z"))).toEqual({
+      verified: false,
+      label: "Unverified, call ahead",
+    });
+    expect(placeHoursVerificationLabel({ hours_updated_at: evidence.observed_at }, true, now)).toEqual({
+      verified: false,
+      label: "Unverified, call ahead",
+    });
   });
 });

@@ -1117,7 +1117,10 @@ export default function EventsExplorer({
   });
   // Build the scale from the rows rendered at this moment. Collapsed or
   // filtered-out events cannot imply a conflict; expansion recalculates it.
-  const displayedToday = (highlights?.tonight ?? []).slice(0, 1);
+  const displayedToday =
+    highlights?.tonightWindow === "upcoming"
+      ? []
+      : (highlights?.tonight ?? []).slice(0, 1);
   const firstRows: EventWithMeta[][] = [];
   for (const group of visibleGroups) {
     if (group.g.key !== "today" && group.g.key !== "live") continue;

@@ -915,9 +915,39 @@ describe("DaypartNeeds", () => {
     expect(html).not.toContain("Third");
     expect(html).not.toContain("Opening Next");
     expect(html).not.toContain('role="tablist"');
-    expect(html).toContain('href="/nearby?c=coffee&amp;in=county"');
+    expect(html).toContain('href="/open-now?in=county"');
+    expect(html).not.toContain('href="/nearby?c=coffee');
     expect(html).toContain("Across Frederick County");
     expect(html).toContain("Browse places");
+  });
+
+  it("links a late-night confirmed-open brief shelf to /open-now instead of bars", () => {
+    const html = renderToStaticMarkup(
+      createElement(DaypartNeeds, {
+        variant: "brief",
+        rows: [
+          {
+            category: "bar",
+            label: "Bars open late",
+            href: "/nearby?c=drinks&facet=bar",
+            picks: [
+              {
+                slug: "late-bar",
+                name: "Late Bar",
+                rating: 4.5,
+                where: "Frederick",
+                confidence: "confirmed" as const,
+                fact: "Open until 1am",
+              },
+            ],
+          },
+        ],
+      }),
+    );
+
+    expect(html).toContain("Confirmed open now");
+    expect(html).toContain('href="/open-now?in=county"');
+    expect(html).not.toContain("/nearby?c=drinks");
   });
 
   it("names county geography for the confirmed opening-soon briefing before hydration", () => {

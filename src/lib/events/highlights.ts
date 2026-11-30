@@ -16,9 +16,33 @@ export type EventHighlights = {
   weekend: EventWithMeta[];
   /** The Tonight pick can stand for both windows without repeating its card. */
   weekendIncludesTonight: boolean;
+  /** "upcoming" when no evening pick remains tonight and the slot shows the
+   *  next upcoming public pick instead of printing an empty Tonight box. */
+  tonightWindow: "tonight" | "upcoming";
+  /** "next" when the current weekend has no remaining picks and the slot rolls
+   *  forward to the following weekend. */
+  weekendWindow: "this" | "next";
 };
 
 type WindowBounds = Pick<HorizonBounds, "now" | "weekendStart" | "weekendEnd">;
+
+function shiftEasternWallMs(ms: number, days: number, hour: number, minute = 0): number {
+  const et = easternParts(new Date(ms));
+  const shifted = easternParts(new Date(Date.UTC(et.year, et.month - 1, et.day + days, 12)));
+  return Date.parse(easternWallToUtcISO(shifted.year, shifted.month, shifted.day, hour, minute));
+}
+
+function eventMatchesUpcomingFallback(event: TonightEvent, now: Date): boolean {
+  const start = Date.parse(event.starts_at);
+  if (!Number.isFinite(start) || isRangeListing(event) || isEventEnded(event, now)) return false;
+  if (event.is_all_day || isDateOnlyEventAnchor(event)) {
+    const end = Date.parse(event.ends_at);
+    if (Number.isFinite(end) && end - start > RANGE_LISTING_MS) return false;
+    return true;
+  }
+  if (!eventHasTrustworthyEnd(event)) return start > now.getTime();
+  return Date.parse(event.ends_at) > now.getTime() && (start > now.getTime() || isEventLiveNow(event, now));
+}
 
 export function boardEveningStart(now: Date): number {
   const { year, month, day } = easternParts(now);
@@ -80,27 +104,79 @@ export function selectEventHighlights(
   const from = boardEveningStart(now);
   const tonightCandidates: EventWithMeta[] = [];
   const weekendCandidates: EventWithMeta[] = [];
+  const upcomingCandidates: EventWithMeta[] = [];
+  const eligible: EventWithMeta[] = [];
   const identities = new Set<string>();
   const media = new Map<EventWithMeta, number>();
   for (const event of events) {
-    const inEvening = eventMatchesTonight(event, now, from);
-    const inWeekend = eventMatchesHighlightWeekend(event, bounds);
-    if ((!inEvening && !inWeekend) || !hasRecommendationAttendance(event) ||
-        !isPublicEvent(event) || isUtilityEvent(event)) continue;
+    if (!hasRecommendationAttendance(event) || !isPublicEvent(event) || isUtilityEvent(event)) continue;
     const id = event.slug + "@" + Date.parse(event.starts_at);
     if (identities.has(id)) continue;
     identities.add(id);
+    const inEvening = eventMatchesTonight(event, now, from);
+    const inWeekend = eventMatchesHighlightWeekend(event, bounds);
+    const inUpcoming = inEvening || inWeekend || eventMatchesUpcomingFallback(event, now);
+    if (!inUpcoming) continue;
     media.set(event, highlightVisualRank(event));
+    eligible.push(event);
     if (inEvening) tonightCandidates.push(event);
     if (inWeekend) weekendCandidates.push(event);
+    upcomingCandidates.push(event);
   }
   const visualRank = (event: EventWithMeta) => media.get(event)!;
   // Source arbitration uses canonical slugs. Break exact ranking ties the
   // same way even when a refresh returns the same archive in a new order.
   const bySlug = (a: EventWithMeta, b: EventWithMeta) => a.slug.localeCompare(b.slug);
-  const tonight = rankRecommendations(tonightCandidates.sort(bySlug), { featured, visualRank, limit: 1 }).slice(0, 1);
+  let tonight = rankRecommendations(tonightCandidates.sort(bySlug), { featured, visualRank, limit: 1 }).slice(0, 1);
+  let tonightWindow: EventHighlights["tonightWindow"] = "tonight";
   const weekendIncludesTonight = tonight.length > 0 && weekendCandidates.includes(tonight[0]);
   const remaining = weekendCandidates.filter((event) => event !== tonight[0]);
-  const weekend = rankRecommendations(remaining.sort(bySlug), { featured, visualRank, limit: 2, previouslySelected: tonight }).slice(0, 2);
-  return { tonight, weekend, weekendIncludesTonight };
+  let weekend = rankRecommendations(remaining.sort(bySlug), { featured, visualRank, limit: 2, previouslySelected: tonight }).slice(0, 2);
+  let weekendWindow: EventHighlights["weekendWindow"] = "this";
+  let effectiveWeekendStart = bounds.weekendStart;
+
+  // On Sunday afternoon/evening after the current weekend's sessions finish,
+  // roll the weekend shelf forward to next weekend rather than showing an
+  // empty "This weekend" panel over hundreds of upcoming listings.
+  if (weekend.length === 0 && !weekendIncludesTonight && bounds.now >= bounds.weekendStart) {
+    const nextWeekendBounds: WindowBounds = {
+      now: bounds.now,
+      weekendStart: shiftEasternWallMs(bounds.weekendStart, 7, 17, 0),
+      weekendEnd: shiftEasternWallMs(bounds.weekendEnd, 7, 0, 0),
+    };
+    const nextWeekendCandidates = eligible.filter(
+      (event) => event !== tonight[0] && eventMatchesHighlightWeekend(event, nextWeekendBounds),
+    );
+    if (nextWeekendCandidates.length > 0) {
+      weekend = rankRecommendations(nextWeekendCandidates.sort(bySlug), {
+        featured,
+        visualRank,
+        limit: 2,
+        previouslySelected: tonight,
+      }).slice(0, 2);
+      weekendWindow = "next";
+      effectiveWeekendStart = nextWeekendBounds.weekendStart;
+    }
+  }
+
+  // When nothing remains tonight (for example late night or quiet weekday),
+  // surface the strongest upcoming pick before the weekend under "Coming up
+  // next" instead of printing "No upcoming picks for tonight."
+  if (tonight.length === 0) {
+    const weekendSet = new Set(weekend);
+    const nonWeekendUpcoming = upcomingCandidates.filter((event) => !weekendSet.has(event));
+    const beforeWeekend = nonWeekendUpcoming.filter((event) => Date.parse(event.starts_at) < effectiveWeekendStart);
+    const fallbackPool = beforeWeekend.length > 0 ? beforeWeekend : nonWeekendUpcoming;
+    if (fallbackPool.length > 0) {
+      tonight = rankRecommendations(fallbackPool.sort(bySlug), {
+        featured,
+        visualRank,
+        limit: 1,
+        previouslySelected: weekend,
+      }).slice(0, 1);
+      tonightWindow = "upcoming";
+    }
+  }
+
+  return { tonight, weekend, weekendIncludesTonight, tonightWindow, weekendWindow };
 }

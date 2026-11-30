@@ -16,7 +16,7 @@ export default function CategoryGeography({ places, current, selectedTown, openN
     : tally.size === 1 && named.length === 1 ? MUNICIPALITY_BY_SLUG[named[0]].name : undefined;
   const count = `${places.length} ${places.length === 1 ? "listing" : "listings"}`;
   const scope = area ? ` in ${area}` : named.length > 1 ? " by area" : "";
-  const caption = `${count}${scope}${openNow ? ` · ${openNow} open now` : ""}`;
+  const caption = `${count}${scope}${openNow ? ` · ${openNow} confirmed open` : ""}`;
   return <div data-category-geography className={styles.geography}>
     {named.length > 1 && !selectedTown ? <PlaceTownSummary tally={tally} label={caption}
       renderTown={(slug, content, count) => <CategoryTownAction town={slug}

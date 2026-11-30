@@ -85,6 +85,8 @@ describe("place sheet task-first actions", () => {
     }));
     const provenance = host.querySelector("[data-place-hours-provenance]");
     expect(provenance?.textContent).toBe("Hours from Google, observed Oct 28, 2026 at 8:00 AM ET.");
+    expect(host.querySelector("[data-hours-verification-label]")?.textContent).toBe("Verified Oct 28, 2026 via Google");
+    expect(host.querySelector("[data-hours-check-action]")).not.toBeNull();
   });
 
   it("prints no second provenance line for an official schedule, which HoursBlock already dates", async () => {
@@ -144,6 +146,7 @@ describe("place sheet task-first actions", () => {
     expect(host.querySelector('[data-place-sheet-action="directions"]')?.getAttribute("href")).toContain("travelmode=driving");
     expect(host.querySelector('[data-place-sheet-action="garage-rates"]')?.getAttribute("href")).toBe("/parking#garage-basics-heading");
     expect(host.querySelector('a[href*="parkmobile"]')).toBeNull();
+    expect(host.querySelector("[data-hours-check-action]")).toBeNull();
   });
 
   it("preserves parking's existing primary policy while keeping Directions in the same high row", async () => {
@@ -164,6 +167,7 @@ describe("place sheet task-first actions", () => {
     expect(host.querySelector("h2")?.textContent).toBe("Declared place");
     expect(row.querySelectorAll("a")).toHaveLength(2);
     expect(row.querySelectorAll("button")).toHaveLength(1);
+    expect(host.querySelector("[data-hours-check-action]")).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

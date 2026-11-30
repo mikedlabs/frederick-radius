@@ -53,7 +53,7 @@ const meta = { title: "Radius Chrome/County status recovery", component: StatusW
 export default meta;
 type Story = StoryObj<typeof meta>;
 const unavailable = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-  const canvas = within(canvasElement); await expect(await canvas.findByRole("link", { name: "County status: Unable to verify; current alerts are unverified" })).toHaveAttribute("data-pulse-state", "unavailable");
+  const canvas = within(canvasElement); await expect(await canvas.findByRole("link", { name: "County status: Unable to verify. Current alerts cannot be confirmed right now." })).toHaveAttribute("data-pulse-state", "unavailable");
 };
 export const UnverifiedAt320: Story = { globals: { viewport: { value: "radiusMobileNarrow", isRotated: false } }, beforeEach: () => sampleStatus("error"), play: unavailable };
 export const UnverifiedAt390: Story = { globals: { viewport: { value: "radiusMobile", isRotated: false } }, beforeEach: () => sampleStatus("error"), play: unavailable };
@@ -62,24 +62,24 @@ export const EarlierAndRecoveryAt375: Story = {
   globals: { viewport: { value: "radiusMobileCompact", isRotated: false } }, beforeEach: () => sampleStatus("ready"),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await canvas.findByRole("link", { name: "County status: Urgent; 2 alerts reported" });
+    await canvas.findByRole("link", { name: "County status: Urgent. 2 alerts reported." });
     await userEvent.click(canvas.getByRole("button", { name: "Show failed check" }));
-    await expect(await canvas.findByRole("link", { name: /Earlier report had 2 alerts; current alerts are unverified/ })).toHaveAttribute("data-pulse-state", "unavailable");
+    await expect(await canvas.findByRole("link", { name: /Earlier report had 2 alerts, and current alerts cannot be confirmed right now\./ })).toHaveAttribute("data-pulse-state", "unavailable");
     await userEvent.click(canvas.getByRole("button", { name: "Restore sample report" }));
-    await expect(await canvas.findByRole("link", { name: "County status: Urgent; 2 alerts reported" })).toHaveAttribute("data-pulse-state", "ready");
+    await expect(await canvas.findByRole("link", { name: "County status: Urgent. 2 alerts reported." })).toHaveAttribute("data-pulse-state", "ready");
   },
 };
-export const CheckingAt390: Story = { globals: { viewport: { value: "radiusMobile", isRotated: false } }, parameters: { nextjs: { navigation: { pathname: "/pulse" } } }, beforeEach: () => sampleStatus("loading"), play: async ({ canvasElement }) => { await expect(within(canvasElement).getByRole("link", { name: "County status: checking" })).toHaveAttribute("data-pulse-state", "checking"); } };
+export const CheckingAt390: Story = { globals: { viewport: { value: "radiusMobile", isRotated: false } }, parameters: { nextjs: { navigation: { pathname: "/pulse" } } }, beforeEach: () => sampleStatus("loading"), play: async ({ canvasElement }) => { await expect(within(canvasElement).getByRole("link", { name: "County status: checking live feeds." })).toHaveAttribute("data-pulse-state", "checking"); } };
 export const EarlierOnDesktop: Story = { ...EarlierAndRecoveryAt375, globals: { viewport: { value: "radiusDesktop", isRotated: false } } };
 /** A report inside its validity window stays on screen while the next check runs. */
 export const ValidReportKeptDuringRefresh: Story = {
   globals: { viewport: { value: "radiusMobile", isRotated: false } }, beforeEach: () => sampleStatus("ready"),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await canvas.findByRole("link", { name: "County status: Urgent; 2 alerts reported" });
+    await canvas.findByRole("link", { name: "County status: Urgent. 2 alerts reported." });
     await userEvent.click(canvas.getByRole("button", { name: "Hold the next check" }));
     await waitFor(() => expect(heldChecks()).toBe(1));
-    const status = canvas.getByRole("link", { name: "County status: Urgent; 2 alerts reported" });
+    const status = canvas.getByRole("link", { name: "County status: Urgent. 2 alerts reported." });
     await expect(status).toHaveAttribute("data-pulse-state", "ready");
     await expect(status.querySelector("[data-pulse-mobile-state]")).toHaveTextContent("Urgent");
   },
@@ -88,7 +88,7 @@ export const ValidReportKeptDuringRefresh: Story = {
 export const StoredReportPaintedFirst: Story = {
   globals: { viewport: { value: "radiusMobile", isRotated: false } }, beforeEach: () => sampleStatus("loading", "valid"),
   play: async ({ canvasElement }) => {
-    const status = await within(canvasElement).findByRole("link", { name: "County status: Urgent; 2 alerts reported" });
+    const status = await within(canvasElement).findByRole("link", { name: "County status: Urgent. 2 alerts reported." });
     await waitFor(() => expect(heldChecks()).toBe(1));
     await expect(status).toHaveAttribute("data-pulse-state", "ready");
     await expect(status.querySelector("[data-pulse-mobile-state]")).toHaveTextContent("Urgent");
@@ -98,7 +98,7 @@ export const StoredReportPaintedFirst: Story = {
 export const ExpiredStoredReportIgnored: Story = {
   globals: { viewport: { value: "radiusMobile", isRotated: false } }, beforeEach: () => sampleStatus("loading", "expired"),
   play: async ({ canvasElement }) => {
-    const status = await within(canvasElement).findByRole("link", { name: "County status: checking" });
+    const status = await within(canvasElement).findByRole("link", { name: "County status: checking live feeds." });
     await waitFor(() => expect(heldChecks()).toBe(1));
     await expect(status).toHaveAttribute("data-pulse-state", "checking");
     await expect(status.querySelector("[data-pulse-mobile-state]")).toHaveTextContent("Checking");
@@ -110,7 +110,7 @@ export const AdvisoryWithPartialCoverage: Story = {
   beforeEach: () => sampleStatus("advisory"),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const status = await canvas.findByRole("link", { name: "County status: Advisory; 3 alerts reported; some sources unavailable" });
+    const status = await canvas.findByRole("link", { name: "County status: Advisory. 3 alerts reported, with some sources unavailable." });
     await expect(status.querySelector("[data-pulse-mobile-state]")).toHaveTextContent("Advisory");
   },
 };
@@ -118,7 +118,7 @@ export const QuietInCheckedFeeds: Story = {
   globals: { viewport: { value: "radiusDesktop", isRotated: false } },
   beforeEach: () => sampleStatus("quiet"),
   play: async ({ canvasElement }) => {
-    const status = await within(canvasElement).findByRole("link", { name: "County status: Clear in checked feeds; no active alerts" });
+    const status = await within(canvasElement).findByRole("link", { name: "County status: Clear in checked feeds. No active alerts." });
     await expect(status).toBeVisible();
     await expect(status).toHaveTextContent("County status");
     await expect(status.querySelector("[data-pulse-desktop-state]")).toHaveTextContent("Clear in checked feeds");
@@ -133,7 +133,7 @@ export const QuietWithPartialCoverage: Story = {
   globals: { viewport: { value: "radiusMobile", isRotated: false } },
   beforeEach: () => sampleStatus("partial"),
   play: async ({ canvasElement }) => {
-    const status = await within(canvasElement).findByRole("link", { name: "County status: Unable to verify; current alerts are unverified" });
+    const status = await within(canvasElement).findByRole("link", { name: "County status: Unable to verify. Current alerts cannot be confirmed right now." });
     await expect(status.querySelector("[data-pulse-mobile-state]")).toHaveTextContent("Unverified");
   },
 };
