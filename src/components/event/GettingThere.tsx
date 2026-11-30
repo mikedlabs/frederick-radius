@@ -1,7 +1,14 @@
 import { CarFront, TrainFront } from "lucide-react";
 import { fieldNotesFor, recordedFieldNoteVerificationDate } from "@/lib/loaders/fieldNotes";
 import { eventParkingDirections, type EventParkingDecision } from "@/lib/events/parking";
-import { BRUNSWICK_CANCELLATION, COUNTY_TRANSIT_BULLETIN_URL, MARC_HOLIDAY_URL, brunswickCancelled, countyTransitException } from "@/lib/transit-service-calendar";
+import {
+  BRUNSWICK_CANCELLATION,
+  MARC_HOLIDAY_URL,
+  brunswickCancelled,
+  brunswickHolidayNotice,
+  countyTransitBulletinUrlForDay,
+  countyTransitException,
+} from "@/lib/transit-service-calendar";
 import { eventNearbyStation } from "@/lib/events/travel";
 import Link from "next/link";
 import PlaceSectionLabel from "@/components/place/PlaceSectionLabel";
@@ -19,6 +26,8 @@ export default function GettingThere({ geom, venuePlaceSlug, geoPrecise, parking
   const garageLine = parkingNote ? null : eventParkingDirections(parkingDecision, eventDay);
   const station = geoPrecise ? eventNearbyStation(geom) : null;
   const notice = eventDay ? countyTransitException(eventDay) : null;
+  const bulletinUrl = countyTransitBulletinUrlForDay(eventDay ?? null);
+  const railHoliday = eventDay ? brunswickHolidayNotice(eventDay) : null;
   const noTrain = Boolean(eventDay && brunswickCancelled(eventDay));
   if (!parkingNote && !garageLine && !station && !notice) return null;
 
@@ -41,13 +50,13 @@ export default function GettingThere({ geom, venuePlaceSlug, geoPrecise, parking
             </div>
           </li>
         )}
-        {notice && <li><p>{notice.text}</p><a className="tap-44 inline-flex items-center text-[12px] font-semibold underline" href={COUNTY_TRANSIT_BULLETIN_URL}>County transit bulletin (PDF)</a></li>}
+        {notice && <li><p>{notice.text}</p><a className="tap-44 inline-flex items-center text-[12px] font-semibold underline" href={bulletinUrl}>County transit bulletin</a></li>}
         {station && (
           <li className="flex items-start gap-2.5">
             <TrainFront className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2} style={{ color: "var(--app-ink-2)" }} aria-hidden />
             <div className="min-w-0">
-              <p>{station.name} MARC station is {station.distanceLabel} away in a straight line. {noTrain ? BRUNSWICK_CANCELLATION : "Check outbound and return service for the event date before planning the trip."}</p>
-              <a href={noTrain ? MARC_HOLIDAY_URL : "/transit"} className="tap-44 inline-flex items-center text-[12px] font-semibold underline" style={{ color: "var(--app-cool-text)" }}>{noTrain ? "MARC holiday schedule" : "Check train schedules"}</a>
+              <p>{station.name} MARC station is {station.distanceLabel} away in a straight line. {railHoliday ?? (noTrain ? BRUNSWICK_CANCELLATION : "Check outbound and return service for the event date before planning the trip.")}</p>
+              <a href={railHoliday || noTrain ? MARC_HOLIDAY_URL : "/transit"} className="tap-44 inline-flex items-center text-[12px] font-semibold underline" style={{ color: "var(--app-cool-text)" }}>{railHoliday || noTrain ? "MARC holiday schedule" : "Check train schedules"}</a>
             </div>
           </li>
         )}

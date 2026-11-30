@@ -114,8 +114,7 @@ export async function POST(request: NextRequest) {
   if (sql) {
     try {
       const spec = FIELD_PULSE_OPTIONS.find((o) => o.type === parsed.data.signalType);
-      const ttlMinutes = spec?.ttlMinutes ?? 90;
-      const expiresAt = new Date(Date.now() + ttlMinutes * 60_000).toISOString();
+      const ttlMinutes = Math.min(360, Math.max(15, spec?.ttlMinutes ?? 90));
       await sql`
         INSERT INTO public.field_pulses (
           entity_kind, entity_slug, signal_type, ip_hash, expires_at
@@ -124,7 +123,7 @@ export async function POST(request: NextRequest) {
           ${parsed.data.entitySlug},
           ${parsed.data.signalType},
           ${limitDecision.ipHash},
-          ${expiresAt}::timestamptz
+          now() + (${ttlMinutes}::int * interval '1 minute')
         )
       `;
       dbPulses = await queryDbPulses(parsed.data.entityKind, parsed.data.entitySlug);

@@ -13,7 +13,9 @@ export const metadata: Metadata = {
 
 export default function SubmitEventPage() {
   return (
-    <div
+    <main
+      id="main-content"
+      tabIndex={-1}
       className="mx-auto max-w-screen-md px-4"
       style={{
         background: "var(--app-bg)",
@@ -41,6 +43,6 @@ export default function SubmitEventPage() {
         <FlyerQuickIntake />
       </div>
       <SubmitEventForm />
-    </div>
+    </main>
   );
 }

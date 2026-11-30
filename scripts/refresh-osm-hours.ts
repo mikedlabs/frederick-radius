@@ -3,7 +3,7 @@
  * Matches OSM features conservatively by proximity + exact phone/website/house+name
  * verification, then writes src/data/places-osm-hours.json.
  */
-import { renameSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { publicPlaces } from "../src/lib/loaders/places";
@@ -149,8 +149,32 @@ async function fetchFrederickOsmHours(): Promise<{ elements: OverpassElement[]; 
   throw new Error("Overpass API unavailable across all endpoints.");
 }
 
-export async function refreshOsmHours() {
-  const { elements, observedAt } = await fetchFrederickOsmHours();
+export async function refreshOsmHours(args = process.argv.slice(2)) {
+  const strict = args.includes("--strict");
+  const outputPath = resolve("src/data/places-osm-hours.json");
+
+  let fetched: { elements: OverpassElement[]; observedAt: string };
+  try {
+    fetched = await fetchFrederickOsmHours();
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    if (!strict && existsSync(outputPath)) {
+      const existing = JSON.parse(readFileSync(outputPath, "utf8")) as unknown;
+      validateOsmHoursArtifact(existing);
+      console.log(
+        JSON.stringify({
+          status: "retained-previous",
+          reason,
+          retainedPlaces: existing.places.length,
+          generatedAt: existing.generated_at,
+        }),
+      );
+      return;
+    }
+    throw error;
+  }
+
+  const { elements, observedAt } = fetched;
   const expiresAt = osmHoursExpiry(observedAt);
   const candidates = elements
     .map((el) => {
@@ -252,7 +276,6 @@ export async function refreshOsmHours() {
   };
   validateOsmHoursArtifact(artifact);
 
-  const outputPath = resolve("src/data/places-osm-hours.json");
   const tempPath = `${outputPath}.tmp`;
   writeFileSync(tempPath, `${JSON.stringify(artifact, null, 2)}\n`);
   renameSync(tempPath, outputPath);

@@ -65,6 +65,8 @@ export default function OfflinePage() {
 
   return (
     <main
+      id="main-content"
+      tabIndex={-1}
       className="mx-auto flex min-h-[82vh] w-full max-w-lg flex-col justify-center px-5 py-10"
       style={{ color: "var(--app-ink)" }}
     >

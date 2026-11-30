@@ -1,17 +1,17 @@
 {
   "concettas-main-street-bistro-mount-airy": {
-    "status": "operational",
-    "effective_at": "2026-08-10",
-    "review_after": "2026-11-01",
-    "source": "https://concettasmainstreet.com/",
-    "note": "Reconfirmed against the official website on 2026-10-02: the owner still invites visits at the matching Mount Airy address, publishes a 2026 schedule, and links to online ordering. Retain the reviewed operational correction over the conflicting 2026-08-20 provider closure signal. This review publishes neither hours nor an open-now claim. Review again by 2026-11-01."
+    "status": "closed_permanently",
+    "effective_at": "2026-08-02",
+    "review_after": "2027-06-01",
+    "source": "https://mocoshow.com/2026/08/02/concettas-main-street-bistro-closes-permanently-after-18-years/",
+    "note": "Reverified on 2026-11-30: The MoCoShow reported on August 2, 2026 that Concetta's Main Street Bistro permanently closed after 18 years in Mount Airy, corroborating the August 20, 2026 provider CLOSED_PERMANENTLY signal. The old website remains live unmaintained."
   },
   "clubhouse-kids-at-monocacy-valley-montessori-public-school": {
     "status": "closed_temporarily",
     "effective_at": "2026-08-22",
-    "review_after": "2026-11-01",
+    "review_after": "2027-03-01",
     "source": "https://www.clubhousekidsonline.com/contact.html",
-    "note": "Reconfirmed against the official locations page on 2026-10-02: Clubhouse Kids still states that its Monocacy Valley Montessori location is temporarily closed until construction of the new building is complete. Retain the temporary closure and review again by 2026-11-01. The stale Google match belongs to The Banner School and remains quarantined separately."
+    "note": "Reconfirmed against the official locations page on 2026-11-30: Clubhouse Kids still states that its Monocacy Valley Montessori location is temporarily closed until construction of the new building is complete. Retain the temporary closure and review again by 2027-03-01. The stale Google match belongs to The Banner School and remains quarantined separately."
   },
   "emmitsburg-farmers-market-emmitsburg": {
     "status": "closed_temporarily",
@@ -23,23 +23,23 @@
   "green-health-docs": {
     "status": "operational",
     "effective_at": "2026-07-31",
-    "review_after": "2026-12-01",
+    "review_after": "2027-03-01",
     "source": "https://greenhealthdocs.com/maryland-medical-marijuana-doctors/",
-    "note": "The official Maryland locations page lists the Frederick clinic at 304 Delaware Road and offers appointment scheduling. Reconfirmed against that page on 2026-09-02; it still lists Frederick at 304 Delaware Rd with a Schedule Now action."
+    "note": "The official Maryland locations page lists the Frederick clinic at 304 Delaware Road and offers appointment scheduling. Reconfirmed on 2026-11-30: Frederick remains listed at 304 Delaware Rd with active telehealth and clinic scheduling."
   },
   "mazako": {
     "status": "closed_permanently",
     "effective_at": "2026-04-18",
-    "review_after": "2026-11-01",
+    "review_after": "2027-06-01",
     "source": "https://mocoshow.com/2026/04/13/mazako-to-close-in-frederick-just-months-after-opening/",
-    "note": "Mazako announced that the Frederick restaurant would permanently close after service on April 18, 2026; the provider later reported CLOSED_PERMANENTLY."
+    "note": "Mazako announced that the Frederick restaurant would permanently close after service on April 18, 2026; the provider later reported CLOSED_PERMANENTLY. Reverified still closed on 2026-11-30."
   },
   "quince-orchard-psychotherapy": {
     "status": "operational",
     "effective_at": "2026-08-01",
-    "review_after": "2026-12-01",
+    "review_after": "2027-03-01",
     "source": "https://orchardmentalhealth.com/contact/",
-    "note": "The official contact page lists the Frederick office at 10 North Jefferson Street, regular weekday hours, and active appointment and referral options. Reconfirmed against that page on 2026-09-02; it still lists Suite #202 at 10 North Jefferson Street, Monday through Friday business hours, and an appointment request."
+    "note": "The official contact page lists the Frederick office at 10 North Jefferson Street, regular weekday hours, and active appointment and referral options. Reconfirmed on 2026-11-30: Orchard Mental Health Group still lists Suite #202 at 10 North Jefferson Street with active weekday hours and appointment intake."
   },
   "saxbys-at-mount-st-marys-university-emmitsburg": {
     "status": "operational",
@@ -51,8 +51,8 @@
   "sabor-casero-bakery-frederick-frederick": {
     "status": "closed_permanently",
     "effective_at": "2026-07-29",
-    "review_after": "2026-11-01",
+    "review_after": "2027-06-01",
     "source": "https://www.frederickcountymd.gov/DocumentCenter/View/344522",
-    "note": "The provider reported CLOSED_PERMANENTLY on July 29, 2026. Frederick County's official July 1 liquor-license list no longer includes Sabor Casero or its previously listed license 260932, corroborating the closure signal."
+    "note": "The provider reported CLOSED_PERMANENTLY on July 29, 2026. Frederick County's official July 1 liquor-license list no longer includes Sabor Casero or its previously listed license 260932, corroborating the closure signal. Reverified still closed on 2026-11-30."
   }
 }

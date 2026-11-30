@@ -123,6 +123,7 @@ async function fetchOne(source: LocalNewsSource): Promise<LocalNewsItem[]> {
       },
       // Next-side cache — 30 min per source.
       next: { revalidate: 1800 },
+      signal: AbortSignal.timeout(8_000),
     });
     if (!res.ok) return [];
     const xml = await res.text();

@@ -28,6 +28,7 @@ export async function getCampDavidTfr(): Promise<CampDavidTfr | null> {
     const res = await fetch(API, {
       headers: { accept: "application/json" },
       next: { revalidate: 1800 },
+      signal: AbortSignal.timeout(8_000),
     });
     if (!res.ok) return null;
     const rows = (await res.json()) as Raw[];

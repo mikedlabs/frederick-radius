@@ -38,6 +38,7 @@ export async function getFrederickStockings(withinDays = 14, now: Date = new Dat
       // Stockings post daily in season; 6h keeps us current without
       // leaning on a small state server.
       next: { revalidate: 21_600 },
+      signal: AbortSignal.timeout(8_000),
     });
     if (!res.ok) return [];
     const rows = (await res.json()) as Raw[];

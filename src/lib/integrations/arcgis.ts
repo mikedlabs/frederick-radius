@@ -34,7 +34,10 @@ export async function queryArcGISOutcome(
 ): Promise<ArcGISOutcome> {
   const url = buildArcGISQueryUrl(serviceUrl, params);
   try {
-    const res = await fetch(url, { next: { revalidate } });
+    const res = await fetch(url, {
+      next: { revalidate },
+      signal: AbortSignal.timeout(10_000),
+    });
     if (!res.ok) return { features: [], ok: false };
     const data = (await res.json()) as QueryResponse;
     if (data.error) return { features: [], ok: false };

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   brunswickCancelled,
+  brunswickHolidayNotice,
   countyRidePermitted,
+  countyServiceCancelled,
   countyTransitException,
   requestedHolidayTransitDay,
   transitBulletinForDisplay,
@@ -38,5 +40,40 @@ describe("Frederick County's dated Thanksgiving 2026 service bulletin", () => {
     expect(requestedHolidayTransitDay("Saturday after Thanksgiving", null, now)).toBe("2026-11-28");
     expect(requestedHolidayTransitDay("day after Thanksgiving", null, now)).toBe("2026-11-27");
     expect(requestedHolidayTransitDay("bus on Thanksgiving 2027", null, new Date("2026-11-26T14:00:00Z"))).toBeNull();
+  });
+});
+
+describe("Christmas 2026 and New Year's 2027 transit calendar", () => {
+  it("cancels county and MARC Brunswick service on Christmas Day and New Year's Day", () => {
+    expect(brunswickCancelled("2026-12-24")).toBe(false);
+    expect(brunswickCancelled("2026-12-25")).toBe(true);
+    expect(brunswickCancelled("2026-12-31")).toBe(false);
+    expect(brunswickCancelled("2027-01-01")).toBe(true);
+    expect(brunswickCancelled("2027-01-02")).toBe(false);
+
+    expect(countyRidePermitted(Date.parse("2026-12-25T12:00:00-05:00"), false)).toBe(false);
+    expect(countyRidePermitted(Date.parse("2026-12-25T12:00:00-05:00"), true)).toBe(false);
+    expect(countyRidePermitted(Date.parse("2027-01-01T12:00:00-05:00"), false)).toBe(false);
+    expect(countyRidePermitted(Date.parse("2027-01-02T00:00:00-05:00"), false)).toBe(true);
+    expect(countyServiceCancelled(Date.parse("2026-12-25T08:00:00-05:00"))).toBe(true);
+    expect(countyServiceCancelled(Date.parse("2027-01-01T08:00:00-05:00"))).toBe(true);
+  });
+
+  it("publishes verified MARC R-schedule notices for Christmas Eve and New Year's Eve", () => {
+    expect(brunswickHolidayNotice("2026-12-24")).toContain("reduced R schedule");
+    expect(brunswickHolidayNotice("2026-12-24")).toContain("Meet the MARC shuttles do not operate");
+    expect(brunswickHolidayNotice("2026-12-31")).toContain("Train 875");
+    expect(transitBulletinForDisplay("2026-12-22")?.period).toBe("winter-holidays");
+    expect(transitBulletinForDisplay("2026-12-30")?.period).toBe("winter-holidays");
+    expect(transitBulletinForDisplay("2027-01-02")).toBeNull();
+  });
+
+  it("resolves winter holiday Ask Radius queries without leaking past New Year's", () => {
+    const dec = new Date("2026-12-15T14:00:00Z");
+    expect(requestedHolidayTransitDay("MARC on Christmas Eve", null, dec)).toBe("2026-12-24");
+    expect(requestedHolidayTransitDay("bus on Christmas", null, dec)).toBe("2026-12-25");
+    expect(requestedHolidayTransitDay("MARC on New Year's Eve", null, dec)).toBe("2026-12-31");
+    expect(requestedHolidayTransitDay("bus on New Year's Day", null, dec)).toBe("2027-01-01");
+    expect(requestedHolidayTransitDay("bus on Christmas 2027", null, dec)).toBeNull();
   });
 });

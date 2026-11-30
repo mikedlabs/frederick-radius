@@ -382,7 +382,7 @@ export default function KeysScore({
 
       {showMoreLink && (
         <Link
-          href="/sports"
+          href="/events"
           className="tap-44-y group mt-1.5 flex items-center justify-end gap-1 text-[12px] font-semibold"
           style={{ color: "var(--app-link)" }}
         >

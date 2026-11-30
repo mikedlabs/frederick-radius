@@ -69,7 +69,15 @@ import {
   type FoodTruckAvailability,
 } from "@/lib/food-trucks/availability";
 import { formatEasternClock } from "@/lib/format/easternClock";
-import { BRUNSWICK_CANCELLATION, COUNTY_TRANSIT_BULLETIN_URL, MARC_HOLIDAY_URL, brunswickCancelled, countyTransitException, requestedHolidayTransitDay } from "@/lib/transit-service-calendar";
+import {
+  BRUNSWICK_CANCELLATION,
+  MARC_HOLIDAY_URL,
+  brunswickCancelled,
+  brunswickHolidayNotice,
+  countyTransitBulletinUrlForDay,
+  countyTransitException,
+  requestedHolidayTransitDay,
+} from "@/lib/transit-service-calendar";
 import { easternDayKey } from "@/lib/tz";
 import { clockLine, timeAnchorOf, eventContextLines, eventHasCredibleLocation, concisePlainTextAnswer, optionCountInstruction, rankForSources, requestedOptionCount, scopeAskEvents, scopeAskEventsByProximity, wantsAirQuality, wantsParking, wantsWeather, wantsWeatherAnswer, wantIntentOf, type WantIntent } from "@/lib/ask/context";
 import {
@@ -2414,19 +2422,26 @@ export async function askFrederick(
     return answerFoodTruckRequest(q, intent, context, now);
   }
   const busQuestion = requestedTransitService(q) || requestedTransitStop(q) ||
-    /\b(?:bus(?:es)?|shuttles?|transit|connectors?)\b/i.test(q) && /\bthanksgiving\b/i.test(q);
+    /\b(?:bus(?:es)?|shuttles?|transit|connectors?)\b/i.test(q) && /\b(?:thanksgiving|christmas|new\s+year(?:'s)?)\b/i.test(q);
   const railQuestion =
     /\b(?:marc|brunswick line)\b/i.test(q) &&
     !/\b(?:penn|camden) line\b/i.test(q) &&
-    /\b(?:trains?|service|run|running|departures?|schedule|thanksgiving|holiday)\b/i.test(q);
+    /\b(?:trains?|service|run|running|departures?|schedule|thanksgiving|christmas|new\s+year(?:'s)?|holiday)\b/i.test(q);
   if (busQuestion || railQuestion) {
     const tripDay = requestedHolidayTransitDay(q, intent.requestedDate, now);
     const busNotice = countyTransitException(tripDay);
-    const railNotice = railQuestion && brunswickCancelled(tripDay);
+    const railHoliday = railQuestion ? brunswickHolidayNotice(tripDay) : null;
+    const railNotice = Boolean(railHoliday || (railQuestion && brunswickCancelled(tripDay)));
     if ((busQuestion && busNotice) || railNotice) {
       const notices = [];
-      if (busQuestion && busNotice) notices.push({ name: "County transit bulletin (PDF)", text: busNotice.text, href: COUNTY_TRANSIT_BULLETIN_URL });
-      if (railNotice) notices.push({ name: "MARC holiday schedule", text: BRUNSWICK_CANCELLATION, href: MARC_HOLIDAY_URL });
+      if (busQuestion && busNotice) {
+        const href = countyTransitBulletinUrlForDay(tripDay);
+        const name = href.includes("DocumentCenter") ? "County transit bulletin (PDF)" : "County transit rider bulletins";
+        notices.push({ name, text: busNotice.text, href });
+      }
+      if (railNotice) {
+        notices.push({ name: "MARC holiday schedule", text: railHoliday ?? BRUNSWICK_CANCELLATION, href: MARC_HOLIDAY_URL });
+      }
       return {
         status: "matches", configured: hasKey(), usedModel: false, intent,
         answer: notices.map((notice) => notice.text).join(" "),

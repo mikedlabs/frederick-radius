@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import { warmAppMapChunk } from "./AppMapClient";
+import { warmSovereignCountyCanvasChunk } from "./AppMapClient";
 import { warmMapPlaces } from "./mapPlacesClient";
 
 /**
- * MapWarmup — start downloading the heavy map chunk and committed place
- * snapshot from the static shell.
+ * MapWarmup — start downloading the active MapLibre county canvas chunk and
+ * committed place snapshot from the static shell.
  *
  * This component mounts outside the Suspense boundary, so the two core
  * browser requests overlap hydration. Provider-backed context deliberately
@@ -16,7 +16,7 @@ import { warmMapPlaces } from "./mapPlacesClient";
  */
 export default function MapWarmup() {
   useEffect(() => {
-    warmAppMapChunk();
+    warmSovereignCountyCanvasChunk();
     warmMapPlaces();
   }, []);
   return null;

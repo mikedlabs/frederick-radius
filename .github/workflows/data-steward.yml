@@ -351,6 +351,8 @@ jobs:
         run: npm run refresh:official-hours -- --review-evidence-dir="${{ runner.temp }}/official-hours-review-evidence"
       - name: Refresh verified first-party website hours
         run: npm run refresh:website-hours
+      - name: Refresh verified OpenStreetMap opening hours
+        run: npm run refresh:osm-hours
       - name: Preserve original native pages for offline batch review
         if: ${{ always() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -368,7 +370,7 @@ jobs:
         run: |
           npm run coverage:scorecard
           npm run gates
-          npx vitest run tests/food-lion-cohort.spec.ts src/lib/merchant-hours.spec.ts src/lib/merchant-hours.expansion.spec.ts src/lib/merchant-hours.manual.spec.ts src/lib/merchant-hours.cohorts.spec.ts src/lib/merchant-hours.visible-cohort.spec.ts src/lib/merchant-hours.common-market.spec.ts src/lib/quality/source-artifact-evidence.spec.ts src/lib/quality/source-ledger.spec.ts src/lib/official-hours.spec.ts src/lib/quality/fcpl-official-hours.spec.ts src/lib/official-hours-integration.spec.ts src/lib/website-hours.spec.ts tests/website-jsonld-hours.spec.ts tests/official-hours-workflow.spec.ts tests/official-hours-batch-review.spec.ts tests/official-hours-review-evidence.spec.ts tests/merchant-hours-commit.spec.ts tests/client-place-parity.spec.ts
+          npx vitest run tests/food-lion-cohort.spec.ts src/lib/merchant-hours.spec.ts src/lib/merchant-hours.expansion.spec.ts src/lib/merchant-hours.manual.spec.ts src/lib/merchant-hours.cohorts.spec.ts src/lib/merchant-hours.visible-cohort.spec.ts src/lib/merchant-hours.common-market.spec.ts src/lib/quality/source-artifact-evidence.spec.ts src/lib/quality/source-ledger.spec.ts src/lib/official-hours.spec.ts src/lib/quality/fcpl-official-hours.spec.ts src/lib/official-hours-integration.spec.ts src/lib/website-hours.spec.ts src/lib/osm-hours.spec.ts tests/website-jsonld-hours.spec.ts tests/official-hours-workflow.spec.ts tests/official-hours-batch-review.spec.ts tests/official-hours-review-evidence.spec.ts tests/merchant-hours-commit.spec.ts tests/client-place-parity.spec.ts
           npm run data:release:write -- --stream places
       - name: Stage bounded hours outputs
         env:
@@ -379,6 +381,7 @@ jobs:
             src/data/places-official-hours.json \
             src/data/places-merchant-hours.json \
             src/data/places-website-hours.json \
+            src/data/places-osm-hours.json \
             src/data/place-refresh-identities.json \
             src/data/places-client.json \
             src/data/copy-scores.json \
@@ -423,6 +426,7 @@ jobs:
         src/data/places-official-hours.json
         src/data/places-merchant-hours.json
         src/data/places-website-hours.json
+        src/data/places-osm-hours.json
         src/data/place-refresh-identities.json
         src/data/places-client.json
         src/data/copy-scores.json

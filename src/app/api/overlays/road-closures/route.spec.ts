@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   closures: vi.fn(),
+  planned: vi.fn(),
 }));
 
 vi.mock("@/lib/integrations/md-road-closures", async (importOriginal) => {
@@ -11,6 +12,7 @@ vi.mock("@/lib/integrations/md-road-closures", async (importOriginal) => {
   return {
     ...original,
     getMarylandRoadClosuresFrederick: mocks.closures,
+    getMarylandPlannedRoadClosuresFrederick: mocks.planned,
   };
 });
 
@@ -41,6 +43,14 @@ describe("official Maryland road-closure overlay route", () => {
     vi.clearAllMocks();
     mocks.closures.mockResolvedValue({
       data: [CURRENT],
+      availability: "current",
+      coverage: "complete",
+      checkedAt: "2026-08-11T16:00:00.000Z",
+      sourceAsOf: "2026-08-11T15:59:30.000Z",
+      sourceUrl: CURRENT.sourceUrl,
+    });
+    mocks.planned.mockResolvedValue({
+      data: [],
       availability: "current",
       coverage: "complete",
       checkedAt: "2026-08-11T16:00:00.000Z",

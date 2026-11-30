@@ -101,8 +101,8 @@ describe("manual place status overrides", () => {
     }
   });
 
-  it("keeps Concetta public during its reviewed window without publishing unconfirmed hours", () => {
-    const slug = "concettas-main-street-bistro-mount-airy";
+  it("keeps operational corrections public during their reviewed window without publishing unconfirmed hours", () => {
+    const slug = "green-health-docs";
     const override = manualPlaceStatusOverride(slug);
     expect(override?.status).toBe("operational");
 
@@ -191,14 +191,22 @@ describe("manual place status overrides", () => {
   it("keeps reviewed permanent closures suppressed with source evidence", () => {
     const closures = [
       {
+        slug: "concettas-main-street-bistro-mount-airy",
+        source:
+          "https://mocoshow.com/2026/08/02/concettas-main-street-bistro-closes-permanently-after-18-years/",
+        checkAt: "2026-08-03T12:00:00Z",
+      },
+      {
         slug: "mazako",
         source:
           "https://mocoshow.com/2026/04/13/mazako-to-close-in-frederick-just-months-after-opening/",
+        checkAt: "2026-08-01T12:00:00Z",
       },
       {
         slug: "sabor-casero-bakery-frederick-frederick",
         source:
           "https://www.frederickcountymd.gov/DocumentCenter/View/344522",
+        checkAt: "2026-08-01T12:00:00Z",
       },
     ];
 
@@ -210,7 +218,7 @@ describe("manual place status overrides", () => {
       expect(
         activeManualPlaceStatusOverride(
           expected.slug,
-          new Date("2026-08-01T12:00:00Z"),
+          new Date(expected.checkAt),
         )?.status,
       ).toBe("closed_permanently");
       expect(publicPlaceBySlug(expected.slug)).toBeUndefined();

@@ -87,7 +87,7 @@ export default async function LoginPage({
   const recovery = recoveryMessage(params.reason, params.error);
 
   return (
-    <main className="relative isolate min-h-svh overflow-hidden px-4 py-5 sm:px-6 sm:py-8">
+    <main id="main-content" tabIndex={-1} className="relative isolate min-h-svh overflow-hidden px-4 py-5 sm:px-6 sm:py-8">
       <div
         aria-hidden
         className="pointer-events-none fixed inset-0 -z-10"

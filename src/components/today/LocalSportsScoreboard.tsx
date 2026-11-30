@@ -63,7 +63,7 @@ export default function LocalSportsScoreboard() {
           Frederick teams today
         </h2>
         <Link
-          href="/sports"
+          href="/events"
           className={styles.scoreLink}
         >
           All sports

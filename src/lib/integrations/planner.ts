@@ -1043,6 +1043,7 @@ export async function narratePlanWithClaude(plan: Plan): Promise<string | null> 
         max_tokens: 200,
         messages: [{ role: "user", content: prompt }],
       }),
+      signal: AbortSignal.timeout(12_000),
     });
     if (!res.ok) return null;
     const data = (await res.json()) as { content?: Array<{ text?: string }> };

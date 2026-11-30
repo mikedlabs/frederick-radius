@@ -133,7 +133,10 @@ async function obdbFetch(params: Record<string, string>, revalidate = 86_400): P
   const url = new URL(`${OBDB_BASE}/breweries`);
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
   try {
-    const res = await fetch(url.toString(), { next: { revalidate } });
+    const res = await fetch(url.toString(), {
+      next: { revalidate },
+      signal: AbortSignal.timeout(8_000),
+    });
     if (!res.ok) return [];
     const data = (await res.json()) as unknown;
     return Array.isArray(data) ? (data as ObdbRaw[]) : [];

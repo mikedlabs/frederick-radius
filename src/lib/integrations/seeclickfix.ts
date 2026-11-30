@@ -173,6 +173,7 @@ async function readStatus(status: "open" | "acknowledged"): Promise<StatusRead> 
     const res = await fetch(url, {
       headers: { Accept: "application/json" },
       next: { revalidate: 300 },
+      signal: AbortSignal.timeout(8_000),
     });
     if (!res.ok) return { available: false, issues: [], total: 0 };
     const payload = await res.json() as {

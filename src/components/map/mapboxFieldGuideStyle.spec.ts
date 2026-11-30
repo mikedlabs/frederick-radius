@@ -14,8 +14,8 @@ function mapDouble({ sourceExists = false, layerExists = false } = {}) {
     getLayer: vi.fn(() => layerExists ? { id: "fr-hillshade" } : undefined),
     addSource: vi.fn(),
     addLayer: vi.fn(),
-    setConfigProperty: vi.fn((_namespace: string, _property: string, _value: unknown) => undefined),
-    setPaintProperty: vi.fn((_layer: string, _property: string, _value: unknown) => undefined),
+    setConfigProperty: vi.fn<(...args: [string, string, unknown]) => undefined>(() => undefined),
+    setPaintProperty: vi.fn<(...args: [string, string, unknown]) => undefined>(() => undefined),
   };
   return { map: calls as unknown as GLMap, calls };
 }
