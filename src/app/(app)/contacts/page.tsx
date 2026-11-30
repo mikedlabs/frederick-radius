@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DEPARTMENTS } from "@/data/departments";
 import { CIVIC_ACTIONS, CIVIC_VERB_LABEL } from "@/data/civic-actions";
 import ContactsDirectory from "@/components/contacts/ContactsDirectory";
+import MyAddressLookup from "@/components/civic/MyAddressLookup";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/contacts" },
@@ -57,6 +58,8 @@ export default function ContactsPage() {
           at the top.
         </p>
       </header>
+
+      <MyAddressLookup />
 
       <ContactsDirectory departments={DEPARTMENTS} tasks={tasks} />
 

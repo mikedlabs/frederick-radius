@@ -82,12 +82,12 @@ const PULSE_BANK_DEFINITIONS = [
   {
     key: "getting-around",
     label: "Getting around",
-    tileKeys: ["traffic", "scanner", "roadwork", "train", "airports"],
+    tileKeys: ["traffic", "scanner", "roadwork", "city-snow", "train", "airports"],
   },
   {
     key: "county-systems",
     label: "County systems",
-    tileKeys: ["power", "safety", "schools"],
+    tileKeys: ["power", "safety", "schools", "state-closings"],
   },
   {
     key: "local-pulse",

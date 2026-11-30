@@ -14,6 +14,9 @@ import type { RoadWorkZoneFC } from "@/components/map/types";
 export const MD_ROAD_CLOSURES_SOURCE_URL =
   "https://mdgeodata.md.gov/appdata/rest/services/SHA_RoadClosure/RoadClosureActive/MapServer";
 
+export const MD_PLANNED_ROAD_CLOSURES_SOURCE_URL =
+  "https://mdgeodata.md.gov/appdata/rest/services/SHA_RoadClosure/RoadClosurePlanned/MapServer";
+
 const FREDERICK_COUNTY_FIPS = "24021";
 const PAGE_SIZE = 250;
 const MAX_PAGES = 12;
@@ -82,7 +85,9 @@ export type MarylandRoadClosure = {
   crossStreets?: string;
   jurisdiction?: string;
   geometry: ClosureGeometry;
-  sourceUrl: typeof MD_ROAD_CLOSURES_SOURCE_URL;
+  sourceUrl:
+    | typeof MD_ROAD_CLOSURES_SOURCE_URL
+    | typeof MD_PLANNED_ROAD_CLOSURES_SOURCE_URL;
 };
 
 export type MarylandRoadClosureAvailability =
@@ -96,7 +101,9 @@ export type MarylandRoadClosureResult = {
   coverage: "complete" | "partial" | "none";
   checkedAt: string;
   sourceAsOf: string | null;
-  sourceUrl: typeof MD_ROAD_CLOSURES_SOURCE_URL;
+  sourceUrl:
+    | typeof MD_ROAD_CLOSURES_SOURCE_URL
+    | typeof MD_PLANNED_ROAD_CLOSURES_SOURCE_URL;
 };
 
 type RawFeature = {
@@ -223,11 +230,12 @@ function sourceTime(response: Response, checkedAt: Date): string {
 }
 
 function queryUrl(
+  baseUrl: string,
   layer: 0 | 1,
   fields: readonly string[],
   offset: number,
 ): string {
-  const url = new URL(`${MD_ROAD_CLOSURES_SOURCE_URL}/${layer}/query`);
+  const url = new URL(`${baseUrl}/${layer}/query`);
   url.searchParams.set("where", `CountyFips='${FREDERICK_COUNTY_FIPS}'`);
   url.searchParams.set("outFields", fields.join(","));
   url.searchParams.set("returnGeometry", "true");
@@ -240,12 +248,14 @@ function queryUrl(
 }
 
 async function fetchLayer({
+  baseUrl = MD_ROAD_CLOSURES_SOURCE_URL,
   layer,
   fields,
   checkedAt,
   signal,
   revalidateSeconds,
 }: {
+  baseUrl?: string;
   layer: 0 | 1;
   fields: readonly string[];
   checkedAt: Date;
@@ -259,7 +269,7 @@ async function fetchLayer({
   for (let pageIndex = 0; pageIndex < MAX_PAGES; pageIndex += 1) {
     try {
       const response = await fetch(
-        queryUrl(layer, fields, pageIndex * PAGE_SIZE),
+        queryUrl(baseUrl, layer, fields, pageIndex * PAGE_SIZE),
         {
           headers: {
             Accept: "application/geo+json, application/json",
@@ -568,6 +578,94 @@ export async function getMarylandRoadClosuresFrederick({
   } finally {
     clearTimeout(timer);
   }
+}
+
+export async function getMarylandPlannedRoadClosuresFrederick({
+  deadlineMs = DEFAULT_DEADLINE_MS,
+  revalidateSeconds = 300,
+  now = new Date(),
+}: {
+  deadlineMs?: number;
+  revalidateSeconds?: number;
+  now?: Date;
+} = {}): Promise<MarylandRoadClosureResult> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), deadlineMs);
+  try {
+    const [points, segments] = await Promise.all([
+      fetchLayer({
+        baseUrl: MD_PLANNED_ROAD_CLOSURES_SOURCE_URL,
+        layer: 0,
+        fields: POINT_FIELDS,
+        checkedAt: now,
+        signal: controller.signal,
+        revalidateSeconds,
+      }),
+      fetchLayer({
+        baseUrl: MD_PLANNED_ROAD_CLOSURES_SOURCE_URL,
+        layer: 1,
+        fields: SEGMENT_FIELDS,
+        checkedAt: now,
+        signal: controller.signal,
+        revalidateSeconds,
+      }),
+    ]);
+    const completePoints = points.available && points.complete;
+    const completeSegments = segments.available && segments.complete;
+    const times = [...points.sourceTimes, ...segments.sourceTimes]
+      .map((value) => Date.parse(value))
+      .filter(Number.isFinite);
+    const sourceAsOf = times.length > 0
+      ? new Date(Math.min(...times)).toISOString()
+      : null;
+
+    const normalized = normalizeMarylandRoadClosureLayers({
+      points: points.features,
+      segments: segments.features,
+      pointAvailable: completePoints,
+      segmentAvailable: completeSegments,
+      checkedAt: now,
+      sourceAsOf,
+    });
+    return {
+      ...normalized,
+      sourceUrl: MD_PLANNED_ROAD_CLOSURES_SOURCE_URL,
+      data: normalized.data.map((row) => ({
+        ...row,
+        lifecycle: "scheduled" as const,
+        sourceUrl: MD_PLANNED_ROAD_CLOSURES_SOURCE_URL,
+      })),
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export function mergeMarylandRoadClosures(
+  active: MarylandRoadClosureResult,
+  planned: MarylandRoadClosureResult,
+): MarylandRoadClosureResult {
+  if (active.availability === "unavailable") return active;
+  if (planned.availability === "unavailable" || planned.data.length === 0) {
+    return active;
+  }
+  const seen = new Set(active.data.map((row) => row.id));
+  const extra = planned.data.filter((row) => !seen.has(row.id));
+  if (extra.length === 0) return active;
+  const combined = [...active.data, ...extra].sort((left, right) => {
+    if (left.lifecycle !== right.lifecycle) {
+      return left.lifecycle === "current" ? -1 : 1;
+    }
+    return (
+      Date.parse(left.startAt) - Date.parse(right.startAt) ||
+      left.road.localeCompare(right.road) ||
+      left.id.localeCompare(right.id)
+    );
+  });
+  return {
+    ...active,
+    data: combined,
+  };
 }
 
 function laneImpact(record: MarylandRoadClosure): string {

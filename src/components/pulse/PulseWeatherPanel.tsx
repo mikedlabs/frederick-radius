@@ -1,5 +1,7 @@
 import { getNwsForecast, iconForShortForecast, type NwsForecast, type NwsHourly } from "@/lib/integrations/nws";
 import { getAirQuality, isFreshAqiObservation, pickWorstAqi, type AqiObservation } from "@/lib/integrations/airnow";
+import { getEPAUVReading, type EpaUvReading } from "@/lib/integrations/epa-uv";
+import { getKfdkMetar, type KfdkMetarObservation } from "@/lib/integrations/kfdk-metar";
 import { aqiParameterLabel } from "@/lib/air-quality";
 import { FREDERICK_CENTER } from "@/lib/geo";
 import { sunTimes } from "@/lib/sun";
@@ -196,19 +198,38 @@ function WeekStrip({ days }: { days: Day[] }) {
   );
 }
 
+function uvValueColor(uvIndex: number): string {
+  if (uvIndex >= 8) return "var(--app-link)";
+  if (uvIndex >= 6) return "var(--app-amber-text)";
+  if (uvIndex >= 3) return "var(--app-ink)";
+  return "var(--app-forest-text)";
+}
+
 export default async function PulseWeatherPanel({
   forecast: providedForecast,
   aqiObs: providedAqi,
+  uvReading: providedUv,
+  kfdkMetar: providedMetar,
 }: {
   forecast?: NwsForecast | null;
   aqiObs?: AqiObservation[] | null;
+  uvReading?: EpaUvReading | null;
+  kfdkMetar?: KfdkMetarObservation | null;
 } = {}) {
-  const [forecast, aqiObs] = providedForecast !== undefined && providedAqi !== undefined
-    ? [providedForecast, providedAqi]
-    : await Promise.all([
-        getNwsForecast(FREDERICK_CENTER).catch(() => null),
-        getAirQuality(FREDERICK_CENTER).catch(() => null),
-      ]);
+  const [forecast, aqiObs, uvReading, kfdkMetar] = await Promise.all([
+    providedForecast !== undefined
+      ? Promise.resolve(providedForecast)
+      : getNwsForecast(FREDERICK_CENTER).catch(() => null),
+    providedAqi !== undefined
+      ? Promise.resolve(providedAqi)
+      : getAirQuality(FREDERICK_CENTER).catch(() => null),
+    providedUv !== undefined
+      ? Promise.resolve(providedUv)
+      : getEPAUVReading().catch(() => null),
+    providedMetar !== undefined
+      ? Promise.resolve(providedMetar)
+      : getKfdkMetar().catch(() => null),
+  ]);
   const cur = forecast?.hourly?.[0];
   if (!forecast || !cur) return null;
 
@@ -291,7 +312,57 @@ export default async function PulseWeatherPanel({
             valueColor={aqi ? aqi.category.color : undefined}
             detail={aqi ? `as of ${((aqi.hourObserved % 12) || 12)}${aqi.hourObserved < 12 ? "am" : "pm"} · ${aqi.reportingArea}` : undefined}
           />
+          {uvReading ? (
+            <Stat
+              label="UV index"
+              value={`${uvReading.uvIndex} · ${uvReading.category}`}
+              valueColor={uvValueColor(uvReading.uvIndex)}
+              detail={uvReading.uvAlert ? "EPA UV alert · ZIP 21701" : "EPA daily forecast · 21701"}
+            />
+          ) : null}
+          {kfdkMetar?.visibilityMiles ? (
+            <Stat
+              label="Visibility"
+              value={kfdkMetar.visibilityMiles}
+              detail="KFDK · Frederick Airport"
+            />
+          ) : null}
+          {kfdkMetar?.pressureInHg != null ? (
+            <Stat
+              label="Pressure"
+              value={`${kfdkMetar.pressureInHg.toFixed(2)} inHg`}
+              detail={
+                kfdkMetar.flightCategory
+                  ? `${kfdkMetar.flightCategory} · ${kfdkMetar.skyCover ?? "KFDK"}`
+                  : "KFDK · Frederick Airport"
+              }
+            />
+          ) : null}
         </div>
+
+        {kfdkMetar ? (
+          <div
+            className="flex flex-wrap items-center justify-between gap-2 border-t pt-2.5 font-mono text-[10px]"
+            style={{ borderColor: "var(--app-border)", color: "var(--app-ink-3)" }}
+          >
+            <span>
+              KFDK station · {kfdkMetar.skyCover ?? "Reported"}
+              {kfdkMetar.windMph != null
+                ? ` · Wind ${kfdkMetar.windDirection ?? ""} ${kfdkMetar.windMph} mph`.replace(/\s+/g, " ")
+                : ""}
+              {kfdkMetar.flightCategory ? ` · ${kfdkMetar.flightCategory}` : ""}
+            </span>
+            <a
+              href={kfdkMetar.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline"
+              style={{ color: "var(--app-cool-text)" }}
+            >
+              Observed {fmtClock(new Date(kfdkMetar.observedAt))}
+            </a>
+          </div>
+        ) : null}
 
         {/* MORE DETAIL — the deeper forecast (hourly curve, sun, 7-day) is
             revealed on tap, so the card leads with current conditions and the

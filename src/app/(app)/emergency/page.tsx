@@ -11,6 +11,7 @@ import { DEPARTMENTS, FREDERICK_HEALTH_URGENT_CARE_URL, POISON_CONTROL } from "@
 import { formatPhone, telHref } from "@/lib/format/usPhone";
 import { clientPlaceBySlug } from "@/lib/loaders/places-client";
 import { clientPlaceOperationalState } from "@/lib/place-operational-policy";
+import CountySheltersSection from "@/components/emergency/CountySheltersSection";
 
 export const metadata: Metadata = {
   title: "Emergency & urgent care",
@@ -306,6 +307,8 @@ export default function EmergencyPage() {
           ) : null}
         </div>
       </section>
+
+      <CountySheltersSection />
 
       <p className="text-[11px] leading-relaxed" style={{ color: "var(--app-ink-3)" }}>
         Text-to-911 guidance comes from Frederick County. The hospital and

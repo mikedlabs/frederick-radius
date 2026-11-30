@@ -17,6 +17,11 @@ describe("overlay registry", () => {
       "parks",
       "planning",
       "mobility",
+      "cultural-assets",
+      "rustic-roads",
+      "bikeways",
+      "park-and-ride",
+      "aerial-1958",
       "art",
     ]);
   });
@@ -29,7 +34,16 @@ describe("overlay registry", () => {
 
   it("does not advertise a layer before its reviewed data is ready", () => {
     const ready = OVERLAYS.filter((o) => o.ready).map((o) => o.key).sort();
-    expect(ready).toEqual(["mobility", "parks", "planning"]);
+    expect(ready).toEqual([
+      "aerial-1958",
+      "bikeways",
+      "cultural-assets",
+      "mobility",
+      "park-and-ride",
+      "parks",
+      "planning",
+      "rustic-roads",
+    ]);
   });
 });
 

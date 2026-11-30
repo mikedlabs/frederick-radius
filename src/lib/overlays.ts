@@ -26,6 +26,11 @@ export type OverlayKey =
   | "parks"
   | "planning"
   | "mobility"
+  | "cultural-assets"
+  | "rustic-roads"
+  | "bikeways"
+  | "park-and-ride"
+  | "aerial-1958"
   | "art"
   | "markets"
   | "bridges"
@@ -80,6 +85,55 @@ export const OVERLAYS: OverlayDef[] = [
     caveat:
       "Only paths explicitly marked existing may support route context. Planned and proposed paths are shown for context, and the advertised City bike-path service is currently unavailable.",
     endpoint: "/api/overlays/city-mobility",
+    ready: true,
+  },
+  {
+    key: "cultural-assets",
+    label: "Cultural assets",
+    popupLabel: "City cultural asset",
+    sources:
+      "Murals, arts venues, festivals, and cultural spaces from City of Frederick SpiresGIS.",
+    endpoint: "/api/overlays/cultural-assets",
+    ready: true,
+  },
+  {
+    key: "rustic-roads",
+    label: "Rustic roads",
+    popupLabel: "Frederick County Rustic Road",
+    sources:
+      "Designated scenic Rustic Roads from Frederick County Planning & Permitting GIS.",
+    caveat:
+      "Rustic roads are narrow, scenic country roads. Check road and weather conditions before driving or cycling.",
+    endpoint: "/api/overlays/rustic-roads",
+    ready: true,
+  },
+  {
+    key: "bikeways",
+    label: "Bikeway routes",
+    popupLabel: "County / SHA bikeway",
+    sources:
+      "Bikeway corridors from Frederick County DPW and Maryland SHA public GIS.",
+    caveat:
+      "Mapped bikeways include shared roads and shoulders. Verify current surface and traffic conditions before riding.",
+    endpoint: "/api/overlays/bikeways",
+    ready: true,
+  },
+  {
+    key: "park-and-ride",
+    label: "Park & Ride lots",
+    popupLabel: "MDOT SHA Park & Ride",
+    sources:
+      "Commuter Park & Ride lots across Frederick County from Maryland MD iMAP / MDOT SHA.",
+    endpoint: "/api/overlays/park-and-ride",
+    ready: true,
+  },
+  {
+    key: "aerial-1958",
+    label: "1958 Frederick aerial",
+    popupLabel: "1958 City aerial imagery",
+    sources:
+      "Historical 1958 aerial photography tiles from City of Frederick SpiresGIS.",
+    endpoint: "https://spires.cityoffrederick.com/arcgis/rest/services/Aerial_1958/MapServer",
     ready: true,
   },
   {

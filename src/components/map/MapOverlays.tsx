@@ -31,12 +31,23 @@ const COLOR: Partial<Record<OverlayKey, string>> = {
   markets: BRAND.colors.functionalAmber,
   art: BRAND.colors.brick,
   bridges: BRAND.colors.creek,
+  "cultural-assets": BRAND.colors.brick,
+  "rustic-roads": BRAND.colors.amber,
+  bikeways: BRAND.colors.forest,
+  "park-and-ride": BRAND.colors.creek,
 };
 
 // The detailed City network is fetched by CityMobilityOverlay against the
 // current bounded viewport. It remains in the same overlay registry and URL
 // contract, but must never hit its API without a map area.
 const VIEWPORT_OVERLAYS = new Set<OverlayKey>(["mobility"]);
+
+// Raster tile overlays stream directly from official GIS tile/export services
+// without a GeoJSON fetch.
+const RASTER_OVERLAYS = new Set<OverlayKey>(["aerial-1958"]);
+
+const AERIAL_1958_TILE_URL =
+  "https://spires.cityoffrederick.com/arcgis/rest/services/Aerial_1958/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&f=image";
 
 const ENDPOINT = new Map(OVERLAYS.map((o) => [o.key, o.endpoint] as const));
 const OVERLAY = new Map(OVERLAYS.map((o) => [o.key, o] as const));
@@ -262,7 +273,7 @@ export default function MapOverlays({
   // Lazy load: fetch each newly active overlay's GeoJSON once.
   useEffect(() => {
     for (const key of active) {
-      if (VIEWPORT_OVERLAYS.has(key)) continue;
+      if (VIEWPORT_OVERLAYS.has(key) || RASTER_OVERLAYS.has(key)) continue;
       if (started.current.has(key)) continue;
       const url = ENDPOINT.get(key);
       if (!url) continue;
@@ -344,7 +355,12 @@ export default function MapOverlays({
     const canvas = m.getCanvas();
     // Points AND polygon fills are tappable (a park's grounds answer
     // "what park is this?" just like its marker does).
-    const layerIds = active.flatMap((k) => [`ov-${k}-pt`, `ov-${k}-fill`, `ov-${k}-extrusion`]);
+    const layerIds = active.flatMap((k) => [
+      `ov-${k}-pt`,
+      `ov-${k}-line`,
+      `ov-${k}-fill`,
+      `ov-${k}-extrusion`,
+    ]);
 
     const onClick = (e: MapLayerMouseEvent) => {
       const f = e.features?.[0];
@@ -352,7 +368,10 @@ export default function MapOverlays({
       const layerId = f.layer?.id;
       if (!layerId) return;
       const key = active.find((candidate) =>
-        layerId === `ov-${candidate}-pt` || layerId === `ov-${candidate}-fill` || layerId === `ov-${candidate}-extrusion`,
+        layerId === `ov-${candidate}-pt` ||
+        layerId === `ov-${candidate}-line` ||
+        layerId === `ov-${candidate}-fill` ||
+        layerId === `ov-${candidate}-extrusion`,
       );
       if (!key) return;
       // Anchor at the marker for points; at the tap for area fills.
@@ -403,6 +422,31 @@ export default function MapOverlays({
         {announcement}
       </div>
       {rendered.map((key) => {
+        const isVisible = visible.has(key);
+        if (key === "aerial-1958") {
+          return (
+            <Source
+              key={key}
+              id="ov-aerial-1958"
+              type="raster"
+              tiles={[AERIAL_1958_TILE_URL]}
+              tileSize={256}
+              attribution="City of Frederick SpiresGIS (1958 Aerial)"
+            >
+              <Layer
+                id="ov-aerial-1958-raster"
+                type="raster"
+                paint={{
+                  "raster-opacity": isVisible ? 0.85 : 0,
+                  "raster-opacity-transition": {
+                    duration: LAYER_FADE_MS,
+                    delay: 0,
+                  },
+                }}
+              />
+            </Source>
+          );
+        }
         const fc = data[key];
         if (!fc) return null;
         const color = COLOR[key] ?? "#B5462B";
@@ -424,7 +468,6 @@ export default function MapOverlays({
                 color,
               ]
             : color;
-        const isVisible = visible.has(key);
         // Geometry-aware: a layer can carry polygons (park grounds) AND
         // points (named markers) in one file. Fills draw first (under),
         // points draw over them; the filters keep each Layer honest, so
@@ -524,6 +567,20 @@ export default function MapOverlays({
                 "line-color": color,
                 "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.6, 14, 1.2],
                 "line-opacity": isVisible ? 0.5 : 0,
+                "line-opacity-transition": {
+                  duration: LAYER_FADE_MS,
+                  delay: 0,
+                },
+              }}
+            />
+            <Layer
+              id={`ov-${key}-line`}
+              type="line"
+              filter={["any", ["==", ["geometry-type"], "LineString"], ["==", ["geometry-type"], "MultiLineString"]]}
+              paint={{
+                "line-color": color,
+                "line-width": ["interpolate", ["linear"], ["zoom"], 10, 2, 14, 3.5],
+                "line-opacity": isVisible ? 0.88 : 0,
                 "line-opacity-transition": {
                   duration: LAYER_FADE_MS,
                   delay: 0,

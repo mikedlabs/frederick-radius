@@ -39,6 +39,8 @@ import { getMarcBoard, getMarcAlerts, marcClockMinutes } from "@/lib/integration
 import { airQualityObservedAt, getFrederickAirReport, pickWorstAqi, type AqiObservation } from "@/lib/integrations/airnow";
 import { getFrederickStockings } from "@/lib/integrations/dnrTrout";
 import { getCampDavidTfr } from "@/lib/integrations/faaTfr";
+import { getMarylandStateClosingsFrederick } from "@/lib/integrations/md-state-closings";
+import { getCitySnowRoadSummary } from "@/lib/integrations/fc-public-safety";
 import NextTrainBoard from "@/components/transit/NextTrainBoard";
 import {
   getFrederickWaterSitesWithHistoryResult,
@@ -298,6 +300,8 @@ export default async function PulsePage() {
     troutStockings,
     campDavidTfr,
     regionalAirReport,
+    mdStateClosings,
+    citySnow,
   ] = await Promise.all([
     // Today, Map, Ask, the global status, and Pulse all begin with the same
     // normalized conditions. Only Pulse-exclusive feeds are fetched below.
@@ -369,6 +373,8 @@ export default async function PulsePage() {
     // expanded — the quiet explanation for Thurmont's helicopter days.
     withTimeout(getCampDavidTfr(), FEED_MS, null),
     withTimeout(getFrederickAirReport(), FEED_MS, null),
+    withTimeout(getMarylandStateClosingsFrederick(), FEED_MS, null),
+    withTimeout(getCitySnowRoadSummary(), FEED_MS, null),
   ]);
 
   const regionalAirForecast = regionalAirReport?.forecast;
@@ -1559,6 +1565,97 @@ export default async function PulsePage() {
             {!schoolsAvailable && <PulseOfficialLinks topic="schools" />}
           </>,
     },
+    ...(mdStateClosings?.available
+      ? [{
+          key: "state-closings",
+          label: "MD state offices",
+          iconName: "Shield",
+          countLabel: mdStateClosings.active ? mdStateClosings.alertLabel : "Normal operations",
+          accent: mdStateClosings.active ? "var(--app-warning)" : "var(--app-cool)",
+          active: mdStateClosings.active,
+          attention: mdStateClosings.active,
+          kind: "status",
+          sourceLabel: "MD iMAP · DBM",
+          peek: mdStateClosings.active
+            ? mdStateClosings.description ?? mdStateClosings.alertLabel
+            : "Normal state office operations in Frederick County",
+          body: (
+            <div className="space-y-2 text-sm">
+              <p className="font-semibold" style={{ color: "var(--app-ink)" }}>
+                {mdStateClosings.alertLabel}
+              </p>
+              {mdStateClosings.description ? (
+                <p className="leading-relaxed" style={{ color: "var(--app-ink-2)" }}>
+                  {mdStateClosings.description}
+                </p>
+              ) : (
+                <p className="leading-relaxed" style={{ color: "var(--app-ink-2)" }}>
+                  No Maryland state office weather closures or liberal leave alerts are active for Frederick County.
+                </p>
+              )}
+              {mdStateClosings.expires ? (
+                <p className="font-mono text-[11px]" style={{ color: "var(--app-ink-3)" }}>
+                  Updated schedule window: {mdStateClosings.expires}
+                </p>
+              ) : null}
+              <a
+                href={mdStateClosings.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-1.5 text-[12px] font-semibold underline"
+                style={{ color: "var(--app-link)" }}
+              >
+                Maryland DBM weather release status
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+              </a>
+            </div>
+          ),
+        } as PulseTile]
+      : []),
+    ...(citySnow?.available && citySnow.activeOperation
+      ? [{
+          key: "city-snow",
+          label: "City snow routes",
+          iconName: "TrafficCone",
+          countLabel: `${citySnow.totalSegments} tracked`,
+          accent: "var(--app-warning)",
+          active: true,
+          attention: true,
+          kind: "status",
+          sourceLabel: "City SpiresGIS",
+          peek: Object.entries(citySnow.byStatus)
+            .slice(0, 3)
+            .map(([status, count]) => `${status}: ${count}`)
+            .join(" · "),
+          body: (
+            <div className="space-y-2 text-sm">
+              <p style={{ color: "var(--app-ink-2)" }}>
+                Live City of Frederick road-segment snow status from SpiresGIS SnowRemoval.
+              </p>
+              <dl className="divide-y border-t" style={{ borderColor: "var(--app-border)" }}>
+                {Object.entries(citySnow.byStatus).map(([status, count]) => (
+                  <div key={status} className="flex items-center justify-between py-1.5">
+                    <dt style={{ color: "var(--app-ink)" }}>{status}</dt>
+                    <dd className="font-mono text-[12px] tabular-nums" style={{ color: "var(--app-ink-3)" }}>
+                      {count} segments
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <a
+                href={citySnow.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-1.5 text-[12px] font-semibold underline"
+                style={{ color: "var(--app-link)" }}
+              >
+                City of Frederick snow removal info
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+              </a>
+            </div>
+          ),
+        } as PulseTile]
+      : []),
     {
       key: "fixit",
       label: "311 reports",

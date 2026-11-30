@@ -1541,31 +1541,22 @@ sources:
   - id: kfdk_metars
     name: Frederick Municipal Airport METARs (KFDK)
     owner: NOAA Aviation Weather Center
-    url: https://aviationweather.gov/api/data/metar?ids=KFDK&format=json&hours=1
+    url: https://aviationweather.gov/api/data/metar?ids=KFDK&format=json&hours=2
     endpoint_type: rest_json
     format: json
     refresh_cadence: hourly
     license: US federal government open data, public domain
     contact: https://aviationweather.gov
-    status: scaffold
-    collection: null
-    last_validated: 2026-07-23
+    status: active
+    collection: runtime
+    last_validated: 2026-11-29
     last_success: null
     schema_file: null
-    transform_file: null
+    transform_file: src/lib/integrations/kfdk-metar.ts
     notes: |
-      Retired from runtime in the 2026-08 dead-code sweep: its only
-      consumer (the AlmanacFooter dewpoint comfort chip) had been
-      unmounted from /today for weeks, so the integration
-      (src/lib/integrations/aviationweather.ts) fetched for nobody and
-      was deleted with it. Both are in git history.
-
-      Kept as scaffold rather than dropped because the source itself is
-      still the right call if a surface wants dewpoint again: the signal
-      it adds over the regional NWS forecast is DEWPOINT, which the NWS
-      hourly response doesn't expose cleanly, and it needs no API key
-      (public-domain US federal data). The transforms/kfdk_metars.ts
-      snapshot transform and its spec remain for the pipeline.
+      Live NOAA Aviation Weather Center METAR telemetry for Frederick Municipal
+      Airport (KFDK), surfacing local visibility, barometric pressure, sky
+      condition, wind, and flight category inside PulseWeatherPanel.
 
   - id: adsb_lol_rotorcraft
     name: ADSB.lol — Frederick County Rotorcraft Observations
@@ -2065,14 +2056,15 @@ sources:
     endpoint_type: arcgis_rest
     format: geojson
     refresh_cadence: monthly
-    license: local government, confirm attribution with City IT
+    license: City-published public GIS service; source link retained; no standalone reuse license found
     contact: Matt Bowman, mbowman@cityoffrederickmd.gov
-    status: pending_approval
-    last_validated: null
+    status: active
+    collection: runtime
+    last_validated: 2026-11-29
     last_success: null
     schema_file: null
-    transform_file: null
-    notes: Cultural sites, feeds the arts and culture category.
+    transform_file: src/app/api/overlays/cultural-assets/route.ts
+    notes: Live City cultural sites and arts venues overlay on /map.
 
   - id: cof_council_districts
     name: City of Frederick Council Districts
@@ -2137,14 +2129,15 @@ sources:
     endpoint_type: arcgis_rest
     format: geojson
     refresh_cadence: hourly
-    license: local government, confirm attribution with City IT
+    license: City-published public GIS service; source link retained; no standalone reuse license found
     contact: Matt Bowman, mbowman@cityoffrederickmd.gov
-    status: pending_approval
-    last_validated: null
+    status: active
+    collection: runtime
+    last_validated: 2026-11-29
     last_success: null
     schema_file: null
-    transform_file: null
-    notes: Seasonal snow operations, pairs with the civic alerts surface.
+    transform_file: src/lib/integrations/fc-public-safety.ts
+    notes: Live seasonal City snow road-condition summary on /pulse when winter operations are active.
 
   - id: cof_floodplain
     name: City of Frederick Floodplain
@@ -3509,3 +3502,139 @@ sources:
     notes: >-
       Exact independently reviewed official identity and complete visible public week, using the shared visible weekly contact-card adapter. All repeated public and matching structured weeks must agree.
       One bounded 512000-byte native GET per exact URL per daily run; no provider, credential, redirect or retry. Seven-day expiry and explicit changed-fact/candidate acceptance remain required. Contact actions and scraped image URLs establish no new image reuse rights.
+
+  - id: epa_uv_daily
+    name: "EPA Envirofacts Daily UV Index (21701)"
+    owner: "US Environmental Protection Agency"
+    url: "https://data.epa.gov/efservice/getEnvirofactsUVDAILY/ZIP/21701/JSON"
+    endpoint_type: rest_json
+    format: json
+    refresh_cadence: hourly
+    license: "US federal government open data, public domain"
+    contact: "https://www.epa.gov/enviro"
+    status: active
+    collection: runtime
+    last_validated: 2026-11-29
+    last_success: null
+    schema_file: null
+    transform_file: src/lib/integrations/epa-uv.ts
+    notes: "Official daily UV Index forecast for Frederick (ZIP 21701) surfaced in PulseWeatherPanel."
+
+  - id: md_state_closings
+    name: "Maryland State Office Weather Closings (MD iMAP)"
+    owner: "State of Maryland Department of Budget and Management / DoIT"
+    url: "https://mdgeodata.md.gov/appdata/rest/services/StateClosings/MD_StateClosings/MapServer/0"
+    endpoint_type: arcgis_rest
+    format: json
+    refresh_cadence: realtime
+    license: "State of Maryland public open geospatial data; source link retained"
+    contact: "https://dbm.maryland.gov/employees/Pages/WeatherRel.aspx"
+    status: active
+    collection: runtime
+    last_validated: 2026-11-29
+    last_success: null
+    schema_file: null
+    transform_file: src/lib/integrations/md-state-closings.ts
+    notes: "Live Frederick County state government closure and liberal leave status surfaced on /pulse."
+
+  - id: md_sha_road_closures_planned
+    name: "Maryland SHA Planned Road Closures"
+    owner: "Maryland Department of Transportation State Highway Administration"
+    url: "https://mdgeodata.md.gov/appdata/rest/services/SHA_RoadClosure/RoadClosurePlanned/MapServer"
+    endpoint_type: arcgis_rest
+    format: geojson
+    refresh_cadence: hourly
+    license: "State of Maryland public open geospatial data; source link retained"
+    contact: "https://roads.maryland.gov/"
+    status: active
+    collection: runtime
+    last_validated: 2026-11-29
+    last_success: null
+    schema_file: null
+    transform_file: src/lib/integrations/md-road-closures.ts
+    notes: "Scheduled Frederick County road closures merged into /api/overlays/road-closures alongside active closures."
+
+  - id: md_park_and_ride
+    name: "Maryland MDOT SHA Park and Ride Facilities"
+    owner: "Maryland Department of Transportation State Highway Administration"
+    url: "https://mdgeodata.md.gov/imap/rest/services/Transportation/MD_MDOTSHAParkandRideFacilities/MapServer/0"
+    endpoint_type: arcgis_rest
+    format: geojson
+    refresh_cadence: monthly
+    license: "State of Maryland public open geospatial data; source link retained"
+    contact: "https://roads.maryland.gov/mdotsha/pages/index.aspx?PageId=229"
+    status: active
+    collection: runtime
+    last_validated: 2026-11-29
+    last_success: null
+    schema_file: null
+    transform_file: src/app/api/overlays/park-and-ride/route.ts
+    notes: "Live Frederick County commuter Park and Ride lots overlay on /map."
+
+  - id: fc_emergency_shelters
+    name: "Frederick County Designated Emergency Shelters"
+    owner: "Frederick County Government"
+    url: "https://fcgis.frederickcountymd.gov/server_pub/rest/services/PublicSafety/Shelters/MapServer/0"
+    endpoint_type: arcgis_rest
+    format: json
+    refresh_cadence: weekly
+    license: "County-published public GIS service; live runtime lookup only, no static mirror"
+    contact: "https://www.frederickcountymd.gov/"
+    status: active
+    collection: runtime
+    last_validated: 2026-11-29
+    last_success: null
+    schema_file: null
+    transform_file: src/lib/integrations/fc-public-safety.ts
+    notes: "Live designated emergency shelter locations surfaced on /emergency with activation caveat."
+
+  - id: fc_civic_address_services
+    name: "Frederick County & City My Address Civic Lookup"
+    owner: "Frederick County Government & City of Frederick GIS"
+    url: "https://fcgis.frederickcountymd.gov/server_pub/rest/services"
+    endpoint_type: arcgis_rest
+    format: json
+    refresh_cadence: daily
+    license: "Official County and City public GIS services; bounded on-demand point queries only, no static mirror"
+    contact: "https://www.frederickcountymd.gov/"
+    status: active
+    collection: runtime
+    last_validated: 2026-11-29
+    last_success: null
+    schema_file: null
+    transform_file: src/lib/integrations/my-address-civic.ts
+    notes: "On-demand address spatial lookup for recycling pickup day, FCPS school districts, polling places, elected districts, and City of Frederick NACs."
+
+  - id: fc_rustic_roads
+    name: "Frederick County Rustic Roads"
+    owner: "Frederick County Government"
+    url: "https://fcgis.frederickcountymd.gov/server_pub/rest/services/PlanningAndPermitting/RusticRoads/MapServer/0"
+    endpoint_type: arcgis_rest
+    format: geojson
+    refresh_cadence: monthly
+    license: "County-published public GIS service; live runtime overlay only, no static mirror"
+    contact: "https://www.frederickcountymd.gov/1177/Rustic-Roads"
+    status: active
+    collection: runtime
+    last_validated: 2026-11-29
+    last_success: null
+    schema_file: null
+    transform_file: src/app/api/overlays/rustic-roads/route.ts
+    notes: "Live designated scenic Rustic Roads overlay on /map."
+
+  - id: fc_bikeway_routes
+    name: "Frederick County / SHA Bikeway Routes"
+    owner: "Frederick County Government"
+    url: "https://fcgis.frederickcountymd.gov/server_pub/rest/services/DPW/SHA_Bikeway_Routes/MapServer/0"
+    endpoint_type: arcgis_rest
+    format: geojson
+    refresh_cadence: monthly
+    license: "County-published public GIS service; live runtime overlay only, no static mirror"
+    contact: "https://www.frederickcountymd.gov/"
+    status: active
+    collection: runtime
+    last_validated: 2026-11-29
+    last_success: null
+    schema_file: null
+    transform_file: src/app/api/overlays/bikeways/route.ts
+    notes: "Live County and SHA bikeway corridors overlay on /map."
