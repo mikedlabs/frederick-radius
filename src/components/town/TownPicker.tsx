@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import CountyLocator from "@/components/map/CountyLocator";
+import TownEmblem from "@/components/town/TownEmblem";
 import PhotoCreditLine from "@/components/place/PhotoCreditLine";
 import { curatedPhotoCredit } from "@/lib/curated-photo-source";
 import { curatedPhotoUrl, getTownPhoto } from "@/lib/integrations/wikimedia";
@@ -76,7 +77,9 @@ export default function TownPicker({ stats, town }: { stats: TownStat[]; town?: 
           <h2 id="selected-town-name">
             <Link href={`/m/${selected.slug}`} prefetch={false} className={styles.guideLink}
               aria-label={`Open the ${selected.name} guide`}>
-              {selected.name}<ArrowRight aria-hidden="true" size={23} />
+              <TownEmblem slug={selected.slug} size={26} className={styles.emblem} />
+              <span>{selected.name}</span>
+              <ArrowRight aria-hidden="true" size={23} className={styles.arrow} />
             </Link>
           </h2>
           <p className={styles.fact}>{selected.fact}</p>
@@ -94,8 +97,11 @@ export default function TownPicker({ stats, town }: { stats: TownStat[]; town?: 
           {others.map((stat) => <li key={stat.slug}>
             <Link className={styles.row} href={`/m/${stat.slug}`} prefetch={false} aria-labelledby={`town-guide-${stat.slug}`}>
               <div className={styles.rowHeading}>
-                <h3 id={`town-guide-${stat.slug}`}>{stat.name}</h3>
-                <ArrowRight aria-hidden="true" size={17} />
+                <span className={styles.rowTitleGroup}>
+                  <TownEmblem slug={stat.slug} size={18} className={styles.emblem} />
+                  <h3 id={`town-guide-${stat.slug}`}>{stat.name}</h3>
+                </span>
+                <ArrowRight aria-hidden="true" size={17} className={styles.arrow} />
               </div>
               <p className={styles.fact}>{stat.fact}</p>
               <TownCounts town={stat} />

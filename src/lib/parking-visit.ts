@@ -76,3 +76,75 @@ export function parkingVisit(day: string, arrival: number, duration: typeof STAY
     sessions, freeAll, freeStreet, observed: Boolean(streetUnknown),
   };
 }
+
+export type LiveParkingFreeStatus = {
+  isFreeNow: boolean;
+  headline: string;
+  detail: string;
+};
+
+/**
+ * Plain-English live status for downtown Frederick free parking right now,
+ * covering Thanksgiving week, holiday weekends (Sat 8 AM through Mon 6 AM
+ * through New Year's Day), and ordinary Sunday mornings (8 AM to 2 PM).
+ */
+export function liveParkingFreeStatus(now: Date): LiveParkingFreeStatus {
+  const parts = easternParts(now);
+  const dayKey = `${parts.year}-${String(parts.month).padStart(2, "0")}-${String(parts.day).padStart(2, "0")}`;
+  const dateUtc = new Date(`${dayKey}T12:00:00Z`);
+  const weekday = dateUtc.getUTCDay(); // 0=Sun..6=Sat
+  const hour = parts.hour;
+  const thanksgiving = thanksgivingDate(parts.year);
+  const thanksgivingEnd = new Date(Date.parse(`${thanksgiving}T12:00:00Z`) + 3 * 86_400_000).toISOString().slice(0, 10);
+  const inHolidaySeason = dayKey >= thanksgiving || dayKey === `${parts.year}-01-01`;
+
+  if (dayKey >= thanksgiving && dayKey <= thanksgivingEnd) {
+    return {
+      isFreeNow: true,
+      headline: "Free right now",
+      detail: "City garages and on-street meters are free through Sunday for Thanksgiving weekend.",
+    };
+  }
+
+  if (inHolidaySeason) {
+    const holidayWeekendActive =
+      (weekday === 6 && hour >= 8) ||
+      weekday === 0 ||
+      (weekday === 1 && hour < 6) ||
+      dayKey === `${parts.year}-01-01`;
+    if (holidayWeekendActive) {
+      return {
+        isFreeNow: true,
+        headline: "Free right now in City garages",
+        detail: "Holiday weekend program is active from Saturday at 8 AM until Monday at 6 AM.",
+      };
+    }
+    return {
+      isFreeNow: false,
+      headline: "Next free garage window: Saturday at 8 AM",
+      detail: "City garages are free every holiday weekend from Saturday at 8 AM through Monday at 6 AM.",
+    };
+  }
+
+  if (weekday === 0 && hour >= 8 && hour < 14) {
+    return {
+      isFreeNow: true,
+      headline: "Free right now in City garages",
+      detail: "Sunday morning garage parking is free until 2 PM. Street parking is free all Sunday.",
+    };
+  }
+
+  if (weekday === 0 || hour >= 18 || hour < 9) {
+    return {
+      isFreeNow: true,
+      headline: "On-street spaces are free right now",
+      detail: "Street meters enforce Monday through Saturday, 9 AM to 6 PM. City garages are free Sundays 8 AM to 2 PM.",
+    };
+  }
+
+  return {
+    isFreeNow: false,
+    headline: "Regular downtown rates apply right now",
+    detail: "Garages are $1/hr ($12 weekday max). Street parking turns free at 6 PM and all day Sunday.",
+  };
+}

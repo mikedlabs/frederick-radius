@@ -142,6 +142,7 @@
     "eval:coverage": "tsx --tsconfig tsconfig.json scripts/eval-answer-coverage.ts",
     "steward:holdback": "node scripts/steward-holdback.mjs",
     "refresh:official-hours": "tsx --tsconfig tsconfig.json scripts/refresh-official-hours.ts",
+    "refresh:website-hours": "tsx --tsconfig tsconfig.json scripts/refresh-website-hours.ts",
     "review:official-hours-batch": "tsx --tsconfig tsconfig.json scripts/review-official-hours-batch.ts",
     "stage:official-listing-hours": "tsx --tsconfig tsconfig.json scripts/stage-official-listing-hours.ts",
     "test:transit:geometry": "vitest run --config vitest.transit-geometry.config.ts"

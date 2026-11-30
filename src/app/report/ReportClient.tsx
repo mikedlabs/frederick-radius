@@ -270,7 +270,7 @@ export default function ReportClient({
           }
         }}
         aria-label="Close and go back"
-        className="absolute right-3 top-3 inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--app-ink)]/15 bg-white text-[var(--app-ink)] shadow"
+        className="absolute left-3 top-3 z-[var(--z-map-control)] inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--app-ink)]/15 bg-white text-[var(--app-ink)] shadow"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" aria-hidden="true">
           <line x1="6" y1="6" x2="18" y2="18" />

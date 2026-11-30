@@ -11,7 +11,7 @@ test.use({
 test("sign-in cancel preserves the safe page the visitor meant to open", async ({ page }) => {
   await page.goto("/auth/login?next=%2Fsettings", { waitUntil: "domcontentloaded" });
 
-  await expect(page.getByRole("link", { name: "keep browsing" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Back to Settings" })).toHaveAttribute(
     "href",
     "/settings",
   );

@@ -11,6 +11,9 @@ import { venueEventsAsCards } from "@/lib/loaders/venueEvents";
 import { collapseRecurringEvents } from "@/lib/events/normalize";
 import { isInNextSevenDayTownWindow } from "@/lib/guided/town-event-window";
 import { isPromotedDataBuild } from "@/lib/data-release-mode";
+import { withDeadlineOutcome } from "@/lib/promise-deadline";
+
+const TOWN_LIVE_EVENTS_DEADLINE_MS = 2_500;
 
 /**
  * Per-municipality rolling seven-day event counts for the town cards.
@@ -38,11 +41,16 @@ export async function buildNextSevenDayPublicEventCounts(): Promise<Record<strin
 
   const curatedUpcoming = allUpcoming(now);
   const venueCards = venueEventsAsCards(now);
-  const { events: liveRaw } = isPromotedDataBuild()
-    ? { events: [] as Awaited<ReturnType<typeof getLiveEvents>>["events"] }
-    : await getLiveEvents(60).catch(() => ({
-        events: [] as Awaited<ReturnType<typeof getLiveEvents>>["events"],
-      }));
+  const liveOutcome = isPromotedDataBuild()
+    ? null
+    : await withDeadlineOutcome(
+        getLiveEvents(60),
+        TOWN_LIVE_EVENTS_DEADLINE_MS,
+      );
+  const liveRaw =
+    liveOutcome?.status === "fulfilled"
+      ? liveOutcome.value.events
+      : ([] as Awaited<ReturnType<typeof getLiveEvents>>["events"]);
   // Same boundary mapping + dedup against curated that /events does.
   const liveCards = dedupeLiveAgainstCurated(
     collapseRecurringEvents(liveRaw.map(liveToCardEvent)),

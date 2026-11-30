@@ -2132,6 +2132,9 @@ input[type="range"]:active::-moz-range-thumb { transform: scale(1.18); }
  * only the main document surface moves. Shared entities (the Today/Pulse
  * weather plate) can own a named transition inside that surface.
  * ───────────────────────────────────────────────────── */
+@view-transition {
+  navigation: auto;
+}
 #main-content {
   view-transition-name: app-main;
 }
