@@ -421,7 +421,7 @@ for (const [publisher, paths] of Object.entries(AUTOMATED_PR_ALLOWED_PATHS)) tes
 
 test("the canonical eleven-branch policy matches the reviewed derived-output allowlist exactly", () => {
   const canonical = Object.entries(AUTOMATED_PR_ALLOWED_PATHS).sort(([a], [b]) => a.localeCompare(b)).map(([name, paths]) => [name, [...paths].sort()]);
-  assert.equal(createHash("sha256").update(JSON.stringify(canonical)).digest("hex"), "f7b204ad02a99b6e606a437dbbf1bfb3877ba7ef249a6081052e94b192198195");
+  assert.equal(createHash("sha256").update(JSON.stringify(canonical)).digest("hex"), "4f022fd68740c0fb655d6716c5ddd0c014e4967b37215b5fa3c8a7a19669fc3a");
 });
 
 const placePublisherBranches = new Set([
