@@ -9,7 +9,9 @@ import PlaceCardPhoto, { PlaceCardPhotoCredit } from "@/components/place/PlaceCa
 import SaveButton from "@/components/saved/SaveButton";
 import CountyLocator from "@/components/map/CountyLocator";
 import RouteTimeStrip from "./RouteTimeStrip";
+import SwappableTodayOuting from "./SwappableTodayOuting";
 import type { RouteTimePreview } from "@/lib/today/local-outing-guides";
+import type { SwappableOutingCatalog } from "@/lib/today/swappable-outings";
 import { withBrowseReturnTo } from "@/lib/browse-return";
 import { recordPlaceCardPhotoResult, selectedPlaceCardPhoto, type PlaceCardPhotoResult, type PlaceCardPhotoState } from "@/lib/place-card-photo";
 import { getScope, parseScope, scopeLabel, scopeToParam, scopeTownSlug, subscribeScopeChange, type Scope } from "@/lib/scope";
@@ -124,8 +126,8 @@ function DiscoveryPlace({ place, scope, returnTo, lead }: { place: LocalDiscover
 /** The exact nonmerchant places are a small, reviewed editorial selection,
  * never a replacement ranking or an assertion about current access/weather.
  * Towns without accepted local imagery retain useful scoped tasks alone. */
-export function TodayGeographicDoorwayView({ scope = null, returnTo, guidePhotos }: {
-  scope?: Scope | null; returnTo?: string; guidePhotos?: TodayGuidePhotos;
+export function TodayGeographicDoorwayView({ scope = null, returnTo, guidePhotos, outingCatalog }: {
+  scope?: Scope | null; returnTo?: string; guidePhotos?: TodayGuidePhotos; outingCatalog?: SwappableOutingCatalog;
 }) {
   const active = parseScope(scope) ?? "county";
   const origin = returnTo ?? `/today?in=${scopeToParam(active)}`;
@@ -140,9 +142,19 @@ export function TodayGeographicDoorwayView({ scope = null, returnTo, guidePhotos
   const outings = (
     <nav id="local-outings" aria-label="Local outings" data-featured-route={featured || undefined} className={styles.discoveryOutings}>
       {!featured && <h3 className={styles.guidesHeading}>Local guides</h3>}
-      {featured && guidePhotos
-        ? <FeaturedWalk guide={guidePhotos} href={downtownHref} scope={downtownScope} />
-        : <OutingLink href={downtownHref} title={guidePhotos?.downtownTitle ?? "Two Hours Downtown"} scope={downtownScope} Icon={Footprints} />}
+      {featured && guidePhotos && outingCatalog
+        ? (
+          <SwappableTodayOuting
+            catalog={outingCatalog}
+            defaultGuide={guidePhotos}
+            defaultHref={downtownHref}
+            defaultScope={downtownScope}
+            activeTownSlug={scopeTownSlug(active)}
+          />
+        )
+        : featured && guidePhotos
+          ? <FeaturedWalk guide={guidePhotos} href={downtownHref} scope={downtownScope} />
+          : <OutingLink href={downtownHref} title={guidePhotos?.downtownTitle ?? "Two Hours Downtown"} scope={downtownScope} Icon={Footprints} />}
       <OutingLink href={withBrowseReturnTo("/today/weekend", outingOrigin)}
         title="This Weekend" scope={guidePhotos?.weekendLabel ? `Frederick County · ${guidePhotos.weekendLabel}` : "Frederick County"} Icon={CalendarDays} />
     </nav>
@@ -190,8 +202,8 @@ const snapshot = () => JSON.stringify([getScope() ?? "county", window.location.s
 
 /** The URL lens wins even when present but invalid; a saved town must not
  * replace that explicit county fallback. Back retains intent and section. */
-export default function TodayGeographicDoorway({ guidePhotos, initialScope = "county" }: {
-  guidePhotos?: TodayGuidePhotos; initialScope?: Scope;
+export default function TodayGeographicDoorway({ guidePhotos, outingCatalog, initialScope = "county" }: {
+  guidePhotos?: TodayGuidePhotos; outingCatalog?: SwappableOutingCatalog; initialScope?: Scope;
 }) {
   const stored = useSyncExternalStore(subscribe, snapshot, () => JSON.stringify([initialScope, "", ""]));
   const params = useSearchParams();
@@ -199,5 +211,5 @@ export default function TodayGeographicDoorway({ guidePhotos, initialScope = "co
   const scope = params.has("in") ? parseScope(params.get("in")) ?? "county" : storedScope;
   const returnParams = new URLSearchParams(params.toString());
   returnParams.set("in", scopeToParam(scope));
-  return <TodayGeographicDoorwayView scope={scope} returnTo={`/today?${returnParams}${hash}`} guidePhotos={guidePhotos} />;
+  return <TodayGeographicDoorwayView scope={scope} returnTo={`/today?${returnParams}${hash}`} guidePhotos={guidePhotos} outingCatalog={outingCatalog} />;
 }

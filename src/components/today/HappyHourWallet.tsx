@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Martini, Star } from "lucide-react";
+import { ArrowRight, Star } from "lucide-react";
 import { placesWithFieldHappyHour } from "@/lib/loaders/fieldNotes";
 // eslint-disable-next-line no-restricted-imports -- SERVER component (no "use client"): loader imports render server-side and never enter the client bundle
 import { clientPlaceBySlug } from "@/lib/loaders/places-client";
@@ -10,6 +10,7 @@ import { isClosedNow } from "@/lib/hours";
 import { dealQuality } from "@/lib/happyHourDeal";
 import DealLines from "@/components/happy/DealLines";
 import { PlaceMedallion } from "@/components/place/PlaceMedallion";
+import { CategoryShapeGlyph } from "@/components/place/CategoryBadge";
 import { hasTodayPhotoAppearanceReview } from "@/lib/today/place-photo-appearance";
 
 /**
@@ -47,11 +48,18 @@ function fmtMin(m: number): string {
   return mm === 0 ? `${h12} ${mer}` : `${h12}:${String(mm).padStart(2, "0")} ${mer}`;
 }
 
-/** The Cover's photo-less fallback, sized for a thumbnail. */
-function PhotoFallback() {
+/** Category shape plate fallback when no verified venue photo is on file. */
+function PhotoFallback({ category }: { category: string }) {
   return (
-    <div aria-hidden className="grid h-full w-full place-items-center" style={{ background: "linear-gradient(150deg, color-mix(in srgb, var(--app-accent) 30%, var(--app-brand-2)) 0%, var(--app-brand-2) 72%)" }}>
-      <Martini className="h-5 w-5" strokeWidth={1.5} style={{ color: "color-mix(in srgb, var(--app-accent) 60%, var(--app-on-brand))" }} />
+    <div
+      aria-hidden
+      className="grid h-full w-full place-items-center border"
+      style={{
+        background: "var(--app-bg-sunken)",
+        borderColor: "var(--app-border)",
+      }}
+    >
+      <CategoryShapeGlyph slug={category} size="lg" />
     </div>
   );
 }
@@ -59,6 +67,7 @@ function PhotoFallback() {
 type LivePour = {
   slug: string;
   name: string;
+  category: string;
   town?: string;
   photo?: string;
   rating?: number;
@@ -135,6 +144,7 @@ export default function HappyHourWallet({ now }: { now: Date }) {
     pours.push({
       slug: v.slug,
       name: p.name,
+      category: p.category,
       town: p.municipality ? (MUNICIPALITY_BY_SLUG[p.municipality]?.name ?? undefined) : undefined,
       photo: hasTodayPhotoAppearanceReview(v.slug, p.google_photo_url ?? null, undefined, now)
         ? p.google_photo_url : undefined,
@@ -155,7 +165,7 @@ export default function HappyHourWallet({ now }: { now: Date }) {
           <h3 id="hh-wallet-eyebrow" className="text-[15px] font-semibold" style={{ color: "var(--app-ink)" }}>
             Happy hour
           </h3>
-          <Link href="/search?q=happy+hour" className="tap-44 shrink-0 font-mono text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--app-accent-press)" }}>
+          <Link href="/search?q=happy+hour" className="tap-44 shrink-0 font-mono text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--app-link)" }}>
             All pours <ArrowRight aria-hidden className="ml-1 inline h-3.5 w-3.5 -translate-y-px" strokeWidth={2.25} />
           </Link>
         </div>
@@ -188,7 +198,7 @@ export default function HappyHourWallet({ now }: { now: Date }) {
               {next.name}
             </h3>
             <p className="truncate text-[12.5px] leading-snug" style={{ color: "var(--app-ink-2)" }}>
-              <span className="font-mono font-bold uppercase tracking-[0.06em]" style={{ color: "var(--app-accent-press)" }}>{next.label}</span>
+              <span className="font-mono font-bold uppercase tracking-[0.06em]" style={{ color: "var(--app-link)" }}>{next.label}</span>
               {next.deal && <span>{"  ·  "}{next.deal}</span>}
             </p>
           </div>
@@ -223,7 +233,7 @@ export default function HappyHourWallet({ now }: { now: Date }) {
             {n} {n === 1 ? "deal" : "deals"} available now
           </p>
         </div>
-        <Link href="/search?q=happy+hour" className="tap-44 shrink-0 font-mono text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--app-accent-press)" }}>
+        <Link href="/search?q=happy+hour" className="tap-44 shrink-0 font-mono text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--app-link)" }}>
           All pours <ArrowRight aria-hidden className="ml-1 inline h-3.5 w-3.5 -translate-y-px" strokeWidth={2.25} />
         </Link>
       </div>
@@ -263,7 +273,7 @@ export default function HappyHourWallet({ now }: { now: Date }) {
                       className="object-cover"
                     />
                   ) : (
-                    <PhotoFallback />
+                    <PhotoFallback category={pour.category} />
                   )}
                 </div>
 

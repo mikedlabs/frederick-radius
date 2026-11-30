@@ -137,7 +137,9 @@ function DailyFacts({
   ] as const;
   const visible = facts.filter(([label, value]) => {
     if (daylightAsOf !== undefined && (label === "Sunrise" || label === "Sunset")) return false;
-    return !knownOnly || value != null;
+    // Never pair an empty "High – unavailable" dash next to a real overnight Low after sunset.
+    if (value == null && (knownOnly || label === "High" || label === "Low")) return false;
+    return true;
   });
   const airFact = airQuality
     ? formatAirQualityFact(airQuality)

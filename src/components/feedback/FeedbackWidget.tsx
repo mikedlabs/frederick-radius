@@ -214,7 +214,7 @@ export default function FeedbackWidget() {
               "0 8px 22px -10px rgba(20,20,18,0.30), 0 2px 6px rgba(20,20,18,0.08), var(--app-edge)",
           }}
         >
-          <MessageSquare className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden style={{ color: "var(--app-brand)" }} />
+          <MessageSquare className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden style={{ color: "var(--app-link)" }} />
         </button>
       )}
 
@@ -307,7 +307,7 @@ export default function FeedbackWidget() {
             </p>
 
             {phase === "error" && (
-              <p className="text-[13px]" role="status" style={{ color: "var(--app-brand-press)" }}>
+              <p className="text-[13px]" role="status" style={{ color: "var(--app-link)" }}>
                 {errorText}
               </p>
             )}

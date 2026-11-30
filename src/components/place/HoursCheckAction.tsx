@@ -24,6 +24,7 @@ export default function HoursCheckAction({
   placeName,
   verificationLabel,
   verified,
+  hasDisplayedHours = true,
   bordered = false,
   className = "",
 }: {
@@ -31,6 +32,7 @@ export default function HoursCheckAction({
   placeName: string;
   verificationLabel: string;
   verified: boolean;
+  hasDisplayedHours?: boolean;
   bordered?: boolean;
   className?: string;
 }) {
@@ -91,24 +93,28 @@ export default function HoursCheckAction({
           </p>
         ) : (
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[12px] font-medium" style={{ color: "var(--app-ink-3)" }}>
-              Still right?
-            </span>
-            <button
-              type="button"
-              disabled={state.status === "submitting"}
-              onClick={() => void submit("still_right")}
-              aria-label={`Confirm hours are still right for ${placeName}`}
-              className="tap-44 inline-flex min-h-11 items-center gap-1 rounded-[var(--app-radius-sm)] border px-2.5 text-[12px] font-semibold transition active:scale-[0.98] disabled:opacity-60"
-              style={{
-                borderColor: "var(--app-control-border)",
-                background: "var(--app-bg-elevated-solid)",
-                color: "var(--app-ink)",
-              }}
-            >
-              <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} aria-hidden />
-              <span>{state.status === "submitting" && state.reason === "still_right" ? "Saving…" : "Yes"}</span>
-            </button>
+            {hasDisplayedHours && (
+              <>
+                <span className="text-[12px] font-medium" style={{ color: "var(--app-ink-3)" }}>
+                  Still right?
+                </span>
+                <button
+                  type="button"
+                  disabled={state.status === "submitting"}
+                  onClick={() => void submit("still_right")}
+                  aria-label={`Confirm hours are still right for ${placeName}`}
+                  className="tap-44 inline-flex min-h-11 items-center gap-1 rounded-[var(--app-radius-sm)] border px-2.5 text-[12px] font-semibold transition active:scale-[0.98] disabled:opacity-60"
+                  style={{
+                    borderColor: "var(--app-control-border)",
+                    background: "var(--app-bg-elevated-solid)",
+                    color: "var(--app-ink)",
+                  }}
+                >
+                  <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} aria-hidden />
+                  <span>{state.status === "submitting" && state.reason === "still_right" ? "Saving…" : "Yes"}</span>
+                </button>
+              </>
+            )}
             <button
               type="button"
               disabled={state.status === "submitting"}
@@ -119,11 +125,11 @@ export default function HoursCheckAction({
               style={{
                 borderColor: state.status === "flagging" ? "var(--app-brand)" : "var(--app-control-border)",
                 background: "var(--app-bg-elevated-solid)",
-                color: state.status === "flagging" ? "var(--app-brand-press)" : "var(--app-ink-2)",
+                color: state.status === "flagging" ? "var(--app-link)" : "var(--app-ink-2)",
               }}
             >
               <Flag className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden />
-              <span>Flag change</span>
+              <span>{hasDisplayedHours ? "Flag change" : "Report hours"}</span>
             </button>
           </div>
         )}

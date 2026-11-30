@@ -58,7 +58,7 @@ describe("the Saved page acts on saved events the catalog cannot show", () => {
     // The headline counts the event its notice says is still saved.
     expect(stand()).toBe("1 event");
     expect(host.textContent).toContain("1 saved event is no longer listed.");
-    expect(host.textContent).toContain("when you saved it (Nov 18)");
+    expect(host.textContent).toContain("the date you saved it (Nov 18)");
     await act(async () => button("Remove from Saved: the event that is no longer listed")!.click());
     await settle();
     expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual([]);
@@ -69,7 +69,7 @@ describe("the Saved page acts on saved events the catalog cannot show", () => {
     await act(async () => options.action.onClick());
     await settle();
     expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual([{ type: "event", id: "gone-event", saved_at: SAVED_AT }]);
-    expect(host.textContent).toContain("when you saved it (Nov 18)");
+    expect(host.textContent).toContain("the date you saved it (Nov 18)");
     expect(mocks.toast.error).not.toHaveBeenCalled();
   });
 

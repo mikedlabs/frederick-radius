@@ -55,6 +55,7 @@ async function installDependencyChaos(page: Page) {
     // where status-only handling mistakes malformed upstream data for empty.
     if (
       pathname === "/api/food-trucks/live" ||
+      pathname === "/api/civic/telemetry" ||
       pathname === "/api/map/search-fallback"
     ) {
       remember("malformed", route);
@@ -161,92 +162,67 @@ test.describe("critical surfaces under combined dependency failure", () => {
     await expect(page).toHaveURL(/\/today(?:[?#]|$)/);
     await page.getByRole("button", { name: "Close Find" }).click();
 
-    // MAP: separately break the primary Radius index and the county-bounded
-    // backup. Neither outage may be translated into a confident zero-result
-    // claim, and the original query plus recovery actions must remain.
+    // MAP: civic telemetry returns malformed JSON while Find search hangs.
+    // The unified spatial instrument must stay usable and Find must expose an
+    // honest outage with retry instead of translating failure into zero results.
     response = await page.goto("/map", {
       waitUntil: "domcontentloaded",
       timeout: 90_000,
     });
     expect(response?.status()).toBe(200);
     await expectHealthyShell(page, "/map");
-    const mapDock = page.locator("[data-map-dock]");
-    const mapAvailable =
-      (await mapDock.getAttribute("data-map-available")) === "true";
-    const mapSearch = page.getByRole("combobox", {
-      name: mapAvailable ? "Search this map" : "Search Frederick Radius",
+    await expect(page.locator('[data-spatial-instrument="active"]')).toBeVisible({
+      timeout: 30_000,
     });
-    const searchFailureText = mapAvailable
-      ? "Map search didn’t finish."
-      : "Search didn’t finish.";
-    // The fallback list has its own retry. Target the failed search panel
-    // by its exact status copy so this action retries the preserved query.
-    const searchRecovery = mapDock.locator(".dock-search-empty").filter({
-      has: page.getByText(searchFailureText, { exact: true }),
+    await expect
+      .poll(() => hits.malformed.includes("/api/civic/telemetry"), {
+        timeout: 15_000,
+      })
+      .toBe(true);
+    const mapSearchTrigger = page.getByRole("button", {
+      name: /Search venues, events/,
     });
-    const retrySearch = searchRecovery.getByRole("button", {
+    await expect(mapSearchTrigger).toBeVisible({ timeout: 15_000 });
+    await mapSearchTrigger.click();
+    const mapFindDialog = page.getByRole("dialog", {
+      name: "What do you need?",
+    });
+    await expect(mapFindDialog).toBeVisible({ timeout: 15_000 });
+    const mapFindInput = mapFindDialog.getByRole("searchbox", {
+      name: "Ask or find across the whole county",
+    });
+    await mapFindInput.fill("coffee nearby");
+    await expect
+      .poll(() => hits.hanging.includes("/api/search"), { timeout: 15_000 })
+      .toBe(true);
+    await expect(
+      mapFindDialog.getByText("Search is unavailable right now."),
+    ).toBeVisible({ timeout: 15_000 });
+    await expect(mapFindInput).toHaveValue("coffee nearby");
+    await expect(
+      mapFindDialog.getByText(/Nothing (?:on this map|in Radius|in Frederick) matches/i),
+    ).toHaveCount(0);
+    const retryMapSearch = mapFindDialog.getByRole("button", {
       name: "Try again",
       exact: true,
     });
-    const confidentEmpty = page.getByText(
-      /Nothing (?:on this map|in Radius) matches/,
-    );
-    // The production map deliberately allows its deferred renderer up to
-    // 15 seconds on a cold start before it swaps to the readable fallback.
-    // Required CI runners are also building and serving the production app,
-    // so Playwright's five-second default can expire while the healthy map
-    // chunk is still inside that documented startup budget. Keep the guard
-    // strict, but judge the control against the product's real boundary.
-    await expect(mapSearch).toBeVisible({ timeout: 15_000 });
-    await mapSearch.fill("coffee nearby");
-    await expect
-      .poll(() => hits.hanging.includes("/api/search"))
-      .toBe(true);
-    await expect(searchRecovery.getByText(searchFailureText, { exact: true })).toBeVisible();
-    await expect(retrySearch).toBeVisible();
-    await expect(mapSearch).toHaveValue("coffee nearby");
-    await expect(confidentEmpty).toHaveCount(0);
+    await expect(retryMapSearch).toBeVisible();
     const searchAttempts = hits.hanging.filter(
       (path) => path === "/api/search",
     ).length;
-    await retrySearch.click();
-    await expect(mapDock.getByText("Searching Radius…", { exact: true })).toBeVisible();
-    await expect(confidentEmpty).toHaveCount(0);
+    await retryMapSearch.click();
     await expect
       .poll(
-        () =>
-          hits.hanging.filter((path) => path === "/api/search").length,
+        () => hits.hanging.filter((path) => path === "/api/search").length,
+        { timeout: 15_000 },
       )
       .toBeGreaterThan(searchAttempts);
-    await expect(searchRecovery.getByText(searchFailureText, { exact: true })).toBeVisible();
-
-    await mapSearch.fill("zzzxqv map fallback");
-    await expect(mapSearch).toHaveValue("zzzxqv map fallback");
-    if (mapAvailable) {
-      await expect
-        .poll(() => hits.malformed.includes("/api/map/search-fallback"), {
-          timeout: 15_000,
-        })
-        .toBe(true);
-      await expect(searchRecovery.getByText(searchFailureText, { exact: true })).toBeVisible();
-      await expect(confidentEmpty).toHaveCount(0);
-    } else {
-      // A secret-free build deliberately serves the complete local catalog
-      // without the renderer. That path does not need the map-only backup
-      // endpoint, so an exact local miss is a supported answer rather than an
-      // upstream outage. Its recovery actions must still remain available.
-      expect(hits.malformed).not.toContain("/api/map/search-fallback");
-      await expect(
-        page.getByText(/Nothing in Radius matches/),
-      ).toBeVisible();
-      await expect(
-        page.getByRole("button", { name: "Search all Radius" }),
-      ).toBeVisible();
-      await expect(
-        page.getByRole("button", { name: "Ask Radius" }),
-      ).toBeVisible();
-    }
-    await expect(mapSearch).toHaveValue("zzzxqv map fallback");
+    await expect(
+      mapFindDialog.getByText("Search is unavailable right now."),
+    ).toBeVisible({ timeout: 15_000 });
+    await mapFindDialog.getByRole("button", { name: "Close Find" }).click();
+    await expect(mapFindDialog).toHaveCount(0);
+    await expect(page.locator("[data-spatial-bottom-sheet]")).toBeVisible();
 
     // EVENTS: choosing an interest requests the complete calendar. A 503 must
     // be named as an outage while the already-rendered board and retry remain.

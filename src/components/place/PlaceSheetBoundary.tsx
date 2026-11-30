@@ -44,11 +44,30 @@ export default function PlaceSheetBoundary({
   children: ReactNode;
   className?: string;
 }) {
-  const { openSheet, openSheetBySlug } = usePlaceSheet();
+  const { openSheet, openSheetBySlug, prefetchSheet } = usePlaceSheet();
   const bySlug = useMemo(
     () => new Map(places.map((place) => [place.slug, place])),
     [places],
   );
+
+  const warmAnchorTarget = (target: EventTarget | null) => {
+    if (!(target instanceof Element)) return;
+    const anchor = target.closest<HTMLAnchorElement>('a[href^="/places/"]');
+    if (
+      !anchor ||
+      (anchor.target && anchor.target !== "_self") ||
+      anchor.hasAttribute("download") ||
+      anchor.getAttribute("aria-disabled") === "true"
+    ) {
+      return;
+    }
+    const href = anchor.getAttribute("href");
+    const slug = href ? placeSlugFromHref(href) : null;
+    if (!slug) return;
+    const place = bySlug.get(slug);
+    if (!place && !fetchMissing) return;
+    prefetchSheet?.(place ? undefined : slug);
+  };
 
   const onClickCapture = (event: React.MouseEvent<HTMLDivElement>) => {
     if (event.defaultPrevented) return;
@@ -87,7 +106,12 @@ export default function PlaceSheetBoundary({
   };
 
   return (
-    <div onClickCapture={onClickCapture} className={className}>
+    <div
+      onClickCapture={onClickCapture}
+      onPointerOverCapture={(event) => warmAnchorTarget(event.target)}
+      onFocusCapture={(event) => warmAnchorTarget(event.target)}
+      className={className}
+    >
       {children}
     </div>
   );

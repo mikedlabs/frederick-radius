@@ -54,6 +54,32 @@ function isTrusted(supplied: unknown): boolean {
   return diff === 0;
 }
 
+function matchesImageMagicBytes(buf: Buffer, mime: string): boolean {
+  if (buf.length < 12) return false;
+  if (mime === "image/jpeg") {
+    return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+  }
+  if (mime === "image/png") {
+    return (
+      buf[0] === 0x89 &&
+      buf[1] === 0x50 &&
+      buf[2] === 0x4e &&
+      buf[3] === 0x47 &&
+      buf[4] === 0x0d &&
+      buf[5] === 0x0a &&
+      buf[6] === 0x1a &&
+      buf[7] === 0x0a
+    );
+  }
+  if (mime === "image/webp") {
+    return (
+      buf.subarray(0, 4).toString("ascii") === "RIFF" &&
+      buf.subarray(8, 12).toString("ascii") === "WEBP"
+    );
+  }
+  return false;
+}
+
 async function uploadPhoto(raw: unknown): Promise<string | null> {
   if (typeof raw !== "string" || !raw.startsWith("data:image/")) return null;
   if (!process.env.BLOB_READ_WRITE_TOKEN) return null;
@@ -67,6 +93,7 @@ async function uploadPhoto(raw: unknown): Promise<string | null> {
     return null;
   }
   if (buf.length === 0 || buf.length > MAX_PHOTO_BYTES) return null;
+  if (!matchesImageMagicBytes(buf, m[1])) return null;
   try {
     const { url } = await put(`community-reports/${randomUUID()}.${ext}`, buf, {
       access: "public",

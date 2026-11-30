@@ -147,7 +147,7 @@ test("Find is reversible through Close, Escape, and browser Back", async ({
 
 test("a place sheet closes in place and Save acknowledges before auth resolves", async ({
   page, context, baseURL, browserName,
-}, info) => {
+}) => {
   await prepareOriginalFlow(page, context, baseURL, browserName);
   let releaseAuth: (() => void) | undefined;
   const authGate = new Promise<void>((resolve) => {
@@ -166,30 +166,19 @@ test("a place sheet closes in place and Save acknowledges before auth resolves",
     "/map?c=-77.4100,39.4150,12.4&show=transit&layers=parks&q=Gravel",
     { waitUntil: "domcontentloaded" },
   );
-  const search = page.getByRole("combobox", { name: "Search this map" });
-  const fallback = page.getByRole("region", { name: "Available results without the map", exact: true });
-  // The product allows its deferred renderer up to 15 seconds to become
-  // usable or expose recovery. Require an actionable control within that
-  // same bound; a loading scene or error alone is never success.
-  await expect.poll(async () => await search.isVisible() || await fallback.isVisible(), {
-    timeout: 15_000,
-    message: "the map exposes search or its actionable results recovery",
-  }).toBe(true);
-  const rendererAvailable = await search.isVisible();
-  if (rendererAvailable) {
-    await search.fill("Gravel and Grind");
-    await page.locator('[data-map-search-result="place:gravel-and-grind-frederick"]').click();
-    await expect.poll(() => new URL(page.url()).searchParams.get("c")).toMatch(/,15(?:\.0+)?$/);
-  } else {
-    await fallback.getByRole("button", { name: /^Gravel & Grind/ }).click();
-    info.annotations.push({ type: "coverage", description: "Local renderer is unconfigured: real query/result/sheet/Back coverage; camera and rendered-map coverage remain separate." });
-    expect(new URL(page.url()).searchParams.get("q")).toBe("Gravel");
-  }
+  const sheet = page.locator("[data-spatial-bottom-sheet]");
+  await expect(sheet).toBeVisible({ timeout: 15_000 });
+  const row = sheet.locator('[data-spatial-venue-row="gravel-and-grind-frederick"]');
+  await expect(row).toBeVisible({ timeout: 15_000 });
+  await row.click();
   await expect.poll(() => new URL(page.url()).searchParams.get("place")).toBe("gravel-and-grind-frederick");
+  expect(new URL(page.url()).searchParams.get("q")).toBe("Gravel");
   expect(new URL(page.url()).searchParams.get("show")).toBe("transit");
   expect(new URL(page.url()).searchParams.get("layers")).toBe("parks");
   const mapUrl = page.url();
-  const details = page.getByRole("button", { name: "Details", exact: true });
+  const selected = sheet.locator('[data-spatial-selected-venue="gravel-and-grind-frederick"]');
+  await expect(selected).toBeVisible();
+  const details = selected.getByRole("button", { name: "Details", exact: true });
 
   const openPlace = async () => {
     await details.click();
@@ -542,35 +531,22 @@ test("event filters acknowledge taps and the map retains requested layer intent 
 
   await page.waitForLoadState("networkidle", { timeout: 10_000 });
   await page.goto("/map?layers=parks", { waitUntil: "domcontentloaded" });
-  const filters = page.getByRole("button", { name: "Filters: choose what to see on this map" });
-  const fallback = page.getByRole("region", { name: "Available results without the map", exact: true });
-  await expect.poll(async () => await filters.isVisible() || await fallback.isVisible()).toBe(true);
-  if (!(await filters.isVisible())) {
-    await expect(fallback.getByRole("button").first()).toBeVisible();
-    expect(new URL(page.url()).searchParams.get("layers")).toBe("parks");
-    info.annotations.push({ type: "coverage", description: "Unconfigured local map retains the requested parks layer and actionable results. Actual layer-toggle acknowledgment requires a configured renderer and is not claimed by this branch." });
-    return;
+  const instrument = page.locator('[data-spatial-instrument="active"]');
+  await expect(instrument).toBeVisible({ timeout: 15_000 });
+  const sheet = page.locator("[data-spatial-bottom-sheet]");
+  await expect(sheet).toBeVisible();
+  if ((await sheet.getAttribute("data-sheet-snap")) === "peek") {
+    await sheet.locator('[data-sheet-snap-btn="half"]').click();
   }
-  await filters.click();
-  await page
-    .getByRole("region", { name: "Choose what to see" })
-    .getByRole("button", {
-      name: /^Get around/,
-    })
-    .click();
-  const transit = page
-    .getByRole("region", { name: "Get around" })
-    .getByRole("button", { name: /Transit routes/ });
-  await expect(transit).toHaveAttribute("aria-pressed", "false");
-  await transit.click();
-  await expect(page.getByRole("region", { name: "Get around" })).toBeVisible({
+  const historicLayer = sheet.locator('[data-layer-toggle="historic"]');
+  await expect(historicLayer).toBeVisible();
+  await expect(historicLayer).toHaveAttribute("aria-pressed", "false");
+  await historicLayer.click();
+  await expect(historicLayer).toHaveAttribute("aria-pressed", "true", {
     timeout: 300,
   });
-  await expect(
-    page
-      .getByRole("region", { name: "Get around" })
-      .getByRole("button", { name: /Transit routes/ }),
-  ).toHaveAttribute("aria-pressed", "true");
+  expect(new URL(page.url()).searchParams.get("layers")).toBe("parks");
+  info.annotations.push({ type: "coverage", description: "Unified spatial map shell retains requested URL layers and acknowledges opt-in map layer toggles immediately." });
 });
 
 /** These checks use real production controls and real browser input. Only a
@@ -1205,14 +1181,10 @@ test.describe("stable native press surfaces", () => {
       await activation;
     }
     await expect(page.getByRole("heading", { name: "Frederick County map", exact: true })).toBeAttached();
-    const mapSearch = page.getByRole("combobox", { name: "Search this map", exact: true });
-    const mapFallback = page.getByRole("region", { name: "Available results without the map", exact: true });
-    await expect.poll(async () => await mapSearch.isVisible() || await mapFallback.isVisible()).toBe(true);
-    const rendererAvailable = await mapSearch.isVisible();
-    if (!rendererAvailable) {
-      await expect(mapFallback.getByRole("button").first()).toBeVisible();
-      info.annotations.push({ type: "coverage", description: "Pending navigation commits the actual Map route and its usable local fallback. A configured map renderer is not claimed by this fixture build." });
-    }
+    const mapInstrument = page.locator('[data-spatial-instrument="active"]');
+    await expect(mapInstrument).toBeVisible({ timeout: 15_000 });
+    const rendererAvailable = await page.locator('[data-sovereign-webgl-map="active"]').isVisible();
+    await expect(page.locator("[data-spatial-bottom-sheet]")).toBeVisible();
     await expect(destination).toHaveAttribute("aria-current", "page");
     await expect(destination).toHaveAttribute("data-selected", "true");
     await expect(destination).toHaveAttribute("data-pending", "false");

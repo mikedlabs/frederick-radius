@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { PLACES } from "@/data/places";
+import { clientPlaceBySlug } from "@/lib/loaders/places-client";
 import { buildRadiusLoop, buildRadiusLoopIcs, parseLoopParam } from "@/lib/loops/radiusLoops";
 import {
   checkSlidingWindowRateLimit,
@@ -29,9 +29,8 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ ok: false, error: "no_valid_stops" }, { status: 400 });
   }
 
-  const placeBySlug = new Map(PLACES.map((p) => [p.slug, p]));
   const stops = slugs
-    .map((slug) => placeBySlug.get(slug))
+    .map((slug) => clientPlaceBySlug(slug))
     .filter((p): p is NonNullable<typeof p> => Boolean(p?.geom))
     .map((p) => ({
       slug: p.slug,

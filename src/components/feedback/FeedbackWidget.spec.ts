@@ -16,10 +16,10 @@ describe("FeedbackWidget bottom-chrome clearance", () => {
     expect(FEEDBACK_TRIGGER_BOTTOM).toContain("+ 12px");
   });
 
-  it("shows the floating trigger only from the breakpoint where the desktop rail is present", () => {
-    // The trigger sits at the foot of the rail, so both use the lg breakpoint.
+  it("shows the floating trigger on desktop while the side rail docks from tablet upward", () => {
+    // SideRail docks from tablet (md) upward; the floating feedback trigger stays desktop-only (lg).
     const rail = readFileSync("src/components/nav/SideRail.tsx", "utf8");
-    expect(rail).toContain("hidden lg:flex");
+    expect(rail).toContain("hidden md:flex");
     expect(FEEDBACK_TRIGGER_DISPLAY_CLASS).toBe("hidden lg:inline-flex");
   });
 

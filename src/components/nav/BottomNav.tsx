@@ -4,9 +4,16 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { haptic } from "@/lib/haptics";
+import { warmEventsBrowse } from "@/lib/events/fetchBrowse";
+import { warmSavedHydration } from "@/lib/saved/hydration-cache";
 import { cancelPrimaryTabResume, preparePrimaryTabResume, rememberPrimaryTab } from "@/lib/primary-tab-session";
 import { TABS, shouldPrefetchGlobalNavigation, tabIndexForPath } from "./tabs";
 import styles from "./NavChrome.module.css";
+
+function warmPrimaryTabDestination(href: string) {
+  if (href === "/events") warmEventsBrowse();
+  else if (href === "/my-radius") warmSavedHydration();
+}
 
 type NavigationGesture = Pick<
   MouseEvent,
@@ -44,6 +51,7 @@ export default function BottomNav() {
   const [pendingIdx, setPendingIdx] = useState<number | null>(null);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- pathname completion clears the optimistic destination
     setPendingIdx(null);
   }, [pathname]);
 
@@ -56,7 +64,7 @@ export default function BottomNav() {
           It stays in the React tree so a streamed detail-to-list transition
           cannot strand the next page without primary navigation. */}
       <style>{`
-        @media (max-width: 63.999rem) {
+        @media (max-width: 47.999rem) {
           html:has([data-mobile-action-bar]) [data-bottom-nav-shell] {
             display: none;
           }
@@ -65,7 +73,7 @@ export default function BottomNav() {
       <div
         data-bottom-nav-shell
         data-map-bottom-nav={pathname === "/map" ? "true" : undefined}
-        className={`${styles.dockShell} fixed inset-x-0 bottom-0 lg:hidden`}
+        className={`${styles.dockShell} fixed inset-x-0 bottom-0 md:hidden`}
         style={{
           zIndex: "var(--z-nav)",
           paddingBottom: "env(safe-area-inset-bottom, 0px)",
@@ -78,7 +86,7 @@ export default function BottomNav() {
           aria-busy={pendingIdx !== null}
           className={`${styles.dock} relative mx-auto max-w-screen-md`}
         >
-          <ul className="mx-auto grid max-w-screen-md grid-cols-3">
+          <ul className="mx-auto grid max-w-screen-md grid-cols-4">
             {TABS.map(({ href, label, icon: Icon, prefetch, fillOnActive }, idx) => {
               const isAtDestination = pathname === href || pathname.startsWith(`${href}/`);
               const isRealActive = realIdx === idx;
@@ -121,11 +129,18 @@ export default function BottomNav() {
                   <Link
                     href={href}
                     prefetch={allowPrefetch && pathname !== href ? prefetch : false}
+                    onPointerEnter={() => {
+                      if (allowPrefetch && !isAtDestination) warmPrimaryTabDestination(href);
+                    }}
+                    onFocus={() => {
+                      if (allowPrefetch && !isAtDestination) warmPrimaryTabDestination(href);
+                    }}
                     onPointerDown={(event) => {
                       if (
                         !isAtDestination
                         && isPlainPrimaryNavigation(event.nativeEvent)
                       ) {
+                        if (allowPrefetch) warmPrimaryTabDestination(href);
                         setPendingIdx(idx);
                       }
                     }}

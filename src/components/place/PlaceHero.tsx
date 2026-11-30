@@ -62,6 +62,8 @@ export default function PlaceHero({
       size={size}
       location={location}
       slug={slug}
+      category={category}
+      categoryLabel={cat?.name ?? category}
       priority={priority}
       googleMapsUri={googleMapsUri}
       skyTop={sky?.top}

@@ -15,7 +15,7 @@ interface FloatingStatusCapsuleProps {
   compact?: boolean;
 }
 
-const INCORPORATED_TOWNS = MUNICIPALITIES.filter((m) => m.type !== "unincorporated");
+const COUNTY_COMMUNITIES = MUNICIPALITIES;
 
 /**
  * Minimal floating hardware-tactile status capsule:
@@ -56,7 +56,7 @@ export default function FloatingStatusCapsule({
             }
       }
     >
-      {/* 1. Municipality Lens Switcher (All 12 Incorporated Municipalities + County) */}
+      {/* 1. Municipality Lens Switcher (Whole county + all 13 Frederick County communities) */}
       <label className="relative flex min-w-0 shrink items-center">
         <span className="sr-only">Select Frederick County municipality</span>
         <select
@@ -68,20 +68,19 @@ export default function FloatingStatusCapsule({
             const val = e.target.value;
             onSelectTown(val === "county" ? null : val);
           }}
-          className="tap-44 tactile-press max-w-[148px] truncate rounded-[var(--app-radius-md)] border px-2.5 py-1.5 text-[12.5px] font-bold sm:max-w-[180px]"
+          className="tap-44 tactile-press min-h-11 max-w-[148px] truncate rounded-[var(--app-radius-md)] border px-2.5 py-1.5 text-[12.5px] font-bold sm:max-w-[180px]"
           style={{
             borderColor: "var(--app-border)",
             background: "var(--app-surface-interactive)",
             color: "var(--app-ink)",
           }}
         >
-          <option value="county">Whole County (12)</option>
-          {INCORPORATED_TOWNS.map((town) => (
+          <option value="county">Whole county</option>
+          {COUNTY_COMMUNITIES.map((town) => (
             <option key={town.slug} value={town.slug}>
               {town.name}
             </option>
           ))}
-          <option value="urbana">Urbana</option>
         </select>
       </label>
 
@@ -108,7 +107,11 @@ export default function FloatingStatusCapsule({
             haptic("light");
             onOpenSearch();
           }}
-          className="tap-44 tactile-press inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-[var(--app-radius-md)] border px-2.5 text-[12px] font-semibold"
+          className={
+            compact
+              ? "tap-44 tactile-press inline-flex h-11 w-11 items-center justify-center rounded-[var(--app-radius-md)] border text-[12px] font-semibold"
+              : "tap-44 tactile-press inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-[var(--app-radius-md)] border px-2.5 text-[12px] font-semibold"
+          }
           style={{
             borderColor: "var(--app-border)",
             background: "var(--app-surface-interactive)",
@@ -116,7 +119,7 @@ export default function FloatingStatusCapsule({
           }}
         >
           <Search className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden />
-          <span className="telemetry-mono hidden text-[11px] sm:inline">⌘K</span>
+          {!compact && <span className="telemetry-mono hidden text-[11px] sm:inline">⌘K</span>}
         </button>
 
         <button

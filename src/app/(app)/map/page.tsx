@@ -85,7 +85,7 @@ export default function MapPage() {
  *  for one hydration beat before RadiusBuilder mounts. */
 function MapShellFallback() {
   return (
-    <div className="relative -mx-4 sm:-mx-5 lg:ml-0">
+    <div className="relative overflow-hidden">
       <MapLoadingSurface />
     </div>
   );
@@ -106,7 +106,7 @@ function MapLoadingSurface() {
 /** Browse mode — the clean whole-county default surface. */
 function BrowseMode() {
   return (
-    <div className="relative -mx-4 sm:-mx-5 lg:ml-0">
+    <div className="relative overflow-hidden">
       <Suspense
         fallback={<MapLoadingSurface />}
       >

@@ -274,8 +274,8 @@
   background: transparent;
 }
 
-/* A row with no picture keeps the picture's slot so titles line up down the
-   list. The category glyph sits in it, unboxed and muted, level with the
+/* A row with no genuine photo keeps the picture's slot so titles line up down
+   the list. The category glyph sits in it, unboxed and muted, level with the
    title's first line. */
 .glyph {
   display: flex;
@@ -286,8 +286,6 @@
   color: var(--app-ink-3);
 }
 
-/* The eyebrow line (13px at 1.35 plus its 4px margin) sits above the title,
-   so the glyph drops by that much to meet the title's first line. */
 .glyphAfterEyebrow {
   padding-top: calc(0.8125rem * 1.35 + 4px);
 }

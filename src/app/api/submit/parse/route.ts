@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { MUNICIPALITIES } from "@/data/municipalities";
+import { getSql } from "@/lib/db/client";
+import { isSameOriginMutationRequest } from "@/lib/origin-check";
 import {
   CommunitySubmissionSchema,
   checkSlidingWindowRateLimit,
@@ -48,6 +50,13 @@ function extractTitleFromPayload(url?: string, flyerText?: string, explicitTitle
 }
 
 export async function POST(request: NextRequest) {
+  if (!isSameOriginMutationRequest(request)) {
+    return NextResponse.json(
+      { ok: false, error: "forbidden_origin", message: "Cross-origin submissions are blocked." },
+      { status: 403, headers: { "Cache-Control": "private, no-store" } },
+    );
+  }
+
   const limitDecision = checkSlidingWindowRateLimit(request, {
     bucket: "api:submit:parse",
     limit: 10,
@@ -82,10 +91,41 @@ export async function POST(request: NextRequest) {
     startsAt: startsAt ?? null,
   });
 
+  // Attempt durable persistence to public.community_submissions when Postgres + migration 0046 exist.
+  // Never claim "pending_review" if nothing was actually written to durable storage.
+  let persisted = false;
+  const sql = getSql();
+  if (sql) {
+    try {
+      await sql`
+        INSERT INTO public.community_submissions (
+          submission_kind, submitted_url, extracted_title, extracted_venue,
+          municipality, starts_at, raw_notes, content_hash, ip_hash, moderation_status
+        ) VALUES (
+          ${submissionKind},
+          ${submittedUrl ?? null},
+          ${resolvedTitle},
+          ${venueName?.trim() || null},
+          ${resolvedMunicipality},
+          ${startsAt ?? null},
+          ${flyerText?.slice(0, 1500) ?? null},
+          ${contentHash},
+          ${limitDecision.ipHash},
+          'pending_review'
+        )
+        ON CONFLICT (content_hash) DO NOTHING
+      `;
+      persisted = true;
+    } catch {
+      persisted = false;
+    }
+  }
+
   return NextResponse.json(
     {
       ok: true,
-      moderationStatus: "pending_review",
+      persisted,
+      moderationStatus: persisted ? "pending_review" : "draft_only",
       draft: {
         submissionKind,
         title: resolvedTitle,
@@ -96,6 +136,12 @@ export async function POST(request: NextRequest) {
         contentHash,
       },
     },
-    { status: 201, headers: { "Cache-Control": "private, no-store" } },
+    {
+      status: persisted ? 201 : 200,
+      headers: {
+        "Cache-Control": "private, no-store",
+        "X-Submission-Persistence": persisted ? "database" : "draft-only",
+      },
+    },
   );
 }

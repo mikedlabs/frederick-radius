@@ -149,6 +149,14 @@ export function normalizeBoundsTuple(
   ];
 }
 
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
 export class MapAdapter {
   private map: UnderlyingGLMap | null = null;
   private padding: ViewportPadding = { ...DEFAULT_PADDING };
@@ -209,7 +217,7 @@ export class MapAdapter {
     }
     this.map.easeTo({
       padding: { ...this.padding },
-      duration: animate ? 220 : 0,
+      duration: animate && !prefersReducedMotion() ? 220 : 0,
       essential: true,
     });
   }
@@ -219,13 +227,14 @@ export class MapAdapter {
    */
   flyTo(command: FlyToCommand): void {
     if (!this.map) return;
+    const duration = prefersReducedMotion() ? 0 : (command.duration ?? 680);
     this.map.flyTo({
       center: command.center,
       zoom: command.zoom ?? Math.max(this.map.getZoom(), 13.5),
       pitch: command.pitch ?? 0,
       bearing: command.bearing ?? 0,
       padding: { ...this.padding },
-      duration: command.duration ?? 680,
+      duration,
       curve: 1.28,
       essential: command.essential ?? true,
     });
@@ -242,10 +251,11 @@ export class MapAdapter {
       bottom: this.padding.bottom + (command.extraPadding?.bottom ?? 16),
       left: this.padding.left + (command.extraPadding?.left ?? 16),
     };
+    const duration = prefersReducedMotion() ? 0 : (command.duration ?? 640);
     this.map.fitBounds(normalizeBoundsTuple(command.bounds), {
       padding: effectivePadding,
       maxZoom: command.maxZoom ?? 15,
-      duration: command.duration ?? 640,
+      duration,
       essential: true,
     });
   }

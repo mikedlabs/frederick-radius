@@ -1270,18 +1270,25 @@ export default function AppMap({
       new URLSearchParams(window.location.search).get("q") ?? ""
     ).slice(0, 160);
     const pendingLocal = pendingLocalQueryRef.current;
+    const isActivelyTyping =
+      typeof document !== "undefined" &&
+      document.activeElement?.id === "map-search-input";
     if (pendingLocal !== null) {
+      if (routeQuery === pendingLocal) {
+        pendingLocalQueryRef.current = null;
+        return;
+      }
+      if (isActivelyTyping) {
+        // The visitor is actively typing and the 240ms debounced URL sync is
+        // still catching up. Never overwrite in-flight keystrokes with an
+        // earlier URL snapshot.
+        return;
+      }
       if (liveRouteQuery !== pendingLocal) {
         // The address bar moved somewhere else (Back, returnTo, or an
-        // explicit map command). That is a real navigation, not the stale
-        // router snapshot from our debounced local write.
-        pendingLocalQueryRef.current = null;
-      } else if (routeQuery === pendingLocal) {
+        // explicit map command) while the input was not focused.
         pendingLocalQueryRef.current = null;
       } else {
-        // Native history synchronization is asynchronous. Do not let the
-        // previous URL value overwrite a newer phrase while the 240ms
-        // shareable-query debounce is still catching up.
         return;
       }
     }
@@ -3242,6 +3249,27 @@ export default function AppMap({
       const count = Number(feature.properties?.point_count);
       if (!source?.getClusterLeaves || !Number.isInteger(clusterId) || !Number.isInteger(count) || count < 1) return;
       const request = ++clusterRequestRef.current;
+      const clusterCoord =
+        feature.geometry.type === "Point"
+          ? (feature.geometry.coordinates as [number, number])
+          : null;
+      if (clusterCoord && source.getClusterExpansionZoom) {
+        source.getClusterExpansionZoom(clusterId, (zoomErr, expansionZoom) => {
+          if (zoomErr) return;
+          const currentZoom = map.getZoom();
+          const targetZoom = Math.min(
+            16,
+            Math.max(currentZoom + 1.5, Number.isFinite(expansionZoom) ? (expansionZoom as number) : currentZoom + 1.5),
+          );
+          cameraIntentRef.current = true;
+          map.easeTo({
+            center: clusterCoord,
+            zoom: targetZoom,
+            duration: mapCameraDuration("nudge"),
+            essential: true,
+          });
+        });
+      }
       source.getClusterLeaves(clusterId, count, 0, (error, leaves) => {
         if (request !== clusterRequestRef.current) return;
         const property = clusterSource === "curated-places" ? "slug" : "osm_id";

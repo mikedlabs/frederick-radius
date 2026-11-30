@@ -29,6 +29,7 @@ interface TemporalPlaceCandidate {
   municipality: string;
   hours?: Hours;
   hours_verified?: boolean;
+  openStatusState?: "open" | "closing-soon" | "closed" | "unknown" | "unverified";
   is_verified?: boolean;
   feature_score?: number;
   hasCuratedPhoto?: boolean;
@@ -185,10 +186,9 @@ export function sequencePlacesForNow(
   const ranked: RankedTemporalPlace[] = [];
 
   for (const place of places) {
-    const status = place.hours
-      ? getOpenStatus(place.hours, { verified: place.hours_verified ?? true }, now)
-      : { state: "unknown" as const };
-    const openRightNow = isOpenNow(status);
+    const openRightNow = place.hours
+      ? isOpenNow(getOpenStatus(place.hours, { verified: place.hours_verified ?? true }, now))
+      : place.openStatusState === "open" || place.openStatusState === "closing-soon";
     if (options.openRightNowOnly && !openRightNow) continue;
 
     const catLower = `${place.category} ${place.subcategory ?? ""} ${(place.subcategories ?? []).join(" ")}`.toLowerCase();
@@ -198,8 +198,8 @@ export function sequencePlacesForNow(
 
     const priorityIdx = windowDesc.priorityCategories.findIndex((p) => catLower.includes(p));
     let score = priorityIdx !== -1 ? 1.0 - priorityIdx * 0.09 : 0.25;
-    if (openRightNow) score += 0.5;
-    if (place.hasCuratedPhoto) score += 0.42;
+    if (openRightNow) score += 0.65;
+    if (place.hasCuratedPhoto) score += 0.3;
     if (place.is_verified) score += 0.22;
     if (typeof place.feature_score === "number" && place.feature_score > 0) {
       score += Math.min(0.25, place.feature_score * 0.05);

@@ -302,8 +302,6 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           // Don't leak full URLs (which can carry query params) to other sites.
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          // Clickjacking: refuse to be framed by other origins.
-          { key: "X-Frame-Options", value: "SAMEORIGIN" },
           // Lock down powerful browser features. Geolocation is allowed
           // for our own origin only — the Radius / "near me" features
           // need it; everything else is denied to every origin. This is
@@ -315,6 +313,14 @@ const nextConfig: NextConfig = {
             key: "Permissions-Policy",
             value: "geolocation=(self), camera=(), microphone=(), payment=(), usb=(), magnetometer=(), gyroscope=(), browsing-topics=(), interest-cohort=()",
           },
+        ],
+      },
+      {
+        // Clickjacking: refuse framing everywhere EXCEPT /embed/* which is
+        // deliberately frameable via CSP frame-ancestors *.
+        source: "/((?!embed(?:/|$)).*)",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
         ],
       },
       {

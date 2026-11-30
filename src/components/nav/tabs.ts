@@ -1,18 +1,22 @@
 import {
   Sun,
   Map as MapIcon,
+  CalendarDays,
   Bookmark,
   type LucideIcon,
 } from "lucide-react";
 import { radiusJourneyForPath, type RadiusJourney } from "@/data/radius-tools";
 
 /**
- * Shared 3-pillar primary navigation for BottomNav (mobile) + SideRail (desktop):
- *   - Now       /today      (temporal intelligence + events + live county pulse)
- *   - Map       /map        (100dvh spatial instrument across all 12 municipalities)
- *   - Saved     /my-radius  (saved venues, events, and shareable Radius Loops)
+ * Shared 4-chapter primary navigation across all device classes:
+ *   - Today     /today      (daily briefing, weather, live county pulse, outings)
+ *   - Map       /map        (100dvh spatial instrument across all 13 communities)
+ *   - Events    /events     (structured upcoming calendar across Frederick County)
+ *   - Saved     /my-radius  (named outings, saved places, saved events, transit)
  *
- * /events continues to resolve 200 OK for bookmarks and SEO and highlights Now.
+ * Rendered as a flat 4-column BottomNav on phones (<768px), a 72px left rail on
+ * tablets/foldables (768px-1199px), and a collapsible labeled field-guide
+ * sidebar on desktop (>=1200px).
  */
 
 export type Tab = {
@@ -24,16 +28,17 @@ export type Tab = {
 };
 
 export const TABS: readonly Tab[] = [
-  { href: "/today",     label: "Now",    icon: Sun,      prefetch: "auto", fillOnActive: false },
-  { href: "/map",       label: "Map",    icon: MapIcon,  prefetch: false,  fillOnActive: false },
-  { href: "/my-radius", label: "Saved",  icon: Bookmark, prefetch: "auto", fillOnActive: true  },
+  { href: "/today",     label: "Today",  icon: Sun,          prefetch: "auto", fillOnActive: false },
+  { href: "/map",       label: "Map",    icon: MapIcon,      prefetch: false,  fillOnActive: false },
+  { href: "/events",    label: "Events", icon: CalendarDays, prefetch: "auto", fillOnActive: false },
+  { href: "/my-radius", label: "Saved",  icon: Bookmark,     prefetch: "auto", fillOnActive: true  },
 ] as const;
 
 const SECTION_PREFIXES: ReadonlyArray<readonly [string, number]> = [
   ["/places", 1],
   ["/category", 1],
   ["/m/", 1],
-  ["/events", 0],
+  ["/events", 2],
   ["/nearby", 0],
   ["/open-now", 0],
   ["/trails", 1],
@@ -52,7 +57,7 @@ export function tabIndexForPath(pathname: string): number {
     const journeyHref: Record<RadiusJourney, string> = {
       today: "/today",
       map: "/map",
-      events: "/today",
+      events: "/events",
       saved: "/my-radius",
     };
     return TABS.findIndex((tab) => tab.href === journeyHref[registeredJourney]);

@@ -86,6 +86,16 @@ truth is `src/lib/brand.ts`, mirrored by the `--app-*` tokens in
 - **Voice:** calm local expert. No em dashes in user-facing copy
   (`cleanFeedText` converts them). Verb-first chip labels ("Eat & drink",
   "Open now"). Counts are supporting detail, never the headline. Full rules
+- **Photo policy (Unsplash & business photos, owner rule 2026-11-30):**
+  - **Unsplash** is strictly for ancillary editorial storytelling (such as
+    category headers, town atmosphere, or narrative backdrops). Never use an
+    Unsplash photo in a way that makes it look like a specific place or
+    business.
+  - **Real photos of a business** come ONLY from **Google Places**, the
+    **merchant**, or the **owner** (Frederick Radius owned photography). Never
+    use stock photography or third-party stand-ins to represent a specific
+    business. When no usable photo exists for a place, render the honest
+    category-colored architectural card/emblem (`"No photo on file yet"`).
   + banned-words list + worked copy per surface: `docs/VOICE.md` (the
   source of truth — no metaphors, say the true thing plainly). Canonical
   tagline: "Frederick County starts where you are."

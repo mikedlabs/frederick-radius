@@ -114,7 +114,7 @@ export default function SpatialBottomSheet({
       data-sheet-snap={snap}
       onPointerDown={(e) => e.stopPropagation()}
       onWheel={(e) => e.stopPropagation()}
-      className="pointer-events-auto absolute inset-x-0 bottom-0 flex flex-col rounded-t-[var(--app-radius-xl)] border-t lg:hidden"
+      className="pointer-events-auto absolute inset-x-0 bottom-0 flex max-w-full flex-col overflow-x-hidden rounded-t-[var(--app-radius-xl)] border-t lg:hidden"
       style={{
         zIndex: "var(--z-map-drawer)",
         height: `calc(${heightCss} + ${dragOffsetPx}px)`,
@@ -168,7 +168,7 @@ export default function SpatialBottomSheet({
                     haptic("light");
                     onSnapChange(key);
                   }}
-                  className="tap-44 tactile-press telemetry-mono inline-flex min-h-[34px] min-w-[44px] items-center justify-center rounded-[var(--app-radius-sm)] border px-2 text-[11px] font-bold"
+                  className="tap-44 tactile-press telemetry-mono inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--app-radius-sm)] border px-2 text-[11px] font-bold"
                   style={{
                     borderColor: active ? "var(--app-signal)" : "var(--app-border)",
                     background: active ? "var(--app-ink)" : "var(--app-surface-interactive)",

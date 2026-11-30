@@ -3,14 +3,14 @@
   "source_id": "fcpl_branch_hours",
   "weekly": {
     "url": "https://www.fcpl.org/branches-hours",
-    "observed_at": "2026-11-29T22:31:54.720Z",
-    "sha256": "49f35aedbd4d23de2ba198dcdce663a5cd1d501919ef2dc518336c6638e416b8"
+    "observed_at": "2026-11-30T14:53:08.076Z",
+    "sha256": "cbf27fd3ccedc8c71a9d1d315414a82d07d40f6d24377d5b02e17d40c825c2ea"
   },
   "closures": {
     "url": "https://www.fcpl.org/holiday-closings",
-    "observed_at": "2026-11-29T22:31:54.762Z",
-    "sha256": "998ee4eec8c31b0b46ad24f4f7483c9b5351923207afcefebe8b82ef9dc1758c",
-    "coverage_from": "2026-11-29",
+    "observed_at": "2026-11-30T14:53:08.108Z",
+    "sha256": "13200872bea3763bb40a44d766abc6db19e2d3d28c03804734ec23ae22b6344c",
+    "coverage_from": "2026-11-30",
     "coverage_through": "2027-12-31",
     "exceptions": [
       {
@@ -135,7 +135,7 @@
       }
     ]
   },
-  "expires_at": "2026-12-06T22:31:54.720Z",
+  "expires_at": "2026-12-07T14:53:08.076Z",
   "places": [
     {
       "slug": "brunswick-branch-library-brunswick",

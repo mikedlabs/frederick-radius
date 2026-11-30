@@ -16,6 +16,7 @@ import { eventCardVisual, reviewedEventVenuePhoto, sameEventPhotoLicense, type E
 import { useEventVisualLifecycle } from "./useEventVisualLifecycle";
 import EventVisualCredit from "./EventVisualCredit";
 import EventArtwork from "./EventArtwork";
+import ItineraryButton from "@/components/saved/ItineraryButton";
 import { eventHasTrustworthyEnd, isEventLiveNow } from "@/lib/eventWhenLabel";
 import { proxyPhotoAtWidth } from "@/lib/format/img";
 import styles from "./EventPosterCard.module.css";
@@ -46,6 +47,8 @@ export type EventPosterCardProps = {
   /** The lead uses h2 when it stands directly under the page title and h3
    * when it sits inside a group section under that group's own h2. */
   headingLevel?: 2 | 3;
+  /** Optional 44x44 Save control on the lead event row. */
+  saveControl?: boolean;
 };
 
 /** Never permit an explicit visual to bypass its source or venue binding. */
@@ -82,7 +85,7 @@ export function eventPosterPhotoSrc(src: string): string {
  * outside the event link.
  */
 export default function EventPosterCard({ event, visual, venuePhotos, allowVenueFallback = false, concise = false, priorityImage = true, whyItMatters,
-  live = false, nowISO, layout = "hero", headingLevel = 2, schedule }: EventPosterCardProps) {
+  live = false, nowISO, layout = "hero", headingLevel = 2, schedule, saveControl = false }: EventPosterCardProps) {
   const cardNow = nowISO ? new Date(nowISO) : null;
   const approved = posterVisualForEvent(event, visual, venuePhotos);
   const preferred = useEventVisualLifecycle(approved);
@@ -164,6 +167,8 @@ export default function EventPosterCard({ event, visual, venuePhotos, allowVenue
         {whyItMatters ? <p className="mt-2 text-[14px] leading-relaxed" style={{ color: "var(--app-ink-2)" }}>{whyItMatters}</p> : null}
         {facts.length > 0 ? <p className="mt-1 text-[13px] leading-snug tabular-nums" style={{ color: "var(--app-ink-2)" }}>{facts.join(" · ")}</p> : null}
       </> : null}
+      action={saveControl ? <ItineraryButton eventId={event.slug} eventName={eventDisplayTitle(event)} appearance="plain" /> : undefined}
+      actionPlacement={saveControl ? "trailing" : undefined}
       mediaCredit={visibleVisual ? <EventVisualCredit visual={visibleVisual} discloseLicense={concise} className={styles.credit} /> : null}
     />
   );

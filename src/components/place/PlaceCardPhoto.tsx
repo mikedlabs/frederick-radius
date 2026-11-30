@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
+import { MapPin } from "lucide-react";
 import { PAPER_CREAM_BLUR } from "@/lib/blur-placeholder";
 import { curatedPhotoCredit } from "@/lib/curated-photo-source";
 import type { PlaceCardPhotoResult, PlaceCardPhotoSource } from "@/lib/place-card-photo";
@@ -43,6 +44,14 @@ export default function PlaceCardPhoto({ source, onResult, width = 360, frame = 
       className={`relative block overflow-hidden bg-[var(--app-bg-sunken)] ${frame === "hero" ? "aspect-[16/9] w-full" : "rounded-[var(--app-radius-md)]"}`}
       style={frame === "hero" ? undefined : { width, height: frame === "row" ? 104 : 64 }}
     >
+      <span
+        aria-hidden
+        data-place-photo-placeholder
+        className="pointer-events-none absolute inset-0 grid place-items-center"
+        style={{ color: "var(--app-ink-3)", opacity: 0.35 }}
+      >
+        <MapPin className={frame === "hero" ? "h-6 w-6" : "h-4 w-4"} strokeWidth={1.6} />
+      </span>
       {defer ? (bytes.status === "ready" && (
         // Reuse the one fetched response. A second network image request would
         // consume another reservation on this no-store transport.

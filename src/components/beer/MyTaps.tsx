@@ -36,7 +36,7 @@ export default function MyTaps({ heading = true }: { heading?: boolean }) {
       aria-label="Saved pours"
       // Takes focus after a removal, so it does not fall to <body>.
       tabIndex={-1}
-      className="scroll-mt-24 -mx-4 space-y-5 overflow-hidden border-y px-4 py-8 sm:-mx-5 sm:px-8 lg:mx-0 lg:rounded-[var(--app-radius-sm)] lg:border lg:px-10"
+      className="scroll-mt-[calc(var(--app-topbar-h)+env(safe-area-inset-top,0px)+16px)] -mx-4 space-y-5 overflow-hidden border-y px-4 py-8 sm:-mx-5 sm:px-8 lg:mx-0 lg:rounded-[var(--app-radius-sm)] lg:border lg:px-10"
       style={{
         borderColor: "var(--app-border)",
         background: "var(--app-bg-sunken)",
@@ -82,12 +82,15 @@ function TapRow({ beer, savedKey, index }: { beer: BeerWithBrewery; savedKey: st
   return (
     <li
       className="group relative flex min-h-[230px] w-[76vw] max-w-[290px] shrink-0 snap-center flex-col overflow-hidden border border-white/14 p-4 text-white"
-      style={{ background: `linear-gradient(150deg, ${fam.base}, ${fam.deep} 62%, var(--app-ink))` }}
+      style={{
+        backgroundColor: fam.deep,
+        backgroundImage: `linear-gradient(150deg, ${fam.base}, ${fam.deep} 62%, var(--app-media-ink))`,
+      }}
     >
       {/* The pour's own color IS the card — no gamble on an uncurated brewery
           photo, and it echoes the color mosaic at the top of the page. A soft
           floor keeps the beer name legible over a pale family color. */}
-      <div className="pointer-events-none absolute inset-0" style={{ background: `linear-gradient(180deg, transparent, color-mix(in srgb, ${fam.deep} 70%, rgba(14,10,8,.92)) 66%, var(--app-ink))` }} aria-hidden />
+      <div className="pointer-events-none absolute inset-0" style={{ background: `linear-gradient(180deg, transparent, color-mix(in srgb, ${fam.deep} 70%, rgba(14,10,8,.92)) 66%, var(--app-media-ink))` }} aria-hidden />
       <div className="relative flex items-start justify-between gap-3">
         <span className="flex items-center gap-2">
           <BreweryLogo brewerySlug={beer.brewerySlug} breweryName={beer.breweryName} decorative sizes="42px" className="h-10 w-10 bg-[var(--app-bg-elevated-solid)] object-contain p-1 shadow-[0_10px_22px_rgba(0,0,0,.34)]" />

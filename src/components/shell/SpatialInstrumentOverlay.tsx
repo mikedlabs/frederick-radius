@@ -8,9 +8,17 @@ import FloatingStatusCapsule from "@/components/shell/FloatingStatusCapsule";
 import SpatialBottomSheet from "@/components/shell/SpatialBottomSheet";
 import SpatialCommandDeck, {
   SpatialIntelligenceContent,
+  matchesSpatialVisualCategory,
+  type DeckTab,
   type SpatialTelemetryState,
+  type VisualFilterKey,
 } from "@/components/shell/SpatialCommandDeck";
+import { requestFind } from "@/lib/findBridge";
+import { usePlaceSheet } from "@/components/place/PlaceSheetProvider";
+import { browseReturnLabel, normalizeBrowseReturnTo } from "@/lib/browse-return";
 import { MUNICIPALITY_BY_SLUG } from "@/data/municipalities";
+import { THEN_NOW_LANDMARKS } from "@/data/then-now-landmarks";
+import type { SovereignClusterPick } from "@/components/map/SovereignCountyCanvas";
 import {
   computeSpatialPadding,
   useViewportPaddingSync,
@@ -24,6 +32,7 @@ import {
 import { getLandmarkPhoto } from "@/lib/integrations/wikimedia";
 import { buildRadiusLoop, parseLoopParam, serializeLoopParam } from "@/lib/loops/radiusLoops";
 import { resolveTemporalWindow, sequencePlacesForNow } from "@/lib/now/temporalNowEngine";
+import { readResumedMapTabView, rememberMapTabView } from "@/lib/primary-tab-session";
 import {
   getScope,
   parseScope,
@@ -55,17 +64,17 @@ function buildInitialTelemetry(townSlug: string | null): SpatialTelemetryState {
       {
         siteCode: "01643000",
         name: "Monocacy River at Jug Bridge",
-        gageHeightFt: 2.84,
-        dischargeCfs: 410,
-        status: "normal",
+        gageHeightFt: null,
+        dischargeCfs: null,
+        status: "unavailable",
         observedAt: null,
       },
       {
         siteCode: "01637500",
         name: "Catoctin Creek near Middletown",
-        gageHeightFt: 1.92,
-        dischargeCfs: 68,
-        status: "normal",
+        gageHeightFt: null,
+        dischargeCfs: null,
+        status: "unavailable",
         observedAt: null,
       },
     ],
@@ -75,16 +84,43 @@ function buildInitialTelemetry(townSlug: string | null): SpatialTelemetryState {
 
 export default function SpatialInstrumentOverlay({
   places,
+  placesStatus = "ready",
+  webglUnavailable = false,
+  onRetryPlaces,
   events,
   adapter,
   mapReadyVersion,
   externalSelectedSlug,
+  externalClusterPick,
+  onClearClusterPick,
+  externalLandmarkId,
+  onClearLandmark,
+  showHistoricLayer = false,
+  onToggleHistoricLayer,
+  showPhotosLayer = false,
+  onTogglePhotosLayer,
+  onSpatialFilterChange,
 }: {
   places: MapPinPlace[];
+  placesStatus?: "loading" | "ready" | "error";
+  webglUnavailable?: boolean;
+  onRetryPlaces?: () => void;
   events: EventPin[];
   adapter: MapAdapter;
   mapReadyVersion: number;
   externalSelectedSlug?: string | null;
+  externalClusterPick?: SovereignClusterPick | null;
+  onClearClusterPick?: () => void;
+  externalLandmarkId?: string | null;
+  onClearLandmark?: () => void;
+  showHistoricLayer?: boolean;
+  onToggleHistoricLayer?: () => void;
+  showPhotosLayer?: boolean;
+  onTogglePhotosLayer?: () => void;
+  onSpatialFilterChange?: (filter: {
+    openNowOnly: boolean;
+    catFilter: VisualFilterKey;
+  }) => void;
 }) {
   const sp = useSearchParams();
   const appearance = useSyncExternalStore<Appearance>(
@@ -103,9 +139,17 @@ export default function SpatialInstrumentOverlay({
   }, [activeScope, sp]);
 
   const [selectedTownSlug, setSelectedTownSlug] = useState<string | null>(initialTown);
-  const [snap, setSnap] = useState<SheetSnapPoint>(() =>
-    parseSnapParam(sp.get("snap")),
-  );
+  const [searchQuery, setSearchQuery] = useState<string>(() => sp.get("q")?.trim() ?? "");
+  const [snap, setSnap] = useState<SheetSnapPoint>(() => {
+    const explicitSnap = sp.get("snap");
+    if (explicitSnap) return parseSnapParam(explicitSnap);
+    return sp.get("pin")?.trim() || sp.get("place")?.trim() || sp.get("q")?.trim()
+      ? "half"
+      : "peek";
+  });
+  const [userAdjustedSnap, setUserAdjustedSnap] = useState(false);
+  const effectiveSnap: SheetSnapPoint =
+    !userAdjustedSnap && webglUnavailable ? "expanded" : snap;
   const [measuredSheetPx, setMeasuredSheetPx] = useState<number | undefined>(undefined);
   const [openNowOnly, setOpenNowOnly] = useState<boolean>(
     () => sp.get("open") === "now" || sp.get("open") === "true",
@@ -114,33 +158,75 @@ export default function SpatialInstrumentOverlay({
     () => sp.get("rings") === "1" || Boolean(sp.get("pin") || sp.get("place")),
   );
   const [selectedPlaceSlug, setSelectedPlaceSlug] = useState<string | null>(
-    () => sp.get("pin")?.trim() || sp.get("place")?.trim() || null,
+    () => sp.get("place")?.trim() || sp.get("pin")?.trim() || null,
+  );
+  const { openSheetBySlug } = usePlaceSheet();
+  const returnToHref = useMemo(
+    () => normalizeBrowseReturnTo(sp.get("returnTo")),
+    [sp],
+  );
+  const returnToLabel = useMemo(
+    () => browseReturnLabel(returnToHref),
+    [returnToHref],
   );
   const [loopSlugs, setLoopSlugs] = useState<string[]>(() =>
     parseLoopParam(sp.get("loop")),
   );
+  const [activeTab, setActiveTab] = useState<DeckTab>(() =>
+    parseLoopParam(sp.get("loop")).length > 0 ? "loops" : "spots",
+  );
+  const [catFilter, setCatFilter] = useState<VisualFilterKey>("all");
   const [telemetry, setTelemetry] = useState<SpatialTelemetryState>(() =>
     buildInitialTelemetry(initialTown),
   );
   const didInitialUrlFlyRef = useRef(false);
+  const lastSyncedScopeTownRef = useRef<string | null>(scopeTownSlug(activeScope));
+
+  // Notify BrowseMapClient whenever Open Right Now or category filter changes so
+  // live WebGL map pins/clusters filter in lockstep with the command deck.
+  useEffect(() => {
+    onSpatialFilterChange?.({ openNowOnly, catFilter });
+  }, [catFilter, onSpatialFilterChange, openNowOnly]);
+
+  // Keep map lens synchronized when SideRail or TopBar switches town scope.
+  useEffect(() => {
+    const scopeTown = scopeTownSlug(activeScope);
+    if (scopeTown === lastSyncedScopeTownRef.current) return;
+    lastSyncedScopeTownRef.current = scopeTown;
+    setSelectedTownSlug(scopeTown);
+    if (!adapter.isAttached()) return;
+    if (scopeTown && MUNICIPALITY_BY_SLUG[scopeTown]) {
+      const town = MUNICIPALITY_BY_SLUG[scopeTown]!;
+      adapter.flyTo({
+        center: [town.centroid.lng, town.centroid.lat],
+        zoom: 13.5,
+      });
+    } else {
+      adapter.fitBounds({ bounds: FREDERICK_COUNTY_BOUNDS, maxZoom: 11 });
+    }
+  }, [activeScope, adapter]);
 
   // Keep camera padding synchronized with live mobile sheet height & desktop 420px deck
   useViewportPaddingSync({
     adapter,
-    snap,
+    snap: effectiveSnap,
     measuredSheetPx,
     enabled: true,
   });
 
-  // Shallow URL state synchronization (?in=&town=&pin=&snap=&loop=&open=now)
+  // Shallow URL state synchronization (?in=&town=&place=&q=&snap=&loop=&open=now)
   const syncShallowUrl = useCallback(
-    (patch: {
-      town?: string | null;
-      pin?: string | null;
-      snap?: SheetSnapPoint;
-      loop?: string[];
-      openNow?: boolean;
-    }) => {
+    (
+      patch: {
+        town?: string | null;
+        pin?: string | null;
+        query?: string | null;
+        snap?: SheetSnapPoint;
+        loop?: string[];
+        openNow?: boolean;
+      },
+      options: { push?: boolean } = {},
+    ) => {
       if (typeof window === "undefined") return;
       const url = new URL(window.location.href);
       if ("town" in patch) {
@@ -153,8 +239,13 @@ export default function SpatialInstrumentOverlay({
         }
       }
       if ("pin" in patch) {
-        if (patch.pin) url.searchParams.set("pin", patch.pin);
-        else url.searchParams.delete("pin");
+        url.searchParams.delete("pin");
+        if (patch.pin) url.searchParams.set("place", patch.pin);
+        else url.searchParams.delete("place");
+      }
+      if ("query" in patch) {
+        if (patch.query?.trim()) url.searchParams.set("q", patch.query.trim());
+        else url.searchParams.delete("q");
       }
       if ("snap" in patch && patch.snap) {
         if (patch.snap === "peek") url.searchParams.delete("snap");
@@ -171,16 +262,66 @@ export default function SpatialInstrumentOverlay({
         if (patch.openNow) url.searchParams.set("open", "now");
         else url.searchParams.delete("open");
       }
-      window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+      const nextHref = `${url.pathname}${url.search}${url.hash}`;
+      const currentHref = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (options.push && nextHref !== currentHref) {
+        window.history.pushState(window.history.state, "", nextHref);
+      } else {
+        window.history.replaceState(window.history.state, "", nextHref);
+      }
+      rememberMapTabView(nextHref, { q: url.searchParams.get("q") ?? "" });
     },
     [],
   );
 
+  // Sync browser Back/Forward selection changes cleanly with URL ?place= / ?q=.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handlePopState = () => {
+      const params = new URLSearchParams(window.location.search);
+      setSelectedPlaceSlug(params.get("place")?.trim() || params.get("pin")?.trim() || null);
+      setSearchQuery(params.get("q")?.trim() ?? "");
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  // Honor private in-memory query handoff when returning via the primary Map tab,
+  // while letting any explicit URL ?q= (including empty ?q=) win unconditionally.
+  // Runs BEFORE rememberMapTabView writes so mount does not overwrite a pending handoff.
+  const tabResumeCheckedRef = useRef(false);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (!tabResumeCheckedRef.current) {
+      tabResumeCheckedRef.current = true;
+      if (!url.searchParams.has("q")) {
+        const rawHref = `${url.pathname}${url.search}${url.hash}`;
+        const resumed = readResumedMapTabView(rawHref);
+        if (resumed?.q.trim()) {
+          const restored = resumed.q.trim();
+          url.searchParams.set("q", restored);
+          window.history.replaceState(
+            window.history.state,
+            "",
+            `${url.pathname}${url.search}${url.hash}`,
+          );
+          queueMicrotask(() => setSearchQuery(restored));
+          rememberMapTabView(`${url.pathname}${url.search}${url.hash}`, { q: restored });
+          return;
+        }
+      }
+    }
+    const href = `${url.pathname}${url.search}${url.hash}`;
+    rememberMapTabView(href, { q: url.searchParams.get("q") ?? "" });
+  }, [selectedTownSlug, selectedPlaceSlug, openNowOnly, loopSlugs, searchQuery]);
+
   // Fetch cached server civic telemetry (NWS alerts, USGS gauges, Golden Hour, Municipal Radar)
   useEffect(() => {
     let alive = true;
+    const controller = new AbortController();
     const qs = selectedTownSlug ? `?town=${encodeURIComponent(selectedTownSlug)}` : "";
-    fetch(`/api/civic/telemetry${qs}`)
+    fetch(`/api/civic/telemetry${qs}`, { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
       .then((json: (SpatialTelemetryState & { ok?: boolean }) | null) => {
         if (!alive || !json?.ok) return;
@@ -202,6 +343,7 @@ export default function SpatialInstrumentOverlay({
       });
     return () => {
       alive = false;
+      controller.abort();
     };
   }, [selectedTownSlug]);
 
@@ -213,6 +355,28 @@ export default function SpatialInstrumentOverlay({
   const selectedPlace = useMemo(
     () => (selectedPlaceSlug ? placeBySlug.get(selectedPlaceSlug) ?? null : null),
     [placeBySlug, selectedPlaceSlug],
+  );
+
+  const activeClusterIndex = useMemo(() => {
+    if (!externalClusterPick || externalClusterPick.slugs.length === 0) return null;
+    const items = externalClusterPick.slugs
+      .map((slug) => placeBySlug.get(slug))
+      .filter((p): p is MapPinPlace => Boolean(p))
+      .slice(0, 8);
+    if (items.length === 0) return null;
+    return {
+      townLabel: externalClusterPick.townLabel,
+      totalCount: externalClusterPick.count,
+      places: items,
+    };
+  }, [externalClusterPick, placeBySlug]);
+
+  const selectedLandmark = useMemo(
+    () =>
+      externalLandmarkId
+        ? THEN_NOW_LANDMARKS.find((item) => item.id === externalLandmarkId) ?? null
+        : null,
+    [externalLandmarkId],
   );
 
   // Compute Temporal Now ranking + Anti-Ghost-Town Elastic Radius Fallback
@@ -230,7 +394,7 @@ export default function SpatialInstrumentOverlay({
       openStatusState: p.open_status?.state,
     }));
 
-    // Honor precomputed open_status on MapPinPlace alongside hours
+    // Honor precomputed open_status on MapPinPlace alongside active category family
     const filteredByOpen = openNowOnly
       ? candidates.filter((c) => {
           const raw = placeBySlug.get(c.slug);
@@ -241,7 +405,36 @@ export default function SpatialInstrumentOverlay({
         })
       : candidates;
 
-    const sequenced = sequencePlacesForNow(filteredByOpen, {
+    const filteredByCat =
+      catFilter === "all"
+        ? filteredByOpen
+        : filteredByOpen.filter((c) =>
+            matchesSpatialVisualCategory(catFilter, c.category),
+          );
+
+    const normalizedQuery = searchQuery.trim().toLowerCase();
+    const queryTokens = normalizedQuery ? normalizedQuery.split(/\s+/).filter(Boolean) : [];
+    const filteredCandidates =
+      queryTokens.length === 0
+        ? filteredByCat
+        : filteredByCat.filter((c) => {
+            const raw = placeBySlug.get(c.slug);
+            const haystack = [
+              c.name,
+              c.slug,
+              c.category,
+              ...(c.subcategories ?? []),
+              c.municipality,
+              raw?.short_blurb ?? "",
+              raw?.primary_type ?? "",
+              raw?.field_notes ?? "",
+            ]
+              .join(" ")
+              .toLowerCase();
+            return queryTokens.every((token) => haystack.includes(token));
+          });
+
+    const sequenced = sequencePlacesForNow(filteredCandidates, {
       weather: {
         hasRainOrSnowAlert: telemetry.nws.hasRainOrSnowAlert,
         hasWindAdvisory: telemetry.nws.hasWindAdvisory,
@@ -264,13 +457,34 @@ export default function SpatialInstrumentOverlay({
       };
     });
 
+    // When an explicit search query + town filter already has local town matches,
+    // keep those exact town matches without widening into neighboring municipalities.
+    if (queryTokens.length > 0 && selectedTownSlug) {
+      const localMatches = decorated.filter((item) => item.municipality === selectedTownSlug);
+      if (localMatches.length > 0) {
+        return {
+          elasticEnvelope: {
+            results: localMatches.slice(0, 24).map((item) => ({
+              item,
+              inSelectedTown: true,
+              distanceMiles: 0,
+              driveMinutes: 0,
+              corridorBadge: null,
+            })),
+            usedElasticFallback: false,
+            bannerCopy: null,
+          },
+        };
+      }
+    }
+
     const elastic = resolveWithElasticRadiusFallback(decorated, selectedTownSlug, {
       maxCorridorDriveMinutes: 12,
       limit: 24,
     });
 
     return { elasticEnvelope: elastic };
-  }, [openNowOnly, placeBySlug, places, selectedTownSlug, telemetry.nws]);
+  }, [catFilter, openNowOnly, placeBySlug, places, searchQuery, selectedTownSlug, telemetry.nws]);
 
   // Compute active multi-stop Radius Loop
   const activeLoop = useMemo(() => {
@@ -351,9 +565,49 @@ export default function SpatialInstrumentOverlay({
     showWalkingRings,
   ]);
 
-  // Handle initial deep-link URL (?town=... or ?pin=...) once map attaches
+  const fitLoopOnMap = useCallback(
+    (slugs: ReadonlyArray<string>) => {
+      if (!adapter.isAttached() || slugs.length === 0) return;
+      const points = slugs
+        .map((slug) => placeBySlug.get(slug)?.geom)
+        .filter((g): g is { lng: number; lat: number } => Boolean(g));
+      if (points.length === 0) return;
+      if (points.length === 1) {
+        adapter.flyTo({
+          center: [points[0]!.lng, points[0]!.lat],
+          zoom: 14.8,
+          duration: 520,
+        });
+        return;
+      }
+      let west = points[0]!.lng;
+      let east = points[0]!.lng;
+      let south = points[0]!.lat;
+      let north = points[0]!.lat;
+      for (const pt of points) {
+        if (pt.lng < west) west = pt.lng;
+        if (pt.lng > east) east = pt.lng;
+        if (pt.lat < south) south = pt.lat;
+        if (pt.lat > north) north = pt.lat;
+      }
+      const padLng = Math.max(0.004, (east - west) * 0.2);
+      const padLat = Math.max(0.003, (north - south) * 0.2);
+      adapter.fitBounds({
+        bounds: [
+          [west - padLng, south - padLat],
+          [east + padLng, north + padLat],
+        ],
+        maxZoom: 15,
+        duration: 560,
+      });
+    },
+    [adapter, placeBySlug],
+  );
+
+  // Handle initial deep-link URL (?town=..., ?pin=..., or ?loop=...) once map attaches
   useEffect(() => {
     if (didInitialUrlFlyRef.current || !adapter.isAttached()) return;
+    if (loopSlugs.length > 0 && places.length === 0) return;
     didInitialUrlFlyRef.current = true;
     if (selectedPlace?.geom) {
       const nextSnap: SheetSnapPoint = snap === "peek" ? "half" : snap;
@@ -369,6 +623,9 @@ export default function SpatialInstrumentOverlay({
         zoom: 15.2,
         duration: 450,
       });
+    } else if (loopSlugs.length > 0) {
+      setActiveTab("loops");
+      fitLoopOnMap(loopSlugs);
     } else if (selectedTownSlug && MUNICIPALITY_BY_SLUG[selectedTownSlug]) {
       const town = MUNICIPALITY_BY_SLUG[selectedTownSlug]!;
       adapter.flyTo({
@@ -377,10 +634,11 @@ export default function SpatialInstrumentOverlay({
         duration: 500,
       });
     }
-  }, [adapter, mapReadyVersion, selectedPlace, selectedTownSlug, snap]);
+  }, [adapter, fitLoopOnMap, loopSlugs, mapReadyVersion, places.length, selectedPlace, selectedTownSlug, snap]);
 
   const handleSelectTown = useCallback(
     (slug: string | null) => {
+      lastSyncedScopeTownRef.current = slug;
       setSelectedTownSlug(slug);
       setScope(slug ? (`town:${slug}` as const) : "county");
       syncShallowUrl({ town: slug });
@@ -399,14 +657,15 @@ export default function SpatialInstrumentOverlay({
 
   const handleSelectPlaceSlug = useCallback(
     (slug: string) => {
+      onClearClusterPick?.();
       setSelectedPlaceSlug(slug);
       setShowWalkingRings(true);
       const target = placeBySlug.get(slug);
-      const nextSnap: SheetSnapPoint = snap === "peek" ? "half" : snap;
+      const nextSnap: SheetSnapPoint = effectiveSnap === "peek" ? "half" : effectiveSnap;
       if (nextSnap !== snap) {
         setSnap(nextSnap);
       }
-      syncShallowUrl({ pin: slug, snap: nextSnap });
+      syncShallowUrl({ pin: slug, snap: nextSnap }, { push: true });
 
       if (target?.geom && typeof window !== "undefined") {
         const isDesktop = window.innerWidth >= 1024;
@@ -422,13 +681,29 @@ export default function SpatialInstrumentOverlay({
         });
       }
     },
-    [adapter, placeBySlug, snap, syncShallowUrl],
+    [adapter, effectiveSnap, onClearClusterPick, placeBySlug, snap, syncShallowUrl],
   );
 
   const handleClearSelectedPlace = useCallback(() => {
     setSelectedPlaceSlug(null);
     syncShallowUrl({ pin: null });
   }, [syncShallowUrl]);
+
+  const handleClearSearchQuery = useCallback(() => {
+    setSearchQuery("");
+    syncShallowUrl({ query: null });
+  }, [syncShallowUrl]);
+
+  const handleOpenPlaceDetails = useCallback(
+    (place: MapPinPlace, trigger?: HTMLElement | null) => {
+      syncShallowUrl({ pin: place.slug });
+      openSheetBySlug(place.slug, {
+        initialPlace: place,
+        returnFocus: trigger ?? undefined,
+      });
+    },
+    [openSheetBySlug, syncShallowUrl],
+  );
 
   useEffect(() => {
     if (externalSelectedSlug) {
@@ -438,6 +713,7 @@ export default function SpatialInstrumentOverlay({
 
   const handleSnapChange = useCallback(
     (next: SheetSnapPoint) => {
+      setUserAdjustedSnap(true);
       setSnap(next);
       syncShallowUrl({ snap: next });
     },
@@ -472,9 +748,20 @@ export default function SpatialInstrumentOverlay({
           ? available
           : elasticEnvelope.results.slice(0, 3).map((r) => r.item.slug);
       setLoopSlugs([...fallback]);
+      setActiveTab("loops");
+      onClearClusterPick?.();
+      onClearLandmark?.();
       syncShallowUrl({ loop: [...fallback] });
+      fitLoopOnMap(fallback);
     },
-    [elasticEnvelope.results, placeBySlug, syncShallowUrl],
+    [
+      elasticEnvelope.results,
+      fitLoopOnMap,
+      onClearClusterPick,
+      onClearLandmark,
+      placeBySlug,
+      syncShallowUrl,
+    ],
   );
 
   const handleClearLoop = useCallback(() => {
@@ -482,11 +769,48 @@ export default function SpatialInstrumentOverlay({
     syncShallowUrl({ loop: [] });
   }, [syncShallowUrl]);
 
-  const openUnifiedSearch = useCallback(() => {
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new Event("fr:open-search"));
+  const handleResetFilters = useCallback(() => {
+    setOpenNowOnly(false);
+    setCatFilter("all");
+    syncShallowUrl({ openNow: false });
+  }, [syncShallowUrl]);
+
+  useEffect(() => {
+    if (externalClusterPick && snap === "peek") {
+      setSnap("half");
     }
+  }, [externalClusterPick, snap]);
+
+  useEffect(() => {
+    if (externalLandmarkId && snap === "peek") {
+      setSnap("half");
+    }
+  }, [externalLandmarkId, snap]);
+
+  const openUnifiedSearch = useCallback(() => {
+    requestFind("global");
   }, []);
+
+  const mapReturnHref = useMemo(() => {
+    const params = new URLSearchParams(sp.toString());
+    params.delete("pin");
+    if (selectedTownSlug) {
+      params.set("in", selectedTownSlug);
+      params.set("town", selectedTownSlug);
+    } else {
+      params.delete("town");
+    }
+    if (selectedPlaceSlug) params.set("place", selectedPlaceSlug);
+    else params.delete("place");
+    if (searchQuery.trim()) params.set("q", searchQuery.trim());
+    else params.delete("q");
+    if (openNowOnly) params.set("open", "now");
+    else params.delete("open");
+    if (loopSlugs.length > 0) params.set("loop", serializeLoopParam(loopSlugs));
+    else params.delete("loop");
+    const qs = params.toString();
+    return qs ? `/map?${qs}` : "/map";
+  }, [loopSlugs, openNowOnly, searchQuery, selectedPlaceSlug, selectedTownSlug, sp]);
 
   const sharedProps = {
     selectedTownSlug,
@@ -495,6 +819,14 @@ export default function SpatialInstrumentOverlay({
     onToggleOpenNow: handleToggleOpenNow,
     showWalkingRings,
     onToggleWalkingRings: () => setShowWalkingRings((v) => !v),
+    showHistoricLayer,
+    onToggleHistoricLayer,
+    showPhotosLayer,
+    onTogglePhotosLayer,
+    activeClusterIndex,
+    onClearClusterIndex: onClearClusterPick,
+    selectedLandmark,
+    onClearLandmark,
     onOpenSearch: openUnifiedSearch,
     telemetry,
     elasticBannerCopy: elasticEnvelope.bannerCopy,
@@ -503,10 +835,23 @@ export default function SpatialInstrumentOverlay({
     selectedPlace,
     onSelectPlaceSlug: handleSelectPlaceSlug,
     onClearSelectedPlace: handleClearSelectedPlace,
+    onOpenPlaceDetails: handleOpenPlaceDetails,
     activeLoop,
     onToggleLoopStop: handleToggleLoopStop,
     onLoadPresetLoop: handleLoadPresetLoop,
     onClearLoop: handleClearLoop,
+    activeTab,
+    onTabChange: setActiveTab,
+    catFilter,
+    onCatFilterChange: setCatFilter,
+    onResetFilters: handleResetFilters,
+    placesStatus,
+    onRetryPlaces,
+    mapReturnHref,
+    returnToHref,
+    returnToLabel,
+    searchQuery,
+    onClearSearchQuery: handleClearSearchQuery,
   };
 
   const scopeTitle = selectedTownSlug
@@ -543,7 +888,7 @@ export default function SpatialInstrumentOverlay({
 
       {/* Mobile (< lg) 3-Snap Tactile Physics Bottom Sheet */}
       <SpatialBottomSheet
-        snap={snap}
+        snap={effectiveSnap}
         onSnapChange={handleSnapChange}
         onMeasuredHeight={setMeasuredSheetPx}
         headerSummary={

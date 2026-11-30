@@ -42,7 +42,7 @@ describe("Today happy-hour appearance eligibility", () => {
     addPlace(); const html = render();
     expect(appearance.TODAY_PHOTO_APPEARANCE_REVIEWS).toEqual([]);
     expect(html).not.toContain("<img"); expect(html).not.toContain("/api/place-photo");
-    expect(html).toContain("lucide-martini"); expect(html).toContain("1 deal available now");
+    expect(html).toContain('data-category-family="drinks"'); expect(html).toContain("1 deal available now");
     expect(html).toContain("Fixture offline-taproom"); expect(html).toContain("On now · till 6 PM");
     expect(html).toContain("$2 off fixture drinks"); expect(html).toContain('href="/places/offline-taproom"');
     expect(html).toContain('href="/search?q=happy+hour"'); expect(fetch).not.toHaveBeenCalled();

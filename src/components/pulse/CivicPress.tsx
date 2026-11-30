@@ -68,12 +68,12 @@ export function PoliceBreakingStrip({ item, now }: { item: CivicPressItem; now: 
         <span
           aria-hidden
           className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full"
-          style={{ background: "color-mix(in srgb, var(--app-brand) 12%, transparent)", color: "var(--app-brand-press)" }}
+          style={{ background: "color-mix(in srgb, var(--app-brand) 12%, transparent)", color: "var(--app-link)" }}
         >
           <Siren className="h-4 w-4" strokeWidth={2.25} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em]" style={{ color: "var(--app-brand-press)" }}>
+          <p className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em]" style={{ color: "var(--app-link)" }}>
             <span aria-hidden className="pulse-dot inline-block h-1.5 w-1.5 rounded-full" style={{ background: "var(--app-brand)" }} />
             Breaking · Police &amp; safety
           </p>
@@ -135,7 +135,7 @@ export function AdvisoryCard({ items, now }: { items: CivicPressItem[]; now: num
   return (
     <section
       id="advisories"
-      className="scroll-mt-20 overflow-hidden rounded-[var(--app-radius-lg)] border shadow-[var(--app-shadow-1)]"
+      className="scroll-mt-[calc(var(--app-topbar-h)+env(safe-area-inset-top,0px)+16px)] overflow-hidden rounded-[var(--app-radius-lg)] border shadow-[var(--app-shadow-1)]"
       style={{
         borderTopColor: "var(--app-border)",
         borderRightColor: "var(--app-border)",
@@ -147,7 +147,7 @@ export function AdvisoryCard({ items, now }: { items: CivicPressItem[]; now: num
     >
       <header className="flex items-center gap-3 border-b px-4 py-2.5" style={{ borderColor: "var(--app-border)" }}>
         <h2 className="inline-flex items-center gap-2.5 font-sans text-[17px] font-semibold tracking-tight" style={{ color: "var(--app-ink)" }}>
-          <span aria-hidden className="inline-flex h-7 w-7 items-center justify-center rounded-full" style={{ background: "color-mix(in srgb, var(--app-cool) 10%, transparent)", color: "var(--app-cool)" }}>
+          <span aria-hidden className="inline-flex h-7 w-7 items-center justify-center rounded-full" style={{ background: "color-mix(in srgb, var(--app-cool) 10%, transparent)", color: "var(--app-cool-text)" }}>
             <Construction className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden />
           </span>
           Road work &amp; closures

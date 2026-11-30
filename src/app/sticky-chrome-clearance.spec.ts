@@ -26,6 +26,7 @@ function rootTokens(): Set<string> {
 describe("content scrolled or focused under the sticky chrome", () => {
   const skipTarget = ":where(#main-content)";
   const controls = ":where(.app-main-reading) :where(a, button, summary, input, select, textarea, [tabindex])";
+  const sections = ":where(.app-main-reading) :where(section, article, [id]:not(#main-content))";
 
   it("lands Skip to content just under the header instead of beneath it", () => {
     const layout = readFileSync("src/app/layout.tsx", "utf8");
@@ -43,6 +44,13 @@ describe("content scrolled or focused under the sticky chrome", () => {
     expect(margins.get("scroll-margin-bottom")).toBe("calc(var(--app-bottomnav-reserve) + env(safe-area-inset-bottom, 0px) + 12px)");
     // Block axis only: a horizontal rail's inline snapping is not touched.
     expect([...margins.keys()]).toEqual(["scroll-margin-top", "scroll-margin-bottom"]);
+  });
+
+  it("clears anchored cards and sections beneath the measured sticky header", () => {
+    const sectionMargins = baseLayerRule(sections);
+    expect(sectionMargins.get("scroll-margin-top"))
+      .toBe("calc(var(--app-topbar-h) + env(safe-area-inset-top, 0px) + 16px)");
+    expect([...sectionMargins.keys()]).toEqual(["scroll-margin-top"]);
   });
 
   it("leaves a control in a bar pinned under the header where it is when it takes focus", () => {
@@ -83,7 +91,7 @@ describe("content scrolled or focused under the sticky chrome", () => {
     // An unlayered rule beats a layered Tailwind utility whatever its
     // specificity, so these two must live in the base layer and carry none.
     // The named sections on Today keep their own scroll-mt utilities this way.
-    for (const selector of [skipTarget, controls]) {
+    for (const selector of [skipTarget, controls, sections]) {
       expect(baseLayerRule(selector).size, selector).toBeGreaterThan(0);
       stylesheet.walkRules(selector, (rule) => {
         const parent = rule.parent as postcss.AtRule;

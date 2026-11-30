@@ -12,7 +12,7 @@ import { cache } from "react";
 import { getSql } from "@/lib/db/client";
 import { clientPlaceBySlug } from "@/lib/loaders/places-client";
 import { MUNICIPALITY_BY_SLUG } from "@/data/municipalities";
-import { fieldNoteCheck, fieldNotesFor } from "@/lib/loaders/fieldNotes";
+import { fieldNoteCheck, fieldNotesFor, placesWithFieldHappyHour } from "@/lib/loaders/fieldNotes";
 import {
   checkRank,
   distillOffer,
@@ -82,6 +82,16 @@ export async function getDbDealsToday(now: Date, limit = 12): Promise<TodaysDeal
   const todayIso = easternIso(now);
   const nowMs = now.getTime();
   const out: TodaysDeal[] = [];
+  const parkingBySlug = new Map<string, string>();
+  const insiderBySlug = new Map<string, string>();
+  for (const n of notes) {
+    if (n.expires_at && n.expires_at < todayIso) continue;
+    if (n.kind === "parking" && !parkingBySlug.has(n.place_slug)) {
+      parkingBySlug.set(n.place_slug, n.text.trim());
+    } else if (n.kind === "insider" && !insiderBySlug.has(n.place_slug)) {
+      insiderBySlug.set(n.place_slug, n.text.trim());
+    }
+  }
   for (const n of notes) {
     if (n.kind !== "deal") continue;
     if (n.expires_at && n.expires_at < todayIso) continue;
@@ -106,8 +116,8 @@ export async function getDbDealsToday(now: Date, limit = 12): Promise<TodaysDeal
       headline: distilled.headline,
       terms: distilled.terms,
       hours: n.hours ?? extractHours(offer),
-      park: fn?.parking?.text,
-      tip: fn?.insider?.[0]?.text,
+      park: parkingBySlug.get(n.place_slug) ?? fn?.parking?.text,
+      tip: insiderBySlug.get(n.place_slug) ?? fn?.insider?.[0]?.text,
       source_url: n.source_url ?? undefined,
       verified: n.last_verified ? (check?.label ?? null) : "Owner-added",
       verifiedCurrent: check?.current ?? false,
@@ -156,5 +166,58 @@ export const getMergedTodaysDeals = cache(
     const jsonDeals = todaysDeals(now, limit);
     const dbDeals = await getDbDealsToday(now, limit);
     return mergeTodaysDeals(jsonDeals, dbDeals, limit);
+  },
+);
+
+export type MergedFieldHappyHour = {
+  slug: string;
+  happy_hour: {
+    schedule: string;
+    details?: string;
+    last_verified?: string;
+    source_url?: string;
+  };
+};
+
+/**
+ * Merge committed JSON happy hours with owner-authored `kind = 'happy_hour'`
+ * rows in Postgres `field_notes` (DB wins by slug). Fails soft when DB is unset.
+ */
+export const getMergedHappyHours = cache(
+  async (now: Date): Promise<MergedFieldHappyHour[]> => {
+    const bySlug = new Map<string, MergedFieldHappyHour>();
+    for (const item of placesWithFieldHappyHour()) {
+      bySlug.set(item.slug, {
+        slug: item.slug,
+        happy_hour: {
+          schedule: item.happy_hour.schedule,
+          details: item.happy_hour.details,
+          last_verified: item.happy_hour.last_verified,
+          source_url: item.happy_hour.source_url,
+        },
+      });
+    }
+    const notes = await withDeadlineFallback(
+      getDbFieldNotes(),
+      PUBLIC_FIELD_NOTES_DEADLINE_MS,
+      [],
+    );
+    const todayIso = easternIso(now);
+    for (const n of notes) {
+      if (n.kind !== "happy_hour") continue;
+      if (n.expires_at && n.expires_at < todayIso) continue;
+      const schedule = [n.day_of_week, n.hours].filter(Boolean).join(" ").trim();
+      if (!schedule) continue;
+      bySlug.set(n.place_slug, {
+        slug: n.place_slug,
+        happy_hour: {
+          schedule,
+          details: n.text.trim() || undefined,
+          last_verified: n.last_verified ?? undefined,
+          source_url: n.source_url ?? undefined,
+        },
+      });
+    }
+    return [...bySlug.values()];
   },
 );

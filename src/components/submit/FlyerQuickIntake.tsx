@@ -14,6 +14,7 @@ export default function FlyerQuickIntake() {
   const [urlOrText, setUrlOrText] = useState("");
   const [status, setStatus] = useState<"idle" | "parsing" | "saved" | "error">("idle");
   const [draft, setDraft] = useState<ParsedDraft | null>(null);
+  const [persisted, setPersisted] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,8 +36,9 @@ export default function FlyerQuickIntake() {
         setStatus("error");
         return;
       }
-      const json = (await res.json()) as { draft: ParsedDraft };
+      const json = (await res.json()) as { draft: ParsedDraft; persisted?: boolean };
       setDraft(json.draft);
+      setPersisted(Boolean(json.persisted));
       setStatus("saved");
     } catch {
       setStatus("error");
@@ -63,11 +65,11 @@ export default function FlyerQuickIntake() {
           className="telemetry-mono text-[11px] uppercase"
           style={{ color: "var(--app-ink-2)" }}
         >
-          Pending review queue
+          Draft helper
         </span>
       </div>
       <p className="mb-3 text-[13px]" style={{ color: "var(--app-ink-2)" }}>
-        Paste a public event link or copy text from a local flyer to stage a structured draft for moderation.
+        Paste a public event link or copy text from a local flyer to extract a structured draft.
       </p>
       <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-2 sm:flex-row">
         <input
@@ -105,10 +107,17 @@ export default function FlyerQuickIntake() {
           }}
           role="status"
         >
-          <p className="font-semibold">Queued for verification: {draft.title}</p>
+          <p className="font-semibold">
+            {persisted ? `Queued for verification: ${draft.title}` : `Draft extracted locally: ${draft.title}`}
+          </p>
           <p className="telemetry-mono mt-1 text-[11px]" style={{ color: "var(--app-ink-2)" }}>
             Town: {draft.municipality} · Hash {draft.contentHash.slice(0, 10)}
           </p>
+          {!persisted && (
+            <p className="mt-1.5 text-[12px]" style={{ color: "var(--app-ink-2)" }}>
+              This preview parsed your draft locally without saving it to the database. Use the full event form below to submit.
+            </p>
+          )}
         </div>
       )}
       {status === "error" && (

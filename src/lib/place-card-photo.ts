@@ -53,7 +53,16 @@ function suppliedPhotoSource(rawSrc: string | undefined, width: number,
   return null;
 }
 
-/** Exact landmark imagery only. Never substitute a town or category photo. */
+/**
+ * Policy guard: Unsplash is strictly for ancillary storytelling (category/town
+ * atmosphere), never for a specific place or business. Real business photos
+ * come only from Google Places, the merchant, or Frederick Radius owned media.
+ */
+function isAncillaryStockUrl(src: string): boolean {
+  return /(?:^https?:\/\/)?(?:images\.)?unsplash\.com(?:\/|$)/i.test(src);
+}
+
+/** Exact subject imagery only. Never substitute Unsplash, town, or category photos for a place. */
 export function placeCardPhotoPlan(
   place: PlacePhotoInput,
   width: number,
@@ -73,7 +82,8 @@ export function placeCardPhotoPlan(
     : curated?.preferLocal && curatedSource
       ? [curatedSource, suppliedSource].filter((source): source is PlaceCardPhotoSource => source !== null)
     : [suppliedSource, curatedSource].filter((source): source is PlaceCardPhotoSource => source !== null);
-  const sources = [owned, ...fallbacks].filter((source): source is PlaceCardPhotoSource => source !== null)
+  const sources = [owned, ...fallbacks]
+    .filter((source): source is PlaceCardPhotoSource => source !== null && !isAncillaryStockUrl(source.src))
     .filter((source, index, all) => all.findIndex((item) => sourceIdentity(item) === sourceIdentity(source)) === index);
   return { key: JSON.stringify([place.slug, sources.map((source) => [source.kind, source.src])]), sources };
 }

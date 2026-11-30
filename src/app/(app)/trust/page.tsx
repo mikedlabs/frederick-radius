@@ -219,7 +219,7 @@ export default async function TrustPage() {
             <Link
               href="/submit/place"
               className="underline"
-              style={{ color: "var(--app-cool)" }}
+              style={{ color: "var(--app-cool-text)" }}
             >
               /submit/place
             </Link>
@@ -433,7 +433,7 @@ export default async function TrustPage() {
           <a
             href="mailto:hello@frederickradius.app"
             className="underline"
-            style={{ color: "var(--app-cool)" }}
+            style={{ color: "var(--app-cool-text)" }}
           >
             hello@frederickradius.app
           </a>{" "}

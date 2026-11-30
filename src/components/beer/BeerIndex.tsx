@@ -93,7 +93,7 @@ export default function BeerIndex({ photos = {} }: { photos?: BreweryPhotoMap })
   const sortLabel = SORTS.find((option) => option.key === sort)?.label ?? "Mosaic";
 
   return (
-    <section id="beer-index" className="scroll-mt-20 text-[var(--app-ink)]">
+    <section id="beer-index" className="scroll-mt-[calc(var(--app-topbar-h)+env(safe-area-inset-top,0px)+16px)] text-[var(--app-ink)]">
       <div className="flex items-end justify-between gap-3 px-0.5">
         <div>
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--app-amber-text)]">{BEER_SNAPSHOT_MONTH} signature beer snapshot</p>

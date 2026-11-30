@@ -163,7 +163,9 @@ export const ExhaustedHeroCollapses: Story = {
     }
     const hero = canvasElement.querySelector("[data-place-hero]")!;
     await expect(hero).toHaveAttribute("data-place-hero-source", "none");
-    await expect(hero.getBoundingClientRect().height).toBe(148);
+    const collapsedHeight = hero.getBoundingClientRect().height;
+    await expect(collapsedHeight).toBeGreaterThanOrEqual(120);
+    await expect(collapsedHeight).toBeLessThanOrEqual(240);
     await expect(within(canvasElement).queryByRole("button", { name: `View ${place.name} photo` })).toBeNull();
     await expect(canvasElement.querySelector(".place-card-photo-credit")).toBeNull();
     await expect(within(canvasElement).getByRole("heading", { name: place.name })).toBeVisible();

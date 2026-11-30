@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRight, Search } from "lucide-react";
-import { requestFind } from "@/lib/findBridge";
+import { preloadFindOverlay, requestFind } from "@/lib/findBridge";
 import { haptic } from "@/lib/haptics";
 import PracticalIllustration from "./PracticalIllustration";
 import BrowsePlacesDisclosure from "./BrowsePlacesDisclosure";
@@ -50,6 +50,9 @@ export default function TodayAsk({
         href="/search"
         prefetch={false}
         data-find-interaction-ready={findInteractionReady ? "true" : "false"}
+        onPointerEnter={preloadFindOverlay}
+        onFocus={preloadFindOverlay}
+        onPointerDown={preloadFindOverlay}
         onClick={(event) => {
           if (
             event.button !== 0

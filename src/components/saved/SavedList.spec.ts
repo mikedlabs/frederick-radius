@@ -355,13 +355,13 @@ describe("SavedList empty state", () => {
     );
 
     expect(render(["2026-11-18T15:00:00Z"])).toContain(
-      "It remains saved on this device, which kept when you saved it (Nov 18) but not its name.",
+      "This device kept the date you saved it (Nov 18), but not its title.",
     );
     expect(render(["2026-11-20T15:00:00Z", "2026-11-12T15:00:00Z", "2026-11-18T15:00:00Z"])).toContain(
-      "They remain saved on this device, which kept when you saved them (Nov 12 to Nov 20) but not their names.",
+      "This device kept the date you saved them (Nov 12 to Nov 20), but not their titles.",
     );
     // A row with no usable stamp claims no date.
-    expect(render(["not-a-date"])).toContain("It remains saved on this device, which kept no name for it.");
+    expect(render(["not-a-date"])).toContain("It remains saved on this device without its title.");
     expect(render(["not-a-date"])).not.toContain("when you saved");
   });
 

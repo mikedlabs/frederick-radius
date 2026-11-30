@@ -32,10 +32,13 @@ function geometryStory(pathname: string, enlarged = false, dark = false, fontFam
   const areaName = wholeCounty ? /Whole county/ : /Frederick/;
   // These are the expected controls for each surface, independent of TopBar's render logic.
   const isToday = pathname === "/today";
+  const isMap = pathname === "/map";
   const isAsk = pathname === "/ask" || pathname.startsWith("/ask/");
-  const globalArea = !isToday && !isAsk && pathname !== "/search";
-  const globalFind = globalArea && !["/map", "/compass"].includes(pathname);
-  const minimumVisibleTargets = 3 + Number(isToday || globalArea) + Number(isToday || globalFind);
+  const globalArea = !isToday && !isMap && !isAsk && pathname !== "/search";
+  const globalFind = globalArea && pathname !== "/compass";
+  const minimumVisibleTargets = isMap
+    ? 2
+    : 3 + Number(isToday || globalArea) + Number(isToday || globalFind);
   return {
     parameters: { nextjs: { navigation: { pathname } } },
     beforeEach: wholeCounty ? () => { setScope("county"); } : enlarged || fontFamily ? () => {
@@ -57,11 +60,16 @@ function geometryStory(pathname: string, enlarged = false, dark = false, fontFam
       const document = canvasElement.ownerDocument;
       const header = canvasElement.querySelector("header")!;
       const canvas = within(header);
-      const pulse = header.querySelector<HTMLElement>("[data-pulse-indicator]")!;
-      await waitFor(() => expect(pulse).toHaveAttribute("data-pulse-state", "ready"));
-      // The pill can paint a stored report before this story's own fixture
-      // answers, so the name is awaited, not read once.
-      await waitFor(() => expect(pulse).toHaveAccessibleName("County status: Unable to verify. Current alerts cannot be confirmed right now."));
+      const pulse = header.querySelector<HTMLElement>("[data-pulse-indicator]");
+      if (!isMap) {
+        await expect(pulse).not.toBeNull();
+        await waitFor(() => expect(pulse!).toHaveAttribute("data-pulse-state", "ready"));
+        // The pill can paint a stored report before this story's own fixture
+        // answers, so the name is awaited, not read once.
+        await waitFor(() => expect(pulse!).toHaveAccessibleName("County status: Unable to verify. Current alerts cannot be confirmed right now."));
+      } else {
+        await expect(pulse).toBeNull();
+      }
       await document.fonts.ready;
       // The regular workshop uses its viewport toolbar. Vitest changes the
       // actual iframe viewport, so these are media-query and hit-test checks,
@@ -91,17 +99,22 @@ function geometryStory(pathname: string, enlarged = false, dark = false, fontFam
         await expect(header.scrollWidth, context).toBeLessThanOrEqual(header.clientWidth);
         const identity = row.querySelector<HTMLElement>("[data-header-identity]")!;
         const actions = row.querySelector<HTMLElement>("[data-header-actions]")!;
-        const contextRow = row.querySelector<HTMLElement>("[data-header-context]")!;
+        const contextRow = row.querySelector<HTMLElement>("[data-header-context]");
         const identityControl = identity.querySelector<HTMLElement>("a[href], button")!;
         const moreTrigger = actions.querySelector<HTMLElement>("[data-today-tools-trigger]")!;
         await expect(identityControl, context).toBeVisible();
         await expect(within(moreTrigger).getByText("More", { exact: true }), context).toBeVisible();
-        await expect(contextRow, context).toContainElement(pulse);
-        const statusNames = within(pulse).getAllByText("County status", { exact: true });
-        await expect(statusNames.filter(label => label.getClientRects().length > 0), context).toHaveLength(1);
-        if (isToday || globalArea) {
-          const area = contextRow.querySelector<HTMLElement>("[data-location-chip], [data-today-area-trigger]");
-          await expect(area, context).toBeVisible();
+        if (!isMap) {
+          await expect(contextRow, context).not.toBeNull();
+          await expect(contextRow!, context).toContainElement(pulse!);
+          const statusNames = within(pulse!).getAllByText("County status", { exact: true });
+          await expect(statusNames.filter(label => label.getClientRects().length > 0), context).toHaveLength(1);
+          if (isToday || globalArea) {
+            const area = contextRow!.querySelector<HTMLElement>("[data-location-chip], [data-today-area-trigger]");
+            await expect(area, context).toBeVisible();
+          }
+        } else {
+          await expect(contextRow, context).toBeNull();
         }
         if (isToday || globalFind) {
           const find = within(actions).getByRole(isToday ? "link" : "button", {
@@ -114,19 +127,26 @@ function geometryStory(pathname: string, enlarged = false, dark = false, fontFam
           await expect(getComputedStyle(document.documentElement).fontSize, context).toBe("16px");
           const brandBox = identityControl.getBoundingClientRect();
           const moreBox = moreTrigger.getBoundingClientRect();
-          const statusBox = pulse.getBoundingClientRect();
           const headerHeight = header.getBoundingClientRect().height;
           const centerY = (box: DOMRect) => box.top + box.height / 2;
           const boxLabel = (box: DOMRect) => `${Math.round(box.width)}×${Math.round(box.height)} at (${Math.round(box.x)},${Math.round(box.y)})`;
-          const arrangement = `${context}: identity ${boxLabel(brandBox)}, More ${boxLabel(moreBox)}, county status ${boxLabel(statusBox)}`;
-          await expect(brandBox.right, `${arrangement}: identity before utilities`).toBeLessThanOrEqual(moreBox.left + 1);
-          await expect(Math.abs(centerY(brandBox) - centerY(moreBox)), arrangement).toBeLessThanOrEqual(5);
-          if (width < 640) {
-            await expect(statusBox.top, `${context}: context below the first row`).toBeGreaterThanOrEqual(Math.max(brandBox.bottom, moreBox.bottom) - 1);
-            await expect(headerHeight, `${context}: two compact rows`).toBeLessThan(114);
+          if (pulse) {
+            const statusBox = pulse.getBoundingClientRect();
+            const arrangement = `${context}: identity ${boxLabel(brandBox)}, More ${boxLabel(moreBox)}, county status ${boxLabel(statusBox)}`;
+            await expect(brandBox.right, `${arrangement}: identity before utilities`).toBeLessThanOrEqual(moreBox.left + 1);
+            await expect(Math.abs(centerY(brandBox) - centerY(moreBox)), arrangement).toBeLessThanOrEqual(5);
+            if (width < 640) {
+              await expect(statusBox.top, `${context}: context below the first row`).toBeGreaterThanOrEqual(Math.max(brandBox.bottom, moreBox.bottom) - 1);
+              await expect(headerHeight, `${context}: two compact rows`).toBeLessThan(114);
+            } else {
+              await expect(Math.abs(centerY(statusBox) - centerY(brandBox)), `${arrangement}: one masthead row`).toBeLessThanOrEqual(5);
+              await expect(headerHeight, `${context}: one compact row`).toBeLessThan(80);
+            }
           } else {
-            await expect(Math.abs(centerY(statusBox) - centerY(brandBox)), `${arrangement}: one masthead row`).toBeLessThanOrEqual(5);
-            await expect(headerHeight, `${context}: one compact row`).toBeLessThan(80);
+            const arrangement = `${context}: identity ${boxLabel(brandBox)}, More ${boxLabel(moreBox)}`;
+            await expect(brandBox.right, `${arrangement}: identity before utilities`).toBeLessThanOrEqual(moreBox.left + 1);
+            await expect(Math.abs(centerY(brandBox) - centerY(moreBox)), arrangement).toBeLessThanOrEqual(5);
+            await expect(headerHeight, `${context}: one compact map row`).toBeLessThan(80);
           }
           if (width === 1024) {
             const reading = document.createElement("div");
@@ -147,7 +167,7 @@ function geometryStory(pathname: string, enlarged = false, dark = false, fontFam
         const wordmark = header.querySelector<HTMLElement>("[data-header-wordmark]");
         if (wordmark) {
           const home = wordmark.closest("a")!;
-          await expect(home, context).toHaveAttribute("href", "/");
+          await expect(home, context).toHaveAttribute("href", "/today");
           await expect(home, context).toHaveAccessibleName("Frederick Radius, home");
           await expect(home.querySelector("svg"), context).toBeVisible();
           if (!enlarged) {
@@ -249,8 +269,10 @@ function geometryStory(pathname: string, enlarged = false, dark = false, fontFam
         }
         await userEvent.click(more);
         await expect(disclosure.open, context).toBe(false);
-        await expect(pulse, context).toBeVisible();
-        await expect(canvas.getByText(width < 640 ? "Unverified" : "Unable to verify", { exact: true }), context).toBeVisible();
+        if (pulse) {
+          await expect(pulse, context).toBeVisible();
+          await expect(canvas.getByText(width < 640 ? "Unverified" : "Unable to verify", { exact: true }), context).toBeVisible();
+        }
         if (globalArea) {
           const area = header.querySelector<HTMLElement>("[data-location-chip]")!;
           await expect(area, context).toHaveAccessibleName(new RegExp(`Current scope: ${areaName.source}`));

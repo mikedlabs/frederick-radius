@@ -190,7 +190,7 @@ for (const appearance of ["light", "dark"] as const) {
           expect(Math.round(entryBox.height * 100) / 100).toBeGreaterThanOrEqual(44);
           expect(entryBox.width).toBeGreaterThanOrEqual(44);
           await expect.poll(() => fivePointForecastProbe(entryControl)).toEqual([true, true, true, true, true]);
-          const dailyFacts = renderedWeather.locator("[data-weather-stats] [data-weather-fact]");
+          const dailyFacts = renderedWeather.locator('[data-weather-stats] [data-weather-fact]:not([data-weather-fact="air-quality"])');
           if (weatherState === "available") await expect(dailyFacts).toHaveCount(4);
           const readings = [
             /^(?:(?:Earlier high|High)\s+[−-]?\d+°|High\s+–\s*unavailable)$/i,
@@ -295,22 +295,22 @@ for (const appearance of ["light", "dark"] as const) {
 test.describe("Today first-visit appearance", () => {
   test.use({ colorScheme: "dark", viewport: { width: 375, height: 844 } });
 
-  test("starts light on a dark OS and preserves an explicit dark choice after reload", async ({ page }) => {
+  test("starts in Obsidian dark by default and preserves an explicit light choice after reload", async ({ page }) => {
     test.setTimeout(60_000);
     await page.goto("/today?in=county", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("html")).toHaveAttribute("data-appearance", "light");
-    await showHeaderTools(page);
-    await expect(page.getByRole("button", { name: "Switch to dark appearance", exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Switch to dark appearance", exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute("data-appearance", "dark");
-    await expect(page.getByRole("button", { name: "Switch to light appearance", exact: true })).toBeVisible();
-    expect(await page.evaluate((key) => localStorage.getItem(key), APPEARANCE_KEY)).toBe("dark");
-    await page.reload({ waitUntil: "domcontentloaded" });
     await showHeaderTools(page);
-    await expect(page.locator("html")).toHaveAttribute("data-appearance", "dark");
     await expect(page.getByRole("button", { name: "Switch to light appearance", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Switch to light appearance", exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute("data-appearance", "light");
+    await expect(page.getByRole("button", { name: "Switch to dark appearance", exact: true })).toBeVisible();
     expect(await page.evaluate((key) => localStorage.getItem(key), APPEARANCE_KEY)).toBe("light");
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await showHeaderTools(page);
+    await expect(page.locator("html")).toHaveAttribute("data-appearance", "light");
+    await expect(page.getByRole("button", { name: "Switch to dark appearance", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Switch to dark appearance", exact: true }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-appearance", "dark");
+    expect(await page.evaluate((key) => localStorage.getItem(key), APPEARANCE_KEY)).toBe("dark");
   });
 });

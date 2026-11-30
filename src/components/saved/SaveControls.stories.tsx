@@ -243,10 +243,11 @@ export const RaisedPlaceLedgerShowsAddress: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const address = canvas.getByText("5221 Buckeystown Pike, Ste A, Frederick, MD 21704");
+    const stub = canvasElement.querySelector<HTMLElement>(".sw-stub")!;
+    const address = within(stub).getByText("5221 Buckeystown Pike, Ste A, Frederick, MD 21704");
     // The raised stub fades in. Wait for that reveal before measuring.
     await waitFor(() => expect(address).toBeVisible());
-    await expect(canvas.getByText("Address")).toBeVisible();
+    await expect(within(stub).getByText("Address")).toBeVisible();
     await expect(address.scrollWidth).toBeLessThanOrEqual(address.clientWidth);
   },
 };

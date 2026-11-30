@@ -118,11 +118,21 @@ function Card({
       ? place.google_rating_count.toLocaleString("en-US")
       : null;
   const price = priceGlyphs(place.price_band);
+  const dash = "Not available";
   const sched = todayHoursLine(place.hours);
+  // Keep the expanded ledger aligned with the collapsed live lipFact so a
+  // venue showing "Open till 3 PM" never prints "Hours: Not available" below.
+  const hoursLabel = sched?.label ?? "Hours";
+  const hoursValue =
+    sched?.value ??
+    (fact?.live
+      ? fact.text
+      : place.open_status.state === "closed"
+        ? fact?.text ?? "Closed now"
+        : dash);
   const address = place.address?.trim() || null;
   const dist = distanceLabel(place.distance_m);
   const saved = savedDateLabel(savedAt);
-  const dash = "Not available";
 
   function toggle() {
     onToggle();
@@ -172,18 +182,29 @@ function Card({
         <div className="sw-top">
           <Link
             href={withBrowseReturnTo(`/places/${place.slug}`, "/my-radius")}
-            className="sw-brand"
+            className="sw-brand min-h-11"
             onClick={() =>
               track("saved_wallet_open_page", { category: place.category })
             }
           >
             <PlaceMedallion
               place={place}
-              size={32}
-              shape="circle"
+              size={38}
+              shape="rounded"
               surface="paper"
             />
-            <span className="sw-name">{place.name}</span>
+            <span className="min-w-0 flex-1">
+              <span className="sw-name block truncate">{place.name}</span>
+              {address && (
+                <span
+                  data-saved-card-address
+                  className="mt-0.5 block truncate text-[12px] font-normal"
+                  style={{ color: "var(--app-ink-2)" }}
+                >
+                  {address}
+                </span>
+              )}
+            </span>
           </Link>
           <span className="sw-card-summary">
             {fact && (
@@ -255,8 +276,8 @@ function Card({
             {/* Full-width cell: a split schedule ("11 AM – 2 PM, 5 – 11 PM")
                 never survives half a column. */}
             <div className="sw-cell sw-cell-wide">
-              <dt>{sched?.label ?? "Hours"}</dt>
-              <dd>{sched?.value ?? dash}</dd>
+              <dt>{hoursLabel}</dt>
+              <dd>{hoursValue}</dd>
             </div>
             {/* The street address exactly as stored. Some records end at the
                 street and some carry the city, state and ZIP, so nothing is

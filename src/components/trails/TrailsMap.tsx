@@ -34,7 +34,7 @@ export default function TrailsMap({
   if (segmentCount === 0 && places.length === 0) return null;
 
   return (
-    <section aria-labelledby="trail-map-heading" className="scroll-mt-24">
+    <section aria-labelledby="trail-map-heading" className="scroll-mt-[calc(var(--app-topbar-h)+env(safe-area-inset-top,0px)+16px)]">
       <header className="mb-3 space-y-1">
         <p className="eyebrow">Trail map</p>
         <h2

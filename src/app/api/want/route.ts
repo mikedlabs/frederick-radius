@@ -19,6 +19,8 @@ import { approxLocation } from "@/lib/ip-geo";
 import { roundCoord } from "@/lib/walkTime";
 import { resolveDecisionContext, SCOPE_COOKIE } from "@/lib/scope";
 import { enrichWantAnswerWithWalkingTimes } from "@/lib/want-travel";
+import { isSameOriginRequest } from "@/lib/origin-check";
+import { checkSlidingWindowRateLimit } from "@/lib/security/apiShield";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -67,10 +69,17 @@ export async function GET(req: NextRequest) {
   // First paint still has a strict latency budget. A real device fix may
   // refine the already-vetted shortlist with road-network walking times, but
   // a slow/disabled Matrix call falls back to the local answer in 1.4s.
-  if (deviceOrigin && context.source === "device" && context.canShowDistance) {
-    answer = await enrichWantAnswerWithWalkingTimes(answer, deviceOrigin, {
-      timeoutMs: 1_400,
+  if (deviceOrigin && context.source === "device" && context.canShowDistance && isSameOriginRequest(req)) {
+    const matrixBudget = checkSlidingWindowRateLimit(req, {
+      bucket: "api:want:matrix",
+      limit: 20,
+      windowMs: 5 * 60_000,
     });
+    if (matrixBudget.allowed) {
+      answer = await enrichWantAnswerWithWalkingTimes(answer, deviceOrigin, {
+        timeoutMs: 1_400,
+      });
+    }
   }
   if (!context.canShowDistance) {
     // Town/home/IP centroids are honest enough to order a list, never to print

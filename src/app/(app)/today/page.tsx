@@ -40,7 +40,11 @@ import {
 import { eventCardVisual, parseRecoveryEventVisual } from "@/components/event/eventVisuals";
 import TodayMasthead from "@/components/today/TodayMasthead";
 import TodayGeographicDoorway from "@/components/today/TodayGeographicDoorway";
+import TodayOutingAndUpdates from "@/components/today/TodayOutingAndUpdates";
+import TodaysHappyHours from "@/components/today/TodaysHappyHours";
+import clientHoursSnapshot from "@/data/places-client-hours.json" with { type: "json" };
 import { downtownFeatureForToday, weekendGuideDateLabel } from "@/lib/today/local-outing-guides";
+import { buildSwappableOutingCatalog } from "@/lib/today/swappable-outings";
 import styles from "@/components/today/TodayLayout.module.css";
 
 /**
@@ -128,6 +132,7 @@ export default async function HomePage({ searchParams }: {
   const initialScope = parseScope(rawArea === undefined ? (await cookies()).get(SCOPE_COOKIE)?.value : rawArea) ?? "county";
   const now = new Date();
   const downtown = downtownFeatureForToday(now);
+  const outingCatalog = buildSwappableOutingCatalog(now);
   const frame = todayFrame(easternStartHour(now.toISOString()));
 
   // ONE bounded snapshot read, created here but intentionally NOT awaited.
@@ -241,7 +246,7 @@ export default async function HomePage({ searchParams }: {
       {/* Reviewed local photographs lead to their actual places. Task links
           retain the selected area; imagery never promises current conditions.
           The URL or mirrored scope cookie identifies their initial area without a provider request. */}
-      <TodayGeographicDoorway guidePhotos={{ ...downtown, weekendLabel: weekendGuideDateLabel(now) }} initialScope={initialScope} />
+      <TodayGeographicDoorway guidePhotos={{ ...downtown, weekendLabel: weekendGuideDateLabel(now) }} outingCatalog={outingCatalog} initialScope={initialScope} />
       <div data-today-current-content className={styles.currentContent}>
         <div aria-label="Places for your area" className={styles.places}>
           {/* The selected-area recommendation and personal saves are one
@@ -255,10 +260,20 @@ export default async function HomePage({ searchParams }: {
       </div>
       </div>
 
+      {/* Today's happy hours promoted into the main reading spine */}
+      <Suspense fallback={null}>
+        <TodaysHappyHours now={now} />
+      </Suspense>
+
       {/* News follows the first local answers. Feed work stays bounded and
           streams independently from weather and the durable event snapshot. */}
       <Suspense fallback={<LocalNewsLoading />}>
         <LocalNewsBrief />
+      </Suspense>
+
+      {/* Daily county snapshot and Claim/Add listing entry */}
+      <Suspense fallback={null}>
+        <TodayDailyReturnSignals eventsPromise={eventsPromise} now={now} />
       </Suspense>
 
       <section aria-labelledby="today-explore-heading" className={styles.quickNeeds}>
@@ -393,4 +408,26 @@ async function WhatsOn({ eventsPromise, now }: { eventsPromise: EventsPromise; n
   const initialResponse = snapshot.sourceHealth.degraded && events.length === 0 ? undefined : { events, partial: snapshot.sourceHealth.degraded };
   const weekendFriday = easternDayKey(new Date(buildHorizonBounds(now).weekendStart));
   return <TodayEventsRecovery initialResponse={initialResponse} scoped weekendFriday={weekendFriday} />;
+}
+
+async function TodayDailyReturnSignals({
+  eventsPromise,
+  now,
+}: {
+  eventsPromise: EventsPromise;
+  now: Date;
+}) {
+  const snapshot = await eventsPromise;
+  const todayKey = easternDayKey(now);
+  const todayEventsCount = snapshot.publicEvents.filter(
+    (event) => easternDayKey(new Date(event.starts_at)) === todayKey,
+  ).length;
+  const verifiedHoursCount = Array.isArray(clientHoursSnapshot) ? clientHoursSnapshot.length : 0;
+  return (
+    <TodayOutingAndUpdates
+      verifiedHoursCount={verifiedHoursCount}
+      upcomingEventsCount={snapshot.publicEvents.length}
+      todayEventsCount={todayEventsCount}
+    />
+  );
 }

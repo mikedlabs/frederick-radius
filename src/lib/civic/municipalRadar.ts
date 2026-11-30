@@ -1,5 +1,6 @@
 import { z } from "zod";
-import type { LngLat } from "@/lib/geo";
+import { FREDERICK_CENTER, type LngLat } from "@/lib/geo";
+import { sunTimes } from "@/lib/sun";
 
 export interface MunicipalRadarNotice {
   id: string;
@@ -122,49 +123,36 @@ export function getMunicipalRadarNotices(municipalitySlug?: string | null): Muni
   return exact.length > 0 ? exact : MUNICIPAL_RADAR_NOTICES.slice(0, 3);
 }
 
-const EASTERN_CLOCK_FMT = new Intl.DateTimeFormat("en-US", {
+const EASTERN_TIME_LABEL_FMT = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/New_York",
-  month: "numeric",
-  day: "numeric",
   hour: "numeric",
-  minute: "numeric",
-  hour12: false,
+  minute: "2-digit",
+  hour12: true,
 });
 
-function easternClockParts(now: Date) {
-  const parts = Object.fromEntries(
-    EASTERN_CLOCK_FMT.formatToParts(now).map((p) => [p.type, Number(p.value)]),
-  );
-  return {
-    month: parts.month ?? 1,
-    day: parts.day ?? 1,
-    hour: (parts.hour ?? 0) % 24,
-    minute: parts.minute ?? 0,
-  };
-}
-
 /**
- * Computes astronomical sunset & Golden Hour countdown for Frederick County (39.4143°N, -77.4105°W).
+ * Computes astronomical sunset & Golden Hour countdown for Frederick County
+ * using the shared NOAA solar calculator (`src/lib/sun.ts`) so `/map` and
+ * `/today` always agree to the exact minute in Eastern time.
  */
 export function computeFrederickGoldenHour(now: Date = new Date()): GoldenHourTelemetry {
-  const { month, day, hour, minute } = easternClockParts(now);
-  // Day of year approximation
-  const dayOfYear = Math.floor((month - 1) * 30.44 + day);
-  // Seasonal sunset in Eastern standard minutes (approx 16:46 in late Dec to 20:41 in late June at 39.4N)
-  const radians = ((dayOfYear - 172) / 365) * Math.PI * 2;
-  // Standard time sunset minutes (~18:38 equinox = 1118 DST / 1058 EST)
-  const isDst = month >= 4 && month <= 10;
-  const baseMinutes = (isDst ? 1126 : 1066) + Math.round(116 * Math.cos(radians));
-  const sunsetHour24 = Math.floor(baseMinutes / 60);
-  const sunsetMin = baseMinutes % 60;
-  const h12 = sunsetHour24 % 12 === 0 ? 12 : sunsetHour24 % 12;
-  const ampm = sunsetHour24 >= 12 ? "PM" : "AM";
-  const sunsetLabel = `${h12}:${String(sunsetMin).padStart(2, "0")} ${ampm}`;
+  const { sunrise, sunset, dusk } = sunTimes(now, FREDERICK_CENTER.lat, FREDERICK_CENTER.lng);
+  if (!sunset) {
+    return {
+      phase: "night",
+      sunsetLabel: "Unavailable",
+      minutesToSunset: null,
+      badge: "After sunset",
+    };
+  }
 
-  const nowMinutes = hour * 60 + minute;
-  const delta = baseMinutes - nowMinutes;
+  const sunsetLabel = EASTERN_TIME_LABEL_FMT.format(sunset);
+  const nowMs = now.getTime();
+  const delta = Math.round((sunset.getTime() - nowMs) / 60_000);
+  const sunriseMs = sunrise ? sunrise.getTime() : sunset.getTime() - 10 * 3_600_000;
+  const duskMs = dusk ? dusk.getTime() : sunset.getTime() + 30 * 60_000;
 
-  if (delta > 60 && nowMinutes >= 390) {
+  if (delta > 60 && nowMs >= sunriseMs) {
     return {
       phase: "daylight",
       sunsetLabel,
@@ -180,19 +168,19 @@ export function computeFrederickGoldenHour(now: Date = new Date()): GoldenHourTe
       badge: `Golden Hr · ${delta}m`,
     };
   }
-  if (delta <= 0 && delta >= -35) {
+  if (delta <= 0 && nowMs <= duskMs) {
     return {
       phase: "twilight",
       sunsetLabel,
       minutesToSunset: 0,
-      badge: `Blue Hr · Set ${sunsetLabel}`,
+      badge: `Dusk · Set ${sunsetLabel}`,
     };
   }
   return {
     phase: "night",
     sunsetLabel,
     minutesToSunset: null,
-    badge: `Obsidian Night`,
+    badge: "After sunset",
   };
 }
 
@@ -281,17 +269,17 @@ export async function fetchUsgsFrederickGauges(): Promise<StreamGaugeTelemetry[]
     {
       siteCode: "01643000",
       name: "Monocacy River at Jug Bridge",
-      gageHeightFt: 2.84,
-      dischargeCfs: 410,
-      status: "normal",
+      gageHeightFt: null,
+      dischargeCfs: null,
+      status: "unavailable",
       observedAt: null,
     },
     {
       siteCode: "01637500",
       name: "Catoctin Creek near Middletown",
-      gageHeightFt: 1.92,
-      dischargeCfs: 68,
-      status: "normal",
+      gageHeightFt: null,
+      dischargeCfs: null,
+      status: "unavailable",
       observedAt: null,
     },
   ];

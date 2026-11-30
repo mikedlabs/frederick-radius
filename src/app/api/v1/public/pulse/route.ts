@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { PLACES } from "@/data/places";
+import { clientPlaces } from "@/lib/loaders/places-client";
 import {
   computeFrederickGoldenHour,
   fetchNwsFrederickAlerts,
@@ -35,10 +35,10 @@ export async function GET(request: NextRequest) {
   });
 
   const openByTown: Record<string, number> = {};
-  for (const place of PLACES) {
+  for (const place of clientPlaces(now)) {
     if (
       place.hours &&
-      isOpenNow(getOpenStatus(place.hours, { verified: place.hours_verified ?? true }, now))
+      isOpenNow(getOpenStatus(place.hours, { verified: place.hours_verified ?? false }, now))
     ) {
       openByTown[place.municipality] = (openByTown[place.municipality] ?? 0) + 1;
     }

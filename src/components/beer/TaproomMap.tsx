@@ -27,7 +27,7 @@ export default function TaproomMap({ places }: { places: PlaceCardData[] }) {
     <section
       id="taproom-map"
       aria-labelledby="taproom-map-heading"
-      className="scroll-mt-24"
+      className="scroll-mt-[calc(var(--app-topbar-h)+env(safe-area-inset-top,0px)+16px)]"
       data-brewery-map-count={places.length}
     >
       <header className="mb-4 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">

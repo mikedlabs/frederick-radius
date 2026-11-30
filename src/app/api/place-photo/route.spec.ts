@@ -39,10 +39,17 @@ function request(overrides: Record<string, string> = {}, signal?: AbortSignal) {
   );
 }
 
+const CACHEABLE_FALLBACK_REASONS = new Set(["no-key", "daily-cap", "upstream-404"]);
+
 async function expectTransparentPixel(response: Response) {
   const bytes = Buffer.from(await response.arrayBuffer());
   expect(response.headers.get("content-type")).toBe("image/png");
-  expect(response.headers.get("cache-control")).toBe("public, max-age=300, s-maxage=300");
+  const reason = response.headers.get("x-photo-fallback") ?? "";
+  expect(response.headers.get("cache-control")).toBe(
+    CACHEABLE_FALLBACK_REASONS.has(reason)
+      ? "public, max-age=300, s-maxage=300"
+      : "private, no-store, max-age=0",
+  );
   expect(bytes.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
   expect(bytes.toString("ascii", 12, 16)).toBe("IHDR");
   expect(bytes.readUInt32BE(16)).toBe(1);
@@ -482,7 +489,11 @@ describe("GET /api/place-photo daily budget", () => {
     else mocks.photoUrl.mockReturnValue(null);
     const response = await GET(request());
     expect(response.headers.get("x-photo-fallback")).toBe(reason);
-    expect(response.headers.get("cache-control")).toBe("public, max-age=300, s-maxage=300");
+    expect(response.headers.get("cache-control")).toBe(
+      reason === "no-key"
+        ? "public, max-age=300, s-maxage=300"
+        : "private, no-store, max-age=0",
+    );
     expect(mocks.reserveDailyUsage).not.toHaveBeenCalled();
     expect(mocks.fetch).not.toHaveBeenCalled();
   });

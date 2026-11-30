@@ -42,7 +42,7 @@ export default function SourceReadiness() {
   );
 
   return (
-    <section id="source-desk" aria-labelledby="signal-source-desk" className="scroll-mt-24 space-y-3">
+    <section id="source-desk" aria-labelledby="signal-source-desk" className="scroll-mt-[calc(var(--app-topbar-h)+env(safe-area-inset-top,0px)+16px)] space-y-3">
       <header>
         <p
           className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em]"

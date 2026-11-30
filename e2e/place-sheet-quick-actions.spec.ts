@@ -204,13 +204,14 @@ for (const setting of [
     try {
       await page.goto(mapPath, { waitUntil: "domcontentloaded" });
       if (setting.enlarged) await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
-      await expect(page.locator(".dock-host")).toHaveAttribute("data-map-error", "true", { timeout: 30_000 });
-      const results = page.getByRole("region", { name: "Available results without the map", exact: true });
-      const result = results.locator(`[data-map-list-place="${slug}"]`);
+      await expect(page.locator('[data-spatial-instrument="active"]')).toBeVisible({ timeout: 30_000 });
+      const spatialSheet = page.locator("[data-spatial-bottom-sheet]");
+      await expect(spatialSheet).toBeVisible();
+      const result = spatialSheet.locator(`[data-spatial-venue-row="${slug}"]`);
       await result.scrollIntoViewIfNeeded(); await result.tap();
-      const peek = page.locator(".map-peek[data-map-result-surface]");
-      await expect(peek.locator(".map-peek-body")).toHaveAttribute("data-map-place-slug", slug);
-      const details = peek.getByRole("button", { name: "Details", exact: true });
+      const selectedCard = spatialSheet.locator(`[data-spatial-selected-venue="${slug}"]`);
+      await expect(selectedCard).toBeVisible();
+      const details = selectedCard.getByRole("button", { name: "Details", exact: true });
       await details.scrollIntoViewIfNeeded(); await reachable(details);
       selectedUrl = page.url();
       await details.tap();

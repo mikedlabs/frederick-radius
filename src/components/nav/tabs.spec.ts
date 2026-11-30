@@ -3,22 +3,24 @@ import manifest from "@/app/manifest";
 import { TABS, shouldPrefetchGlobalNavigation, tabIndexForPath } from "./tabs";
 
 describe("Ask Radius navigation context", () => {
-  it("treats Ask as a focused workspace with the 3-pillar Now, Map, Saved switcher", () => {
+  it("treats Ask as a focused workspace outside the 4-chapter primary switcher", () => {
     expect(tabIndexForPath("/ask")).toBe(-1);
     expect(tabIndexForPath("/ask/history")).toBe(-1);
-    expect(TABS).toHaveLength(3);
+    expect(TABS).toHaveLength(4);
     expect(TABS.map(({ href, label }) => ({ href, label }))).toEqual([
-      { href: "/today", label: "Now" },
+      { href: "/today", label: "Today" },
       { href: "/map", label: "Map" },
+      { href: "/events", label: "Events" },
       { href: "/my-radius", label: "Saved" },
     ]);
   });
 
   it("does not prefetch the county map's large server payload", () => {
-    expect(TABS).toHaveLength(3);
+    expect(TABS).toHaveLength(4);
     expect(TABS.map(({ href, prefetch }) => ({ href, prefetch }))).toEqual([
       { href: "/today", prefetch: "auto" },
       { href: "/map", prefetch: false },
+      { href: "/events", prefetch: "auto" },
       { href: "/my-radius", prefetch: "auto" },
     ]);
   });
@@ -32,7 +34,7 @@ describe("Ask Radius navigation context", () => {
   });
 
   it("keeps mapped utilities and events in the expected primary section", () => {
-    expect(tabIndexForPath("/events")).toBe(0);
+    expect(tabIndexForPath("/events")).toBe(2);
     expect(tabIndexForPath("/trails")).toBe(1);
     expect(tabIndexForPath("/parking")).toBe(1);
     expect(tabIndexForPath("/transit")).toBe(1);
@@ -41,7 +43,7 @@ describe("Ask Radius navigation context", () => {
   it("leaves retired addresses outside every primary tab", () => {
     expect(tabIndexForPath("/fair")).toBe(-1);
     expect(tabIndexForPath("/beer")).toBe(-1);
-    expect(TABS).toHaveLength(3);
+    expect(TABS).toHaveLength(4);
   });
 
   it("keeps registered secondary tools inside their parent journey", () => {
@@ -49,7 +51,7 @@ describe("Ask Radius navigation context", () => {
     expect(tabIndexForPath("/access")).toBe(0);
     expect(tabIndexForPath("/parks")).toBe(1);
     expect(tabIndexForPath("/amenities")).toBe(1);
-    expect(tabIndexForPath("/settings")).toBe(2);
+    expect(tabIndexForPath("/settings")).toBe(3);
     expect(tabIndexForPath("/search")).toBe(-1);
   });
 });

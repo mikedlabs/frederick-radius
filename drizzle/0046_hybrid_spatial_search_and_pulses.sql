@@ -26,8 +26,8 @@ ALTER TABLE public.places
   ADD COLUMN IF NOT EXISTS search_tsv tsvector
   GENERATED ALWAYS AS (
     setweight(to_tsvector('english', coalesce(name, '')), 'A') ||
-    setweight(to_tsvector('english', coalesce(category, '') || ' ' || coalesce(municipality, '')), 'B') ||
-    setweight(to_tsvector('english', coalesce(short_description, '') || ' ' || coalesce(address, '')), 'C')
+    setweight(to_tsvector('english', coalesce(category_slug, '') || ' ' || coalesce(municipality_slug, '')), 'B') ||
+    setweight(to_tsvector('english', coalesce(short_blurb, '') || ' ' || coalesce(address, '')), 'C')
   ) STORED;
 
 CREATE INDEX IF NOT EXISTS places_search_tsv_gin_idx
@@ -38,7 +38,7 @@ CREATE INDEX IF NOT EXISTS places_embedding_hnsw_idx
   WHERE embedding IS NOT NULL;
 
 CREATE INDEX IF NOT EXISTS places_municipality_status_idx
-  ON public.places (municipality, status)
+  ON public.places (municipality_slug, status)
   WHERE deleted_at IS NULL;
 
 -- 2. Waze-style 1-tap expiring Field Pulses (zero open-text comment threads)
@@ -154,8 +154,8 @@ AS $function$
     SELECT
       p.slug,
       p.name,
-      p.category,
-      p.municipality,
+      p.category_slug AS category,
+      p.municipality_slug AS municipality,
       p.address,
       p.lng,
       p.lat,
@@ -178,7 +178,7 @@ AS $function$
     WHERE p.status = 'active'
       AND p.deleted_at IS NULL
       AND extensions.st_dwithin(p.location, o.geog, greatest(250.0, least(p_radius_m, 65000.0)))
-      AND (p_municipality IS NULL OR p.municipality = p_municipality)
+      AND (p_municipality IS NULL OR p.municipality_slug = p_municipality)
       AND (
         o.tsq IS NULL
         OR p.search_tsv @@ o.tsq
@@ -210,10 +210,10 @@ $function$;
 
 REVOKE ALL PRIVILEGES ON FUNCTION public.search_radius_hybrid(
   text, double precision, double precision, double precision, text, extensions.vector, integer
-) FROM PUBLIC;
+) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.search_radius_hybrid(
   text, double precision, double precision, double precision, text, extensions.vector, integer
-) TO anon, authenticated, service_role;
+) TO service_role;
 
 COMMENT ON TABLE public.field_pulses IS
   'TTL-decaying 1-tap venue/event/garage crowd signals. Public reads see unexpired rows only; service_role writes.';

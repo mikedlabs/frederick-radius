@@ -12,9 +12,10 @@ vi.mock("@/lib/supabase/server", () => ({
 
 import { POST } from "./route";
 
-function request() {
+function request(origin = "https://frederickradius.app") {
   return new NextRequest("https://frederickradius.app/auth/signout", {
     method: "POST",
+    headers: { origin },
   });
 }
 

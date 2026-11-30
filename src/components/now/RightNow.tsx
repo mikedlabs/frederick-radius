@@ -553,18 +553,21 @@ export default function RightNow({
     };
   }, [openThin, openNearbyCount, hasFix, matched]);
 
-  const results = useMemo(() => {
-    const list = closingSoonOnly
+  const filteredMatches = useMemo(() => {
+    return closingSoonOnly
       ? matched.filter((m) => m.p.open_status.state === "closing-soon")
       : openOnly && supportsHours
         ? matched.filter((m) => m.open)
         : matched;
-    return list
+  }, [matched, openOnly, supportsHours, closingSoonOnly]);
+
+  const results = useMemo(() => {
+    return filteredMatches
       .slice(0, RESULT_LIMIT)
       // Attach distance for the card ONLY when we have a real fix — never
       // print a distance measured from a place the user isn't standing at.
       .map(({ p, dist }) => ({ ...p, distance_m: hasFix ? dist : undefined }));
-  }, [matched, openOnly, supportsHours, closingSoonOnly, hasFix]);
+  }, [filteredMatches, hasFix]);
 
   const parksRows = useMemo(() => parksExplorer ? nearbyParksRows(results) : [], [parksExplorer, results]);
 
@@ -905,8 +908,8 @@ export default function RightNow({
         </div>
       )}
 
-      {results.length > 0 && !townName && !parksExplorer && <PlaceTownSummary
-        label="Towns in these results" tally={countPlaceTowns(results)}
+      {filteredMatches.length > 0 && !townName && !parksExplorer && <PlaceTownSummary
+        label="Towns in these results" tally={countPlaceTowns(filteredMatches.map((m) => m.p))}
       />}
       {results.length === 0 && townName && matched.length === 0 && nearbyTownFallback.length > 0 ? (
         <section aria-labelledby="nearby-town-fallback-heading" className={styles.emptyState}>

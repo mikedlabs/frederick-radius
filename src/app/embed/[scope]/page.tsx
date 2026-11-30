@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import CategoryIcon from "@/components/place/CategoryIcon";
+import { CategoryShapeGlyph } from "@/components/place/CategoryBadge";
 import { CATEGORY_BY_SLUG } from "@/data/categories";
 import { MUNICIPALITIES, MUNICIPALITY_BY_SLUG } from "@/data/municipalities";
-import { PLACES } from "@/data/places";
+import { clientPlaces } from "@/lib/loaders/places-client";
 import {
   computeFrederickGoldenHour,
   fetchUsgsFrederickGauges,
@@ -43,14 +43,16 @@ export default async function EmbedScopePage({
     fetchUsgsFrederickGauges(),
   ]);
 
-  const candidates = PLACES.map((p) => ({
+  const canonicalPlaces = clientPlaces(now);
+  const placeBySlug = new Map(canonicalPlaces.map((p) => [p.slug, p]));
+  const candidates = canonicalPlaces.map((p) => ({
     ...p,
     hasCuratedPhoto: Boolean(getLandmarkPhoto(p.slug)),
   }));
   const sequenced = sequencePlacesForNow(candidates, { now, limit: 120 });
   const elastic = resolveWithElasticRadiusFallback(
     sequenced.items.map((item) => {
-      const full = PLACES.find((p) => p.slug === item.slug);
+      const full = placeBySlug.get(item.slug);
       return {
         ...item,
         geom: full?.geom ?? null,
@@ -192,13 +194,13 @@ export default async function EmbedScopePage({
                   ) : (
                     <div
                       aria-hidden
-                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--app-radius-md)]"
+                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--app-radius-md)] border"
                       style={{
-                        background: "var(--app-brand-tint-14)",
-                        color: "var(--app-link)",
+                        borderColor: "var(--app-border)",
+                        background: "var(--app-bg-sunken)",
                       }}
                     >
-                      <CategoryIcon slug={item.category} className="h-5 w-5" />
+                      <CategoryShapeGlyph slug={item.category} size="md" />
                     </div>
                   )}
                   <div className="min-w-0 flex-1">

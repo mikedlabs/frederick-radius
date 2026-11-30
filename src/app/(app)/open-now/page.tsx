@@ -304,7 +304,7 @@ export default async function OpenNowPage({
         <MapIcon
           className="h-[18px] w-[18px] shrink-0"
           strokeWidth={2.25}
-          style={{ color: "var(--app-brand)" }}
+          style={{ color: "var(--app-link)" }}
           aria-hidden
         />
         <span className="min-w-0 flex-1 text-[14px] font-medium" style={{ color: "var(--app-ink-2)" }}>
@@ -313,7 +313,7 @@ export default async function OpenNowPage({
         <ArrowRight
           className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5"
           strokeWidth={2.5}
-          style={{ color: "var(--app-brand)" }}
+          style={{ color: "var(--app-link)" }}
           aria-hidden
         />
       </Link>

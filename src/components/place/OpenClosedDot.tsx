@@ -3,10 +3,10 @@ import { formatHoursLine } from "@/lib/hours";
 
 export default function OpenClosedDot({ status, withLabel = true }: { status: OpenStatus; withLabel?: boolean }) {
   const hue =
-    status.state === "open" ? "var(--app-positive)" :
-    status.state === "closing-soon" ? "var(--app-warning)" :
+    status.state === "open" ? "var(--state-open)" :
+    status.state === "closing-soon" ? "var(--state-closing)" :
     status.state === "closed" ? "var(--app-ink-3)" :
-    status.state === "unverified" ? "var(--app-cool)" :
+    status.state === "unverified" ? "var(--app-cool-text)" :
     "var(--app-ink-3)";
   // The hue always rides the (decorative) dot; the label text uses the hue
   // EXCEPT closing-soon, whose amber fails AA on cream as small text — there

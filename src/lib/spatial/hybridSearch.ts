@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { PLACES } from "@/data/places";
+import { clientPlaces } from "@/lib/loaders/places-client";
 import { haversineMeters, type LngLat } from "@/lib/geo";
 import { getOpenStatus, isOpenNow } from "@/lib/hours";
 
@@ -110,7 +110,7 @@ export async function searchRadiusHybrid(input: HybridSearchInput): Promise<Hybr
   const limit = Math.max(1, Math.min(input.limit ?? 20, 50));
   const now = input.now ?? new Date();
   const queryTokens = tokenize(input.query);
-  const places = PLACES;
+  const places = clientPlaces(now);
 
   const scored: HybridSpatialHit[] = [];
 
@@ -122,7 +122,7 @@ export async function searchRadiusHybrid(input: HybridSearchInput): Promise<Hybr
     if (distanceMeters > radiusMeters) continue;
 
     const openRightNow = place.hours
-      ? isOpenNow(getOpenStatus(place.hours, { verified: place.hours_verified ?? true }, now))
+      ? isOpenNow(getOpenStatus(place.hours, { verified: place.hours_verified ?? false }, now))
       : false;
     if (input.openNowOnly && !openRightNow) continue;
 
@@ -132,7 +132,6 @@ export async function searchRadiusHybrid(input: HybridSearchInput): Promise<Hybr
       ...(place.subcategories ?? []),
       place.municipality,
       place.short_blurb ?? "",
-      place.description ?? "",
       ...(place.tags ?? []),
     ].join(" ");
     const lowerHaystack = haystack.toLowerCase();

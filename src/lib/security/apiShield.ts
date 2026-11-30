@@ -29,13 +29,16 @@ function pruneBuckets(nowMs: number, windowMs: number): void {
 }
 
 function extractClientIp(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
-  }
+  // Prefer platform-set single-value headers over spoofable leftmost X-Forwarded-For.
   const realIp = request.headers.get("x-real-ip")?.trim();
   if (realIp) return realIp;
+  const vercelFwd = request.headers.get("x-vercel-forwarded-for")?.split(",").at(-1)?.trim();
+  if (vercelFwd) return vercelFwd;
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) {
+    const rightmost = forwarded.split(",").map((s) => s.trim()).filter(Boolean).at(-1);
+    if (rightmost) return rightmost;
+  }
   return "127.0.0.1";
 }
 

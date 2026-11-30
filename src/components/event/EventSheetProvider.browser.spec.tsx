@@ -33,10 +33,11 @@ import { EventSheetProvider, useEventSheet } from "./EventSheetProvider";
 
 const origin = "/events?in=brunswick&q=music";
 function Actions() {
-  const { openEventSheetBySlug, closeEventSheet } = useEventSheet();
+  const { openEventSheetBySlug, prefetchEventSheet, closeEventSheet } = useEventSheet();
   return <>
     <button onClick={() => openEventSheetBySlug("first-place")}>First</button>
     <button onClick={() => openEventSheetBySlug("second-place")}>Second</button>
+    <button onClick={() => prefetchEventSheet?.("first-place")}>Prefetch first</button>
     <button onClick={closeEventSheet}>Close</button>
   </>;
 }
@@ -169,6 +170,19 @@ describe("on-demand event sheet recovery", () => {
     unmounted = true;
     expect(signal?.aborted).toBe(true);
     expect(harness.push).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("opens immediately from a prefetched event lookup without refetching", async () => {
+    const fetchMock = vi.fn(async () =>
+      Response.json({ event: { slug: "first-place", title: "Prefetched jazz night" } }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    await click("Prefetch first");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await click("First");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(container.textContent).toContain("Prefetched jazz night");
     expect(vi.getTimerCount()).toBe(0);
   });
 });

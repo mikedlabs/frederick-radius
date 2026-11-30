@@ -65,9 +65,9 @@ function NewsLink({ title, source, url, publishedAt, sourceId, lead = false, sho
           {subscription && <span>{subscription.label}</span>}
           {date ? <time dateTime={date.dateTime}>
             {showDateline ? <>
-              <span className="sr-only">Published {date.label}</span>
+              <span className="sr-only">{`Published ${date.label}`}</span>{" "}
               <span aria-hidden="true">{date.clock}</span>
-            </> : <>Published {date.label}</>}
+            </> : `Published ${date.label}`}
           </time> : <span>Publication date unavailable</span>}
           {!href && <span>Article link unavailable</span>}
         </span>

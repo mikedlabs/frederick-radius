@@ -60,20 +60,20 @@ describe("BottomNav destination truth", () => {
  it("keeps only the current tab selected during an uncommitted touch", async () => {
   await mount();
   await act(async () => link("/map").dispatchEvent(new MouseEvent("pointerdown", {bubbles:true,button:0})));
-  expect(selected()).toEqual(["Now"]);
+  expect(selected()).toEqual(["Today"]);
   expect(busy()).toBe("true");
   expect(link("/map").getAttribute("data-pending")).toBe("true");
   expect(link("/map").getAttribute("aria-current")).toBeNull();
   expect(link("/today").getAttribute("aria-current")).toBe("page");
   await act(async () => link("/map").dispatchEvent(new Event("pointercancel", {bubbles:true})));
-  expect(selected()).toEqual(["Now"]); expect(busy()).toBe("false");
+  expect(selected()).toEqual(["Today"]); expect(busy()).toBe("false");
   expect(link("/map").getAttribute("data-pending")).toBe("false");
  });
  it("changes the selected tab only after the destination pathname commits", async () => {
   Object.defineProperty(document, "startViewTransition", { configurable:true, value:(callback:()=>void)=>callback() });
   await mount();
   await act(async () => link("/my-radius").click());
-  expect(state.push).toHaveBeenCalledWith("/my-radius"); expect(selected()).toEqual(["Now"]);
+  expect(state.push).toHaveBeenCalledWith("/my-radius"); expect(selected()).toEqual(["Today"]);
   expect(link("/my-radius").getAttribute("data-pending")).toBe("true");
   state.pathname="/my-radius"; await mount();
   expect(selected()).toEqual(["Saved"]); expect(busy()).toBe("false");
@@ -89,18 +89,18 @@ describe("BottomNav destination truth", () => {
   await act(async () => link("/map").click());
   await act(async () => link("/map").dispatchEvent(new MouseEvent("pointerout", {bubbles:true,buttons:0,relatedTarget:document.body})));
   expect(link("/map").getAttribute("data-pending")).toBe("true");
-  expect(selected()).toEqual(["Now"]);
+  expect(selected()).toEqual(["Today"]);
  });
  it.each([["mobile", BottomNav], ["desktop", SideRail]] as const)("does not prefetch the exact current %s tab and preserves other destinations", async (_name, Component) => {
   Object.defineProperty(document, "startViewTransition", { configurable:true, value:(callback:()=>void)=>callback() });
-  for (const pathname of ["/today", "/my-radius"]) {
+  for (const pathname of ["/today", "/events", "/my-radius"]) {
    sessionStorage.clear(); cancelPrimaryTabResume(); history.replaceState({}, "", pathname);
    state.pathname=pathname; state.prefetches.clear();
    await act(async () => root.render(<Component />));
    expect(link(pathname).getAttribute("href")).toBe(pathname);
    expect(link(pathname).getAttribute("aria-current")).toBe("page");
    expect(state.prefetches.get(pathname)).toBe(false);
-   for (const destination of ["/today", "/my-radius"].filter(href => href !== pathname)) expect(state.prefetches.get(destination)).toBe("auto");
+   for (const destination of ["/today", "/events", "/my-radius"].filter(href => href !== pathname)) expect(state.prefetches.get(destination)).toBe("auto");
    expect(state.prefetches.get("/map")).toBe(false);
    const destination = pathname === "/my-radius" ? "/today" : "/my-radius";
    await act(async () => link(destination).click());
@@ -115,15 +115,16 @@ describe("BottomNav destination truth", () => {
   for (const pathname of ["/events/evening-concert", "/places/brewers-alley-frederick"]) {
    state.pathname = pathname; state.prefetches.clear();
    await act(async () => root.render(<Component />));
-   expect([...container.querySelectorAll("a")].map(node => node.getAttribute("href"))).toEqual(["/today", "/map", "/my-radius"]);
+   expect([...container.querySelectorAll('nav[aria-label="Primary"] a')].map(node => node.getAttribute("href"))).toEqual(["/today", "/map", "/events", "/my-radius"]);
    expect(container.querySelector('[aria-label="Primary"]')).not.toBeNull();
-   expect([...state.prefetches.values()]).toEqual([false, false, false]);
+   expect([...state.prefetches.values()].every(value => value === false)).toBe(true);
    await act(async () => link("/map").click());
    expect(state.push).toHaveBeenLastCalledWith("/map");
   }
   state.pathname = "/events/calendar"; state.prefetches.clear();
   await act(async () => root.render(<Component />));
   expect(state.prefetches.get("/today")).toBe("auto");
+  expect(state.prefetches.get("/events")).toBe("auto");
   expect(state.prefetches.get("/map")).toBe(false);
  });
 

@@ -56,7 +56,9 @@ async function expectPhotolessPlate(
   await expect(document.documentElement.getAttribute("data-appearance")).toBe(appearance);
 
   const hero = canvasElement.querySelector<HTMLElement>("[data-place-hero]")!;
-  const plate = hero.querySelector<HTMLElement>("[data-place-hero-plate]")!;
+  const plate = hero.matches("[data-place-hero-plate]")
+    ? hero
+    : hero.querySelector<HTMLElement>("[data-place-hero-plate]")!;
   const seal = hero.querySelector<HTMLElement>("[data-place-hero-seal]")!;
   const pill = hero.querySelector<HTMLElement>("[data-place-hero-pill]")!;
   await expect(hero).toHaveAttribute("data-place-hero-source", "none");
@@ -68,19 +70,39 @@ async function expectPhotolessPlate(
   const pillBox = pill.getBoundingClientRect();
   const geometry = JSON.stringify({ hero: heroBox, plate: plateBox, seal: sealBox, pill: pillBox });
 
+  if (size === "hero") {
+    // Architectural no-photo card: flat sunken surface, honest copy, compact height,
+    // legible category badge + shape mark, and no horizontal overflow.
+    await expect(heroBox.height, geometry).toBeGreaterThanOrEqual(120);
+    await expect(heroBox.height, geometry).toBeLessThanOrEqual(260);
+    await expect(within(hero).getByText("No photo on file yet")).toBeVisible();
+    await expect(within(pill).getByText(label)).toBeVisible();
+    const plateStyle = getComputedStyle(plate);
+    await expect(plateStyle.backgroundImage).toBe("none");
+    await expect(resolveColor(plateStyle.backgroundColor)).toEqual(resolveColor("var(--app-bg-sunken)"));
+    await expect(sealBox.width, geometry).toBeGreaterThanOrEqual(40);
+    await expect(sealBox.height, geometry).toBeGreaterThanOrEqual(40);
+    await expect(pillBox.left, geometry).toBeGreaterThanOrEqual(heroBox.left);
+    await expect(pillBox.right, geometry).toBeLessThanOrEqual(heroBox.right);
+    await expect(
+      contrastRatio(resolveColor(getComputedStyle(pill).color), resolveColor(plateStyle.backgroundColor)),
+    ).toBeGreaterThanOrEqual(4.5);
+    await expect(canvasElement.ownerDocument.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth + 1);
+    return;
+  }
+
   // The plate fills the whole band. It once collapsed to the emblem's height,
   // which left the emblem jammed against the top edge of the card.
-  await expect(heroBox.height, geometry).toBe(size === "hero" ? 148 : 96);
+  await expect(heroBox.height, geometry).toBe(96);
   await expect(Math.abs(plateBox.height - heroBox.height), geometry).toBeLessThanOrEqual(1);
   await expect(Math.abs(plateBox.width - heroBox.width), geometry).toBeLessThanOrEqual(1);
 
-  // The hero emblem is centered in the band. The card band is too short to
-  // center an emblem clear of the pill, so there it is centered in the space
-  // the pill leaves, with the same gap above and below.
-  const gapAbove = sealBox.top - (size === "hero" ? heroBox.top : pillBox.bottom);
+  // The card band is too short to center an emblem clear of the pill, so it is
+  // centered in the space the pill leaves, with the same gap above and below.
+  const gapAbove = sealBox.top - pillBox.bottom;
   const gapBelow = heroBox.bottom - sealBox.bottom;
   await expect(Math.abs(gapAbove - gapBelow), geometry).toBeLessThanOrEqual(1);
-  await expect(gapAbove, geometry).toBeGreaterThanOrEqual(size === "hero" ? 36 : 8);
+  await expect(gapAbove, geometry).toBeGreaterThanOrEqual(8);
   const gapLeft = sealBox.left - heroBox.left;
   const gapRight = heroBox.right - sealBox.right;
   await expect(Math.abs(gapLeft - gapRight), geometry).toBeLessThanOrEqual(1);

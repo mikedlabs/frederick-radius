@@ -30,6 +30,7 @@ export const PLACE_RELEASE_ARTIFACTS = Object.freeze([
   "src/data/places-official-hours.json",
   "src/data/places-merchant-hours.json",
   "src/data/places-website-hours.json",
+  "src/data/places-osm-hours.json",
   "src/data/business-status.json",
   // Server-loader editorial and policy inputs.
   "src/data/known-for.json",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { featuredEventSlugs } from "@/lib/events/featured";
 import Link from "next/link";
 import { ArrowRight, ChevronDown, LocateFixed, X } from "lucide-react";
@@ -69,8 +69,15 @@ import {
   useGeolocation,
 } from "@/hooks/useGeolocation";
 import type { LngLat } from "@/lib/geo";
-import { fetchEventsBrowse } from "@/lib/events/fetchBrowse";
+import {
+  cacheEventsBrowse,
+  fetchEventsBrowse,
+  readCachedEventsBrowse,
+  readInFlightEventsBrowse,
+} from "@/lib/events/fetchBrowse";
 import { HISTORY_LAYER_URL_RESTORED, replaceHistoryLayerUrl } from "@/hooks/useReversibleHistoryLayer";
+
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export type TimeKey = "all" | "today" | "weekend" | "week";
 
@@ -644,23 +651,38 @@ export default function EventsExplorer({
     );
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    // Run after the hydrated default paint. This preserves useful static HTML
-    // and avoids a synchronous effect cascade while still applying deep links
-    // before a person can meaningfully interact.
-    queueMicrotask(() => {
-      if (!active) return;
-      const resumedView = readResumedEventsTabView(
-        `${window.location.pathname}${window.location.search}${window.location.hash}`,
-      );
-      applyBrowserState();
-      if (resumedView) {
-        setQ(resumedView.q);
-        setView(resumedView.view);
-      }
-      setUrlReady(true);
-    });
+  const applyBrowsePayload = useCallback((payload: BrowseResponse) => {
+    const generatedAt = Date.parse(payload.generatedAt);
+    if (Number.isFinite(generatedAt)) setObservedAt((previous) => Math.max(previous, generatedAt));
+    const reconciled = reconcileBrowseResponse(
+      eventPoolRef.current,
+      liveSlugsRef.current,
+      payload,
+    );
+    eventPoolRef.current = reconciled.events;
+    liveSlugsRef.current = reconciled.liveSlugs;
+    setEventPool(reconciled.events);
+    setCurrentLiveSlugs(reconciled.liveSlugs);
+    setCurrentSourceHealth(reconciled.sourceHealth);
+    setDataComplete(reconciled.dataComplete);
+  }, []);
+
+  useIsomorphicLayoutEffect(() => {
+    // Run before browser paint after hydration so tab switches never flash
+    // the server-side restore preview while keeping SSR HTML deterministic.
+    const resumedView = readResumedEventsTabView(
+      `${window.location.pathname}${window.location.search}${window.location.hash}`,
+    );
+    applyBrowserState();
+    if (resumedView) {
+      setQ(resumedView.q);
+      setView(resumedView.view);
+    }
+    const cachedBrowse = readCachedEventsBrowse();
+    if (cachedBrowse) {
+      applyBrowsePayload(cachedBrowse as BrowseResponse);
+    }
+    setUrlReady(true);
     window.addEventListener("popstate", applyBrowserState);
     window.addEventListener(HISTORY_LAYER_URL_RESTORED, applyBrowserState);
     const unsubscribeScope = subscribeScopeChange((nextScope) => {
@@ -668,12 +690,11 @@ export default function EventsExplorer({
       setTown(scopeTownSlug(nextScope));
     });
     return () => {
-      active = false;
       window.removeEventListener("popstate", applyBrowserState);
       window.removeEventListener(HISTORY_LAYER_URL_RESTORED, applyBrowserState);
       unsubscribeScope();
     };
-  }, [applyBrowserState]);
+  }, [applyBrowsePayload, applyBrowserState]);
 
   const chooseTown = useCallback((nextTown: string | null) => {
     const nextScope: Scope = nextTown ? `town:${nextTown}` : "county";
@@ -690,25 +711,26 @@ export default function EventsExplorer({
     if (dataComplete && !forceRefresh) return Promise.resolve();
     if (requestRef.current) return requestRef.current;
 
+    if (!forceRefresh) {
+      const cached = readCachedEventsBrowse();
+      if (cached) {
+        applyBrowsePayload(cached as BrowseResponse);
+        return Promise.resolve();
+      }
+    }
+
     setLoadingAll(true);
     setLoadError(null);
     const browseRequest = eventsBrowseRequest(forceRefresh);
-    const request = fetchEventsBrowse(browseRequest)
+    const inFlightWarm = !forceRefresh ? readInFlightEventsBrowse() : null;
+    const responsePromise = inFlightWarm
+      ? inFlightWarm.then((warmPayload) => warmPayload ?? fetchEventsBrowse(browseRequest))
+      : fetchEventsBrowse(browseRequest);
+    const request = responsePromise
       .then((response) => {
         const payload = response as BrowseResponse;
-        const generatedAt = Date.parse(payload.generatedAt);
-        if (Number.isFinite(generatedAt)) setObservedAt((previous) => Math.max(previous, generatedAt));
-        const reconciled = reconcileBrowseResponse(
-          eventPoolRef.current,
-          liveSlugsRef.current,
-          payload,
-        );
-        eventPoolRef.current = reconciled.events;
-        liveSlugsRef.current = reconciled.liveSlugs;
-        setEventPool(reconciled.events);
-        setCurrentLiveSlugs(reconciled.liveSlugs);
-        setCurrentSourceHealth(reconciled.sourceHealth);
-        setDataComplete(reconciled.dataComplete);
+        cacheEventsBrowse(payload);
+        applyBrowsePayload(payload);
       })
       .catch(() => {
         setLoadError("Couldn’t load the rest of the calendar. Try again.");
@@ -719,7 +741,7 @@ export default function EventsExplorer({
       });
     requestRef.current = request;
     return request;
-  }, [dataComplete]);
+  }, [applyBrowsePayload, dataComplete]);
 
   // A bounded archive failure can leave fresh server HTML with no events even
   // when the normal runtime read is healthy. Recover that initial gap once,
@@ -1713,6 +1735,7 @@ function PromotedEvent({
         priorityImage={priorityImage}
         visual={visual ?? undefined}
         headingLevel={headingLevel}
+        saveControl
       />
     </div>
   );
