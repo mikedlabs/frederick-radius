@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "data_version": "sha256:1c47abd02437553bbd162bd5713bf0881426bad73cae10e29f5ea934636b8f48",
+  "data_version": "sha256:8dd7d5a76bf75b02d6a6dd74620248112e23cd52ced39ab4bf1f269071b1a0b0",
   "streams": {
     "basemap": {
       "promoted_at": "2026-11-30T01:54:33.481Z",
@@ -14,7 +14,7 @@
       ]
     },
     "places": {
-      "promoted_at": "2026-11-30T18:00:50.789Z",
+      "promoted_at": "2026-11-30T22:14:47.193Z",
       "artifacts": [
         {
           "path": "src/data/places.ts",
@@ -54,9 +54,9 @@
         },
         {
           "path": "src/data/place-status-overrides.json",
-          "sha256": "b1c0e990f2a75fe385d121ffa85e8ddac663e6361ad2cf72357590303a5c9e89",
+          "sha256": "15be67c66ad7a1070b101fea6039c8c077f700a69445ba54410510101d2b11d2",
           "records": 8,
-          "bytes": 4170
+          "bytes": 4204
         },
         {
           "path": "src/data/places-hours-refresh.json",
@@ -85,7 +85,7 @@
         {
           "path": "src/data/places-osm-hours.json",
           "sha256": "6a6f3d6a5cbc0248fbada3c82c21553dae87c39226949210092619b06cb01fa6",
-          "records": 3,
+          "records": 122,
           "bytes": 128653
         },
         {
@@ -630,7 +630,7 @@
         },
         {
           "path": "src/data/places-client.json",
-          "sha256": "fcc758c752fdba7f5bf1de42fd8708fce9d49ff91e23a90a6d494c3c2ef83800",
+          "sha256": "0c8962370e2d8c8f25348f2facaf4319846696318f29471a7b4dfdc2e99b9744",
           "records": 1571,
           "bytes": 2483939
         },

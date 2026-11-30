@@ -44,4 +44,19 @@ describe("marketsOpenOn", () => {
     expect(names).not.toContain("No Hours Market");
     expect(names).not.toContain("No Day Market");
   });
+
+  it("hides seasonal outdoor markets during winter months", () => {
+    // Sunday Dec 6, 2026 and Saturday Jan 9, 2027 are closed for outdoor markets.
+    const decSunday = new Date("2026-12-06T16:00:00.000Z");
+    const janSaturday = new Date("2027-01-09T16:00:00.000Z");
+    expect(marketsOpenOn(MARKETS, decSunday)).toEqual([]);
+    expect(marketsOpenOn(MARKETS, janSaturday)).toEqual([]);
+  });
+
+  it("respects market-specific fall closeouts like Thurmont (May-Sep) vs Frederick City (May-Nov)", () => {
+    const novSunday = new Date("2026-11-15T16:00:00.000Z");
+    const octSaturday = new Date("2026-10-10T16:00:00.000Z");
+    expect(marketsOpenOn(MARKETS, novSunday).map((m) => m.name)).toEqual(["Frederick City Market"]);
+    expect(marketsOpenOn(MARKETS, octSaturday)).toEqual([]);
+  });
 });

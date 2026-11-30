@@ -134,6 +134,8 @@ export default function WelcomeFlow({
 
   return (
     <main
+      id="main-content"
+      tabIndex={-1}
       data-welcome-flow
       className="mx-auto flex min-h-dvh max-w-screen-sm flex-col justify-center px-6 py-10"
       style={{ color: "var(--app-ink)" }}

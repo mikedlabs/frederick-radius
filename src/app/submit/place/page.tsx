@@ -20,7 +20,9 @@ export default async function SubmitPlacePage({
   const isFoodTruck = category === "food-truck";
 
   return (
-    <div
+    <main
+      id="main-content"
+      tabIndex={-1}
       className="mx-auto max-w-screen-md px-4"
       style={{
         background: "var(--app-bg)",
@@ -46,6 +48,6 @@ export default async function SubmitPlacePage({
         </p>
       </header>
       <SubmitPlaceForm variant={isFoodTruck ? "food-truck" : "place"} />
-    </div>
+    </main>
   );
 }

@@ -117,6 +117,7 @@ export async function getNearbyWikipedia(
     const res = await fetch(wikipediaGeoUrl(lat, lng, opts), {
       headers: { accept: "application/json", "user-agent": "FrederickRadius/1.0 (frederickradius.app)" },
       next: { revalidate: 604_800 },
+      signal: AbortSignal.timeout(8_000),
     });
     if (!res.ok) return [];
     return normalizeWikiPages(await res.json(), { lat, lng });

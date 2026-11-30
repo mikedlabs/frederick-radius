@@ -143,6 +143,7 @@
     "steward:holdback": "node scripts/steward-holdback.mjs",
     "refresh:official-hours": "tsx --tsconfig tsconfig.json scripts/refresh-official-hours.ts",
     "refresh:website-hours": "tsx --tsconfig tsconfig.json scripts/refresh-website-hours.ts",
+    "refresh:osm-hours": "tsx --tsconfig tsconfig.json scripts/refresh-osm-hours.ts",
     "review:official-hours-batch": "tsx --tsconfig tsconfig.json scripts/review-official-hours-batch.ts",
     "stage:official-listing-hours": "tsx --tsconfig tsconfig.json scripts/stage-official-listing-hours.ts",
     "test:transit:geometry": "vitest run --config vitest.transit-geometry.config.ts"
@@ -176,7 +177,6 @@
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-map-gl": "^8.1.2",
-    "react-pageflip": "^2.0.3",
     "server-only": "^0.0.1",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.4.0",

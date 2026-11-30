@@ -28,4 +28,20 @@ describe("Holiday operator comparison", () => {
     expect(html).toContain(COUNTY_TRANSIT_BULLETIN_URL);
     expect(htmlOn("2026-11-29T05:00:00Z")).toBe("");
   });
+
+  it("renders Christmas and New Year's schedules cleanly and clears on January 2", () => {
+    const xmas = htmlOn("2026-12-23T17:00:00Z");
+    expect(xmas).toContain("Christmas holiday transit schedules");
+    expect(xmas).toContain("Thu Dec 24");
+    expect(xmas).toContain("Fri Dec 25");
+    expect(xmas).toContain("Reduced R schedule");
+    expect(xmas).toContain(MARC_HOLIDAY_URL);
+
+    const nye = htmlOn("2026-12-30T17:00:00Z");
+    expect(nye).toContain("New Year&#x27;s holiday transit schedules");
+    expect(nye).toContain("Thu Dec 31");
+    expect(nye).toContain("Fri Jan 1");
+
+    expect(htmlOn("2027-01-02T05:00:00Z")).toBe("");
+  });
 });

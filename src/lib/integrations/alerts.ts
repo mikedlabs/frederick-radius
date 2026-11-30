@@ -62,6 +62,7 @@ export async function sendAnomalyAlert(anomalies: Anomaly[]): Promise<void> {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text }),
+      signal: AbortSignal.timeout(8_000),
     });
     if (!res.ok) {
 
@@ -146,6 +147,7 @@ export async function sendWarmFailureAlert(failures: WarmFailure[]): Promise<voi
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text }),
+      signal: AbortSignal.timeout(8_000),
     });
     if (!res.ok) {
       console.error(`[alerts] warm slack post failed: HTTP ${res.status}`);

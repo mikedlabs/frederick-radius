@@ -5,8 +5,8 @@ import { compactOperationalCorrection } from "@/lib/place-operational-policy";
 import { readFileSync } from "node:fs";
 
 describe("compact accepted operational fallback", () => {
-  it("stamps the same accepted provider fallback used by the canonical Concetta policy", () => {
-    const slug = "concettas-main-street-bistro-mount-airy";
+  it("stamps the same accepted provider fallback used by the canonical operational correction policy", () => {
+    const slug = "green-health-docs";
     const correction = manualPlaceStatusOverride(slug)!;
     const now = new Date(`${correction.review_after}T17:00:00Z`);
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -26,10 +26,10 @@ describe("compact accepted operational fallback", () => {
     expect(policy).not.toMatch(/places-enrichment|places-hours-refresh|business-status\.json|loaders\/places/);
   });
   it("does not stamp an expiry dependency after a newer accepted provider status independently says operational", () => {
-    const slug = "concettas-main-street-bistro-mount-airy";
+    const slug = "green-health-docs";
     const correction = manualPlaceStatusOverride(slug)!;
     const now = new Date(`${correction.review_after}T17:00:00Z`);
-    const acceptedId = "ChIJ8QmkXfEsyIkRyrJuUsq6dnQ";
+    const acceptedId = "ChIJ9QgXnPLayYkREfGpdmmB_RQ";
     const base = resolveRefreshedBusinessStatusForAcceptedIdentity(
       { place_id: acceptedId, is_operational: "operational", refreshed_at: "2026-10-31T12:00:00Z" },
       { place_id: acceptedId, business_status: "CLOSED_PERMANENTLY", refreshed_at: "2026-08-20T12:00:00Z" },

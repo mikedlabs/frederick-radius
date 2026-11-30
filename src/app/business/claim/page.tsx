@@ -26,7 +26,7 @@ export default async function ClaimBusinessPage({
 }) {
   const { place } = await searchParams;
   return (
-    <div className="mx-auto max-w-screen-md px-4 py-8">
+    <main id="main-content" tabIndex={-1} className="mx-auto max-w-screen-md px-4 py-8">
       <Link href="/" className="text-xs" style={{ color: "var(--app-cool)" }}>
         Back to Frederick Radius
       </Link>
@@ -97,6 +97,6 @@ export default async function ClaimBusinessPage({
           and we will fix it by hand.
         </p>
       </div>
-    </div>
+    </main>
   );
 }

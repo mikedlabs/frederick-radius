@@ -135,6 +135,7 @@ async function fetchRedditRadar(): Promise<RadarPost[]> {
     const res = await fetch(FEED_URL, {
       headers: { "User-Agent": UA },
       next: { revalidate: 900 },
+      signal: AbortSignal.timeout(8_000),
     });
     if (!res.ok) return [];
     return parseRadarEntries(await res.text(), Date.now());

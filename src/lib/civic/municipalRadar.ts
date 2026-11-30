@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { FREDERICK_CENTER, type LngLat } from "@/lib/geo";
+import { getFrederickWaterSites, type WaterSite } from "@/lib/integrations/usgsWater";
 import { sunTimes } from "@/lib/sun";
 
 export interface MunicipalRadarNotice {
@@ -184,7 +185,7 @@ export function computeFrederickGoldenHour(now: Date = new Date()): GoldenHourTe
   };
 }
 
-// Strict Zod schemas for NWS & USGS external responses
+// Strict Zod schema for NWS external responses
 const NwsAlertsResponseSchema = z.object({
   features: z
     .array(
@@ -197,34 +198,6 @@ const NwsAlertsResponseSchema = z.object({
       }),
     )
     .default([]),
-});
-
-const UsgsInstantValuesSchema = z.object({
-  value: z.object({
-    timeSeries: z
-      .array(
-        z.object({
-          sourceInfo: z.object({
-            siteName: z.string(),
-            siteCode: z.array(z.object({ value: z.string() })).min(1),
-          }),
-          variable: z.object({
-            variableCode: z.array(z.object({ value: z.string() })).min(1),
-          }),
-          values: z.array(
-            z.object({
-              value: z.array(
-                z.object({
-                  value: z.string(),
-                  dateTime: z.string(),
-                }),
-              ),
-            }),
-          ),
-        }),
-      )
-      .default([]),
-  }),
 });
 
 export async function fetchNwsFrederickAlerts(): Promise<{
@@ -262,69 +235,73 @@ export async function fetchNwsFrederickAlerts(): Promise<{
   }
 }
 
+const PRIMARY_FREDERICK_GAUGES: ReadonlyArray<{
+  siteCode: string;
+  label: string;
+  elevatedFt: number;
+}> = [
+  { siteCode: "01643000", label: "Monocacy River at Jug Bridge", elevatedFt: 11 },
+  { siteCode: "01637500", label: "Catoctin Creek near Middletown", elevatedFt: 6 },
+];
+
+function gaugeTelemetryFromWaterSite(
+  site: WaterSite,
+  label: string,
+  elevatedFt: number,
+): StreamGaugeTelemetry {
+  const height =
+    typeof site.gageHeightFt === "number" && Number.isFinite(site.gageHeightFt)
+      ? Number(site.gageHeightFt.toFixed(2))
+      : null;
+  const flow =
+    typeof site.streamflowCfs === "number" && Number.isFinite(site.streamflowCfs)
+      ? Math.round(site.streamflowCfs)
+      : null;
+  const threshold = site.floodStages?.action ?? elevatedFt;
+  const status: StreamGaugeTelemetry["status"] =
+    height === null && flow === null
+      ? "unavailable"
+      : height !== null && height >= threshold
+        ? "elevated"
+        : "normal";
+  return {
+    siteCode: site.id,
+    name: label,
+    gageHeightFt: height,
+    dischargeCfs: flow,
+    status,
+    observedAt: site.observedAt ?? null,
+  };
+}
+
 export async function fetchUsgsFrederickGauges(): Promise<StreamGaugeTelemetry[]> {
-  // 01643000 = Monocacy River at Jug Bridge near Frederick, MD
-  // 01637500 = Catoctin Creek near Middletown, MD
-  const fallback: StreamGaugeTelemetry[] = [
-    {
-      siteCode: "01643000",
-      name: "Monocacy River at Jug Bridge",
-      gageHeightFt: null,
-      dischargeCfs: null,
-      status: "unavailable",
-      observedAt: null,
-    },
-    {
-      siteCode: "01637500",
-      name: "Catoctin Creek near Middletown",
-      gageHeightFt: null,
-      dischargeCfs: null,
-      status: "unavailable",
-      observedAt: null,
-    },
-  ];
+  const fallback: StreamGaugeTelemetry[] = PRIMARY_FREDERICK_GAUGES.map((spec) => ({
+    siteCode: spec.siteCode,
+    name: spec.label,
+    gageHeightFt: null,
+    dischargeCfs: null,
+    status: "unavailable",
+    observedAt: null,
+  }));
 
   try {
-    const res = await fetch(
-      "https://waterservices.usgs.gov/nwis/iv/?format=json&sites=01643000,01637500&parameterCd=00060,00065",
-      {
-        signal: AbortSignal.timeout(4_500),
-        next: { revalidate: 600 },
-      },
-    );
-    if (!res.ok) return fallback;
-    const parsed = UsgsInstantValuesSchema.safeParse(await res.json());
-    if (!parsed.success) return fallback;
-
-    const bySite = new Map<string, StreamGaugeTelemetry>();
-    for (const series of parsed.data.value.timeSeries) {
-      const code = series.sourceInfo.siteCode[0]?.value;
-      const param = series.variable.variableCode[0]?.value;
-      const latest = series.values[0]?.value.at(-1);
-      if (!code || !latest) continue;
-      const num = Number(latest.value);
-      if (!Number.isFinite(num) || num < 0) continue;
-
-      const entry = bySite.get(code) ?? {
-        siteCode: code,
-        name: series.sourceInfo.siteName,
-        gageHeightFt: null,
-        dischargeCfs: null,
-        status: "normal" as const,
-        observedAt: latest.dateTime,
-      };
-      if (param === "00065") {
-        entry.gageHeightFt = Number(num.toFixed(2));
-        if (code === "01643000" && num >= 11) entry.status = "elevated";
-        if (code === "01637500" && num >= 6) entry.status = "elevated";
-      } else if (param === "00060") {
-        entry.dischargeCfs = Math.round(num);
+    const sites = await getFrederickWaterSites();
+    if (sites.length === 0) return fallback;
+    const byId = new Map(sites.map((site) => [site.id, site]));
+    return PRIMARY_FREDERICK_GAUGES.map((spec) => {
+      const site = byId.get(spec.siteCode);
+      if (!site) {
+        return {
+          siteCode: spec.siteCode,
+          name: spec.label,
+          gageHeightFt: null,
+          dischargeCfs: null,
+          status: "unavailable",
+          observedAt: null,
+        };
       }
-      entry.observedAt = latest.dateTime;
-      bySite.set(code, entry);
-    }
-
-    return bySite.size > 0 ? [...bySite.values()] : fallback;
+      return gaugeTelemetryFromWaterSite(site, spec.label, spec.elevatedFt);
+    });
   } catch {
     return fallback;
   }

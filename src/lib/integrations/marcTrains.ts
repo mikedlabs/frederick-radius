@@ -158,7 +158,10 @@ type Long = { toNumber: () => number };
 async function getTripPredictions(): Promise<Map<string, number>> {
   const map = new Map<string, number>();
   try {
-    const res = await fetch(TRIP_UPDATES_URL, { next: { revalidate: 30 } });
+    const res = await fetch(TRIP_UPDATES_URL, {
+      next: { revalidate: 30 },
+      signal: AbortSignal.timeout(8_000),
+    });
     if (!res.ok) return map;
     const buf = new Uint8Array(await res.arrayBuffer());
     const feed = gtfsRealtime.FeedMessage.decode(buf);
@@ -319,7 +322,10 @@ export type MarcAlert = { header: string; description: string };
  */
 export async function getMarcAlerts(): Promise<MarcAlert[]> {
   try {
-    const res = await fetch(ALERTS_URL, { next: { revalidate: 60 } });
+    const res = await fetch(ALERTS_URL, {
+      next: { revalidate: 60 },
+      signal: AbortSignal.timeout(8_000),
+    });
     if (!res.ok) return [];
     const feed = gtfsRealtime.FeedMessage.decode(new Uint8Array(await res.arrayBuffer()));
     const out: MarcAlert[] = [];

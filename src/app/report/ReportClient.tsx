@@ -216,7 +216,7 @@ export default function ReportClient({
   }, [category, activeSubtype, note, photo, passcode, collectedBy, def]);
 
   return (
-    <main className="relative bg-[var(--app-bg)] text-[var(--app-ink)]" style={{ height: "100dvh" }}>
+    <main id="main-content" tabIndex={-1} className="relative bg-[var(--app-bg)] text-[var(--app-ink)]" style={{ height: "100dvh" }}>
       <div className="absolute inset-0">
         <Map
           ref={mapRef}

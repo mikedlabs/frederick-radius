@@ -117,8 +117,27 @@ const AppMap = dynamic(
   },
 );
 
+let sovereignCanvasModulePromise: Promise<typeof import("./SovereignCountyCanvas")> | null = null;
+
+function loadSovereignCountyCanvasModule() {
+  if (!sovereignCanvasModulePromise) {
+    sovereignCanvasModulePromise = import("./SovereignCountyCanvas").catch((error) => {
+      sovereignCanvasModulePromise = null;
+      throw error;
+    });
+  }
+  return sovereignCanvasModulePromise;
+}
+
+/** Preload the active MapLibre county canvas chunk from the /map static shell. */
+export function warmSovereignCountyCanvasChunk() {
+  void loadSovereignCountyCanvasModule().catch(() => {
+    // Speculative warmup must not create an unhandled rejection.
+  });
+}
+
 const SovereignCountyCanvas = dynamic(
-  () => import("./SovereignCountyCanvas"),
+  () => loadSovereignCountyCanvasModule(),
   { ssr: false },
 );
 
