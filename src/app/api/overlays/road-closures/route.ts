@@ -38,13 +38,13 @@ export async function GET(request: Request) {
   return geoJsonOverlayResponse(
     request,
     marylandRoadClosuresGeoJson(snapshot),
-    snapshot.availability === "stale" ? 15 : revalidate,
+    active.availability === "stale" ? 15 : revalidate,
     {
       checkedAt: snapshot.checkedAt,
       ...(snapshot.sourceAsOf ? { sourceAsOf: snapshot.sourceAsOf } : {}),
-      status: snapshot.availability,
+      status: active.availability,
       coverage:
-        snapshot.coverage === "complete" ? "complete" : "partial",
+        active.coverage === "complete" ? "complete" : "partial",
     },
   );
 }
