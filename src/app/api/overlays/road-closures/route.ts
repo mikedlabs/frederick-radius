@@ -21,18 +21,19 @@ export async function GET(request: Request) {
       revalidateSeconds: 300,
     }),
   ]);
-  const snapshot = mergeMarylandRoadClosures(active, planned);
   if (
-    snapshot.availability === "unavailable" ||
-    snapshot.coverage === "none" ||
-    (snapshot.coverage !== "complete" && snapshot.data.length === 0)
+    active.availability === "unavailable" ||
+    active.coverage === "none" ||
+    (active.coverage !== "complete" && active.data.length === 0)
   ) {
-    // A partial zero cannot establish that Frederick has no closures. Keep the
-    // response retryable and non-cacheable instead of publishing false calm.
+    // A partial zero on active closures cannot establish that Frederick has no
+    // closures. Keep the response retryable and non-cacheable instead of
+    // publishing false calm.
     return unavailableOverlayResponse(
       "Official Maryland road closures are temporarily unavailable.",
     );
   }
+  const snapshot = mergeMarylandRoadClosures(active, planned);
 
   return geoJsonOverlayResponse(
     request,
