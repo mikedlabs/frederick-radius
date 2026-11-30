@@ -529,9 +529,7 @@ export default function EventsExplorer({
   const requestRef = useRef<Promise<void> | null>(null);
   const eventPoolRef = useRef(events);
   const liveSlugsRef = useRef(liveSlugs);
-  const passiveRecoveryPendingRef = useRef(
-    (events.length === 0 || liveSlugs.length === 0) && sourceHealth.degraded,
-  );
+  const passiveRecoveryPendingRef = useRef(events.length === 0 && sourceHealth.degraded);
 
   // Server-safe defaults let this Client Component emit useful static HTML.
   // URL and device preferences are applied after hydration, then mirrored

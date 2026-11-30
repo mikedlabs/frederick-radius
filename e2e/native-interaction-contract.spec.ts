@@ -324,7 +324,7 @@ function readSheet(page: Page): Promise<SheetGeometry | null> {
 /** Open the declared event's sheet from its real card and wait until the
  * entrance has finished, so a rest position means something. */
 async function openDeclaredEventSheet(page: Page): Promise<SheetGeometry> {
-  await page.goto("/events", { waitUntil: "domcontentloaded" });
+  await page.goto("/events?sort=time", { waitUntil: "domcontentloaded" });
   const trigger = page.locator(SHEET_EVENT_TRIGGER).first();
   await expect(trigger).toBeVisible();
   await trigger.scrollIntoViewIfNeeded();
@@ -398,7 +398,7 @@ test("declared fixture: an event sheet keeps its route and restores the event tr
   await prepareOriginalFlow(page, context, baseURL, browserName);
   await routeDeclaredSheetEvent(page);
 
-  await page.goto("/events", { waitUntil: "domcontentloaded" });
+  await page.goto("/events?sort=time", { waitUntil: "domcontentloaded" });
   const trigger = page.locator(SHEET_EVENT_TRIGGER).first();
   await expect(trigger).toBeVisible();
   await trigger.scrollIntoViewIfNeeded();
@@ -482,7 +482,7 @@ test("declared fixture: the page holds still behind an open sheet", async ({
   await routeDeclaredSheetEvent(page);
   // A short viewport keeps the page scrollable whatever the Events layout is.
   await page.setViewportSize({ width: 390, height: 560 });
-  await page.goto("/events", { waitUntil: "domcontentloaded" });
+  await page.goto("/events?sort=time", { waitUntil: "domcontentloaded" });
   const trigger = page.locator(SHEET_EVENT_TRIGGER).first();
   await expect(trigger).toBeVisible();
   // A first-screen pick can already be centered. Set a real reading position
