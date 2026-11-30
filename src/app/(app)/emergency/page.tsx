@@ -127,7 +127,7 @@ export default function EmergencyPage() {
             <a
               href={telHref(nine11.phone!)}
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--app-radius-md)] bg-white px-3 text-[14px] font-semibold"
-              style={{ color: "var(--app-brand-press)" }}
+              style={{ color: "var(--app-link)" }}
             >
               <Phone className="h-4 w-4" strokeWidth={2.25} aria-hidden />
               Call 911

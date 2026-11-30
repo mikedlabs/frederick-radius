@@ -54,14 +54,23 @@ export const metadata: Metadata = {
     "Places confirmed open right now in Frederick County, from recently checked hours and ranked from your town." },
 };
 
-export default async function OpenNowPage() {
-  const store = await cookies();
-  // Rank from the browsing SCOPE first (UX-02), then the long-term home town.
-  // A selected town is also a hard boundary. Whole county has no artificial
-  // downtown origin, so it uses the same quality-first county order as the
-  // category pages even when a home town is saved.
+export default async function OpenNowPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ in?: string | string[] }>;
+} = {}) {
+  const [store, params] = await Promise.all([
+    cookies(),
+    searchParams ?? Promise.resolve(undefined),
+  ]);
+  const rawIn = Array.isArray(params?.in) ? params.in[0] : params?.in;
+  // Rank from an explicit ?in= URL scope first, then the browsing SCOPE cookie
+  // (UX-02), then the long-term home town. A selected town is also a hard
+  // boundary. Whole county has no artificial downtown origin, so it uses the
+  // same quality-first county order as the category pages even when a home town
+  // is saved.
   const rankingContext = resolveServerTownRankingContext(
-    store.get("fr_scope")?.value ?? null,
+    rawIn ?? store.get("fr_scope")?.value ?? null,
     store.get("fr_home_muni")?.value ?? null,
   );
   const homeMuni = rankingContext.originMunicipality;
@@ -295,7 +304,7 @@ export default async function OpenNowPage() {
         <MapIcon
           className="h-[18px] w-[18px] shrink-0"
           strokeWidth={2.25}
-          style={{ color: "var(--app-brand)" }}
+          style={{ color: "var(--app-link)" }}
           aria-hidden
         />
         <span className="min-w-0 flex-1 text-[14px] font-medium" style={{ color: "var(--app-ink-2)" }}>
@@ -304,7 +313,7 @@ export default async function OpenNowPage() {
         <ArrowRight
           className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5"
           strokeWidth={2.5}
-          style={{ color: "var(--app-brand)" }}
+          style={{ color: "var(--app-link)" }}
           aria-hidden
         />
       </Link>

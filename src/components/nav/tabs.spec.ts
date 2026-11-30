@@ -3,7 +3,7 @@ import manifest from "@/app/manifest";
 import { TABS, shouldPrefetchGlobalNavigation, tabIndexForPath } from "./tabs";
 
 describe("Ask Radius navigation context", () => {
-  it("treats Ask as a focused workspace without adding another primary tab", () => {
+  it("treats Ask as a focused workspace outside the 4-chapter primary switcher", () => {
     expect(tabIndexForPath("/ask")).toBe(-1);
     expect(tabIndexForPath("/ask/history")).toBe(-1);
     expect(TABS).toHaveLength(4);
@@ -33,7 +33,8 @@ describe("Ask Radius navigation context", () => {
     });
   });
 
-  it("keeps mapped utilities in the expected primary section", () => {
+  it("keeps mapped utilities and events in the expected primary section", () => {
+    expect(tabIndexForPath("/events")).toBe(2);
     expect(tabIndexForPath("/trails")).toBe(1);
     expect(tabIndexForPath("/parking")).toBe(1);
     expect(tabIndexForPath("/transit")).toBe(1);

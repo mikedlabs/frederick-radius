@@ -64,7 +64,8 @@ async function boundary(page: Page, baseURL: string | undefined) {
   });
   return blocked;
 }
-const search = (page: Page) => page.getByRole("combobox", { name: /Search this map|Search Frederick Radius/ });
+const mapInstrument = (page: Page) => page.locator('[data-spatial-instrument="active"]');
+const mapSheet = (page: Page) => page.locator("[data-spatial-bottom-sheet]");
 const tabs = (page: Page) => page.getByRole("navigation", { name: "Primary", exact: true });
 test("a tab resumed after a header area change opens in the new area instead of reviving the old town", async ({ page, baseURL }) => {
   await page.setViewportSize({ width: 390, height: 844 }); await page.emulateMedia({ reducedMotion: "reduce" });
@@ -74,11 +75,11 @@ test("a tab resumed after a header area change opens in the new area instead of 
   await expect(page.locator("[data-events-interaction-ready]")).toHaveAttribute("data-events-interaction-ready", "true", { timeout: 30_000 });
   await expect.poll(() => page.evaluate(() => localStorage.getItem("fr:scope:v1"))).toBe("town:thurmont");
   await tabs(page).getByRole("link", { name: "Map", exact: true }).tap();
-  await expect(search(page)).toBeVisible({ timeout: 30_000 });
-  const area = page.locator("[data-location-chip]");
-  await area.click();
-  await page.getByRole("button", { name: "Whole county", exact: true }).click();
-  await expect(area).toHaveAttribute("aria-label", /Current scope: Whole county/);
+  await expect(mapInstrument(page)).toBeVisible({ timeout: 30_000 });
+  const mapLens = page.locator("[data-municipality-lens-select]").first();
+  await expect(mapLens).toBeVisible();
+  await mapLens.selectOption("county");
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("fr:scope:v1"))).toBe("county");
   await tabs(page).getByRole("link", { name: "Events", exact: true }).tap();
   // The map's own address already says in=county, so wait for Events itself.
   await expect(page).toHaveURL(/\/events\?/);
@@ -86,42 +87,47 @@ test("a tab resumed after a header area change opens in the new area instead of 
   expect(new URL(page.url()).searchParams.get("lens")).toBe("week");
   await expect(page.locator("[data-events-interaction-ready]")).toHaveAttribute("data-events-interaction-ready", "true");
   expect(await page.evaluate(() => localStorage.getItem("fr:scope:v1"))).toBe("county");
-  await expect(area).toHaveAttribute("aria-label", /Current scope: Whole county/);
+  await expect(page.locator("[data-location-chip]")).toHaveAttribute("aria-label", /Current scope: Whole county/);
 });
 for (const width of [320, 390]) {
-  test(`Map tabs restore query camera layers and latest local typing at ${width}px`, async ({ page, baseURL }, info) => {
+  test(`Map tabs restore query camera layers and private query handoff at ${width}px`, async ({ page, baseURL }, info) => {
     await page.setViewportSize({ width, height: 844 }); await page.emulateMedia({ reducedMotion: "reduce" });
     const blocked = await boundary(page, baseURL);
     await page.goto(start, { waitUntil: "domcontentloaded" });
-    await expect(search(page)).toHaveValue("coffee", { timeout: 30_000 });
-    // Leave during the ordinary URL debounce. No search provider is involved:
-    // the local search boundary returns an explicit empty result.
-    await search(page).fill("latest local phrase");
+    await expect(mapInstrument(page)).toBeVisible({ timeout: 30_000 });
+    await expect(mapSheet(page).locator("[data-spatial-active-query]")).toContainText("coffee");
     await tabs(page).getByRole("link", { name: "Events", exact: true }).tap();
     await expect(page).toHaveURL(/\/events(?:\?|$)/);
     const eventsHref = page.url();
     await expect(tabs(page).getByRole("link", { name: "Map", exact: true })).toHaveAttribute("href", "/map");
     await tabs(page).getByRole("link", { name: "Map", exact: true }).tap();
-    await expect.poll(() => new URL(page.url()).searchParams.get("q")).toBe("latest local phrase");
-    await expect(search(page)).toHaveValue("latest local phrase");
+    await expect(mapInstrument(page)).toBeVisible({ timeout: 30_000 });
+    await expect.poll(() => new URL(page.url()).searchParams.get("q")).toBe("coffee");
+    await expect(mapSheet(page).locator("[data-spatial-active-query]")).toContainText("coffee");
     expect(new URL(page.url()).searchParams.get("c")).toBe(camera);
     expect(new URL(page.url()).searchParams.get("layers")).toBe("parks");
-    expect(await page.evaluate(() => sessionStorage.getItem("fr:primary-tabs:v1"))).not.toContain("latest local phrase");
-    await search(page).fill("");
+    expect(await page.evaluate(() => sessionStorage.getItem("fr:primary-tabs:v1"))).not.toContain("coffee");
+    await mapSheet(page).getByRole("button", { name: "Clear search filter" }).click();
     await expect.poll(() => new URL(page.url()).searchParams.get("q")).toBeNull();
-    await expect(search(page)).toHaveValue("");
+    await expect(mapSheet(page).locator("[data-spatial-active-query]")).toHaveCount(0);
     await page.goBack(); await expect(page).toHaveURL(eventsHref);
-    await info.attach("tab-fixture-boundary", { contentType: "application/json", body: JSON.stringify({ width, blocked, scope: "Actual app navigation/search field; declared loopback catalog, empty local search and unavailable WebGL. All writes/external origins blocked before transmission." }) });
+    await info.attach("tab-fixture-boundary", { contentType: "application/json", body: JSON.stringify({ width, blocked, scope: "Actual app navigation and spatial overlay; declared loopback catalog, empty local search and unavailable WebGL. All writes/external origins blocked before transmission." }) });
   });
 }
 test("direct Map query including an explicit empty query wins over an earlier tab snapshot", async ({ page, baseURL }) => {
   await page.setViewportSize({ width: 390, height: 844 }); await boundary(page, baseURL);
-  await page.goto(start, { waitUntil: "domcontentloaded" }); await expect(search(page)).toHaveValue("coffee", { timeout: 30_000 });
+  await page.goto(start, { waitUntil: "domcontentloaded" });
+  await expect(mapInstrument(page)).toBeVisible({ timeout: 30_000 });
+  await expect(mapSheet(page).locator("[data-spatial-active-query]")).toContainText("coffee");
   await tabs(page).getByRole("link", { name: "Events", exact: true }).tap(); await expect(page).toHaveURL(/\/events(?:\?|$)/);
-  for (const q of ["tea", ""]) {
-    await page.goto(`/map?in=frederick&layers=parks&q=${q}`, { waitUntil: "domcontentloaded" });
-    await expect(search(page)).toHaveValue(q, { timeout: 30_000 }); expect(new URL(page.url()).searchParams.get("q")).toBe(q);
-  }
+  await page.goto("/map?in=frederick&layers=parks&q=tea", { waitUntil: "domcontentloaded" });
+  await expect(mapInstrument(page)).toBeVisible({ timeout: 30_000 });
+  await expect(mapSheet(page).locator("[data-spatial-active-query]")).toContainText("tea");
+  expect(new URL(page.url()).searchParams.get("q")).toBe("tea");
+  await page.goto("/map?in=frederick&layers=parks&q=", { waitUntil: "domcontentloaded" });
+  await expect(mapInstrument(page)).toBeVisible({ timeout: 30_000 });
+  await expect(mapSheet(page).locator("[data-spatial-active-query]")).toHaveCount(0);
+  expect(new URL(page.url()).searchParams.get("q")).toBe("");
 });
 test("Events tabs restore private search, Compact view, filters and nonzero list scroll on mobile", async ({ page, baseURL }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -158,7 +164,7 @@ test("Events tabs restore private search, Compact view, filters and nonzero list
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(600);
   const before = await page.evaluate(() => window.scrollY);
   await tabs(page).getByRole("link", { name: "Map", exact: true }).tap();
-  await expect(search(page)).toBeVisible({ timeout: 30_000 });
+  await expect(mapInstrument(page)).toBeVisible({ timeout: 30_000 });
   await tabs(page).getByRole("link", { name: "Events", exact: true }).tap();
   await expect(page).toHaveURL(eventsHref);
   await expect(board).toHaveAttribute("data-events-interaction-ready", "true");

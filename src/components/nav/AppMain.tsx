@@ -3,20 +3,18 @@
 import { usePathname } from "next/navigation";
 import ErrorBoundary from "@/components/ui/ErrorBoundary";
 import AppFooter from "@/components/nav/AppFooter";
+import WideOutingRail from "@/components/nav/WideOutingRail";
 import { shouldShowBottomNav } from "@/components/nav/BottomNav";
 
 /**
- * The app's content column.
+ * The app's content frame.
  *
- * Most routes read best in a centered reading column (max-w-screen-md →
- * lg:max-w-screen-lg). A few are full-bleed: the browse map wants the whole
- * viewport on desktop so it can show a list pane beside a wide map. Those
- * routes opt out of the column here. On desktop their `lg:pl-16` (64px)
- * matches the flat SideRail's width (56px destinations plus 4px padding on
- * each side), so the map meets the rail's right hairline with no gap.
- *
- * This is a thin client wrapper purely so we can branch on the route;
- * the page itself is still a server component passed through `children`.
+ * Clears the responsive left navigation rail (`--app-rail-w`: 0px on phones,
+ * 72px on tablets/foldables, 228px expanded or 72px collapsed on desktop).
+ * On wide desktop (>= 1536px / 2xl), reading routes expand into the SATNA #4
+ * 3-column field-guide spread: Left navigation rail | Center main guide | Right
+ * persistent Saved Outing & quick filter rail. Full-bleed routes (/map) meet
+ * the left rail flush with no right gutter.
  */
 const FULL_BLEED_ROUTES = new Set<string>(["/map"]);
 const PRIMARY_TAB_ROUTES = new Set<string>(["/today", "/map", "/events", "/my-radius"]);
@@ -35,21 +33,38 @@ export default function AppMain({ children }: { children: React.ReactNode }) {
   const bottomNavVisible = shouldShowBottomNav(pathname);
 
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      data-bottom-nav-reserve={!fullBleed && bottomNavVisible ? "true" : "false"}
-      data-app-main-mode={mode}
-      data-app-primary-tab={PRIMARY_TAB_ROUTES.has(pathname) ? pathname : undefined}
-      className={mode === "full-bleed"
-        ? "px-4 sm:px-5 lg:pl-16"
-        : "app-main-reading mx-auto max-w-screen-md pt-4 sm:pt-6 lg:max-w-screen-lg"}
-      style={fullBleed ? { paddingBottom: 0 } : undefined}
+    <div
+      data-app-shell-frame
+      style={{ paddingInlineStart: "var(--app-rail-w, 0px)" }}
     >
-      <ErrorBoundary>{children}</ErrorBoundary>
-      {/* Full-bleed workspaces own their lower edge. A global footer would
-          force the viewport-locked map to scroll. */}
-      {!fullBleed && <AppFooter />}
-    </main>
+      {fullBleed ? (
+        <main
+          id="main-content"
+          tabIndex={-1}
+          data-bottom-nav-reserve="false"
+          data-app-main-mode={mode}
+          data-app-primary-tab={PRIMARY_TAB_ROUTES.has(pathname) ? pathname : undefined}
+          className="px-0"
+          style={{ paddingBottom: 0 }}
+        >
+          <ErrorBoundary>{children}</ErrorBoundary>
+        </main>
+      ) : (
+        <div className="mx-auto max-w-screen-md lg:max-w-screen-lg 2xl:grid 2xl:max-w-[1560px] 2xl:grid-cols-[minmax(0,1fr)_328px] 2xl:items-start 2xl:gap-8 2xl:px-7">
+          <main
+            id="main-content"
+            tabIndex={-1}
+            data-bottom-nav-reserve={bottomNavVisible ? "true" : "false"}
+            data-app-main-mode={mode}
+            data-app-primary-tab={PRIMARY_TAB_ROUTES.has(pathname) ? pathname : undefined}
+            className="app-main-reading min-w-0 pt-4 sm:pt-6"
+          >
+            <ErrorBoundary>{children}</ErrorBoundary>
+            <AppFooter />
+          </main>
+          <WideOutingRail />
+        </div>
+      )}
+    </div>
   );
 }

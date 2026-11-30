@@ -54,7 +54,7 @@ describe("coral and Creek fill tokens", () => {
     });
     expect(Object.fromEntries(link)).toEqual({
       ":root": "var(--app-brand-press)",
-      ':root[data-appearance="dark"]': "#FFAAA0",
+      ':root[data-appearance="dark"]': "#FF7849",
     });
   });
 });

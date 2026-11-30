@@ -143,7 +143,7 @@ export default async function AboutPage() {
             style={{ color: "var(--app-ink)" }}
           >
             Frederick County, organized around{" "}
-            <span style={{ color: "var(--app-brand)" }}>your day.</span>
+            <span style={{ color: "var(--app-link)" }}>your day.</span>
           </h1>
 
           {/* The first useful action stays with the promise instead of making a
@@ -182,7 +182,7 @@ export default async function AboutPage() {
           Made in Frederick, MD by{" "}
           <span
             className="font-semibold"
-            style={{ color: "var(--app-cool)" }}
+            style={{ color: "var(--app-cool-text)" }}
           >
             Michael DeMattia
           </span>
@@ -377,8 +377,8 @@ export default async function AboutPage() {
         style={{ borderColor: "var(--app-border)", color: "var(--app-ink-3)" }}
       >
         <p className="inline-flex items-center gap-2">
-          <ShieldCheck className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden style={{ color: "var(--app-cool)" }} />
-          <Link href="/trust" className="inline-flex min-h-11 items-center font-semibold underline-offset-2 hover:underline" style={{ color: "var(--app-cool)" }}>
+          <ShieldCheck className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden style={{ color: "var(--app-cool-text)" }} />
+          <Link href="/trust" className="inline-flex min-h-11 items-center font-semibold underline-offset-2 hover:underline" style={{ color: "var(--app-cool-text)" }}>
             How Radius checks and sources listings <ArrowRight aria-hidden className="ml-1 inline h-3.5 w-3.5 -translate-y-px" strokeWidth={2.25} />
           </Link>
         </p>
@@ -403,7 +403,7 @@ export default async function AboutPage() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex min-h-11 min-w-11 items-center justify-center underline-offset-2 hover:underline"
-                    style={{ color: "var(--app-cool)" }}
+                    style={{ color: "var(--app-cool-text)" }}
                   >
                     {platformLabel[a.platform]}
                   </a>

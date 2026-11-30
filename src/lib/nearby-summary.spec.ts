@@ -20,30 +20,27 @@ describe("Nearby summary copy", () => {
   it("never turns missing hours into a claim that places are closed", () => {
     expect(nearbyCountSentence({ mode: "hours", total: 204, openCount: 0, mayReportNoneOpen: false }))
       .toBe("None of the 204 places have confirmed open hours right now.");
+    expect(nearbyCountSentence({ mode: "open-only", total: 41, openCount: 0, mayReportNoneOpen: false }))
+      .toBe("None of the 41 places have confirmed open hours right now.");
+    expect(nearbyCountSentence({ mode: "open-only", total: 12, openCount: 0, mayReportNoneOpen: true }))
+      .toBe("None of the 12 places are open right now.");
     expect(nearbyCountSentence({ mode: "hours", total: 12, openCount: 0, mayReportNoneOpen: true }))
       .toBe("None of the 12 places are open right now.");
     expect(nearbyCountSentence({ mode: "hours", total: 1, openCount: 0, mayReportNoneOpen: false }))
       .toBe("This place has no confirmed open hours right now.");
   });
 
-  it("keeps the nearest places under one plain line when Open now is thin", () => {
+  it("explains thin Confirmed open coverage without claiming unconfirmed rows are shown instead", () => {
     expect(openNowThinNote({ nearbyOpen: 0, area: "nearby" }))
-      .toBe("Nothing nearby is confirmed open right now, so the nearest places are shown instead.");
+      .toBe("Nothing nearby has confirmed open hours right now.");
     expect(openNowThinNote({ nearbyOpen: 0, area: "nearby", closestOpen: { distance_m: 9_978, town: "Walkersville" } }))
-      .toBe("Nothing nearby is confirmed open right now, so the nearest places are shown instead. The closest place confirmed open is 6.2 mi away, in Walkersville.");
+      .toBe("Nothing nearby has confirmed open hours right now. The closest place confirmed open is 6.2 mi away, in Walkersville.");
     expect(openNowThinNote({ nearbyOpen: 1, area: "in Thurmont", phrase: "for dinner" }))
-      .toBe("Only 1 place in Thurmont is confirmed open for dinner right now, so it is marked among the nearest places.");
+      .toBe("Only 1 place in Thurmont has confirmed open hours for dinner right now.");
     expect(openNowThinNote({ nearbyOpen: 2, area: "nearby" }))
-      .toBe("Only 2 places nearby are confirmed open right now, so they are marked among the nearest places.");
-  });
-
-  it("names best matches, not the nearest places, when the list has no distance origin", () => {
-    expect(openNowThinNote({ nearbyOpen: 0, area: "in the county", order: "best" }))
-      .toBe("Nothing in the county is confirmed open right now, so the best matches are shown instead.");
+      .toBe("Only 2 places nearby have confirmed open hours right now.");
     expect(openNowThinNote({ nearbyOpen: 2, area: "in the county", order: "best" }))
-      .toBe("Only 2 places in the county are confirmed open right now, so they are marked among the best matches.");
-    expect(openNowThinNote({ nearbyOpen: 0, area: "nearby", order: "rated" }))
-      .toBe("Nothing nearby is confirmed open right now, so the top rated places are shown instead.");
+      .toBe("Only 2 places in the county have confirmed open hours right now.");
   });
 
   it("keeps every row the note promises even past the list limit", () => {

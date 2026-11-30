@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   parseFeedback,
   buildFeedbackRow,
+  FEEDBACK_MAX_HOURS_NOTE,
   FEEDBACK_MAX_MESSAGE,
 } from "@/lib/feedback";
 
@@ -129,6 +130,67 @@ describe("parseFeedback", () => {
       if (!badRef.ok) expect(badRef.error).toBe("bad-result-ref");
     }
   });
+
+  it("accepts hours-check confirmations and flags with an optional bounded note", () => {
+    const confirm = parseFeedback({
+      source: "hours-check",
+      reason: "still_right",
+      resultRef: "/places/thai-table-frederick?returnTo=/nearby",
+      pathname: "/places/thai-table-frederick",
+    });
+    expect(confirm.ok).toBe(true);
+    if (confirm.ok) {
+      expect(confirm.value).toMatchObject({
+        source: "hours-check",
+        reason: "still_right",
+        resultRef: "/places/thai-table-frederick",
+        message: "Hours check: Hours are still right. Place: /places/thai-table-frederick.",
+      });
+    }
+
+    const flagged = parseFeedback({
+      source: "hours-check",
+      reason: "hours_changed",
+      resultRef: "/places/dublin-roasters-coffee-frederick",
+      pathname: "/places/dublin-roasters-coffee-frederick",
+      note: "  Now closes at 5pm on Sundays.  ",
+    });
+    expect(flagged.ok).toBe(true);
+    if (flagged.ok) {
+      expect(flagged.value.message).toBe(
+        "Hours check: Hours changed. Place: /places/dublin-roasters-coffee-frederick. Note: Now closes at 5pm on Sundays.",
+      );
+    }
+  });
+
+  it("rejects invalid hours-check reasons, missing or non-place refs, and overlong notes", () => {
+    const badReason = parseFeedback({
+      source: "hours-check",
+      reason: "closed",
+      resultRef: "/places/thai-table-frederick",
+    });
+    expect(badReason.ok).toBe(false);
+    if (!badReason.ok) expect(badReason.error).toBe("bad-reason");
+
+    for (const resultRef of [undefined, "", "/events/candlelight", "https://example.com/places/x"]) {
+      const badRef = parseFeedback({
+        source: "hours-check",
+        reason: "still_right",
+        resultRef,
+      });
+      expect(badRef.ok).toBe(false);
+      if (!badRef.ok) expect(badRef.error).toBe("bad-result-ref");
+    }
+
+    const tooLong = parseFeedback({
+      source: "hours-check",
+      reason: "hours_changed",
+      resultRef: "/places/thai-table-frederick",
+      note: "x".repeat(FEEDBACK_MAX_HOURS_NOTE + 1),
+    });
+    expect(tooLong.ok).toBe(false);
+    if (!tooLong.ok) expect(tooLong.error).toBe("too-long");
+  });
 });
 
 describe("buildFeedbackRow", () => {
@@ -194,6 +256,33 @@ describe("buildFeedbackRow", () => {
         source: "ask-correction",
         reason: "hours_wrong",
         result_ref: "/events/alive-at-five",
+      },
+      submitter_email: null,
+    });
+  });
+
+  it("shapes an hours-check confirmation into the existing feedback queue", () => {
+    const parsed = parseFeedback({
+      source: "hours-check",
+      reason: "hours_changed",
+      resultRef: "/places/thai-table-frederick",
+      pathname: "/places/thai-table-frederick",
+      note: "Closed Mondays now",
+    });
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+
+    expect(buildFeedbackRow(parsed.value, "deploy789")).toEqual({
+      kind: "feedback",
+      payload: {
+        message:
+          "Hours check: Hours changed. Place: /places/thai-table-frederick. Note: Closed Mondays now",
+        pathname: "/places/thai-table-frederick",
+        version: null,
+        commit: "deploy789",
+        source: "hours-check",
+        reason: "hours_changed",
+        result_ref: "/places/thai-table-frederick",
       },
       submitter_email: null,
     });

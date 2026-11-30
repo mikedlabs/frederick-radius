@@ -415,9 +415,8 @@ describe("Recommended attendance promotion through the mounted explorer", () => 
     expect(host.querySelector("[data-events-primary-lead]")).toBeNull();
     expect(eventLinks().filter((href) => href === "/events/off-campus-offer")).toHaveLength(1);
     expect(eventLinks().filter((href) => href === "/events/weekend-concert")).toHaveLength(1);
-    const tonight = host.querySelector('[data-events-window="tonight"]');
-    expect(tonight?.querySelector("h2")?.textContent).toBe("Tonight");
-    expect(tonight?.querySelector('a[href^="/events/"]')).toBeNull();
+    expect(host.querySelector('[data-events-window="tonight"]')).toBeNull();
+    expect(host.querySelector('[data-events-overview] a[href="/events/off-campus-offer"]')).toBeNull();
     const weekendPick = host.querySelector('a[href="/events/weekend-concert"]');
     expect(weekendPick?.closest("[data-events-window]")?.getAttribute("data-events-window")).toBe("weekend");
     const ordinary = host.querySelector('a[href="/events/off-campus-offer"]');
@@ -626,7 +625,9 @@ describe("A chosen sort re-ranks the list directly", () => {
     expect(markup).not.toMatch(/opacity:\s*0|translateY|scale\(/);
 
     await render(options);
-    const lead = host.querySelector<HTMLAnchorElement>('[data-test-card-variant="feature"]')!;
+    const lead = host.querySelector<HTMLAnchorElement>(
+      '[data-test-card-variant="feature"], [data-events-overview-pick="lead"] a[href^="/events/"]',
+    )!;
     expect(lead.getAttribute("href")).toBe("/events/named-concert");
     for (let node: HTMLElement | null = lead; node && node !== host; node = node.parentElement) {
       expect(node.style.opacity).toBe("");

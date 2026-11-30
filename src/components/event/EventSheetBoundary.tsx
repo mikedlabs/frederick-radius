@@ -42,8 +42,22 @@ export default function EventSheetBoundary({
   children: ReactNode;
   className?: string;
 }) {
-  const { openEventSheet, openEventSheetBySlug } = useEventSheet();
+  const { openEventSheet, openEventSheetBySlug, prefetchEventSheet } = useEventSheet();
   const bySlug = useMemo(() => new Map(events.map((e) => [e.slug, e])), [events]);
+
+  const warmAnchorTarget = (target: EventTarget | null) => {
+    if (!(target instanceof Element)) return;
+    const anchor = target.closest('a[href^="/events/"]');
+    if (!(anchor instanceof HTMLAnchorElement)) return;
+    if (anchor.target && anchor.target !== "_self") return;
+    const slug = (anchor.getAttribute("href") ?? "")
+      .replace("/events/", "")
+      .split(/[?#]/)[0];
+    if (!slug) return;
+    const event = bySlug.get(slug);
+    if (!event && !fetchMissing) return;
+    prefetchEventSheet?.(fetchFull || !event ? slug : undefined);
+  };
 
   const onClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.defaultPrevented) return;
@@ -72,7 +86,12 @@ export default function EventSheetBoundary({
   };
 
   return (
-    <div onClickCapture={onClickCapture} className={className}>
+    <div
+      onClickCapture={onClickCapture}
+      onPointerOverCapture={(event) => warmAnchorTarget(event.target)}
+      onFocusCapture={(event) => warmAnchorTarget(event.target)}
+      className={className}
+    >
       {children}
     </div>
   );

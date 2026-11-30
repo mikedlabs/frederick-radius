@@ -31,7 +31,7 @@ export default function TermsPage() {
       <section className="space-y-5 text-[15px] leading-relaxed" style={{ color: "var(--app-ink-2)" }}>
         <p>
           By using Frederick Radius, you agree to these terms and our{" "}
-          <Link href="/privacy" className={linkClass} style={{ color: "var(--app-cool)" }}>
+          <Link href="/privacy" className={linkClass} style={{ color: "var(--app-cool-text)" }}>
             Privacy Policy
           </Link>
           . If you do not agree, do not use the app.
@@ -143,7 +143,7 @@ export default function TermsPage() {
           </p>
           <p>
             See{" "}
-            <Link href="/trust" className={linkClass} style={{ color: "var(--app-cool)" }}>
+            <Link href="/trust" className={linkClass} style={{ color: "var(--app-cool-text)" }}>
               Trust &amp; sources
             </Link>{" "}
             for provenance and attribution details.
@@ -167,7 +167,7 @@ export default function TermsPage() {
               target="_blank"
               rel="noopener noreferrer"
               className={linkClass}
-              style={{ color: "var(--app-cool)" }}
+              style={{ color: "var(--app-cool-text)" }}
             >
               Google Maps Platform Terms of Service
             </a>
@@ -211,7 +211,7 @@ export default function TermsPage() {
           <p>
             Questions, corrections, copyright concerns, or permission requests:
             {" "}
-            <a href="mailto:hello@frederickradius.app" className={linkClass} style={{ color: "var(--app-brand)" }}>
+            <a href="mailto:hello@frederickradius.app" className={linkClass} style={{ color: "var(--app-link)" }}>
               hello@frederickradius.app
             </a>
             .

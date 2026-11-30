@@ -13,7 +13,10 @@ const edge = vi.hoisted(() => ({
   params: new URLSearchParams("q=test"),
 }));
 vi.mock("@/lib/track", () => ({ track: edge.track }));
-vi.mock("next/navigation", () => ({ useSearchParams: () => edge.params }));
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => edge.params,
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
+}));
 vi.mock("./mapPlacesClient", () => ({ loadMapPlaces: edge.places, resetMapPlacesRequest: vi.fn() }));
 vi.mock("./AppMapClient", () => ({ default: (props: Record<string, unknown>) => { edge.mapProps = props; return null; } }));
 vi.mock("./MapLoadingScene", () => ({ default: () => null }));

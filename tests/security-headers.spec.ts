@@ -12,10 +12,17 @@ describe("browser security headers", () => {
       (header) => header.key === "Content-Security-Policy",
     )?.value;
 
-    // One policy covers every route. No document is carved out of it.
-    expect(policyRules).toEqual([catchAll]);
+    const embedRule = rules?.find((rule) => rule.source === "/embed/:path*");
+    const embedPolicy = embedRule?.headers.find(
+      (header) => header.key === "Content-Security-Policy",
+    )?.value;
+
+    // Catch-all locks frame-ancestors 'none'; only /embed/:path* permits third-party framing.
+    expect(policyRules).toEqual([catchAll, embedRule]);
     expect(policy).toContain("frame-src 'self' https://chart.maryland.gov");
     expect(policy).toContain("frame-ancestors 'none'");
     expect(policy).not.toContain("frame-src *");
+    expect(embedPolicy).toContain("frame-ancestors *");
+    expect(embedPolicy).not.toContain("frame-src *");
   });
 });

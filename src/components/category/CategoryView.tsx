@@ -118,7 +118,7 @@ export default function CategoryView({
         places={best}
       />
 
-      <CategorySection title="Open now" color={category.color} places={openNow} />
+      <CategorySection title="Confirmed open" color={category.color} places={openNow} />
 
       <CategorySection title="Local favorites" color={category.color} places={favs} />
 

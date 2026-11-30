@@ -15,13 +15,11 @@ describe("lazy dialog boundaries", () => {
       "utf8",
     );
 
-    expect(placeProvider).toContain(
-      'const PlaceSheet = lazy(() => import("./PlaceSheet"))',
-    );
+    expect(placeProvider).toContain('import("./PlaceSheet")');
+    expect(placeProvider).toContain("lazy(loadPlaceSheet)");
     expect(placeProvider).not.toContain('import PlaceSheet from "./PlaceSheet"');
-    expect(eventProvider).toContain(
-      'const EventSheet = lazy(() => import("./EventSheet"))',
-    );
+    expect(eventProvider).toContain('import("./EventSheet")');
+    expect(eventProvider).toContain("lazy(loadEventSheet)");
     expect(eventProvider).not.toContain('import EventSheet from "./EventSheet"');
   });
 

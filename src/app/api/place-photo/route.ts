@@ -124,6 +124,17 @@ function placeholderSvg(name: string, w: number, slug?: string): string {
 </svg>`;
 }
 
+const CACHEABLE_FALLBACK_REASONS = new Set(["no-key", "daily-cap", "upstream-404"]);
+
+function fallbackCacheControl(reason: string): string {
+  // Never CDN-cache transient or caller-specific fallbacks (abort, timeout,
+  // per-IP rate limit, DB outage, 5xx) so one caller cannot poison the shared
+  // edge cache for every other visitor.
+  return CACHEABLE_FALLBACK_REASONS.has(reason)
+    ? "public, max-age=300, s-maxage=300"
+    : "private, no-store, max-age=0";
+}
+
 function placeholderResponse(
   name: string,
   w: number,
@@ -131,6 +142,7 @@ function placeholderResponse(
   slug?: string,
   signal = false,
 ): Response {
+  const cacheControl = fallbackCacheControl(reason);
   if (signal) {
     return new Response(
       PHOTO_SIGNAL_PNG,
@@ -138,7 +150,7 @@ function placeholderResponse(
         status: 200,
         headers: {
           "Content-Type": "image/png",
-          "Cache-Control": "public, max-age=300, s-maxage=300",
+          "Cache-Control": cacheControl,
           "X-Photo-Fallback": reason,
         },
       },
@@ -148,8 +160,7 @@ function placeholderResponse(
     status: 200,
     headers: {
       "Content-Type": "image/svg+xml",
-      // Shorter cache for fallback so a real photo can take over later.
-      "Cache-Control": "public, max-age=300, s-maxage=300",
+      "Cache-Control": cacheControl,
       "X-Photo-Fallback": reason,
     },
   });

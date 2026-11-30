@@ -49,4 +49,9 @@ describe("Category geography", () => {
     expect(container.textContent).toContain("1 listing");
     expect(container.textContent).not.toContain("1 listing in");
   });
+  it("labels open counts as confirmed open rather than open now", () => {
+    const places = ["frederick", "brunswick"].map((municipality) => ({ municipality }));
+    act(() => root.render(<CategoryGeography places={places} current={null} selectedTown={null} openNow={1} />));
+    expect(container.querySelector("figcaption")?.textContent).toBe("2 listings by area · 1 confirmed open");
+  });
 });

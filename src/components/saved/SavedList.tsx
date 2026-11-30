@@ -2,7 +2,15 @@
 
 import { eventDisplayTitle } from "@/lib/events/display-title";
 import { townAccent } from "@/lib/townAccent";
-import { useSyncExternalStore, useEffect, useMemo, useState } from "react";
+import { useSyncExternalStore, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import {
+  cacheSavedEvents,
+  cacheSavedPlaces,
+  readCachedSavedEvents,
+  readCachedSavedPlaces,
+} from "@/lib/saved/hydration-cache";
+
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 import { savedChangeDescription, setEventSaved, useSavedList, useMounted, type SavedRef } from "@/hooks/useSaved";
 import { notifyError, notifyRemoved } from "@/lib/feedback/notify";
 import { useSavedOutings } from "@/hooks/useSavedOutings";
@@ -29,6 +37,7 @@ import { normalizeRequestedEventSlugList } from "@/lib/events/eventSlugBatch";
 import PlaceCard from "@/components/place/PlaceCard";
 import MyTaps from "@/components/beer/MyTaps";
 import SavedWallet, { walletFocusAfterRemoval } from "@/components/saved/SavedWallet";
+import NamedOutingCard from "@/components/saved/NamedOutingCard";
 import SavedEventWallet from "@/components/saved/SavedEventWallet";
 import SavedTransitSection from "@/components/saved/SavedTransitSection";
 import { useSavedTransitBuses } from "@/components/transit/useSavedTransitBuses";
@@ -265,9 +274,10 @@ export function SavedEventRefreshNotice({
       )}
       {missingCount > 0 && (
         <p>
-          {missingCount} saved event{one ? " is" : "s are"} no longer listed. {one ? "It remains" : "They remain"} saved on this device, which kept {savedOn
-            ? `when you saved ${one ? "it" : "them"} (${savedOn}) but not ${one ? "its name" : "their names"}`
-            : `no name for ${one ? "it" : "them"}`}.
+          {missingCount} saved event{one ? " is" : "s are"} no longer listed.{" "}
+          {savedOn
+            ? `This device kept the date you saved ${one ? "it" : "them"} (${savedOn}), but not ${one ? "its title" : "their titles"}.`
+            : `${one ? "It remains" : "They remain"} saved on this device without ${one ? "its title" : "their titles"}.`}
         </p>
       )}
       {missingCount > 0 && onRemoveMissing && (
@@ -564,6 +574,21 @@ export default function SavedList({
   const [placeRetry, setPlaceRetry] = useState(0);
   const [placesRetrying, setPlacesRetrying] = useState(false);
 
+  useIsomorphicLayoutEffect(() => {
+    if (!mounted || slugsToFetch.length === 0) return;
+    const cached = readCachedSavedPlaces(slugsToFetch);
+    if (cached.places.size > 0) {
+      setPlacesBySlug((previous) => {
+        const next = new Map(previous);
+        for (const [slug, place] of cached.places) next.set(slug, place);
+        return next;
+      });
+    }
+    if (cached.complete) {
+      setResolvedKey((prev) => prev ?? slugsKey);
+    }
+  }, [mounted, slugsKey, slugsToFetch]);
+
   useEffect(() => {
     if (!mounted) return;
     if (slugsToFetch.length === 0) {
@@ -573,6 +598,7 @@ export default function SavedList({
     fetchSavedPlacesBySlugs(slugsKey.split(","), ctrl.signal)
       .then((places) => {
         const requested = slugsKey.split(",");
+        cacheSavedPlaces(requested, places);
         const returned = new Set(places.map((place) => place.slug));
         setPlacesBySlug((previous) => mergeSavedPlaceHydration(previous, requested, places));
         setMissingPlaceSlugs(requested.filter((slug) => !returned.has(slug)));
@@ -617,6 +643,21 @@ export default function SavedList({
   const [eventRetry, setEventRetry] = useState(0);
   const [eventsRetrying, setEventsRetrying] = useState(false);
 
+  useIsomorphicLayoutEffect(() => {
+    if (!mounted || eventSlugsToFetch.length === 0) return;
+    const cached = readCachedSavedEvents(eventSlugsToFetch);
+    if (cached.events.size > 0) {
+      setEventsBySlug((previous) => {
+        const next = new Map(previous);
+        for (const [slug, event] of cached.events) next.set(slug, event);
+        return next;
+      });
+    }
+    if (cached.complete) {
+      setEventsResolved(true);
+    }
+  }, [mounted, eventSlugsToFetch]);
+
   useEffect(() => {
     if (!mounted) return;
     if (eventSlugsToFetch.length === 0) {
@@ -627,6 +668,7 @@ export default function SavedList({
     const ctrl = new AbortController();
     fetchSavedEventsHydration(eventSlugsToFetch, ctrl.signal)
       .then((result) => {
+        cacheSavedEvents(result);
         setEventsBySlug((previous) =>
           mergeSavedEventHydration(previous, result),
         );
@@ -1211,7 +1253,8 @@ export default function SavedList({
       )}
 
       {places.length > 0 && (
-        <section aria-labelledby="saved-places-heading" className="space-y-2.5">
+        <section aria-labelledby="saved-places-heading" className="space-y-3">
+          <NamedOutingCard places={places} />
           <header className="flex items-baseline gap-2.5">
             <h2
               id="saved-places-heading"

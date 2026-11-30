@@ -30,7 +30,7 @@ for (const viewport of [
     const header = page.locator("header").first();
     const pulse = header.locator("[data-pulse-indicator]");
     const compass = header.getByRole("link", { name: "Open tools" });
-    await expect(pulse).toHaveAttribute("aria-label", "County status: Clear in checked feeds; no active alerts");
+    await expect(pulse).toHaveAttribute("aria-label", "County status: Clear in checked feeds. No active alerts.");
     await expect(pulse).toHaveAttribute("data-pulse-state", "ready");
 
     const disclosure = header.locator('details[data-today-header-disclosure="tools"]');
@@ -63,7 +63,8 @@ for (const viewport of [
     await expect(compass).toBeVisible();
     const menuBox = await disclosure.locator("summary + div").boundingBox();
     expect(menuBox).not.toBeNull();
-    await page.mouse.click(2, menuBox!.y + menuBox!.height + 8);
+    // Click outside the menu on the right side so desktop left SideRail links are never hit.
+    await page.mouse.click(viewport.width - 12, menuBox!.y + menuBox!.height + 8);
     await expect(disclosure).not.toHaveAttribute("open");
     await expect(compass).toBeHidden();
 
@@ -111,9 +112,9 @@ for (const viewport of [
 }
 
 for (const status of [
-  { label: "active alerts", payload: { active: true, count: 2, tone: "alert", level: "Urgent", ok: true }, name: "County status: Urgent; 2 alerts reported" },
-  { label: "unavailable checks", payload: { active: false, count: 0, tone: "quiet", level: "Unknown", ok: false }, name: "County status: Unable to verify; current alerts are unverified" },
-  { label: "unverified reports", payload: { active: false, count: 0, tone: "quiet", level: "Clear", ok: true, lastUpdated: "not-a-report-time" }, name: "County status: Unable to verify; current alerts are unverified" },
+  { label: "active alerts", payload: { active: true, count: 2, tone: "alert", level: "Urgent", ok: true }, name: "County status: Urgent. 2 alerts reported." },
+  { label: "unavailable checks", payload: { active: false, count: 0, tone: "quiet", level: "Unknown", ok: false }, name: "County status: Unable to verify. Current alerts cannot be confirmed right now." },
+  { label: "unverified reports", payload: { active: false, count: 0, tone: "quiet", level: "Clear", ok: true, lastUpdated: "not-a-report-time" }, name: "County status: Unable to verify. Current alerts cannot be confirmed right now." },
 ]) {
   test(`TopBar keeps ${status.label} visible on a phone`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -148,7 +149,7 @@ test("TopBar keeps Checking visible until a valid quiet report arrives", async (
     await expect.poll(() => requested).toBe(true);
     const header = page.locator("header").first();
     const status = header.locator("[data-pulse-indicator]");
-    await expect(status).toHaveAttribute("aria-label", "County status: checking");
+    await expect(status).toHaveAttribute("aria-label", "County status: checking live feeds.");
     await expect(status).toBeVisible();
     await expect(status.locator("[data-pulse-mobile-state]")).toHaveText("Checking");
     await expect(status).toHaveAttribute("href", "/pulse");
@@ -162,7 +163,7 @@ test("TopBar keeps Checking visible until a valid quiet report arrives", async (
     const priorMore = await more.boundingBox();
     const priorHeader = await header.boundingBox();
     release();
-    await expect(status).toHaveAttribute("aria-label", "County status: Clear in checked feeds; no active alerts");
+    await expect(status).toHaveAttribute("aria-label", "County status: Clear in checked feeds. No active alerts.");
     await expect(status).toHaveAttribute("data-pulse-state", "ready");
     await expect(status).toBeVisible();
     await expect(status).toBeFocused();
@@ -381,31 +382,22 @@ for (const route of ["/today", "/parking", "/events", "/my-radius"]) {
 }
 
 for (const viewport of [{ width: 390, height: 844 }, { width: 375, height: 667 }]) {
-  test(`the map's location action takes its own taps at ${viewport.width}px, with no floating feedback trigger over it`, async ({ page }) => {
+  test(`the map's controls take their own taps at ${viewport.width}px, with no floating feedback trigger over them`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/map", { waitUntil: "domcontentloaded" });
-    const dock = page.locator("[data-map-dock]");
-    await expect(dock).toBeVisible();
-    // This half needs no map renderer, so it runs in every build.
+    const instrument = page.locator('[data-spatial-instrument="active"]');
+    await expect(instrument).toBeVisible();
+    // Below the desktop rail there is no floating feedback trigger on /map.
     await expect(page.locator("[data-feedback-trigger]")).toBeHidden();
-    // The dock offers "Use my location" only when the map renderer is
-    // configured. CI and local builds have no Mapbox token, so the hit test
-    // runs only where the dock reports the map is available.
-    test.skip(
-      (await dock.getAttribute("data-map-available")) !== "true",
-      "The hit test needs the map renderer, which this build does not have.",
-    );
-    // The first-visit sheet offers this action. The trigger used to cover the
-    // left 37px of it and took those taps.
-    const useLocation = page.getByRole("button", { name: "Use my location", exact: true });
-    await expect(useLocation).toBeVisible();
-    const hits = await useLocation.evaluate(button => {
-      const box = button.getBoundingClientRect();
+    const lensSelect = instrument.locator("[data-municipality-lens-select]").filter({ visible: true }).first();
+    await expect(lensSelect).toBeVisible();
+    const hits = await lensSelect.evaluate(control => {
+      const box = control.getBoundingClientRect();
       const y = box.top + box.height / 2;
-      return [8, 20, 36, box.width / 2].map(dx => button.contains(document.elementFromPoint(box.left + dx, y)));
+      return [8, 20, box.width / 2].map(dx => control.contains(document.elementFromPoint(box.left + dx, y)));
     });
-    expect(hits, "every tap on the action reaches the action").toEqual([true, true, true, true]);
+    expect(hits, "every tap on the map lens selector reaches the control").toEqual([true, true, true]);
   });
 }
 

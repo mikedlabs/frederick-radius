@@ -12,6 +12,8 @@ import { searchEventsFromSnapshot, type SearchEventCoverage } from "@/lib/search
 import { approxLocation } from "@/lib/ip-geo";
 import { roundCoord } from "@/lib/walkTime";
 import { parseScope, resolveDecisionContext, SCOPE_COOKIE } from "@/lib/scope";
+import { checkSlidingWindowRateLimit, rateLimitExceededResponse } from "@/lib/security/apiShield";
+import { searchRadiusHybrid } from "@/lib/spatial/hybridSearch";
 
 function normalizedSearchText(value: string): string {
   return value
@@ -41,6 +43,15 @@ function normalizedSearchText(value: string): string {
  * list and cache aggressively.
  */
 export async function GET(request: NextRequest) {
+  const limitDecision = checkSlidingWindowRateLimit(request, {
+    bucket: "api:search",
+    limit: 90,
+    windowMs: 60_000,
+  });
+  if (!limitDecision.allowed) {
+    return rateLimitExceededResponse(limitDecision);
+  }
+
   const q = (request.nextUrl.searchParams.get("q") ?? "").trim();
   const limitRaw = Number(request.nextUrl.searchParams.get("limit") ?? 12);
   const limit = Number.isFinite(limitRaw)
@@ -176,9 +187,26 @@ export async function GET(request: NextRequest) {
   // the request is already coming from Map, returning that same action would
   // route back to /map?q=ATM and prevent AppMap's zero-result fallback from
   // ever running.
-  const results = mapRequest
+  let results = mapRequest
     ? searchResult.results.filter((result) => result.id !== "action:map-atm")
     : searchResult.results;
+  if (results.length === 0 && q.length >= 2 && !(mapRequest && baseHasAtmHandoff)) {
+    const semanticHits = await searchRadiusHybrid({
+      query: q,
+      origin: context.origin ?? undefined,
+      municipality: context.filterMunicipality ?? null,
+      limit,
+    });
+    results = semanticHits.map((hit) => ({
+      id: `place:${hit.slug}`,
+      type: "place" as const,
+      title: hit.name,
+      subtitle: `${hit.category} · ${hit.municipality}`,
+      href: `/places/${hit.slug}`,
+      municipality: hit.municipality,
+      distanceMeters: hit.distanceMeters,
+    }));
+  }
   const { meta } = searchResult;
   const responseMeta = eventCoverage === "complete"
     ? meta

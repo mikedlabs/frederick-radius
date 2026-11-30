@@ -29,7 +29,7 @@ export default async function OnTapNow() {
   if (menus.length === 0) return null;
 
   return (
-    <section id="on-tap-now" aria-labelledby="on-tap-heading" className="scroll-mt-24">
+    <section id="on-tap-now" aria-labelledby="on-tap-heading" className="scroll-mt-[calc(var(--app-topbar-h)+env(safe-area-inset-top,0px)+16px)]">
       <header>
         <p className="font-mono text-[9px] font-bold uppercase tracking-[0.16em]" style={{ color: "var(--app-brand-press)" }}>
           Pouring right now

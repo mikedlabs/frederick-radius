@@ -7,13 +7,16 @@ import { cache, Suspense } from "react";
 import { AlertCircle, Apple, ArrowRight, CalendarCheck, Car, ChevronDown, ExternalLink, Globe, Instagram, Mail, MapPin, Navigation, Phone, ShoppingBag, UtensilsCrossed } from "lucide-react";
 import ShareButton from "@/components/place/ShareButton";
 import { PLACES } from "@/data/places";
-import { getPlaceBySlug } from "@/lib/loaders/places";
+import { getPlaceBySlug, storedStaleGoogleHoursForPlace } from "@/lib/loaders/places";
 import { isCityGarage } from "@/data/parking-garages";
 import { googleMapsDirections, appleMapsDirections, actionsForPlace } from "@/lib/integrations/deeplinks";
 import { isCommerceSearchLink, resolveCommerceLinks } from "@/lib/commerce/links";
 import LiveOpenStatus from "@/components/place/LiveOpenStatus";
 import HoursBlock from "@/components/place/HoursBlock";
-import { placeHoursProvenance } from "@/lib/place-hours-provenance";
+import HoursCheckAction from "@/components/place/HoursCheckAction";
+import StaleStoredHours from "@/components/place/StaleStoredHours";
+import { CategoryBadge } from "@/components/place/CategoryBadge";
+import { placeHoursProvenance, placeHoursVerificationLabel } from "@/lib/place-hours-provenance";
 import GoogleHours from "@/components/place/GoogleHours";
 import PlaceCard from "@/components/place/PlaceCard";
 import EventCard from "@/components/event/EventCard";
@@ -170,6 +173,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
     place.description_reviewed ?? false,
   );
   const hoursConfirmed = placeHoursProvenance(place);
+  const hoursStamp = placeHoursVerificationLabel(place, place.hours_verified ?? false);
   const cityGarage = isCityGarage(place.slug);
   const directionsMode = cityGarage ? "driving" : undefined;
   const googleUrl = googleMapsDirections(place.geom.lat, place.geom.lng, directionsMode);
@@ -218,6 +222,10 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
   const mobileBarHasCommerce = Boolean(mobileCommerceLink && mobileCommerceAction);
   const mobileBarHasWebsite = phoneBarHasWebsite(place, mobileBarHasCommerce);
   const hasGoogleHours = Boolean(place.google_hours && place.google_hours.length > 0);
+  const staleStoredHours =
+    !cityGarage && !place.hours && !hasGoogleHours
+      ? storedStaleGoogleHoursForPlace(place.slug)
+      : null;
   // Drop anything that has already ended before mapping. place.upcoming_events
   // is baked at data-build time, so without this a venue can show a past
   // event as "upcoming" once the build is a day or two old (the audit caught
@@ -356,9 +364,11 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
                 address lives in ONE place, the Location section with
                 directions, instead of being printed here too (July 2026
                 review: same fact twice above the fold). */}
-            <p className="mt-1.5 text-[15px]" style={{ color: "var(--app-ink-2)" }}>
-              {cat?.name ?? place.category} · {place.municipality_name}
-            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-[15px]" style={{ color: "var(--app-ink-2)" }}>
+              <CategoryBadge slug={place.category} label={cat?.name ?? place.category} size="md" />
+              <span aria-hidden style={{ color: "var(--app-ink-3)" }}>·</span>
+              <span>{place.municipality_name}</span>
+            </div>
             {/* ONE status line carries the answer and its caveat together,
                 directly under the identity line: the hours when they are
                 current, otherwise "Hours not recently confirmed" and the date
@@ -484,6 +494,77 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
         <ActionButton href={appleUrl} icon={Apple} label="Apple Maps" decisionAction="directions" external />
       </div>
 
+      {/* Prominent Hours section directly beneath primary actions so every
+          business page answers "when can I go?" without scrolling to the bottom. */}
+      {cityGarage ? null : (
+        <section aria-label="Hours verification" data-place-hours-section className="space-y-3">
+          <PlaceSectionLabel>Hours</PlaceSectionLabel>
+          {place.hours ? (
+            <HoursBlock hours={place.hours} verified={place.hours_verified ?? false} provenance={hoursConfirmed ?? undefined} />
+          ) : hasGoogleHours ? (
+            <GoogleHours lines={place.google_hours!} />
+          ) : staleStoredHours ? (
+            <StaleStoredHours
+              weekdayLines={staleStoredHours.weekdayLines}
+              checkedLabel={staleStoredHours.checkedLabel}
+              phone={place.phone}
+              website={place.website}
+            />
+          ) : (
+            <div className="space-y-2.5">
+              <p className="text-[14px] leading-snug" style={{ color: "var(--app-ink-2)" }}>
+                Current hours have not been verified from this place&apos;s website or OpenStreetMap yet.
+              </p>
+              {(place.phone || place.website) && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {place.phone && (
+                    <a
+                      href={`tel:${place.phone}`}
+                      data-decision-action="call"
+                      className="tap-44 tactile-press inline-flex min-h-11 items-center gap-1.5 rounded-[var(--app-radius-md)] border px-3 text-[13px] font-semibold"
+                      style={{
+                        borderColor: "var(--app-control-border)",
+                        background: "var(--app-bg-elevated-solid)",
+                        color: "var(--app-ink)",
+                      }}
+                    >
+                      <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                      <span>Call to confirm</span>
+                    </a>
+                  )}
+                  {place.website && (
+                    <a
+                      href={place.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-decision-action="website"
+                      className="tap-44 tactile-press inline-flex min-h-11 items-center gap-1.5 rounded-[var(--app-radius-md)] border px-3 text-[13px] font-semibold"
+                      style={{
+                        borderColor: "var(--app-control-border)",
+                        background: "var(--app-bg-elevated-solid)",
+                        color: "var(--app-ink)",
+                      }}
+                    >
+                      <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                      <span>Check official website</span>
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+          <HoursCheckAction
+            key={place.slug}
+            placeSlug={place.slug}
+            placeName={place.name}
+            verificationLabel={hoursStamp.label}
+            verified={hoursStamp.verified}
+            hasDisplayedHours={Boolean(place.hours || hasGoogleHours || staleStoredHours)}
+            bordered={Boolean(place.hours || hasGoogleHours || staleStoredHours)}
+          />
+        </section>
+      )}
+
       <CommerceActions
         links={commerceLinks}
         placeSlug={place.slug}
@@ -550,16 +631,6 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
           actions={socialActions}
         />
       )}
-
-      {/* With no schedule to show, the status line under the title already
-          says "Hours not recently confirmed" with its date, so there is no
-          second hours block repeating it. The phone bar and the desktop row
-          carry Call and Website. */}
-      {cityGarage ? null : place.hours ? (
-        <HoursBlock hours={place.hours} verified={place.hours_verified ?? false} provenance={hoursConfirmed ?? undefined} />
-      ) : hasGoogleHours ? (
-        <GoogleHours lines={place.google_hours!} />
-      ) : null}
 
       {/* On a phone whose bar has no Website cell (the place has an email or a
           commerce link), this plain link is the only way to the official
@@ -839,7 +910,7 @@ function ClosureBanner({
   // closure reads as information, not an alarm.
   const permanent = severity === "permanent";
   const bg = permanent ? "var(--state-closed-bg)" : "var(--app-warning-tint-14)";
-  const accent = permanent ? "var(--state-closed)" : "var(--app-accent-press)";
+  const accent = permanent ? "var(--state-closed)" : "var(--app-warning-text)";
   return (
     <div
       role="alert"

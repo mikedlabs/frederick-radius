@@ -118,7 +118,7 @@ export default function BeerSpinner() {
     <section
       id="find-your-pour"
       aria-labelledby="beer-spinner-heading"
-      className="relative scroll-mt-24 overflow-hidden rounded-[var(--app-radius-lg)] border border-t-[3px] bg-[var(--app-bg-elevated-solid)] shadow-[var(--app-elev-1)]"
+      className="relative scroll-mt-[calc(var(--app-topbar-h)+env(safe-area-inset-top,0px)+16px)] overflow-hidden rounded-[var(--app-radius-lg)] border border-t-[3px] bg-[var(--app-bg-elevated-solid)] shadow-[var(--app-elev-1)]"
       style={{ borderColor: "var(--app-border)", borderTopColor: "var(--app-amber-text)" }}
     >
       <div className="p-4 sm:p-5">

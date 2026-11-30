@@ -23,6 +23,8 @@ import MapLoadingScene from "./MapLoadingScene";
 import MapList from "./MapList";
 import type { SmartMapDefault } from "@/lib/map/smartDefaults";
 import type { MapSceneContext } from "./AppMap";
+import type { UnderlyingGLMap } from "@/lib/spatial/MapAdapter";
+import type { SovereignClusterPick } from "./SovereignCountyCanvas";
 
 const EMBEDDED_MAP_HEIGHT = "78vh";
 const APP_MAP_CHUNK_TIMEOUT_MS = 15_000;
@@ -113,6 +115,11 @@ const AppMap = dynamic(
     />
   ),
   },
+);
+
+const SovereignCountyCanvas = dynamic(
+  () => import("./SovereignCountyCanvas"),
+  { ssr: false },
 );
 
 /**
@@ -281,6 +288,14 @@ export default function AppMapClient({
   mapLayerSourceHealth,
   onLayerDemand,
   onActiveLayerGroupsChange,
+  onMapInstance,
+  onPickPlaceSlug,
+  onPickEventSlug,
+  onPickCluster,
+  onPickLandmark,
+  onWebglUnavailable,
+  showHistoricLayer = false,
+  showPhotosLayer = false,
   children,
 }: {
   /** Already decorated server-side (map/page → publicPlaces().map
@@ -387,10 +402,20 @@ export default function AppMapClient({
   >;
   onLayerDemand?: (groups: readonly MapLayerGroup[]) => void;
   onActiveLayerGroupsChange?: (groups: readonly MapLayerGroup[]) => void;
+  onMapInstance?: (map: UnderlyingGLMap) => void;
+  onPickPlaceSlug?: (slug: string) => void;
+  onPickEventSlug?: (slug: string, venueSlug?: string) => void;
+  onPickCluster?: (cluster: SovereignClusterPick) => void;
+  onPickLandmark?: (landmarkId: string) => void;
+  onWebglUnavailable?: () => void;
+  showHistoricLayer?: boolean;
+  showPhotosLayer?: boolean;
   /** Overlay content for the map column. (Historically the intent-chip
    *  strip; the dock replaced it — the slot stays for future overlays.) */
   children?: ReactNode;
 }) {
+  const hasMapboxToken = Boolean(process.env.NEXT_PUBLIC_MAPBOX_TOKEN?.trim());
+  const [sovereignWebglUnavailable, setSovereignWebglUnavailable] = useState(false);
   // Keep the branded map scene in this light wrapper, outside the deferred
   // Mapbox bundle. That makes it part of the initial HTML instead of waiting
   // several seconds for the large GL chunk before showing any map content.
@@ -409,7 +434,7 @@ export default function AppMapClient({
   }, [handleMapVisualReady]);
 
   useEffect(() => {
-    if (mapChunkLoaded || mapChunkFailed) return;
+    if ((fullBleed && !hasMapboxToken) || mapChunkLoaded || mapChunkFailed) return;
     const unsubscribe = subscribeToAppMapChunkReady(() => {
       setMapChunkLoaded(true);
     });
@@ -421,7 +446,7 @@ export default function AppMapClient({
       unsubscribe();
       window.clearTimeout(timeout);
     };
-  }, [handleMapChunkFailure, mapChunkFailed, mapChunkLoaded]);
+  }, [fullBleed, handleMapChunkFailure, hasMapboxToken, mapChunkFailed, mapChunkLoaded]);
 
   const trailLineOnlyFailure =
     trailsLayerDefault &&
@@ -434,6 +459,52 @@ export default function AppMapClient({
   // owner: the map IS the page. Tap a pin for its card; no bottom panel
   // narrating what's in view. Just the map with the chips/mode-toggle overlaid.
   if (fullBleed) {
+    // Standardize /map on the single SovereignCountyCanvas + SpatialInstrumentOverlay shell
+    // (no MapDock dual-mount regardless of whether NEXT_PUBLIC_MAPBOX_TOKEN is set).
+    if (Boolean(children) || !hasMapboxToken) {
+      if (sovereignWebglUnavailable && initialAmenityGroups?.length) {
+        return (
+          <div className="h-full w-full overflow-y-auto bg-[var(--app-bg)] pb-24">
+            <AmenityFallbackList
+              groups={initialAmenityGroups}
+              amenities={amenities}
+              extraAmenities={extraAmenities}
+              town={fallbackTown}
+              sourceStatus="Live amenity updates are unavailable; showing published county locations."
+              onRetry={() => window.location.reload()}
+            />
+          </div>
+        );
+      }
+      return (
+        <div className="relative h-full w-full overflow-hidden">
+          <SovereignCountyCanvas
+            places={places}
+            events={events}
+            parking={parking}
+            marcStations={marcStations}
+            trailLines={trailLines}
+            roadWorkZones={roadWorkZones}
+            foodTruckPins={foodTruckPins}
+            countyBoundary={countyBoundary as unknown as GeoJSON.FeatureCollection}
+            initialCenter={initialCenter}
+            initialZoom={initialZoom}
+            showHistoricLayer={showHistoricLayer}
+            showPhotosLayer={showPhotosLayer}
+            onMapInstance={onMapInstance}
+            onPickPlaceSlug={onPickPlaceSlug}
+            onPickEventSlug={onPickEventSlug}
+            onPickCluster={onPickCluster}
+            onPickLandmark={onPickLandmark}
+            onWebglUnavailable={() => {
+              setSovereignWebglUnavailable(true);
+              onWebglUnavailable?.();
+            }}
+          />
+          {children}
+        </div>
+      );
+    }
     return (
       <div className="relative h-full w-full">
         <MapLoadingScene height="100%" ready={mapVisualReady} />
@@ -497,7 +568,7 @@ export default function AppMapClient({
             cameraMaxBounds={cameraMaxBounds}
             compactSubjectMap={compactSubjectMap}
             initialAmenityGroups={initialAmenityGroups}
-            dock={dock}
+            dock={children ? undefined : dock}
             activeSlugs={activeSlugs}
             showSearchControls={showSearchControls}
             onVisualReady={handleMapVisualReady}
@@ -506,6 +577,7 @@ export default function AppMapClient({
             mapLayerSourceHealth={mapLayerSourceHealth}
             onLayerDemand={onLayerDemand}
             onActiveLayerGroupsChange={onActiveLayerGroupsChange}
+            onMapInstance={(m) => onMapInstance?.(m as UnderlyingGLMap)}
           />
         </MapChunkBoundary>
         )}
@@ -570,7 +642,7 @@ export function rankInView(a: PlaceCardData, b: PlaceCardData): number {
 }
 
 /** An amenity decorated with its distance from the nearest visible place. */
-export type UsefulAmenity = Amenity & { distance_m: number };
+type UsefulAmenity = Amenity & { distance_m: number };
 
 /**
  * The "Useful nearby" set: practical infrastructure (restrooms, water,

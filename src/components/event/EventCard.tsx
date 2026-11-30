@@ -29,6 +29,23 @@ import {
 // so an event card gets the same hand-drawn field-guide mark a place card does
 // instead of a generic Lucide icon. (Replaced the local Lucide-only map.)
 
+function cleanEventOneLiner(description: string | null | undefined, title: string): string | null {
+  if (!description) return null;
+  const stripped = description
+    .replace(/\b(?:photo|image|credit|courtesy)\s*(?:by|via|:)\s*[^.\n]+(?:\.|$)/gi, "")
+    .replace(/\bwikimedia\s+commons[^.\n]*(?:\.|$)/gi, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!stripped || stripped.length < 18) return null;
+  const firstSentence = stripped.match(/^[^.!?]+[.!?]/)?.[0]?.trim() ?? stripped;
+  const normalizedTitle = title.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const normalizedLine = firstSentence.toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (normalizedTitle && normalizedLine.startsWith(normalizedTitle) && normalizedLine.length < normalizedTitle.length + 18) {
+    return null;
+  }
+  return firstSentence.length > 120 ? `${firstSentence.slice(0, 117).trimEnd()}…` : firstSentence;
+}
+
 export default function EventCard({
   event,
   variant = "glance",
@@ -134,6 +151,7 @@ export default function EventCard({
         nowISO={nowISO}
         headingLevel={headingLevel}
         schedule={schedule}
+        saveControl={saveControl}
       />
     );
   }
@@ -206,6 +224,10 @@ export default function EventCard({
       variant === "row" ? eventTrust(event).label : null,
     ].filter(Boolean) as string[];
     const recurrence = event.is_recurring && event.recurrence_text ? event.recurrence_text : null;
+    const whatHappens =
+      variant === "glance" || variant === "discovery"
+        ? cleanEventOneLiner(event.description, displayTitle)
+        : null;
     const row = {
       schedule,
       slug: event.slug,
@@ -233,8 +255,13 @@ export default function EventCard({
           ? <ItineraryButton eventId={event.slug} eventName={displayTitle} appearance="plain" />
           : undefined,
       actionPlacement: variant !== "row" && saveControl ? "trailing" as const : undefined,
-      extra: recurrence || facts.length > 0 ? (
+      extra: whatHappens || recurrence || facts.length > 0 ? (
         <>
+          {whatHappens ? (
+            <p data-event-what-happens className="mt-1 line-clamp-1 text-[13px] leading-snug" style={{ color: "var(--app-ink-2)" }}>
+              {whatHappens}
+            </p>
+          ) : null}
           {recurrence ? <p data-event-card-recurrence className="mt-1 text-[13px] leading-snug" style={{ color: "var(--app-ink-2)" }}>{recurrence}</p> : null}
           {facts.length > 0 ? (
             <p className="mt-1 text-[13px] leading-snug tabular-nums" style={{ color: "var(--app-ink-2)" }}>{facts.join(" · ")}</p>

@@ -41,7 +41,12 @@ export default function TransitHolidayNotice({ now }: { now: Date }) {
         </tr></thead>
         <tbody>
           {bulletin.rail && <tr>
-            <th scope="row">Thu 26<br />Fri 27</th>
+            <th scope="row">
+              <span className={styles.dayStack}>
+                <span>Thu 26</span>
+                <span>Fri 27</span>
+              </span>
+            </th>
             <td className={styles.cancelled}>All service cancelled</td>
             <td className={styles.cancelled}>No service</td>
           </tr>}

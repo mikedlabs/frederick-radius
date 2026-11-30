@@ -21,9 +21,9 @@ const selected=() => [...container.querySelectorAll('[data-selected="true"]')].m
 const busy=() => container.querySelector('[aria-label="Primary"]')?.getAttribute("aria-busy");
 describe("BottomNav destination truth", () => {
  it.each([["mobile", BottomNav], ["desktop", SideRail]] as const)("resumes %s tabs from the actual window URL while leaving modified links canonical", async (_name, Component) => {
-  const events = "/events?in=brunswick&lens=weekend&kids=true";
+  const nowUrl = "/today?in=brunswick";
   setScope("town:brunswick");
-  rememberPrimaryTab(events, 612);
+  rememberPrimaryTab(nowUrl, 612);
   // A shared map link names Frederick. The map shows it without adopting it,
   // so the shared area stays Brunswick.
   state.pathname = "/map"; history.replaceState({}, "", "/map?in=frederick&c=-77.4105%2C39.4143%2C13.40");
@@ -31,13 +31,13 @@ describe("BottomNav destination truth", () => {
   const modified = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, metaKey: true });
   let preventedBeforeFixture = true;
   document.addEventListener("click", event => { preventedBeforeFixture = event.defaultPrevented; event.preventDefault(); }, { once: true });
-  await act(async () => link("/events").dispatchEvent(modified));
+  await act(async () => link("/today").dispatchEvent(modified));
   expect(preventedBeforeFixture).toBe(false); expect(state.push).not.toHaveBeenCalled();
-  expect(link("/events").getAttribute("href")).toBe("/events");
-  await act(async () => link("/events").click());
-  expect(state.push).toHaveBeenLastCalledWith(events, { scroll: false });
-  expect(consumePrimaryTabResume(events)?.scrollY).toBe(612);
-  state.pathname = "/events"; history.replaceState({}, "", events);
+  expect(link("/today").getAttribute("href")).toBe("/today");
+  await act(async () => link("/today").click());
+  expect(state.push).toHaveBeenLastCalledWith(nowUrl, { scroll: false });
+  expect(consumePrimaryTabResume(nowUrl)?.scrollY).toBe(612);
+  state.pathname = "/today"; history.replaceState({}, "", nowUrl);
   await act(async () => root.render(<Component />));
   await act(async () => link("/map").click());
   // The area did not change while away, so the shared link's own view returns whole.
@@ -48,14 +48,14 @@ describe("BottomNav destination truth", () => {
   expect(state.push).toHaveBeenLastCalledWith("/map?in=thurmont", { scroll: false });
  });
  it.each([["mobile", BottomNav], ["desktop", SideRail]] as const)("does not redirect direct %s arrivals or reset the active root on reselect", async (_name, Component) => {
-  rememberPrimaryTab("/events?in=brunswick", 612);
-  state.pathname = "/events"; history.replaceState({}, "", "/events?in=frederick&lens=today");
+  rememberPrimaryTab("/my-radius?in=brunswick", 612);
+  state.pathname = "/my-radius"; history.replaceState({}, "", "/my-radius?in=frederick");
   await act(async () => root.render(<Component />));
   expect(state.push).not.toHaveBeenCalled();
   const click = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
-  await act(async () => link("/events").dispatchEvent(click));
+  await act(async () => link("/my-radius").dispatchEvent(click));
   expect(click.defaultPrevented).toBe(true); expect(state.push).not.toHaveBeenCalled();
-  expect(window.location.search).toBe("?in=frederick&lens=today");
+  expect(window.location.search).toBe("?in=frederick");
  });
  it("keeps only the current tab selected during an uncommitted touch", async () => {
   await mount();
@@ -72,12 +72,12 @@ describe("BottomNav destination truth", () => {
  it("changes the selected tab only after the destination pathname commits", async () => {
   Object.defineProperty(document, "startViewTransition", { configurable:true, value:(callback:()=>void)=>callback() });
   await mount();
-  await act(async () => link("/events").click());
-  expect(state.push).toHaveBeenCalledWith("/events"); expect(selected()).toEqual(["Today"]);
-  expect(link("/events").getAttribute("data-pending")).toBe("true");
-  state.pathname="/events"; await mount();
-  expect(selected()).toEqual(["Events"]); expect(busy()).toBe("false");
-  expect(link("/events").getAttribute("data-pending")).toBe("false");
+  await act(async () => link("/my-radius").click());
+  expect(state.push).toHaveBeenCalledWith("/my-radius"); expect(selected()).toEqual(["Today"]);
+  expect(link("/my-radius").getAttribute("data-pending")).toBe("true");
+  state.pathname="/my-radius"; await mount();
+  expect(selected()).toEqual(["Saved"]); expect(busy()).toBe("false");
+  expect(link("/my-radius").getAttribute("data-pending")).toBe("false");
  });
  it("clears a provisional drag-out while preserving a request after ordinary pointer exit", async () => {
   Object.defineProperty(document, "startViewTransition", { configurable:true, value:(callback:()=>void)=>callback() });
@@ -102,30 +102,28 @@ describe("BottomNav destination truth", () => {
    expect(state.prefetches.get(pathname)).toBe(false);
    for (const destination of ["/today", "/events", "/my-radius"].filter(href => href !== pathname)) expect(state.prefetches.get(destination)).toBe("auto");
    expect(state.prefetches.get("/map")).toBe(false);
-   const destination = pathname === "/events" ? "/today" : "/events";
+   const destination = pathname === "/my-radius" ? "/today" : "/my-radius";
    await act(async () => link(destination).click());
    expect(state.push).toHaveBeenLastCalledWith(destination);
   }
   state.pathname="/today/tonight"; state.prefetches.clear();
   await act(async () => root.render(<Component />));
   expect(state.prefetches.get("/today")).toBe("auto");
-  state.pathname="/events/calendar"; state.prefetches.clear();
-  await act(async () => root.render(<Component />));
-  expect(state.prefetches.get("/events")).toBe("auto");
  });
  it.each([["mobile", BottomNav], ["desktop", SideRail]] as const)("keeps %s detail tabs navigable without automatically warming destinations", async (_name, Component) => {
   Object.defineProperty(document, "startViewTransition", { configurable:true, value:(callback:()=>void)=>callback() });
   for (const pathname of ["/events/evening-concert", "/places/brewers-alley-frederick"]) {
    state.pathname = pathname; state.prefetches.clear();
    await act(async () => root.render(<Component />));
-   expect([...container.querySelectorAll("a")].map(node => node.getAttribute("href"))).toEqual(["/today", "/map", "/events", "/my-radius"]);
+   expect([...container.querySelectorAll('nav[aria-label="Primary"] a')].map(node => node.getAttribute("href"))).toEqual(["/today", "/map", "/events", "/my-radius"]);
    expect(container.querySelector('[aria-label="Primary"]')).not.toBeNull();
-   expect([...state.prefetches.values()]).toEqual([false, false, false, false]);
+   expect([...state.prefetches.values()].every(value => value === false)).toBe(true);
    await act(async () => link("/map").click());
    expect(state.push).toHaveBeenLastCalledWith("/map");
   }
   state.pathname = "/events/calendar"; state.prefetches.clear();
   await act(async () => root.render(<Component />));
+  expect(state.prefetches.get("/today")).toBe("auto");
   expect(state.prefetches.get("/events")).toBe("auto");
   expect(state.prefetches.get("/map")).toBe(false);
  });

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { isSameOriginMutationRequest } from "@/lib/origin-check";
 
 /**
  * /auth/signout — stops sync on this device only.
@@ -9,6 +10,12 @@ import { createClient } from "@/lib/supabase/server";
  * devices continue working. Device-local saves and settings are untouched.
  */
 export async function POST(req: NextRequest) {
+  if (!isSameOriginMutationRequest(req)) {
+    return NextResponse.json(
+      { error: "forbidden-origin" },
+      { status: 403, headers: { "Cache-Control": "private, no-store" } },
+    );
+  }
   let signedOut = false;
   try {
     const supabase = await createClient();

@@ -2,10 +2,10 @@ import { BRAND } from "./brand";
 
 export type Appearance = "light" | "dark";
 export const APPEARANCE_KEY = "fr:appearance:v1";
-export const APPEARANCE_EVENT = "fr:appearance-change";
+const APPEARANCE_EVENT = "fr:appearance-change";
 
-export function parseAppearance(value: string | null | undefined): Appearance {
-  return value === "dark" ? "dark" : "light";
+function parseAppearance(value: string | null | undefined): Appearance {
+  return value === "light" ? "light" : "dark";
 }
 
 export function getAppearance(): Appearance {
@@ -17,7 +17,7 @@ export function applyAppearance(value: Appearance, persist = true): void {
   root.dataset.appearance = value;
   root.style.colorScheme = value;
   document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute(
-    "content", value === "dark" ? BRAND.colors.darkCanvas : BRAND.colors.cream,
+    "content", value === "dark" ? BRAND.colors.darkCanvas : BRAND.colors.daylightCanvas,
   );
   if (persist) {
     try { window.localStorage.setItem(APPEARANCE_KEY, value); } catch { /* Keep the current tab usable when storage is blocked. */ }
@@ -25,9 +25,9 @@ export function applyAppearance(value: Appearance, persist = true): void {
   window.dispatchEvent(new Event(APPEARANCE_EVENT));
 }
 
-/** The saved explicit choice, or light when nothing is saved or storage is blocked. */
+/** The saved explicit choice, or Obsidian Dark when nothing is saved or storage is blocked. */
 export function readSavedAppearance(): Appearance {
-  try { return parseAppearance(window.localStorage.getItem(APPEARANCE_KEY)); } catch { return "light"; }
+  try { return parseAppearance(window.localStorage.getItem(APPEARANCE_KEY)); } catch { return "dark"; }
 }
 
 /**
@@ -57,16 +57,16 @@ export function subscribeAppearance(notify: () => void): () => void {
   };
 }
 
-// Runs before hydration: a first visit is light even when the OS is dark.
-// A deliberate saved choice survives route changes, reloads and app updates.
+// Runs before hydration: first visits start in Obsidian Studio Dark (#090A0C).
+// A deliberate saved choice ("light" Editorial Daylight or "dark") survives reloads.
 export const APPEARANCE_BOOTSTRAP = `(function () {
-  var appearance = "light";
-  try { if (window.localStorage.getItem("${APPEARANCE_KEY}") === "dark") appearance = "dark"; } catch (_) {}
+  var appearance = "dark";
+  try { if (window.localStorage.getItem("${APPEARANCE_KEY}") === "light") appearance = "light"; } catch (_) {}
   document.documentElement.dataset.appearance = appearance;
   document.documentElement.style.colorScheme = appearance;
   function updateChrome() {
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", appearance === "dark" ? "${BRAND.colors.darkCanvas}" : "${BRAND.colors.cream}");
+    if (meta) meta.setAttribute("content", appearance === "dark" ? "${BRAND.colors.darkCanvas}" : "${BRAND.colors.daylightCanvas}");
   }
   updateChrome();
   document.addEventListener("DOMContentLoaded", updateChrome, { once: true });

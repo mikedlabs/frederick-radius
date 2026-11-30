@@ -83,13 +83,12 @@ test.describe("Map core-response deadline", () => {
       };
       expect(actualPayload.places?.length ?? 0).toBeGreaterThan(0);
       await expect(failure).toHaveCount(0);
-      await expect(page.locator(".dock-host .map-error-fallback")).toBeVisible();
-      const available = page.getByRole("region", { name: "Available results without the map", exact: true });
-      await expect(available).toBeVisible();
-      const firstResult = available.getByRole("region", { name: "Places", exact: true })
-        .getByRole("button").first();
+      await expect(page.locator('[data-spatial-instrument="active"]')).toBeVisible();
+      const sheet = page.locator("[data-spatial-bottom-sheet]");
+      await expect(sheet).toBeVisible();
+      const firstResult = sheet.locator("[data-temporal-venue-list] [data-spatial-venue-row]").first();
       await expect(firstResult).toBeVisible();
-      const slug = await firstResult.getAttribute("data-decision-id");
+      const slug = await firstResult.getAttribute("data-spatial-venue-row");
       const actualPlace = actualPayload.places?.find((place) => place.slug === slug);
       expect(actualPlace, "The visible recovered result belongs to the actual snapshot response").toBeDefined();
       if (!actualPlace) throw new Error("The recovered result was absent from the real snapshot");

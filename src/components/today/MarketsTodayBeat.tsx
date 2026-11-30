@@ -58,7 +58,7 @@ export default async function MarketsTodayBeat({ now }: { now: Date }) {
             {/\bsnap\b/i.test(market.benefits ?? "") && (
               <span
                 className="ml-1 align-[1px] font-mono text-[9.5px] font-bold uppercase tracking-[0.08em]"
-                style={{ color: "var(--app-brand-2)" }}
+                style={{ color: "var(--app-forest-text)" }}
               >
                 SNAP
               </span>

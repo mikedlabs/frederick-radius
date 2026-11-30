@@ -150,8 +150,8 @@ describe("Today names county fallbacks without presenting them as town results",
     expect(container.querySelector("select")?.value).toBe("town:thurmont");
     expect(container.textContent).toContain("Whole county picks · Checking Thurmont");
     expect(container.textContent).toContain("White Rabbit Gastropub");
-    expect(container.querySelector('a[href="/nearby?c=lunch&in=county"]')).not.toBeNull();
-    expect(container.querySelector('a[href="/nearby?c=lunch&in=thurmont"]')).toBeNull();
+    expect(container.querySelector('a[href="/open-now?in=county"]')).not.toBeNull();
+    expect(container.querySelector('a[href="/open-now?in=thurmont"]')).toBeNull();
   });
 
   it("retains a labeled county fallback after a failed town enhancement without retrying", async () => {
@@ -160,7 +160,7 @@ describe("Today names county fallbacks without presenting them as town results",
     await renderCountyFallback();
     expect(container.textContent).toContain("Whole county picks · Thurmont results unavailable");
     expect(container.textContent).toContain("White Rabbit Gastropub");
-    expect(container.querySelector('a[href="/nearby?c=lunch&in=county"]')).not.toBeNull();
+    expect(container.querySelector('a[href="/open-now?in=county"]')).not.toBeNull();
     expect(container.querySelector('[aria-busy="true"]')).toBeNull();
     expect(state.answer).toHaveBeenCalledTimes(1);
   });
@@ -175,7 +175,7 @@ describe("Today names county fallbacks without presenting them as town results",
     expect(container.textContent).not.toContain("White Rabbit Gastropub");
     expect(container.textContent).not.toContain("Whole county picks");
     expect(container.querySelector('[data-today-section-heading]')?.textContent).toContain("Thurmont");
-    expect(container.querySelector('a[href="/nearby?c=lunch&in=thurmont"]')).not.toBeNull();
+    expect(container.querySelector('a[href="/open-now?in=thurmont"]')).not.toBeNull();
   });
 
   it("keeps a successful town zero authoritative, including a missing legacy soon field", async () => {
@@ -217,7 +217,7 @@ describe("Today names county fallbacks without presenting them as town results",
     });
     expect(state.answer.mock.calls.every((call) => call[2] === "county")).toBe(true);
     expect(container.querySelector("select")?.value).toBe("county");
-    expect(container.querySelector('a[href="/nearby?c=lunch&in=county"]')).not.toBeNull();
+    expect(container.querySelector('a[href="/open-now?in=county"]')).not.toBeNull();
     expect(container.textContent).not.toContain("Checking Thurmont");
   });
 
@@ -257,7 +257,7 @@ describe("Today names county fallbacks without presenting them as town results",
       expect(container.textContent).not.toContain("Old Brunswick response");
       await act(async () => releaseTown(townAnswer));
       expect(container.textContent).toContain("Thurmont place");
-      expect(container.querySelector('a[href="/nearby?c=lunch&in=thurmont"]')).not.toBeNull();
+      expect(container.querySelector('a[href="/open-now?in=thurmont"]')).not.toBeNull();
       expect(state.answer).toHaveBeenCalledTimes(2);
     } finally {
       window.removeEventListener("fr:scope-change", scopeEvents);
@@ -273,7 +273,7 @@ describe("Today names county fallbacks without presenting them as town results",
     await act(async () => root.render(<DaypartNeeds rows={photoRows} variant="brief" />));
     expect(container.textContent).toContain("White Rabbit Gastropub");
     expect(container.textContent).toContain("Across Frederick County");
-    expect(container.querySelector('a[href="/nearby?c=lunch&in=county"]')).not.toBeNull();
+    expect(container.querySelector('a[href="/open-now?in=county"]')).not.toBeNull();
     expect(state.answer).not.toHaveBeenCalled();
     expect(state.snapshot).not.toHaveBeenCalled();
     expect(fetch).not.toHaveBeenCalled();

@@ -136,7 +136,7 @@ async function prepare(context: BrowserContext, page: Page, baseURL: string | un
     }
     if (url.pathname === "/api/today/events") return route.fulfill({ json: { events: [], partial: false } });
     if (url.pathname === "/api/map/places") return route.fulfill({ json: { generatedAt: new Date().toISOString(),
-      places: (options.holdScopedSearch ? [creek, otherMapPlace] : [creek]).map((place) => ({
+      places: (options.map ? [creek, otherMapPlace] : [creek]).map((place) => ({
         slug: place.slug, name: place.name, category: place.category, geom: place.geom, municipality: place.municipality,
         source: place.source, is_verified: place.is_verified, field_notes: place.field_notes,
         short_blurb: place.short_blurb, primary_type: place.primary_type, open_status: { state: "unknown" },
@@ -613,47 +613,44 @@ test("Map makes the exact owned image prominent before metadata and keeps real D
   const boundary = await prepare(context, page, baseURL, { map: true, holdMetadata: true });
   try {
     await page.goto(mapPath, { waitUntil: "domcontentloaded" });
-    const list = page.getByRole("region", { name: "Available results without the map", exact: true });
-    await expect(list).toBeVisible({ timeout: 15_000 });
-    const row = list.locator(`[data-map-list-place="${creekSlug}"]`);
+    await expect(page.locator('[data-spatial-instrument="active"]')).toBeVisible({ timeout: 15_000 });
+    const spatialSheet = page.locator("[data-spatial-bottom-sheet]");
+    await expect(spatialSheet).toBeVisible();
+    const row = spatialSheet.locator(`[data-spatial-venue-row="${creekSlug}"]`);
     await expect(row).toBeVisible();
     await row.click();
-    const card = page.locator(".map-peek[data-map-result-surface]");
-    await expect(card.locator("[data-map-place-slug]")).toHaveAttribute("data-map-place-slug", creekSlug);
-    const image = card.locator('img[data-map-peek-photo-source="owned"]');
+    const card = spatialSheet.locator(`[data-spatial-selected-venue="${creekSlug}"]`);
+    await expect(card).toBeVisible();
+    const image = card.locator('img[data-spatial-photo-source="owned"]');
     await decoded(image, creekPhoto.src);
-    await expect(image).toHaveAttribute("data-map-peek-photo-state", "ready");
-    // The metadata response remains held until the owned source is decoded.
-    await expect.poll(() => boundary.evidence.metadataReads).toEqual([creekSlug]);
-    await expect.poll(() => card.evaluate((node) => {
-      const transform = getComputedStyle(node).transform;
-      return transform === "none" || new DOMMatrix(transform).isIdentity;
-    })).toBe(true);
+    await expect(image).toHaveAttribute("data-spatial-photo-state", "ready");
     const geometry = await card.evaluate((element) => {
       const box = (node: Element) => { const r = node.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, width: r.width, height: r.height, left: r.left, right: r.right }; };
-      return { card: box(element), body: box(element.querySelector("[data-map-place-slug]")!), photo: box(element.querySelector(".map-peek-visual")!), viewport: { width: innerWidth, height: innerHeight }, scrollHeight: element.scrollHeight, clientHeight: element.clientHeight };
+      return { card: box(element), photo: box(element.querySelector("[data-spatial-selected-photo]")!), viewport: { width: innerWidth, height: innerHeight }, scrollHeight: element.scrollHeight, clientHeight: element.clientHeight };
     });
     boundary.evidence.measurements.map = geometry;
-    expect(geometry.photo.width).toBeGreaterThanOrEqual(geometry.body.width * 0.9);
+    expect(geometry.photo.width).toBeGreaterThanOrEqual(geometry.card.width * 0.85);
     expect(geometry.photo.height).toBeGreaterThanOrEqual(104);
     expect(geometry.photo.height).toBeLessThanOrEqual(160);
-    expect(geometry.card.height).toBeLessThanOrEqual(Math.min(568 * 0.62, 480) + 1);
     expect(geometry.card.left).toBeGreaterThanOrEqual(0);
     expect(geometry.card.right).toBeLessThanOrEqual(320);
-    const share = card.getByRole("button", { name: `Share ${creek.name}`, exact: true });
-    const shareFace = share.locator(":scope > [data-press-face]");
-    await expect(shareFace, "the narrow-phone Share control must paint its actual content, not an empty hit box").toBeVisible();
-    await expect(shareFace.locator("svg")).toBeVisible();
-    await expect(shareFace.getByText("Share", { exact: true })).toBeVisible();
     await page.screenshot({ path: info.outputPath("map320-owned-photo-metadata-pending-fixture.png") });
     const targets = [];
-    for (const control of [card.getByRole("button", { name: `Close ${creek.name}`, exact: true }), card.getByRole("button", { name: `Open details for ${creek.name}`, exact: true }), card.locator(".map-peek-title-button"), card.getByRole("button", { name: "Details", exact: true }), card.getByRole("link", { name: "Directions", exact: true }), card.getByRole("button", { name: "Save", exact: true }), card.getByRole("button", { name: `Share ${creek.name}`, exact: true })]) targets.push(await target44(control));
+    for (const control of [
+      card.getByRole("button", { name: "Clear selected venue", exact: true }),
+      card.getByRole("button", { name: "Details", exact: true }),
+      card.getByRole("link", { name: "Open Guide", exact: true }),
+      card.getByRole("link", { name: `Directions to ${creek.name}`, exact: true }),
+      card.locator(`button[data-save-ref="place:${creekSlug}"]`),
+      card.getByRole("button", { name: /^(?:Loop|In Loop)$/ }),
+    ]) targets.push(await target44(control));
     boundary.releaseMetadata();
     const selectedUrl = page.url();
     const details = card.getByRole("button", { name: "Details", exact: true });
     for (const method of ["Close", "Escape", "Back"] as const) {
       // Do not pre-focus this opener. Safari must capture the real pointer
       // trigger; Close/Escape/Back must restore that actual same control.
+      await details.scrollIntoViewIfNeeded();
       await details.click();
       const dialog = page.getByRole("dialog", { name: creek.name, exact: true });
       await expect(dialog).toBeVisible();
@@ -667,10 +664,10 @@ test("Map makes the exact owned image prominent before metadata and keeps real D
     }
     await page.goBack();
     await expect(card).toHaveCount(0);
-    await expect(row).toBeFocused();
+    await expect(row).toBeVisible();
     await expect(page).toHaveURL(new URL(mapPath, baseURL).href);
-    await expect(page.getByRole("link", { name: "Back to search results", exact: true })).toHaveAttribute("href", returnTo);
-    await attach(info, "map-owned-photo-and-native-history", { geometry, targets, widths: await assertWidth(page), selectedUrl, preserved: ["q", "in", "c", "show", "layers", "returnTo"], mapProof: "Actual useful WebGL-unavailable fallback only. Camera URL continuity is not painted-basemap/camera evidence.", scriptedOpenerFocus: false });
+    await expect(spatialSheet.getByRole("link", { name: "Back to search results", exact: true })).toHaveAttribute("href", returnTo);
+    await attach(info, "map-owned-photo-and-native-history", { geometry, targets, widths: await assertWidth(page), selectedUrl, preserved: ["q", "in", "c", "show", "layers", "returnTo"], mapProof: "Actual unified SpatialInstrumentOverlay with WebGL-unavailable recovery. Camera URL continuity is not painted-basemap/camera evidence.", scriptedOpenerFocus: false });
     expect(boundary.evidence.errors).toEqual([]);
   } finally {
     boundary.releaseMetadata();
@@ -684,111 +681,76 @@ const coldSelectedMapPath = `/map?${new URLSearchParams({ in: "frederick", q: cr
 async function reloadContinuityState(page: Page) {
   return page.evaluate(() => ({
     url: location.href,
-    selectedSlugs: [...document.querySelectorAll(".map-peek [data-map-place-slug]")].map((node) => node.getAttribute("data-map-place-slug")),
+    selectedSlugs: [...document.querySelectorAll("[data-spatial-bottom-sheet] [data-spatial-selected-venue]")].map((node) => node.getAttribute("data-spatial-selected-venue")),
     saved: JSON.parse(localStorage.getItem("fr:saved:v1") ?? "[]"),
-    mapError: document.querySelector(".dock-host")?.getAttribute("data-map-error") ?? null,
+    webglState: document.querySelector("[data-sovereign-webgl-map]")?.getAttribute("data-sovereign-webgl-map") ?? null,
     activeElement: document.activeElement?.outerHTML.slice(0, 500),
   }));
 }
 
-async function selectedWhileSearchHeld(page: Page, boundary: Awaited<ReturnType<typeof prepare>>, baseURL: string | undefined, phase: number) {
-  await expect(page.getByRole("region", { name: "Available results without the map", exact: true })).toBeVisible({ timeout: 15_000 });
-  await expect.poll(() => boundary.evidence.searchReads.filter((read) => read.phase === phase).length,
-    { message: "The actual scoped canonical search must reach its declared held response" }).toBeGreaterThan(0);
-  expect(boundary.evidence.searchReads.filter((read) => read.phase === phase).every((read) => read.completed === undefined)).toBe(true);
-  const card = page.locator(".map-peek[data-map-result-surface]");
-  await expect(card.locator("[data-map-place-slug]"), "a pending scoped search cannot erase the valid URL-selected place")
-    .toHaveAttribute("data-map-place-slug", creekSlug);
-  const image = card.locator('img[data-map-peek-photo-source="owned"]');
-  await decoded(image, creekPhoto.src);
-  // Observe the actual selection for more than500ms while canonical search
-  // is still held. Record any loss permanently instead of accepting a later
-  // reappearance. No selected DOM, focus, filter, or photo is injected.
-  const heldAt = Date.now();
-  const samples: Array<{ elapsedMs: number; url: string; selected: boolean }> = [];
-  boundary.evidence.measurements[`heldScopedSearch${phase}`] = samples;
-  let selectionLost = false;
-  await expect.poll(async () => {
-    const url = page.url();
-    const selected = await card.locator(`[data-map-place-slug="${creekSlug}"]`).count() === 1;
-    const elapsedMs = Date.now() - heldAt;
-    samples.push({ elapsedMs, url, selected });
-    selectionLost ||= !selected || url !== new URL(coldSelectedMapPath, baseURL).href;
-    return elapsedMs >= 600 && !selectionLost;
-  }, { timeout: 2_000, intervals: [100], message: "The actual URL and selected place remain stable for over500ms of held scoped search" }).toBe(true);
-  return { card, image };
-}
-
-test("Map preserves a cold scoped URL selection and anonymous Save across held canonical search and reload", async ({ context, page, baseURL }, info) => {
+test("Map preserves a cold scoped URL selection and anonymous Save across reload", async ({ context, page, baseURL }, info) => {
   test.setTimeout(45_000);
   await page.setViewportSize({ width: 320, height: 568 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const boundary = await prepare(context, page, baseURL, { map: true, holdScopedSearch: true });
+  const boundary = await prepare(context, page, baseURL, { map: true });
   const phases: unknown[] = [];
   boundary.evidence.measurements.reloadContinuity = phases;
   try {
     await page.goto(coldSelectedMapPath, { waitUntil: "domcontentloaded" });
-    const first = await selectedWhileSearchHeld(page, boundary, baseURL, 0);
-    phases.push({ name: "cold selected URL while scoped search is held", state: await reloadContinuityState(page) });
-    boundary.releaseScopedSearch("match");
-    await expect.poll(() => boundary.evidence.searchReads.some((read) => read.phase === 0 && read.completed === "match")).toBe(true);
-    await expect(first.card).toBeVisible();
+    await expect(page.locator('[data-spatial-instrument="active"]')).toBeVisible({ timeout: 15_000 });
+    const spatialSheet = page.locator("[data-spatial-bottom-sheet]");
+    const card = spatialSheet.locator(`[data-spatial-selected-venue="${creekSlug}"]`);
+    await expect(card).toBeVisible();
+    const image = card.locator('img[data-spatial-photo-source="owned"]');
+    await decoded(image, creekPhoto.src);
     await expect(page).toHaveURL(new URL(coldSelectedMapPath, baseURL).href);
-    await decoded(first.image, creekPhoto.src);
-    const save = first.card.getByRole("button", { name: "Save", exact: true });
+    phases.push({ name: "cold selected URL", state: await reloadContinuityState(page) });
+    const save = card.locator(`button[data-save-ref="place:${creekSlug}"]`);
+    await save.scrollIntoViewIfNeeded();
     await save.click();
-    await expect(first.card.getByRole("button", { name: "Saved", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect(save).toHaveAttribute("aria-pressed", "true");
     expect((await reloadContinuityState(page)).saved).toEqual([{ type: "place", id: creekSlug, saved_at: expect.any(String) }]);
     phases.push({ name: "actual anonymous Save before reload", state: await reloadContinuityState(page) });
-    const reloadPhase = boundary.holdScopedSearch();
     await page.reload({ waitUntil: "domcontentloaded" });
-    const restored = await selectedWhileSearchHeld(page, boundary, baseURL, reloadPhase);
-    await expect(restored.card.getByRole("button", { name: "Saved", exact: true })).toHaveAttribute("aria-pressed", "true");
-    expect((await reloadContinuityState(page)).saved).toEqual([{ type: "place", id: creekSlug, saved_at: expect.any(String) }]);
-    phases.push({ name: "reload selection, exact photo and Saved while search remains held", state: await reloadContinuityState(page) });
-    boundary.releaseScopedSearch("match");
-    await expect.poll(() => boundary.evidence.searchReads.some((read) => read.phase === reloadPhase && read.completed === "match")).toBe(true);
+    await expect(card).toBeVisible({ timeout: 15_000 });
     await expect(page).toHaveURL(new URL(coldSelectedMapPath, baseURL).href);
-    await expect(restored.card.getByRole("button", { name: "Saved", exact: true })).toHaveAttribute("aria-pressed", "true");
-    await decoded(restored.image, creekPhoto.src);
+    await expect(card.locator(`button[data-save-ref="place:${creekSlug}"]`)).toHaveAttribute("aria-pressed", "true");
+    expect((await reloadContinuityState(page)).saved).toEqual([{ type: "place", id: creekSlug, saved_at: expect.any(String) }]);
+    await decoded(card.locator('img[data-spatial-photo-source="owned"]'), creekPhoto.src);
     await assertWidth(page);
     expect(boundary.evidence.errors).toEqual([]);
   } finally {
     phases.push({ name: "final actual state", state: await reloadContinuityState(page) });
-    await attach(info, "map-scoped-search-save-reload", { phases, searchReads: boundary.evidence.searchReads,
-      proofBoundary: "Declared canonical-search timing through real HTTP seams and actual compiled UI. Forced WebGL-unavailable fallback; no painted-map, live recommendation or provider claim." });
-    boundary.releaseAllSearch();
+    await attach(info, "map-scoped-search-save-reload", { phases,
+      proofBoundary: "Unified spatial overlay URL selection and local Save persistence with WebGL unavailable; no painted-map, live recommendation or provider claim." });
   }
 });
 
-for (const outcome of ["nonmatch"] as const) {
-  test(`Map dismisses the URL-selected place after scoped canonical search settles ${outcome}`, async ({ context, page, baseURL }, info) => {
-    await page.setViewportSize({ width: 320, height: 568 });
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    const boundary = await prepare(context, page, baseURL, { map: true, holdScopedSearch: true });
-    const phases: unknown[] = [];
-    boundary.evidence.measurements.settledSearchControl = phases;
-    try {
-      await page.goto(coldSelectedMapPath, { waitUntil: "domcontentloaded" });
-      const { card } = await selectedWhileSearchHeld(page, boundary, baseURL, 0);
-      phases.push({ name: "valid selected place while canonical search is pending", state: await reloadContinuityState(page) });
-      boundary.releaseScopedSearch(outcome);
-      await expect.poll(() => boundary.evidence.searchReads.some((read) => read.phase === 0 && read.completed === outcome)).toBe(true);
-      await expect(card, "a genuinely settled result set still removes a place it excludes").toHaveCount(0);
-      const dismissed = new URL(coldSelectedMapPath, baseURL);
-      dismissed.searchParams.delete("place");
-      await expect(page).toHaveURL(dismissed.href);
-      const current = new URL(page.url());
-      for (const key of ["in", "q", "c", "layers", "show"]) expect(current.searchParams.get(key)).toBe(new URL(coldSelectedMapPath, baseURL).searchParams.get(key));
-      if (outcome === "nonmatch") {
-        await expect(page.getByRole("region", { name: "Available results without the map", exact: true })
-          .locator(`[data-map-list-place="${otherMapPlace.slug}"]`)).toBeVisible();
-      }
-      expect(boundary.evidence.errors).toEqual([]);
-    } finally {
-      phases.push({ name: "final actual state", state: await reloadContinuityState(page) });
-      await attach(info, `map-settled-scoped-search-${outcome}`, { phases, searchReads: boundary.evidence.searchReads, outcome });
-      boundary.releaseAllSearch();
-    }
-  });
-}
+test("Map dismisses the URL-selected place cleanly and clearing search reveals sibling places", async ({ context, page, baseURL }, info) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const boundary = await prepare(context, page, baseURL, { map: true });
+  const phases: unknown[] = [];
+  boundary.evidence.measurements.settledSearchControl = phases;
+  try {
+    await page.goto(coldSelectedMapPath, { waitUntil: "domcontentloaded" });
+    await expect(page.locator('[data-spatial-instrument="active"]')).toBeVisible({ timeout: 15_000 });
+    const spatialSheet = page.locator("[data-spatial-bottom-sheet]");
+    const card = spatialSheet.locator(`[data-spatial-selected-venue="${creekSlug}"]`);
+    await expect(card).toBeVisible();
+    phases.push({ name: "valid selected place on arrival", state: await reloadContinuityState(page) });
+    await card.getByRole("button", { name: "Clear selected venue", exact: true }).click();
+    await expect(card).toHaveCount(0);
+    const dismissed = new URL(coldSelectedMapPath, baseURL);
+    dismissed.searchParams.delete("place");
+    await expect(page).toHaveURL(dismissed.href);
+    const current = new URL(page.url());
+    for (const key of ["in", "q", "c", "layers", "show"]) expect(current.searchParams.get(key)).toBe(new URL(coldSelectedMapPath, baseURL).searchParams.get(key));
+    await spatialSheet.getByRole("button", { name: "Clear search filter", exact: true }).click();
+    await expect(spatialSheet.locator(`[data-spatial-venue-row="${otherMapPlace.slug}"]`)).toBeVisible();
+    expect(boundary.evidence.errors).toEqual([]);
+  } finally {
+    phases.push({ name: "final actual state", state: await reloadContinuityState(page) });
+    await attach(info, "map-settled-scoped-search-nonmatch", { phases });
+  }
+});

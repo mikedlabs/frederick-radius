@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { EVENTS_BROWSE_TIMEOUT_MS, fetchEventsBrowse } from "./fetchBrowse";
+import {
+  EVENTS_BROWSE_CACHE_TTL_MS,
+  EVENTS_BROWSE_TIMEOUT_MS,
+  cacheEventsBrowse,
+  fetchEventsBrowse,
+  readCachedEventsBrowse,
+  readInFlightEventsBrowse,
+  warmEventsBrowse,
+} from "./fetchBrowse";
 
 const request = {
   url: "/api/events/browse?refresh=1",
@@ -105,5 +113,26 @@ describe("bounded event browse reads", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
     await expect(fetchEventsBrowse(request)).rejects.toThrow("503");
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("caches and deduplicates speculative browse warms within the TTL", async () => {
+    const payload = { events: [{ slug: "a" }], generatedAt: "2026-11-30T13:00:00Z" };
+    let resolveResponse!: (value: Response) => void;
+    const fetchMock = vi.fn(() => new Promise<Response>((resolve) => { resolveResponse = resolve; }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    warmEventsBrowse();
+    warmEventsBrowse();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(readInFlightEventsBrowse()).not.toBeNull();
+
+    resolveResponse(Response.json(payload));
+    await readInFlightEventsBrowse();
+    expect(readCachedEventsBrowse()).toEqual(payload);
+    expect(readCachedEventsBrowse(Date.now() + EVENTS_BROWSE_CACHE_TTL_MS + 1)).toBeNull();
+
+    cacheEventsBrowse({ events: [{ slug: "b" }] }, 1_000);
+    expect(readCachedEventsBrowse(1_500)).toEqual({ events: [{ slug: "b" }] });
+    expect(readCachedEventsBrowse(1_000 + EVENTS_BROWSE_CACHE_TTL_MS + 1)).toBeNull();
   });
 });

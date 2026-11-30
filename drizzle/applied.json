@@ -261,6 +261,12 @@
       "production_state": "migration_recorded",
       "migration_record": "mapbox_search_sessions",
       "note": "Supabase migration history records mapbox_search_sessions at version 20260920075151. Live verification confirmed the session-token primary key, all six validated lifecycle/hash/count constraints, RLS enabled, and no PUBLIC/anon/authenticated table grants."
+    },
+    {
+      "file": "0046_hybrid_spatial_search_and_pulses.sql",
+      "sha256": "7ed2dbc3aca0581d77d879a2b8c0cddd2279b09f27ef147e3e3698af08ac7f4e",
+      "production_state": "unverified",
+      "note": "Fixed column names (category_slug, municipality_slug, short_blurb) and restricted search_radius_hybrid execute to service_role; not yet applied to production."
     }
   ]
 }

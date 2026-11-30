@@ -246,7 +246,7 @@ export default function ReportClient({
         </svg>
       </div>
 
-      <h1 className="absolute left-1/2 top-3 -translate-x-1/2 rounded-full bg-[var(--app-ink)]/85 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-white shadow">
+      <h1 className="absolute left-1/2 top-3 -translate-x-1/2 rounded-full border border-[var(--app-border-strong)] bg-[var(--app-bg-elevated-solid)] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--app-ink)] shadow">
         Mark a spot
       </h1>
 
@@ -270,7 +270,7 @@ export default function ReportClient({
           }
         }}
         aria-label="Close and go back"
-        className="absolute left-3 top-3 z-[var(--z-map-control)] inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--app-ink)]/15 bg-white text-[var(--app-ink)] shadow"
+        className="absolute left-3 top-3 z-[var(--z-map-control)] inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--app-border-strong)] bg-[var(--app-bg-elevated-solid)] text-[var(--app-ink)] shadow"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" aria-hidden="true">
           <line x1="6" y1="6" x2="18" y2="18" />
@@ -285,7 +285,7 @@ export default function ReportClient({
             type="button"
             onClick={locate}
             disabled={locating}
-            className="tap-44 inline-flex shrink-0 items-center gap-1.5 rounded-[var(--app-radius-md,12px)] border border-[var(--app-ink)]/15 bg-white px-3 py-2 text-sm font-semibold disabled:opacity-60"
+            className="tap-44 inline-flex shrink-0 items-center gap-1.5 rounded-[var(--app-radius-md,12px)] border border-[var(--app-border-strong)] bg-[var(--app-bg-elevated-solid)] px-3 py-2 text-sm font-semibold text-[var(--app-ink)] disabled:opacity-60"
             aria-label="Use my location"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className={locating ? "animate-spin" : undefined}>
@@ -314,7 +314,7 @@ export default function ReportClient({
                 }}
                 aria-pressed={active}
                 className={`flex min-h-[50px] w-[76px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[var(--app-radius-md,12px)] border px-1 py-1.5 text-center transition-colors ${
-                  active ? "border-[var(--app-brand,#B5462B)] bg-[var(--app-brand-tint-14)]" : "border-[var(--app-ink)]/12 bg-white/70"
+                  active ? "border-[var(--app-brand)] bg-[var(--app-brand-tint-14)]" : "border-[var(--app-border-strong)] bg-[var(--app-bg-elevated-solid)]"
                 }`}
               >
                 <GlyphIcon Icon={CATEGORY_ICON[cat.key]} className="h-[18px] w-[18px]" />
@@ -336,7 +336,7 @@ export default function ReportClient({
                   onClick={() => setSubtype(on ? null : s.key)}
                   aria-pressed={on}
                   className={`tap-44 inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1.5 text-[12px] font-medium ${
-                    on ? "border-[var(--app-brand,#B5462B)] bg-[var(--app-brand-tint-14)]" : "border-[var(--app-ink)]/15 bg-white/70"
+                    on ? "border-[var(--app-brand)] bg-[var(--app-brand-tint-14)]" : "border-[var(--app-border-strong)] bg-[var(--app-bg-elevated-solid)]"
                   }`}
                 >
                   <GlyphIcon Icon={SUBTYPE_ICON[s.key]} className="h-3.5 w-3.5" />
@@ -357,7 +357,7 @@ export default function ReportClient({
             aria-label="Note"
             aria-required={category === "tip" || category === "note"}
             placeholder={category === "tip" || category === "note" ? "What is it? (required)" : "Add a detail (optional)"}
-            className="min-h-11 min-w-0 flex-1 rounded-[var(--app-radius-md,12px)] border border-[var(--app-ink)]/15 bg-white px-3 py-2.5 text-sm outline-none focus:border-[var(--app-brand,#B5462B)]"
+            className="min-h-11 min-w-0 flex-1 rounded-[var(--app-radius-md,12px)] border border-[var(--app-border-strong)] bg-[var(--app-bg-elevated-solid)] px-3 py-2.5 text-sm text-[var(--app-ink)] outline-none focus:border-[var(--app-brand)]"
           />
           <label className={`relative inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--app-ink)] items-center gap-1 rounded-[var(--app-radius-md,12px)] border px-3 py-2.5 text-sm font-medium ${def?.photoRequired && !photo ? "border-[var(--app-brand,#B5462B)] text-[var(--app-brand,#B5462B)]" : "border-[var(--app-ink)]/15"}`}>
             <Camera className="h-4 w-4" strokeWidth={2} aria-hidden />
@@ -391,7 +391,7 @@ export default function ReportClient({
             }}
             placeholder="Passcode (optional)"
             autoComplete="off"
-            className="min-h-11 w-full rounded-[var(--app-radius-md,12px)] border border-[var(--app-ink)]/15 bg-white px-3 py-2.5 text-sm outline-none focus:border-[var(--app-brand,#B5462B)]"
+            className="min-h-11 w-full rounded-[var(--app-radius-md,12px)] border border-[var(--app-border-strong)] bg-[var(--app-bg-elevated-solid)] px-3 py-2.5 text-sm text-[var(--app-ink)] outline-none focus:border-[var(--app-brand)]"
           />
         )}
 

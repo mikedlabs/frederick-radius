@@ -13,7 +13,8 @@ import { haptic } from "@/lib/haptics";
 import PlaceStatus from "./PlaceStatus";
 import { knownFor } from "@/lib/cuisine";
 import { ArrowUpRight, Star, NotebookPen, PawPrint } from "lucide-react";
-import CategoryIcon from "./CategoryIcon";
+import { CategoryShapeGlyph } from "./CategoryBadge";
+import { categoryVisualForSlug } from "@/lib/category-visuals";
 import { MUNICIPALITY_BY_SLUG } from "@/data/municipalities";
 import { directionsHref } from "@/lib/map/directionsHref";
 import SourceBadge from "./SourceBadge";
@@ -81,10 +82,10 @@ function CategoryMark({
     <span
       aria-hidden
       data-place-category-mark
-      className="flex shrink-0 justify-center"
-      style={{ width: Math.max(24, size), color: "var(--app-ink-3)" }}
+      className="flex shrink-0 items-center justify-center"
+      style={{ width: Math.max(24, size) }}
     >
-      <CategoryIcon slug={category} strokeWidth={1.75} className="h-6 w-6" />
+      <CategoryShapeGlyph slug={category} size={size >= 36 ? "lg" : "md"} />
     </span>
   );
 }
@@ -247,8 +248,10 @@ export default function PlaceCard({
   };
   const interactionReady = useSyncExternalStore(subscribeReady, () => true, () => false);
   const cat = CATEGORY_BY_SLUG[place.category];
-  const color = cat?.color ?? "var(--app-brand)";
-  const { openSheet } = usePlaceSheet();
+  const catVisual = categoryVisualForSlug(place.category);
+  const color = catVisual.fillVar;
+  const { openSheet, prefetchSheet } = usePlaceSheet();
+  const warmDetailSheet = () => prefetchSheet?.();
   const openDetail = (event: MouseEvent<HTMLButtonElement>) => {
     haptic("light");
     // Safari pointer taps do not reliably focus buttons before opening a sheet.
@@ -316,6 +319,8 @@ export default function PlaceCard({
         <button
           type="button"
           data-press-target="card"
+          onPointerEnter={warmDetailSheet}
+          onFocus={warmDetailSheet}
           onClick={openDetail}
           aria-label={`View ${actionName} details`}
           className="group block w-full min-w-0 text-left"
@@ -396,6 +401,8 @@ export default function PlaceCard({
         <button
           type="button"
           data-press-target="card"
+          onPointerEnter={warmDetailSheet}
+          onFocus={warmDetailSheet}
           onClick={openDetail}
           aria-label={`View ${actionName} details`}
           className="group block min-h-11 w-full text-left"
@@ -460,6 +467,8 @@ export default function PlaceCard({
         <button
           type="button"
           data-press-target="card"
+          onPointerEnter={warmDetailSheet}
+          onFocus={warmDetailSheet}
           onClick={openDetail}
           aria-label={`View ${actionName} details`}
           className="group block min-h-11 w-full text-left"
@@ -546,6 +555,8 @@ export default function PlaceCard({
         <button
           type="button"
           data-press-target="card"
+          onPointerEnter={warmDetailSheet}
+          onFocus={warmDetailSheet}
           onClick={openDetail}
           aria-label={`View ${actionName} details`}
           className="group block min-h-11 w-full text-left"
@@ -609,6 +620,8 @@ export default function PlaceCard({
         <button
           type="button"
           data-press-target="card"
+          onPointerEnter={warmDetailSheet}
+          onFocus={warmDetailSheet}
           onClick={openDetail}
           aria-label={`View ${actionName} details`}
           className="group block min-h-11 w-full text-left"
@@ -690,6 +703,8 @@ export default function PlaceCard({
       <button
         type="button"
         data-press-target="card"
+        onPointerEnter={warmDetailSheet}
+        onFocus={warmDetailSheet}
         onClick={openDetail}
         aria-label={`View ${actionName} details`}
         className="absolute inset-0 z-0 rounded-[var(--app-radius-sm)] text-left"
@@ -714,13 +729,8 @@ export default function PlaceCard({
           {photo ? (
             <PlaceCardPhoto source={photo} onResult={onPhotoResult} width={photoWidth} frame={compactMedia ? "compact-row" : "row"} deferGoogleBytes={lazyPhoto} />
           ) : (
-            <span data-place-row-glyph className="block h-6 w-6" aria-hidden>
-              <CategoryIcon
-                slug={place.category}
-                strokeWidth={1.75}
-                className={`h-6 w-6 ${compact ? "" : "-mt-px"}`}
-                style={{ color: "var(--app-ink-3)" }}
-              />
+            <span data-place-row-glyph className="inline-flex h-6 w-6 items-center justify-center" aria-hidden>
+              <CategoryShapeGlyph slug={place.category} size="md" />
             </span>
           )}
         </div>
@@ -758,7 +768,7 @@ export default function PlaceCard({
               <PawPrint
                 className="h-3 w-3 shrink-0"
                 strokeWidth={2.25}
-                style={{ color: "var(--app-brand-2)" }}
+                style={{ color: "var(--app-forest-text)" }}
                 aria-label="Dog-friendly"
               />
             )}

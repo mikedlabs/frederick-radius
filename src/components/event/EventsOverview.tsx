@@ -16,20 +16,28 @@ type Props = {
   tonight: readonly EventWithMeta[];
   weekend: readonly EventWithMeta[];
   weekendIncludesTonight?: boolean;
+  tonightWindow?: "tonight" | "upcoming";
+  weekendWindow?: "this" | "next";
   nowISO: string;
   coverage: EventsOverviewCoverage;
   schedule?: ReadonlyMap<EventWithMeta, EventScheduleMark>;
   onSelectWindow?: (window: OverviewWindow) => void;
 };
 
-function WindowHeading({ window, onSelectWindow }: {
+function WindowHeading({ window, tonightWindow, weekendWindow, onSelectWindow }: {
   window: OverviewWindow;
+  tonightWindow: "tonight" | "upcoming";
+  weekendWindow: "this" | "next";
   onSelectWindow?: Props["onSelectWindow"];
 }) {
   const tonight = window === "tonight";
+  const heading = tonight
+    ? tonightWindow === "upcoming" ? "Coming up next" : "Tonight"
+    : weekendWindow === "next" ? "Next weekend" : "This weekend";
+  const canFilterWindow = Boolean(onSelectWindow) && (tonight ? tonightWindow === "tonight" : weekendWindow === "this");
   return <div className={styles.headingRow}>
-    <h2 id={`events-overview-${window}`}>{tonight ? "Tonight" : "This weekend"}</h2>
-    {onSelectWindow && <button type="button" className={styles.windowLink} data-events-window-link={window}
+    <h2 id={`events-overview-${window}`}>{heading}</h2>
+    {canFilterWindow && onSelectWindow && <button type="button" className={styles.windowLink} data-events-window-link={window}
       aria-label={tonight ? "See all events tonight" : "See all events this weekend"} onClick={() => onSelectWindow(window)}>
       See all <ArrowRight size={15} strokeWidth={1.9} aria-hidden="true" />
     </button>}
@@ -47,7 +55,17 @@ function emptyWindow(window: OverviewWindow, coverage: EventsOverviewCoverage, w
 
 /** The selectors supply the occurrences and their order. A repeated venue
  * picture is displayed once. Every card still has its own timing and link. */
-export default function EventsOverview({ tonight, weekend, weekendIncludesTonight = false, nowISO, coverage, onSelectWindow, schedule }: Props) {
+export default function EventsOverview({
+  tonight,
+  weekend,
+  weekendIncludesTonight = false,
+  tonightWindow = "tonight",
+  weekendWindow = "this",
+  nowISO,
+  coverage,
+  onSelectWindow,
+  schedule,
+}: Props) {
   const now = new Date(nowISO);
   const seenKeys = new Set<string>();
   const seenSources = new Set<string>();
@@ -58,7 +76,10 @@ export default function EventsOverview({ tonight, weekend, weekendIncludesTonigh
     return visual;
   }
   const leadTonight = tonight[0];
-  const timed = schedule ?? buildDaySchedule(tonight.slice(0, 1), easternDayKey(now));
+  const timed = schedule ?? buildDaySchedule(
+    tonightWindow === "tonight" ? tonight.slice(0, 1) : [],
+    easternDayKey(now),
+  );
   const weekendPicks = weekend.slice(0, 2);
   const events = leadTonight ? [leadTonight, ...weekendPicks] : weekendPicks;
   // Reserve all primary artwork and photographs first. A fallback can never
@@ -81,25 +102,43 @@ export default function EventsOverview({ tonight, weekend, weekendIncludesTonigh
     ?? events.find((event) => primary.get(event)?.presentation === "photo")
     ?? events[0];
   const leadWindow: OverviewWindow = lead && lead !== leadTonight ? "weekend" : "tonight";
-  const windows: OverviewWindow[] = leadWindow === "tonight" ? ["tonight", "weekend"] : ["weekend", "tonight"];
+  const allWindows: OverviewWindow[] = leadWindow === "tonight" ? ["tonight", "weekend"] : ["weekend", "tonight"];
   const weekendAgenda = [...weekendPicks].sort((a, b) =>
     Number(b === lead) - Number(a === lead) || Date.parse(a.starts_at) - Date.parse(b.starts_at));
+
+  // When coverage is complete, omit empty windows instead of rendering
+  // "No upcoming picks" boxes above an active board of listings. Partial,
+  // loading, and unavailable coverage keep both shells to disclose status.
+  const visibleWindows = coverage === "complete"
+    ? allWindows.filter((window) =>
+        window === "tonight"
+          ? tonight.length > 0
+          : weekendAgenda.length > 0 || weekendIncludesTonight,
+      )
+    : allWindows;
+
+  if (visibleWindows.length === 0) return null;
 
   function pick(event: EventWithMeta) {
     const isLead = event === lead;
     const visual = primary.get(event) ?? null;
     const allowVenueFallback = visual?.presentation === "artwork" && Boolean(reserve(reviewedEventVenuePhoto(event.venue_place_slug)));
     return <div key={`${event.slug}:${event.starts_at}`} className={isLead ? styles.lead : styles.supporting} data-events-overview-pick={isLead ? "lead" : "supporting"}>
-      <EventPosterCard event={event} visual={visual} schedule={event === leadTonight ? timed.get(event) : undefined} venuePhotos="free-reviewed" allowVenueFallback={allowVenueFallback}
-        concise headingLevel={3} priorityImage={isLead} layout={isLead ? "hero" : "shelf"} nowISO={nowISO} live={isEventLiveNow(event, now)} />
+      <EventPosterCard event={event} visual={visual} schedule={event === leadTonight && tonightWindow === "tonight" ? timed.get(event) : undefined} venuePhotos="free-reviewed" allowVenueFallback={allowVenueFallback}
+        concise headingLevel={3} priorityImage={isLead} layout={isLead ? "hero" : "shelf"} nowISO={nowISO} live={isEventLiveNow(event, now)} saveControl={!isLead} />
     </div>;
   }
   return <div data-events-overview className={styles.overview} data-has-lead={Boolean(lead)}>
-    {windows.map((window) => {
+    {visibleWindows.map((window) => {
       const picks = window === "tonight" ? tonight.slice(0, 1) : weekendAgenda;
       return <section key={window} data-events-window={window} data-feature-window={window === leadWindow && Boolean(lead) || undefined}
         aria-labelledby={`events-overview-${window}`} className={styles.window}>
-        <WindowHeading window={window} onSelectWindow={onSelectWindow} />
+        <WindowHeading
+          window={window}
+          tonightWindow={tonightWindow}
+          weekendWindow={weekendWindow}
+          onSelectWindow={onSelectWindow}
+        />
         {picks.length ? <div className={styles.agenda}>{picks.map(pick)}</div> :
           <p className={styles.empty}>{emptyWindow(window, coverage, window === "weekend" && weekendIncludesTonight)}</p>}
       </section>;

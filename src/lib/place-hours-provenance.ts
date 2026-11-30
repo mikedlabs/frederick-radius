@@ -1,4 +1,5 @@
 import type { Place } from "@/data/places";
+import { isScheduleEvidenceCurrent } from "@/lib/hours";
 import { FCPL_BRANCHES, FCPL_CLOSURES_URL } from "@/lib/official-hours";
 
 type HoursProvenanceInput = Pick<Place, "hours" | "hours_source" | "hours_updated_at">;
@@ -30,8 +31,7 @@ function observationTime(iso: string | undefined, nowMs: number): number | undef
   return time;
 }
 
-/** Name the evidence's actual source and observation, without renewing its age. */
-export function placeHoursProvenance(place: HoursProvenanceInput, nowMs: number = Date.now()): string | undefined {
+function resolveHoursSource(place: HoursProvenanceInput): { source: string; iso: string | undefined } | null {
   const official = place.hours?._official;
   const knownLibrary = official && official.kind !== "merchant"
     && official.closures_url === FCPL_CLOSURES_URL
@@ -40,10 +40,53 @@ export function placeHoursProvenance(place: HoursProvenanceInput, nowMs: number 
   const source = official
     ? official.source_name?.trim() || (knownLibrary ? "Frederick County Public Libraries" : SOURCE_LABELS.first_party)
     : place.hours_source ? SOURCE_LABELS[place.hours_source] : undefined;
-  if (!source) return undefined;
+  if (!source) return null;
   // An invalid official observation must not borrow another source's newer date.
-  const timestamp = observationTime(official ? official.observed_at : place.hours_updated_at, nowMs);
-  if (timestamp === undefined) return `Hours from ${source}.`;
+  return { source, iso: official ? official.observed_at : place.hours_updated_at };
+}
+
+/** Name the evidence's actual source and observation, without renewing its age. */
+export function placeHoursProvenance(place: HoursProvenanceInput, nowMs: number = Date.now()): string | undefined {
+  const resolved = resolveHoursSource(place);
+  if (!resolved) return undefined;
+  const timestamp = observationTime(resolved.iso, nowMs);
+  if (timestamp === undefined) return `Hours from ${resolved.source}.`;
   const date = new Date(timestamp);
-  return `Hours from ${source}, observed ${observedDate.format(date)} at ${observedTime.format(date)} ET.`;
+  return `Hours from ${resolved.source}, observed ${observedDate.format(date)} at ${observedTime.format(date)} ET.`;
+}
+
+export type HoursVerificationStamp = {
+  verified: boolean;
+  label: string;
+};
+
+/**
+ * Field-guide verification stamp for a place's hours:
+ * - "Verified [date] via [source]" when hours are verified with a known source and date
+ * - "Verified via [source]" when verified without a valid observation date
+ * - "Unverified, call ahead" whenever hours are unchecked or expired
+ */
+export function placeHoursVerificationLabel(
+  place: HoursProvenanceInput,
+  verified: boolean,
+  nowMs: number = Date.now(),
+): HoursVerificationStamp {
+  if (!verified) {
+    return { verified: false, label: "Unverified, call ahead" };
+  }
+  if (place.hours && !isScheduleEvidenceCurrent(place.hours, new Date(nowMs))) {
+    return { verified: false, label: "Unverified, call ahead" };
+  }
+  const resolved = resolveHoursSource(place);
+  if (!resolved) {
+    return { verified: false, label: "Unverified, call ahead" };
+  }
+  const timestamp = observationTime(resolved.iso, nowMs);
+  if (timestamp === undefined) {
+    return { verified: true, label: `Verified via ${resolved.source}` };
+  }
+  return {
+    verified: true,
+    label: `Verified ${observedDate.format(new Date(timestamp))} via ${resolved.source}`,
+  };
 }

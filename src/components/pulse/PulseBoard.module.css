@@ -1,13 +1,23 @@
 /* One contrast briefing; the surrounding application remains on Cream. */
 
 .briefing {
+  --briefing-bg: var(--app-ink);
+  --briefing-fg: var(--app-ink-inverse);
+  --briefing-badge-bg: var(--app-bg-elevated-solid);
   min-width: 0;
   display: grid;
   gap: 1rem;
   padding: clamp(1.125rem, 3.5vw, 2rem);
   border-radius: var(--app-radius-lg);
-  background: var(--app-ink);
-  color: var(--app-ink-inverse);
+  background: var(--briefing-bg);
+  color: var(--briefing-fg);
+}
+
+:global(:root:not([data-appearance="light"])) .briefing {
+  --briefing-bg: var(--app-bg-elevated-solid);
+  --briefing-fg: var(--app-ink);
+  --briefing-badge-bg: var(--app-bg-sunken);
+  border: 1px solid var(--app-border-strong);
 }
 
 .briefingTop { grid-column: 1 / -1; }
@@ -16,7 +26,7 @@
 .coverage {
   min-width: 0;
   align-self: start;
-  border-top: 1px solid color-mix(in srgb, var(--app-ink-inverse) 30%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--briefing-fg) 30%, transparent);
   padding-top: .85rem;
 }
 
@@ -45,16 +55,16 @@
 }
 
 .coverageStrip span { flex: 1; min-width: 0; }
-.coverage [data-state="current"] { background: var(--app-ink-inverse); }
-.coverage [data-state="stale"] { border: 2px dashed var(--app-ink-inverse); }
-.coverage [data-state="unavailable"] { border: 1px solid color-mix(in srgb, var(--app-ink-inverse) 75%, transparent); }
-.coverage [data-state="disabled"] { border: 1px dotted color-mix(in srgb, var(--app-ink-inverse) 75%, transparent); }
+.coverage [data-state="current"] { background: var(--briefing-fg); }
+.coverage [data-state="stale"] { border: 2px dashed var(--briefing-fg); }
+.coverage [data-state="unavailable"] { border: 1px solid color-mix(in srgb, var(--briefing-fg) 75%, transparent); }
+.coverage [data-state="disabled"] { border: 1px dotted color-mix(in srgb, var(--briefing-fg) 75%, transparent); }
 
 .coverageLegend {
   display: flex;
   flex-wrap: wrap;
   gap: .2rem .875rem;
-  color: var(--app-ink-inverse);
+  color: var(--briefing-fg);
   font-size: .8125rem;
   line-height: 1.45;
 }
@@ -66,7 +76,7 @@
 .coverageDetails { font-size: .8125rem; line-height: 1.5; }
 .coverageDetails summary { width: fit-content; max-width: 100%; }
 .coverageDetails summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.coverageDetails dl > div { padding-top: .4rem; border-top: 1px solid color-mix(in srgb, var(--app-ink-inverse) 25%, transparent); }
+.coverageDetails dl > div { padding-top: .4rem; border-top: 1px solid color-mix(in srgb, var(--briefing-fg) 25%, transparent); }
 
 .briefingTop {
   display: flex;
@@ -82,7 +92,7 @@
   gap: .625rem;
   padding: .625rem .875rem;
   border-radius: var(--app-radius-md);
-  background: var(--app-bg-elevated-solid);
+  background: var(--briefing-badge-bg);
   color: var(--app-ink);
 }
 
@@ -100,7 +110,7 @@
 }
 
 .freshness {
-  color: var(--app-ink-inverse);
+  color: var(--briefing-fg);
 }
 
 .freshness > * {
@@ -121,7 +131,7 @@
 .summary {
   max-width: 64ch;
   margin-top: .875rem;
-  color: color-mix(in srgb, var(--app-ink-inverse) 88%, var(--app-ink));
+  color: color-mix(in srgb, var(--briefing-fg) 84%, var(--briefing-bg));
   font-size: 1rem;
   line-height: 1.55;
 }
@@ -134,7 +144,7 @@
   gap: .75rem 1.5rem;
   margin-top: 1.125rem;
   padding-top: 1rem;
-  border-top: 1px solid color-mix(in srgb, var(--app-ink-inverse) 25%, var(--app-ink));
+  border-top: 1px solid color-mix(in srgb, var(--briefing-fg) 22%, var(--briefing-bg));
 }
 
 .leadMeta {
@@ -144,7 +154,7 @@
   max-width: 48ch;
   font-size: .75rem;
   line-height: 1.5;
-  color: var(--app-ink-inverse);
+  color: var(--briefing-fg);
 }
 
 .leadButton {
@@ -157,7 +167,7 @@
 }
 
 .leadButton:focus-visible {
-  outline: 2px solid var(--app-ink-inverse);
+  outline: 2px solid var(--briefing-fg);
   outline-offset: 4px;
 }
 
@@ -500,7 +510,7 @@ button.alertRow:not(:disabled):active, .attentionRow:not(:disabled):active {
   }
   .coverage {
     border-top: 0;
-    border-left: 1px solid color-mix(in srgb, var(--app-ink-inverse) 30%, transparent);
+    border-left: 1px solid color-mix(in srgb, var(--briefing-fg) 30%, transparent);
     padding: .25rem 0 0 clamp(1rem, 2.5vw, 1.75rem);
   }
   .coverageStrip { height: 2.5rem; }

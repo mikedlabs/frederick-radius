@@ -12,6 +12,7 @@ import { EventSheetProvider } from "@/components/event/EventSheetProvider";
 import ScrollMemory from "@/components/nav/ScrollMemory";
 import ModeParamSync from "@/components/mode/ModeParamSync";
 import OfflineSnapshotSync from "@/components/pwa/OfflineSnapshotSync";
+import OfflineStatusPill from "@/components/pwa/OfflineStatusPill";
 import MotionPreferences from "@/components/util/MotionPreferences";
 import { Suspense } from "react";
 
@@ -37,6 +38,7 @@ export default function AppLayout({ children, modal }: {
               offline page. It stores aggregate Saved counts and coarse
               preference ids only; personalized HTML remains network-only. */}
           <OfflineSnapshotSync />
+          <OfflineStatusPill />
           {/* Reads ?for=visitor | ?for=resident off the URL on every
               navigation and applies it to the persisted mode, then
               strips the param. Lets marketing / partner deep links

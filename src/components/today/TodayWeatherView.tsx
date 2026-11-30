@@ -27,8 +27,9 @@ export type TodayWeatherViewProps = {
   /** The note only reports a missing air-quality reading. The masthead keeps
    *  it inside the forecast details instead of a first-screen line. */
   safetyNoteRoutine?: boolean;
-  /** The fresh AirNow observation with the highest index. It is evidence for
-   *  the forecast details and never a first-read line. */
+  /** The fresh AirNow observation with the highest index. A concise
+   *  pollutant-scoped reading surfaces in Today's conditions strip, while the
+   *  full timestamped provenance stays inside the forecast details. */
   airQuality?: { aqi: number; category: string; parameter: string; observedAt: string | null } | null;
   daylight?: ReactNode;
   children?: ReactNode;
@@ -102,9 +103,32 @@ export function WeatherPending() {
   );
 }
 
-type DailyWeatherFacts = Pick<TodayWeatherViewProps, "lowF" | "sunriseTime" | "sunsetTime" | "daylightAsOf" | "retainedHighIssuedAt"> & { highF?: number | null };
+function formatAirQualityFact(
+  reading: NonNullable<TodayWeatherViewProps["airQuality"]>,
+): string {
+  const pollutant = aqiParameterLabel(reading.parameter).replace(/^./, (character) => character.toUpperCase());
+  return `Air quality: ${pollutant} ${reading.aqi} · ${reading.category}`;
+}
 
-function DailyFacts({ highF, lowF, sunriseTime, sunsetTime, daylightAsOf, retainedHighIssuedAt, knownOnly = false }: DailyWeatherFacts & { knownOnly?: boolean }) {
+type DailyWeatherFacts = Pick<
+  TodayWeatherViewProps,
+  "lowF" | "sunriseTime" | "sunsetTime" | "daylightAsOf" | "retainedHighIssuedAt" | "airQuality"
+> & {
+  highF?: number | null;
+  airQualityUnavailable?: boolean;
+};
+
+function DailyFacts({
+  highF,
+  lowF,
+  sunriseTime,
+  sunsetTime,
+  daylightAsOf,
+  retainedHighIssuedAt,
+  airQuality,
+  airQualityUnavailable = false,
+  knownOnly = false,
+}: DailyWeatherFacts & { knownOnly?: boolean }) {
   const facts = [
     [retainedHighIssuedAt ? "Earlier high" : "High", highF == null ? null : `${highF}°`],
     ["Low", lowF == null ? null : `${lowF}°`],
@@ -113,13 +137,21 @@ function DailyFacts({ highF, lowF, sunriseTime, sunsetTime, daylightAsOf, retain
   ] as const;
   const visible = facts.filter(([label, value]) => {
     if (daylightAsOf !== undefined && (label === "Sunrise" || label === "Sunset")) return false;
-    return !knownOnly || value != null;
+    // Never pair an empty "High – unavailable" dash next to a real overnight Low after sunset.
+    if (value == null && (knownOnly || label === "High" || label === "Low")) return false;
+    return true;
   });
-  if (!visible.length && daylightAsOf === undefined) return null;
+  const airFact = airQuality
+    ? formatAirQualityFact(airQuality)
+    : airQualityUnavailable
+      ? "Air quality unavailable"
+      : null;
+  if (!visible.length && !airFact && daylightAsOf === undefined) return null;
   return <p data-weather-stats className={styles.dailyFacts} data-has-scale={daylightAsOf !== undefined || undefined}>
     {visible.map(([label, value]) => <span key={label} data-weather-fact>
       {value ? `${label} ${value}` : <>{label} <span aria-hidden>–</span><span className="sr-only">unavailable</span></>}
     </span>)}
+    {airFact && <span key="air-quality" data-weather-fact="air-quality">{airFact}</span>}
     {daylightAsOf !== undefined && <DaylightScale initialNow={daylightAsOf} />}
   </p>;
 }
@@ -213,7 +245,20 @@ export default function TodayWeatherView({
         {hasDistinctRead && (actionableHeadline || !forecastAvailable) &&
           <h2 data-weather-headline className={styles.headline}>{headline}</h2>}
         {!noteInDetails && safetyLine}
-        <DailyFacts knownOnly={!forecastAvailable} highF={highF} lowF={lowF} sunriseTime={sunriseTime} sunsetTime={sunsetTime} daylightAsOf={daylightAsOf} retainedHighIssuedAt={retainedHighIssuedAt} />
+        <DailyFacts
+          knownOnly={!forecastAvailable}
+          highF={highF}
+          lowF={lowF}
+          sunriseTime={sunriseTime}
+          sunsetTime={sunsetTime}
+          daylightAsOf={daylightAsOf}
+          retainedHighIssuedAt={retainedHighIssuedAt}
+          airQuality={airQuality}
+          airQualityUnavailable={
+            airQuality === null &&
+            (safetyNoteRoutine || Boolean(safetyNote && /air-quality/i.test(safetyNote)))
+          }
+        />
         {!forecastAvailable && <EarlierHighSource issuedAt={retainedHighIssuedAt} />}
       </section>
     );

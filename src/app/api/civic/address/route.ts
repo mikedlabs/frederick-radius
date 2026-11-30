@@ -7,15 +7,27 @@ import {
   MAPBOX_SERVER_HEADERS,
   MAPBOX_SERVER_TOKEN,
 } from "@/lib/mapbox-server";
+import { isOverPaidRequestBudget, isSameOriginRequest } from "@/lib/origin-check";
+import {
+  checkSlidingWindowRateLimit,
+  rateLimitExceededResponse,
+} from "@/lib/security/apiShield";
+import { reserveDailyUsage } from "@/lib/usage-meter";
 
 export const runtime = "nodejs";
 
 const FREDERICK_BBOX = "-77.72,39.21,-77.10,39.72";
+const MAPBOX_GEOCODE_DAILY_CAP = 250;
 
 async function geocodeAddressFallback(
+  request: Request,
   query: string,
 ): Promise<{ coords: LngLat; label: string } | null> {
   if (!MAPBOX_GEOCODING_ENABLED || !MAPBOX_SERVER_TOKEN) return null;
+  if (!isSameOriginRequest(request)) return null;
+  if (await isOverPaidRequestBudget(request, "civic-address", 20, 600, 10)) return null;
+  const reservation = await reserveDailyUsage("mapbox_geocode", MAPBOX_GEOCODE_DAILY_CAP);
+  if (!reservation?.reserved) return null;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 3_000);
   try {
@@ -54,6 +66,13 @@ async function geocodeAddressFallback(
 }
 
 export async function GET(request: Request) {
+  const limitDecision = checkSlidingWindowRateLimit(request, {
+    bucket: "api:civic:address",
+    limit: 20,
+    windowMs: 10 * 60_000,
+  });
+  if (!limitDecision.allowed) return rateLimitExceededResponse(limitDecision);
+
   const { searchParams } = new URL(request.url);
   const rawLat = searchParams.get("lat");
   const rawLng = searchParams.get("lng");
@@ -81,7 +100,7 @@ export async function GET(request: Request) {
       coords = countyMatch.coordinate;
       label = countyMatch.officialAddress || countyMatch.normalizedAddress || rawQuery;
     } else {
-      const fallback = await geocodeAddressFallback(rawQuery);
+      const fallback = await geocodeAddressFallback(request, rawQuery);
       if (fallback) {
         coords = fallback.coords;
         label = fallback.label;
@@ -108,7 +127,8 @@ export async function GET(request: Request) {
   return NextResponse.json(report, {
     status: 200,
     headers: {
-      "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+      // Never CDN-cache unrounded user coordinates or residential addresses.
+      "Cache-Control": "private, no-store, max-age=0",
     },
   });
 }

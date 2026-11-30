@@ -1,6 +1,6 @@
 # Frederick Radius launch kit
 
-Frederick Radius Brand System 1.4 - October 16, 2026
+Frederick Radius Brand System 2.0 - November 29, 2026
 
 This kit is for the public beta. The public name is Frederick Radius. Its
 tagline is `Frederick County starts where you are.` Its plain-language

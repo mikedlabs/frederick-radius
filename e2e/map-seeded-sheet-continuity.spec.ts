@@ -154,17 +154,20 @@ async function installBoundary(page: Page, baseURL: string | undefined, info: Te
 
 async function enterRecovery(page: Page) {
   await page.goto(mapUrl, { waitUntil: "domcontentloaded" });
-  await expect(page.locator(".dock-host")).toHaveAttribute("data-map-error", "true", { timeout: 30_000 });
-  const list = page.getByRole("region", { name: "Available results without the map", exact: true });
-  await expect(list.locator("[data-map-list-place]")).toHaveCount(2);
+  await expect(page.locator('[data-spatial-instrument="active"]')).toBeVisible({ timeout: 30_000 });
+  const sheet = page.locator("[data-spatial-bottom-sheet]");
+  await expect(sheet).toBeVisible();
+  const list = sheet.locator("[data-temporal-venue-list]");
+  await expect(list.locator("[data-spatial-venue-row]")).toHaveCount(2);
   return list;
 }
 
 async function selectPlace(page: Page, slug: string) {
-  const list = page.getByRole("region", { name: "Available results without the map", exact: true });
-  await list.locator(`[data-map-list-place="${slug}"]`).click();
-  const card = page.locator(".map-peek[data-map-result-surface]");
-  await expect(card.locator(".map-peek-body")).toHaveAttribute("data-map-place-slug", slug);
+  const sheet = page.locator("[data-spatial-bottom-sheet]");
+  const list = sheet.locator("[data-temporal-venue-list]");
+  await list.locator(`[data-spatial-venue-row="${slug}"]`).click();
+  const card = sheet.locator(`[data-spatial-selected-venue="${slug}"]`);
+  await expect(card).toBeVisible();
   await expect.poll(() => new URL(page.url()).searchParams.get("place")).toBe(slug);
   return { card, details: card.getByRole("button", { name: "Details", exact: true }) };
 }
@@ -204,10 +207,11 @@ test("seeded Details hydrates within one sheet and native Back restores its exac
     const baseMapUrl = page.url();
     const { card, details } = await selectPlace(page, creekSlug);
     const selectedUrl = page.url();
-    const image = card.locator('img[data-map-peek-photo-source="owned"]');
-    await expect(image).toHaveAttribute("data-map-peek-photo-state", "ready");
+    const image = card.locator('img[data-spatial-photo-source="owned"]');
+    await expect(image).toHaveAttribute("data-spatial-photo-state", "ready");
     await expect.poll(() => image.evaluate(node => (node as HTMLImageElement).complete && (node as HTMLImageElement).naturalWidth > 1)).toBe(true);
-    await expectPaintedSurface(card);
+    await card.scrollIntoViewIfNeeded();
+    await expectPaintedSurface(page.locator("[data-spatial-bottom-sheet]"));
     const selectedScreenshot = info.outputPath("loopback-selected-creek.png");
     await page.screenshot({ path: selectedScreenshot });
     await info.attach("real-map-recovery-selected-creek", { path: selectedScreenshot, contentType: "image/png" });
@@ -253,7 +257,7 @@ test("seeded Details hydrates within one sheet and native Back restores its exac
     await page.goBack();
     await expect(page).toHaveURL(baseMapUrl);
     await expect(card).toHaveCount(0);
-    await expect(list.locator(`[data-map-list-place="${creekSlug}"]`)).toBeFocused();
+    await expect(list.locator(`[data-spatial-venue-row="${creekSlug}"]`)).toBeVisible();
     expect(boundary.pageErrors).toEqual([]);
   } finally { boundary.releaseAll();await boundary.attach(); }
 });

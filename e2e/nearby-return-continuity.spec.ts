@@ -58,9 +58,9 @@ async function chooseBooks(page: Page, scope: "county" | "frederick") {
   await dialog.getByRole("button", { name: "Top rated", exact: true }).click();
   await expect(dialog.getByRole("button", { name: "Books", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(dialog.getByRole("button", { name: "Top rated", exact: true })).toHaveAttribute("aria-pressed", "true");
-  // Open now is a top-level chip beside the sheet trigger, not a sheet choice.
-  await expect(dialog.getByRole("button", { name: "Open now", exact: true })).toHaveCount(0);
-  await expect(page.getByRole("main").getByRole("button", { name: "Open now", exact: true })).toHaveAttribute("aria-pressed", "false");
+  // Confirmed open is a top-level chip beside the sheet trigger, not a sheet choice.
+  await expect(dialog.getByRole("button", { name: "Confirmed open", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("main").getByRole("button", { name: "Confirmed open", exact: true })).toHaveAttribute("aria-pressed", "false");
   await dialog.getByRole("button", { name: "Done", exact: true }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expectSelectedBooks(page, scope);

@@ -158,10 +158,9 @@ describe("primary tab palette contrast", () => {
       const deck = savedEventDeck(count, openIndex);
       const cards = [...deck.querySelectorAll(".sw-card")];
       expect(cards).toHaveLength(count);
-      // A closed card is a row whether it is alone, first, middle or last.
-      // No closed card keeps the old 186px box with a band under its name.
+      // Every card sizes cleanly to its content with no dead 186px filler band.
       expect(cards.map((card) => cascaded(card, ["min-height"])))
-        .toEqual(cards.map((_, index) => (index === openIndex ? "186px" : "0")));
+        .toEqual(cards.map(() => "0"));
       // An event keeps its date on the narrowest phones; only a place row drops its fact there.
       expect(deck.querySelector('.sw-slot[id^="sw-slot-"]')).toBeNull();
     }
@@ -170,7 +169,7 @@ describe("primary tab palette contrast", () => {
       + '<div class="sw-slot" id="sw-slot-first"><div class="sw-card"></div></div>'
       + '<div class="sw-slot is-open" id="sw-slot-second"><div class="sw-card is-open"></div></div>'
       + '<div class="sw-slot" id="sw-slot-last"><div class="sw-card"></div></div></div></div>';
-    expect([...placeDeck.querySelectorAll(".sw-card")].map((card) => cascaded(card, ["min-height"]))).toEqual(["0", "186px", "0"]);
+    expect([...placeDeck.querySelectorAll(".sw-card")].map((card) => cascaded(card, ["min-height"]))).toEqual(["0", "0", "0"]);
   });
   it("stacks the Saved rows on one shared hairline with no tuck, on the heading's left edge", () => {
     // Every row after the first overlaps the one above by its 1px rule,
@@ -193,9 +192,9 @@ describe("primary tab palette contrast", () => {
     expect(cards.map((card) => corner(card, "border-bottom-right-radius"))).toEqual(["0", "0", "0", "var(--app-radius-md)"]);
     // The single-event special case is gone because every closed card is a row now.
     stylesheet.walkRules((rule) => { expect(rule.selector).not.toContain(":first-child:last-child:not(.is-open)"); });
-    // The deck shares the left edge of its headings and keeps its 30rem cap.
+    // The deck fills the reading column cleanly without a cramped 30rem cap.
     const stack = deck.querySelector(".sw-stack")!;
-    expect(cascaded(stack, ["max-width"])).toBe("30rem");
+    expect(cascaded(stack, ["max-width"])).toBe("none");
     expect(cascaded(stack, ["margin-inline", "margin"])).toBe("0");
     // No blank band between an opened name row and its ledger.
     expect(cascaded(cards[1].querySelector(".sw-face")!, ["min-height"])).toBe("0");
@@ -298,7 +297,7 @@ describe("primary tab palette contrast", () => {
       expect(resolveColor(dark, `var(${role})`), role).not.toEqual(resolveColor(dark, `var(${fill})`));
     }
     expect(resolveColor(dark, "var(--app-brand-text)")).toEqual(resolveColor(dark, "var(--app-link)"));
-    expect(dark.get("--app-link")).toBe("#FFAAA0");
+    expect(dark.get("--app-link")).toBe("#FF7849");
   });
 
   for (const mode of ["light", "dark"] as const) {

@@ -196,6 +196,16 @@ describe("Find chunk preload", () => {
     expect(dialog()?.getAttribute("aria-label")).toBe("Find");
     expect(await dialogsShown()).toEqual(["Find"]);
   });
+
+  it("preloads the chunk when Today's Find launcher fires fr:preload-search", async () => {
+    await mount();
+    expect(chunk.requests).toBe(0);
+    await act(async () => {
+      window.dispatchEvent(new CustomEvent("fr:preload-search"));
+    });
+    expect(chunk.requests).toBe(1);
+    expect(dialog()).toBeNull();
+  });
 });
 
 describe("Find loading frame", () => {

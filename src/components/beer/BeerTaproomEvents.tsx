@@ -149,7 +149,7 @@ export default async function BeerTaproomEvents() {
 
   return (
     <EventSheetBoundary fetchMissing>
-      <section id="beer-week" aria-labelledby="beer-week-heading" className="scroll-mt-24">
+      <section id="beer-week" aria-labelledby="beer-week-heading" className="scroll-mt-[calc(var(--app-topbar-h)+env(safe-area-inset-top,0px)+16px)]">
         <header className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
           <div>
             <p className="font-mono text-[9px] font-bold uppercase tracking-[0.16em]" style={{ color: "var(--app-brand-press)" }}>

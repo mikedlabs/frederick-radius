@@ -1,0 +1,6100 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-30T16:55:18.441Z",
+  "places": [
+    {
+      "slug": "abloom-ltd-flowers-and-events-walkersville",
+      "osm_type": "way",
+      "osm_id": 1553310679,
+      "osm_name": "Abloom, Ltd. Flowers and Events",
+      "raw_opening_hours": "Mo,We,Fr 08:00-13:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "13:00"
+          }
+        ],
+        "tue": [],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "13:00"
+          }
+        ],
+        "thu": [],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "13:00"
+          }
+        ],
+        "sat": [],
+        "sun": []
+      }
+    },
+    {
+      "slug": "aldi-golden-mile-frederick",
+      "osm_type": "node",
+      "osm_id": 8778017156,
+      "osm_name": "ALDI",
+      "raw_opening_hours": "Mo-Su 08:00-21:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "aldi-urbana-pike-frederick",
+      "osm_type": "way",
+      "osm_id": 186077776,
+      "osm_name": "ALDI",
+      "raw_opening_hours": "Mo-Su 08:00-21:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "andaz-modern-indian-cuisine-frederick",
+      "osm_type": "node",
+      "osm_id": 12699385301,
+      "osm_name": "Andaz",
+      "raw_opening_hours": "Su-Th 11:30-21:30; Fr,Sa 11:30-22:30",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "11:30",
+            "close": "21:30"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:30",
+            "close": "21:30"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:30",
+            "close": "21:30"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:30",
+            "close": "21:30"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:30",
+            "close": "22:30"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:30",
+            "close": "22:30"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:30",
+            "close": "21:30"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "azteca-bar-and-grill-walkersville",
+      "osm_type": "node",
+      "osm_id": 14132206673,
+      "osm_name": "Azteca Bar and Grill",
+      "raw_opening_hours": "Mo-Th 11:00-21:00; Fr-Sa 11:00-22:00; Su 11:00-20:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "baltimore-coffee-and-tea-co-inc-frederick",
+      "osm_type": "node",
+      "osm_id": 4389059620,
+      "osm_name": "Baltimore Coffee & Tea",
+      "raw_opening_hours": "Mo-Fr 06:30-18:00; Sa 07:30-17:00; Su 08:30-16:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "06:30",
+            "close": "18:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "06:30",
+            "close": "18:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "06:30",
+            "close": "18:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "06:30",
+            "close": "18:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "06:30",
+            "close": "18:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "07:30",
+            "close": "17:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "08:30",
+            "close": "16:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "barnstone-studios-llc-thurmont",
+      "osm_type": "node",
+      "osm_id": 9245747819,
+      "osm_name": "Barnstone Studios",
+      "raw_opening_hours": "Mo-Fr 09:00-17:00; Sa,Su off",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "sat": [],
+        "sun": []
+      }
+    },
+    {
+      "slug": "beans-in-the-belfry-brunswick",
+      "osm_type": "way",
+      "osm_id": 428990737,
+      "osm_name": "Beans In The Belfry",
+      "raw_opening_hours": "Mo-We 08:00-20:00;Th 08:00-21:00;Fr-Sa 08:00-22:00;Su 08:00-19:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "08:00",
+            "close": "19:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "bellisarios-pizza",
+      "osm_type": "node",
+      "osm_id": 3158393017,
+      "osm_name": "Bellisario's Pizza",
+      "raw_opening_hours": "Mo-Sa 11:00-20:30; Su off",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "20:30"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "20:30"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "20:30"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "20:30"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "20:30"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "20:30"
+          }
+        ],
+        "sun": []
+      }
+    },
+    {
+      "slug": "bentztown",
+      "osm_type": "way",
+      "osm_id": 438005965,
+      "osm_name": "Bentztown",
+      "raw_opening_hours": "Su 10:00-21:00; Tu-Th 11:00-22:00; Fr 11:00-23:00; Sa 10:00-23:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "23:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "10:00",
+            "close": "23:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "10:00",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "black-hog-bbq-bar",
+      "osm_type": "way",
+      "osm_id": 350640618,
+      "osm_name": "Black Hog BBQ",
+      "raw_opening_hours": "Mo,We-Th 11:00-21:00; Tu off; Fr-Sa 11:00-22:00; Su 11:00-20:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "burger-king-myersville",
+      "osm_type": "way",
+      "osm_id": 186282430,
+      "osm_name": "Burger King",
+      "raw_opening_hours": "Mo-Fr 06:00-22:00; Sa-Su 06:30-22:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "06:30",
+            "close": "22:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "06:30",
+            "close": "22:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "cafe-bueno-frederick",
+      "osm_type": "way",
+      "osm_id": 451406939,
+      "osm_name": "Cafe Bueno",
+      "raw_opening_hours": "Mo-Sa 11:00-21:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": []
+      }
+    },
+    {
+      "slug": "carroll-county-public-library-mount-airy-branch-mount-airy",
+      "osm_type": "node",
+      "osm_id": 367797760,
+      "osm_name": "Carroll County Public Library - Mount Airy Branch",
+      "raw_opening_hours": "Mo-Th 09:00-20:00; Fr,Sa 09:00-17:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "09:00",
+            "close": "20:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "09:00",
+            "close": "20:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "09:00",
+            "close": "20:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "09:00",
+            "close": "20:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "sun": []
+      }
+    },
+    {
+      "slug": "catoctin-mountain-orchard-thurmont",
+      "osm_type": "way",
+      "osm_id": 1564455134,
+      "osm_name": "Catoctin Mountain Orchard",
+      "raw_opening_hours": "Mo-Su 09:00-17:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ceresville-mansion-walkersville",
+      "osm_type": "way",
+      "osm_id": 265220484,
+      "osm_name": "Ceresville Mansion",
+      "raw_opening_hours": "Tu-Sa 09:00-17:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [],
+        "tue": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "sun": []
+      }
+    },
+    {
+      "slug": "china-wok-walkersville",
+      "osm_type": "node",
+      "osm_id": 8073094734,
+      "osm_name": "China Wok",
+      "raw_opening_hours": "Tu-Su 11:00-20:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "city-hall-8",
+      "osm_type": "way",
+      "osm_id": 178348802,
+      "osm_name": "Frederick City Hall",
+      "raw_opening_hours": "Mo-Fr 08:00-16:30",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "16:30"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "16:30"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "16:30"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "16:30"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "16:30"
+          }
+        ],
+        "sat": [],
+        "sun": []
+      }
+    },
+    {
+      "slug": "clearview-car-care",
+      "osm_type": "way",
+      "osm_id": 559174722,
+      "osm_name": "Clearview Car Care",
+      "raw_opening_hours": "Mo-Fr 07:30-17:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "07:30",
+            "close": "17:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "07:30",
+            "close": "17:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "07:30",
+            "close": "17:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "07:30",
+            "close": "17:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "07:30",
+            "close": "17:00"
+          }
+        ],
+        "sat": [],
+        "sun": []
+      }
+    },
+    {
+      "slug": "common-market",
+      "osm_type": "node",
+      "osm_id": 13180558146,
+      "osm_name": "The Common Market",
+      "raw_opening_hours": "Mo-Su 08:00-21:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "costco-frederick",
+      "osm_type": "way",
+      "osm_id": 72658025,
+      "osm_name": "Costco",
+      "raw_opening_hours": "Mo-Fr 10:00-20:30; Sa 09:30-18:00; Su 10:00-18:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "10:00",
+            "close": "20:30"
+          }
+        ],
+        "tue": [
+          {
+            "open": "10:00",
+            "close": "20:30"
+          }
+        ],
+        "wed": [
+          {
+            "open": "10:00",
+            "close": "20:30"
+          }
+        ],
+        "thu": [
+          {
+            "open": "10:00",
+            "close": "20:30"
+          }
+        ],
+        "fri": [
+          {
+            "open": "10:00",
+            "close": "20:30"
+          }
+        ],
+        "sat": [
+          {
+            "open": "09:30",
+            "close": "18:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "10:00",
+            "close": "18:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "cvs-pharmacy-95",
+      "osm_type": "node",
+      "osm_id": 5607991111,
+      "osm_name": "CVS Pharmacy",
+      "raw_opening_hours": "Mo-Sa 08:00-22:00; Su 08:00-21:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "dairy-queen-treat-frederick",
+      "osm_type": "way",
+      "osm_id": 435980530,
+      "osm_name": "Dairy Queen",
+      "raw_opening_hours": "10:30-22:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "10:30",
+            "close": "22:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "10:30",
+            "close": "22:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "10:30",
+            "close": "22:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "10:30",
+            "close": "22:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "10:30",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "10:30",
+            "close": "22:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "10:30",
+            "close": "22:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "dollar-general-54",
+      "osm_type": "way",
+      "osm_id": 175801879,
+      "osm_name": "Dollar General",
+      "raw_opening_hours": "08:00-22:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "dunkin-brunswick",
+      "osm_type": "node",
+      "osm_id": 9813441653,
+      "osm_name": "Dunkin'",
+      "raw_opening_hours": "05:00-21:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "05:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "05:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "05:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "05:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "05:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "05:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "05:00",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "el-rancho-restaurant-walkersville",
+      "osm_type": "way",
+      "osm_id": 928001565,
+      "osm_name": "El Rancho Restaurant",
+      "raw_opening_hours": "Su-Th 07:00-20:00; Fr-Sa 07:00-21:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "07:00",
+            "close": "20:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "07:00",
+            "close": "20:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "07:00",
+            "close": "20:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "07:00",
+            "close": "20:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "07:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "07:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "07:00",
+            "close": "20:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "emmitsburg-tattoo-company-emmitsburg",
+      "osm_type": "node",
+      "osm_id": 10217610719,
+      "osm_name": "Emmitsburg Tattoo Company",
+      "raw_opening_hours": "Tu-Fr 12:00-21:00; Sa 12:00-20:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [],
+        "tue": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "12:00",
+            "close": "20:00"
+          }
+        ],
+        "sun": []
+      }
+    },
+    {
+      "slug": "england-acres-farm-and-market-new-market",
+      "osm_type": "node",
+      "osm_id": 14008059485,
+      "osm_name": "England Acres Farm & Market",
+      "raw_opening_hours": "Mo-Su 10:00-18:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "10:00",
+            "close": "18:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "10:00",
+            "close": "18:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "10:00",
+            "close": "18:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "10:00",
+            "close": "18:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "10:00",
+            "close": "18:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "10:00",
+            "close": "18:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "10:00",
+            "close": "18:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "fireoak-culinary-tavern-frederick",
+      "osm_type": "node",
+      "osm_id": 13449255001,
+      "osm_name": "Fire & Oak",
+      "raw_opening_hours": "Su-Th 11:00-23:00; Fr-Sa 11:00-01:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "23:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "23:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "23:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "23:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "01:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "01:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:00",
+            "close": "23:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "fountain-rock-nature-center-walkersville",
+      "osm_type": "way",
+      "osm_id": 1304442204,
+      "osm_name": "Fountain Rock Nature Center",
+      "raw_opening_hours": "Sa-Su 10:00-16:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thu": [],
+        "fri": [],
+        "sat": [
+          {
+            "open": "10:00",
+            "close": "16:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "10:00",
+            "close": "16:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "fountain-rock-park-walkersville",
+      "osm_type": "way",
+      "osm_id": 1304442204,
+      "osm_name": "Fountain Rock Nature Center",
+      "raw_opening_hours": "Sa-Su 10:00-16:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thu": [],
+        "fri": [],
+        "sat": [
+          {
+            "open": "10:00",
+            "close": "16:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "10:00",
+            "close": "16:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "frederick-auto-spa-express-route-26",
+      "osm_type": "way",
+      "osm_id": 1029411551,
+      "osm_name": "The Auto Spa Express",
+      "raw_opening_hours": "Mo-Sa 07:00-21:00; Su 08:00-18:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "07:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "07:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "07:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "07:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "07:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "07:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "08:00",
+            "close": "18:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "frederick-auto-spa-express-route-85",
+      "osm_type": "way",
+      "osm_id": 1041840208,
+      "osm_name": "The Auto Spa Express",
+      "raw_opening_hours": "Mo-Sa 07:00-20:00; Su 08:00-18:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "07:00",
+            "close": "20:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "07:00",
+            "close": "20:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "07:00",
+            "close": "20:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "07:00",
+            "close": "20:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "07:00",
+            "close": "20:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "07:00",
+            "close": "20:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "08:00",
+            "close": "18:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "frederick-health-hospital",
+      "osm_type": "way",
+      "osm_id": 444091113,
+      "osm_name": "Frederick Health Hospital",
+      "raw_opening_hours": "24/7",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "00:00",
+            "close": "23:59"
+          }
+        ],
+        "tue": [
+          {
+            "open": "00:00",
+            "close": "23:59"
+          }
+        ],
+        "wed": [
+          {
+            "open": "00:00",
+            "close": "23:59"
+          }
+        ],
+        "thu": [
+          {
+            "open": "00:00",
+            "close": "23:59"
+          }
+        ],
+        "fri": [
+          {
+            "open": "00:00",
+            "close": "23:59"
+          }
+        ],
+        "sat": [
+          {
+            "open": "00:00",
+            "close": "23:59"
+          }
+        ],
+        "sun": [
+          {
+            "open": "00:00",
+            "close": "23:59"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "frederick-social",
+      "osm_type": "node",
+      "osm_id": 4017072689,
+      "osm_name": "Frederick Social",
+      "raw_opening_hours": "Mo-Tu 12:00-21:00; We-Th 12:00-22:00; Fr 12:00-23:00; Sa 11:00-23:00; Su 11:00-19:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "12:00",
+            "close": "22:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "12:00",
+            "close": "22:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "12:00",
+            "close": "23:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "23:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:00",
+            "close": "19:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "frederick-soups-and-comfort-foods",
+      "osm_type": "node",
+      "osm_id": 14073455676,
+      "osm_name": "Frederick Soups and Comfort Foods",
+      "raw_opening_hours": "Th-Su 11:00-16:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "16:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "16:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "16:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:00",
+            "close": "16:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ggs-pastry-shop-mount-airy",
+      "osm_type": "way",
+      "osm_id": 1448685440,
+      "osm_name": "Gg's Pastry Shop",
+      "raw_opening_hours": "Mo-Fr 08:00-16:00; Su 09:00-16:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "16:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "16:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "16:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "16:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "16:00"
+          }
+        ],
+        "sat": [],
+        "sun": [
+          {
+            "open": "09:00",
+            "close": "16:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "giant-eagle-west-patrick-frederick",
+      "osm_type": "way",
+      "osm_id": 368150378,
+      "osm_name": "Giant Eagle",
+      "raw_opening_hours": "Mo-Fr 06:00-22:00; Sa-Su 07:00-22:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "07:00",
+            "close": "22:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "07:00",
+            "close": "22:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "giant-eagle-west-seventh-frederick",
+      "osm_type": "way",
+      "osm_id": 164660008,
+      "osm_name": "Giant Eagle",
+      "raw_opening_hours": "Mo-Fr 06:00-22:00; Sa-Su 07:00-22:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "07:00",
+            "close": "22:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "07:00",
+            "close": "22:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "giant-food-kingfisher-frederick",
+      "osm_type": "way",
+      "osm_id": 160423032,
+      "osm_name": "Giant",
+      "raw_opening_hours": "Mo-Sa 06:00-23:00; Su 06:00-22:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "giant-food-sugarloaf-frederick",
+      "osm_type": "way",
+      "osm_id": 131930006,
+      "osm_name": "Giant",
+      "raw_opening_hours": "Mo-Su 06:00-23:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "glade-united-church-of-christ-walkersville",
+      "osm_type": "node",
+      "osm_id": 358251365,
+      "osm_name": "Glade United Methodist Church",
+      "raw_opening_hours": "Mo-Th 09:30-13:30",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "09:30",
+            "close": "13:30"
+          }
+        ],
+        "tue": [
+          {
+            "open": "09:30",
+            "close": "13:30"
+          }
+        ],
+        "wed": [
+          {
+            "open": "09:30",
+            "close": "13:30"
+          }
+        ],
+        "thu": [
+          {
+            "open": "09:30",
+            "close": "13:30"
+          }
+        ],
+        "fri": [],
+        "sat": [],
+        "sun": []
+      }
+    },
+    {
+      "slug": "glade-valley-church-of-the-brethren-walkersville",
+      "osm_type": "way",
+      "osm_id": 731243719,
+      "osm_name": "Glade Valley Church of the Brethren",
+      "raw_opening_hours": "Su 09:30-13:00; We 16:00-18:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [],
+        "tue": [],
+        "wed": [
+          {
+            "open": "16:00",
+            "close": "18:00"
+          }
+        ],
+        "thu": [],
+        "fri": [],
+        "sat": [],
+        "sun": [
+          {
+            "open": "09:30",
+            "close": "13:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "goodwill-retail-store-and-donation-center-thurmont",
+      "osm_type": "way",
+      "osm_id": 336426323,
+      "osm_name": "Goodwill",
+      "raw_opening_hours": "09:00-19:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "09:00",
+            "close": "19:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "09:00",
+            "close": "19:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "09:00",
+            "close": "19:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "09:00",
+            "close": "19:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "09:00",
+            "close": "19:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "09:00",
+            "close": "19:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "09:00",
+            "close": "19:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "gravel-and-grind-frederick",
+      "osm_type": "way",
+      "osm_id": 929040750,
+      "osm_name": "Gravel & Grind",
+      "raw_opening_hours": "Mo-Tu 08:00-14:00; We-Sa 08:00-17:00; Su 08:00-16:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "14:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "14:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "08:00",
+            "close": "16:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "habitat-for-humanity-of-frederick-county",
+      "osm_type": "node",
+      "osm_id": 11339470717,
+      "osm_name": "Habitat for Humanity ReStore",
+      "raw_opening_hours": "Tu-Sa 10:00-17:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [],
+        "tue": [
+          {
+            "open": "10:00",
+            "close": "17:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "10:00",
+            "close": "17:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "10:00",
+            "close": "17:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "10:00",
+            "close": "17:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "10:00",
+            "close": "17:00"
+          }
+        ],
+        "sun": []
+      }
+    },
+    {
+      "slug": "hinzis-kitchen",
+      "osm_type": "way",
+      "osm_id": 451394499,
+      "osm_name": "Hinzi's Kitchen",
+      "raw_opening_hours": "Mo-Sa 11:00-21:00; Su 12:00-20:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "12:00",
+            "close": "20:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "home-depot-frederick",
+      "osm_type": "way",
+      "osm_id": 164272072,
+      "osm_name": "The Home Depot",
+      "raw_opening_hours": "Mo-Sa 06:00-22:00; Su 08:00-20:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "home-depot-west-frederick",
+      "osm_type": "node",
+      "osm_id": 8279745918,
+      "osm_name": "The Home Depot",
+      "raw_opening_hours": "Mo-Sa 06:00-22:00; Su 08:00-20:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "italia-new-york-pizza-walkersville",
+      "osm_type": "node",
+      "osm_id": 14132195700,
+      "osm_name": "Italia New York Pizza",
+      "raw_opening_hours": "Mo-Sa 11:00-21:00; Su 11:30-20:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:30",
+            "close": "20:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "juliets-italian-market-cafe-frederick",
+      "osm_type": "node",
+      "osm_id": 12648587201,
+      "osm_name": "Juliet's Italian Market & Café",
+      "raw_opening_hours": "Mo-Sa 11:30-17:30",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "11:30",
+            "close": "17:30"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:30",
+            "close": "17:30"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:30",
+            "close": "17:30"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:30",
+            "close": "17:30"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:30",
+            "close": "17:30"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:30",
+            "close": "17:30"
+          }
+        ],
+        "sun": []
+      }
+    },
+    {
+      "slug": "juno-bakery",
+      "osm_type": "node",
+      "osm_id": 12703647364,
+      "osm_name": "Juno Bakery",
+      "raw_opening_hours": "Mo-Sa 08:00-20:00; Su 09:00-18:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "09:00",
+            "close": "18:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "key-pilates-walkersville",
+      "osm_type": "node",
+      "osm_id": 12879908393,
+      "osm_name": "Key Pilates",
+      "raw_opening_hours": "Mo-Fr 09:00-18:00; Sa 09:00-15:00; Su off",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "09:00",
+            "close": "18:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "09:00",
+            "close": "18:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "09:00",
+            "close": "18:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "09:00",
+            "close": "18:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "09:00",
+            "close": "18:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "09:00",
+            "close": "15:00"
+          }
+        ],
+        "sun": []
+      }
+    },
+    {
+      "slug": "kfc-thurmont",
+      "osm_type": "way",
+      "osm_id": 160207448,
+      "osm_name": "Taco Bell",
+      "raw_opening_hours": "10:30-21:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "10:30",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "10:30",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "10:30",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "10:30",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "10:30",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "10:30",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "10:30",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "kings-pasquale-new-market",
+      "osm_type": "node",
+      "osm_id": 4073605716,
+      "osm_name": "Pasquales",
+      "raw_opening_hours": "Mo off; Tu-Th 10:30-22:00; Fr,Sa 10:30-23:00; Su 11:00-22:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [],
+        "tue": [
+          {
+            "open": "10:30",
+            "close": "22:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "10:30",
+            "close": "22:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "10:30",
+            "close": "22:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "10:30",
+            "close": "23:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "10:30",
+            "close": "23:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "kramers-piano-shop-woodsboro",
+      "osm_type": "way",
+      "osm_id": 1553290725,
+      "osm_name": "Kramer's Piano Shop",
+      "raw_opening_hours": "Mo-Th 09:00-20:00; Fr-Sa 09:00-17:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "09:00",
+            "close": "20:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "09:00",
+            "close": "20:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "09:00",
+            "close": "20:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "09:00",
+            "close": "20:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "sun": []
+      }
+    },
+    {
+      "slug": "little-red-barn-ice-cream-cafe-burkittsville",
+      "osm_type": "way",
+      "osm_id": 1112825311,
+      "osm_name": "The little red barn",
+      "raw_opening_hours": "Mo-Th 11:00-20:00; Fr-Sa 11:00-21:00; Su 13:00-18:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "13:00",
+            "close": "18:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "louies-famous-fried-chicken-walkersville",
+      "osm_type": "node",
+      "osm_id": 14132238592,
+      "osm_name": "Louie's Famous Fried Chicken",
+      "raw_opening_hours": "Tu-Sa 11:00-21:00; Su 12:00-20:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "12:00",
+            "close": "20:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "lowes-frederick-buckeystown-pike",
+      "osm_type": "way",
+      "osm_id": 186076881,
+      "osm_name": "Lowe's",
+      "raw_opening_hours": "Mo-Sa 06:00-22:00; Su 08:00-20:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "lowes-north-frederick",
+      "osm_type": "way",
+      "osm_id": 165268364,
+      "osm_name": "Lowe's",
+      "raw_opening_hours": "Mo-Sa 06:00-22:00; Su 08:00-20:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "06:00",
+            "close": "22:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "madrones",
+      "osm_type": "node",
+      "osm_id": 4726959338,
+      "osm_name": "Madrones American Grill",
+      "raw_opening_hours": "Mo-Th 11:00-23:00; Fr 11:00-24:00; Sa 10:00-24:00; Su 10:00-22:30",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "23:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "23:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "23:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "23:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "23:59"
+          }
+        ],
+        "sat": [
+          {
+            "open": "10:00",
+            "close": "23:59"
+          }
+        ],
+        "sun": [
+          {
+            "open": "10:00",
+            "close": "22:30"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "mangia-e-bevi-urbana",
+      "osm_type": "node",
+      "osm_id": 8095412987,
+      "osm_name": "Mangia e Bevi, Ristorante Italiano",
+      "raw_opening_hours": "Mo-Sa 16:00-21:00; Su 12:00-21:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "16:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "16:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "16:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "16:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "16:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "16:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "mariachi-restaurant-frederick",
+      "osm_type": "way",
+      "osm_id": 185922383,
+      "osm_name": "Mariachi",
+      "raw_opening_hours": "Mo-Th,Su 11:00-21:00; Fr-Sa 11:00-22:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "maxwells-burgers-shakes-frederick",
+      "osm_type": "node",
+      "osm_id": 3720819930,
+      "osm_name": "Maxwell's",
+      "raw_opening_hours": "Mo-Sa 11:30-21:00; Su 11:30-19:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "11:30",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:30",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:30",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:30",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:30",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:30",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:30",
+            "close": "19:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "mays-seafood-restaurant-frederick",
+      "osm_type": "way",
+      "osm_id": 186077769,
+      "osm_name": "May's Seafood Restaurant",
+      "raw_opening_hours": "Mo,We-Th,Su 12:00-20:00; Tu off; Fr-Sa 12:00-21:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "12:00",
+            "close": "20:00"
+          }
+        ],
+        "tue": [],
+        "wed": [
+          {
+            "open": "12:00",
+            "close": "20:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "12:00",
+            "close": "20:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "12:00",
+            "close": "20:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "memories-charcoal-house-mount-airy",
+      "osm_type": "node",
+      "osm_id": 13291144521,
+      "osm_name": "Memories Charcoal House",
+      "raw_opening_hours": "Mo-Su 11:00-24:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "23:59"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "23:59"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "23:59"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "23:59"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "23:59"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "23:59"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:00",
+            "close": "23:59"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "mount-airy-inn-mount-airy",
+      "osm_type": "node",
+      "osm_id": 9310781550,
+      "osm_name": "Mount Airy Inn",
+      "raw_opening_hours": "Su 07:00-21:00; Mo-We 08:00-21:00; Th 07:00-21:00; Fr,Sa 07:00-22:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "07:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "07:00",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "07:00",
+            "close": "22:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "07:00",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "mountain-gate-family-restaurant-thurmont",
+      "osm_type": "way",
+      "osm_id": 238998019,
+      "osm_name": "Mountain Gate Family Restaurant",
+      "raw_opening_hours": "08:00-20:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "mt-bank-6",
+      "osm_type": "way",
+      "osm_id": 204843392,
+      "osm_name": "M&T Bank",
+      "raw_opening_hours": "Mo-Fr 09:00-17:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "sat": [],
+        "sun": []
+      }
+    },
+    {
+      "slug": "national-museum-civil-war-medicine-frederick",
+      "osm_type": "way",
+      "osm_id": 177922540,
+      "osm_name": "National Museum of Civil War Medicine",
+      "raw_opening_hours": "Mo-Sa 10:00-17:00; Su 11:00-17:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "10:00",
+            "close": "17:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "10:00",
+            "close": "17:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "10:00",
+            "close": "17:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "10:00",
+            "close": "17:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "10:00",
+            "close": "17:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "10:00",
+            "close": "17:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:00",
+            "close": "17:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "new-hope-united-methodist-church-brunswick",
+      "osm_type": "way",
+      "osm_id": 1180353128,
+      "osm_name": "New Hope United Methodist Church",
+      "raw_opening_hours": "Tu,Th 10:00-14:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [],
+        "tue": [
+          {
+            "open": "10:00",
+            "close": "14:00"
+          }
+        ],
+        "wed": [],
+        "thu": [
+          {
+            "open": "10:00",
+            "close": "14:00"
+          }
+        ],
+        "fri": [],
+        "sat": [],
+        "sun": []
+      }
+    },
+    {
+      "slug": "new-york-j-p-pizza-mount-airy",
+      "osm_type": "node",
+      "osm_id": 12010596854,
+      "osm_name": "New York J & P Pizza",
+      "raw_opening_hours": "Su-Th 10:30-22:00; Fr-Sa 10:30-23:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "10:30",
+            "close": "22:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "10:30",
+            "close": "22:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "10:30",
+            "close": "22:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "10:30",
+            "close": "22:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "10:30",
+            "close": "23:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "10:30",
+            "close": "23:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "10:30",
+            "close": "22:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "olde-towne-tavern-frederick",
+      "osm_type": "node",
+      "osm_id": 14143113116,
+      "osm_name": "Olde Towne Tavern",
+      "raw_opening_hours": "Mo-Su 11:30-01:30",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "11:30",
+            "close": "01:30"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:30",
+            "close": "01:30"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:30",
+            "close": "01:30"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:30",
+            "close": "01:30"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:30",
+            "close": "01:30"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:30",
+            "close": "01:30"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:30",
+            "close": "01:30"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "onelife-fitness-north-frederick-frederick",
+      "osm_type": "way",
+      "osm_id": 314011218,
+      "osm_name": "Onelife Fitness - North Frederick",
+      "raw_opening_hours": "Mo-Th 04:00-23:00; Fr 04:00-22:00; Sa-Su 06:00-21:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "04:00",
+            "close": "23:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "04:00",
+            "close": "23:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "04:00",
+            "close": "23:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "04:00",
+            "close": "23:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "04:00",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "06:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "06:00",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "papa-johns-pizza-brunswick",
+      "osm_type": "node",
+      "osm_id": 7929735118,
+      "osm_name": "Papa John's",
+      "raw_opening_hours": "10:00-23:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "10:00",
+            "close": "23:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "10:00",
+            "close": "23:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "10:00",
+            "close": "23:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "10:00",
+            "close": "23:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "10:00",
+            "close": "23:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "10:00",
+            "close": "23:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "10:00",
+            "close": "23:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "pennys-diner-brunswick",
+      "osm_type": "way",
+      "osm_id": 631257093,
+      "osm_name": "Penny's Diner",
+      "raw_opening_hours": "24/7",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "00:00",
+            "close": "23:59"
+          }
+        ],
+        "tue": [
+          {
+            "open": "00:00",
+            "close": "23:59"
+          }
+        ],
+        "wed": [
+          {
+            "open": "00:00",
+            "close": "23:59"
+          }
+        ],
+        "thu": [
+          {
+            "open": "00:00",
+            "close": "23:59"
+          }
+        ],
+        "fri": [
+          {
+            "open": "00:00",
+            "close": "23:59"
+          }
+        ],
+        "sat": [
+          {
+            "open": "00:00",
+            "close": "23:59"
+          }
+        ],
+        "sun": [
+          {
+            "open": "00:00",
+            "close": "23:59"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "pizza-hut-walkersville",
+      "osm_type": "way",
+      "osm_id": 160420169,
+      "osm_name": "Pizza Hut",
+      "raw_opening_hours": "Mo-Fr 10:00-23:00; Sa-Su 09:00-23:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "10:00",
+            "close": "23:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "10:00",
+            "close": "23:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "10:00",
+            "close": "23:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "10:00",
+            "close": "23:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "10:00",
+            "close": "23:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "09:00",
+            "close": "23:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "09:00",
+            "close": "23:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "platinum-auto-sales-service-llc-woodsboro",
+      "osm_type": "way",
+      "osm_id": 1553248187,
+      "osm_name": "Platinum Auto Sales & Service",
+      "raw_opening_hours": "Mo-Th 08:00-18:00; Fr 08:00-17:00; Sa 09:00-14:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "18:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "18:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "18:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "18:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "09:00",
+            "close": "14:00"
+          }
+        ],
+        "sun": []
+      }
+    },
+    {
+      "slug": "popeyes-louisiana-kitchen-new-market",
+      "osm_type": "way",
+      "osm_id": 557694320,
+      "osm_name": "Popeyes",
+      "raw_opening_hours": "Mo-Su 07:00-23:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "07:00",
+            "close": "23:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "07:00",
+            "close": "23:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "07:00",
+            "close": "23:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "07:00",
+            "close": "23:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "07:00",
+            "close": "23:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "07:00",
+            "close": "23:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "07:00",
+            "close": "23:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "post-office-4",
+      "osm_type": "way",
+      "osm_id": 177915487,
+      "osm_name": "Frederick Post Office",
+      "raw_opening_hours": "Mo-Fr 08:00-18:00; Sa 08:00-14:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "18:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "18:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "18:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "18:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "18:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "08:00",
+            "close": "14:00"
+          }
+        ],
+        "sun": []
+      }
+    },
+    {
+      "slug": "potomac-street-grill-brunswick",
+      "osm_type": "way",
+      "osm_id": 432711156,
+      "osm_name": "Potomac Street Grill",
+      "raw_opening_hours": "Mo-Su 11:00-20:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "rare-morsel",
+      "osm_type": "node",
+      "osm_id": 12703660958,
+      "osm_name": "Rare Morsel",
+      "raw_opening_hours": "Mo-We 10:00-17:00; Fr-Sa 10:00-19:00; Su 12:00-17:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "10:00",
+            "close": "17:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "10:00",
+            "close": "17:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "10:00",
+            "close": "17:00"
+          }
+        ],
+        "thu": [],
+        "fri": [
+          {
+            "open": "10:00",
+            "close": "19:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "10:00",
+            "close": "19:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "12:00",
+            "close": "17:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ricci-italian-restaurant-walkersville",
+      "osm_type": "way",
+      "osm_id": 1181045070,
+      "osm_name": "Ricci",
+      "raw_opening_hours": "Su-Th 11:00-22:00; Fr,Sa 11:00-23:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "23:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "23:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ritas-italian-ice-frozen-custard-frederick",
+      "osm_type": "way",
+      "osm_id": 1554283175,
+      "osm_name": "Rita's Italian Ice",
+      "raw_opening_hours": "Su-Th 12:00-21:00; Fr-Sa 12:00-22:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "12:00",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "12:00",
+            "close": "22:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "roasthouse-pub-frederick",
+      "osm_type": "way",
+      "osm_id": 186076880,
+      "osm_name": "Roasthouse Pub",
+      "raw_opening_hours": "Mo-Tu 16:00-21:00; We-Th 11:30-21:00; Fr-Sa 11:30-22:00; Su 11:30-20:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "16:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "16:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:30",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:30",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:30",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:30",
+            "close": "22:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:30",
+            "close": "20:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "route-85-lube-center-frederick",
+      "osm_type": "way",
+      "osm_id": 239530107,
+      "osm_name": "The Lube Center",
+      "raw_opening_hours": "Mo-Fr 08:00-19:00; Sa 08:00-17:00; Su 09:00-16:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "19:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "19:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "19:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "19:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "19:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "09:00",
+            "close": "16:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "rutters-75-walkersville",
+      "osm_type": "way",
+      "osm_id": 924971537,
+      "osm_name": "Rutter's",
+      "raw_opening_hours": "24/7",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "00:00",
+            "close": "23:59"
+          }
+        ],
+        "tue": [
+          {
+            "open": "00:00",
+            "close": "23:59"
+          }
+        ],
+        "wed": [
+          {
+            "open": "00:00",
+            "close": "23:59"
+          }
+        ],
+        "thu": [
+          {
+            "open": "00:00",
+            "close": "23:59"
+          }
+        ],
+        "fri": [
+          {
+            "open": "00:00",
+            "close": "23:59"
+          }
+        ],
+        "sat": [
+          {
+            "open": "00:00",
+            "close": "23:59"
+          }
+        ],
+        "sun": [
+          {
+            "open": "00:00",
+            "close": "23:59"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "safeway-middletown",
+      "osm_type": "node",
+      "osm_id": 2695164093,
+      "osm_name": "Safeway",
+      "raw_opening_hours": "Mo-Su 06:00-23:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "safeway-walkersville",
+      "osm_type": "way",
+      "osm_id": 866129811,
+      "osm_name": "Safeway",
+      "raw_opening_hours": "Mo-Su 06:00-23:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "06:00",
+            "close": "23:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "saffron-grill-and-bar-frederick",
+      "osm_type": "node",
+      "osm_id": 8279745920,
+      "osm_name": "Saffron Grill & Bar",
+      "raw_opening_hours": "Mo-Sa 11:00-15:00,17:00-22:00; Su 12:00-21:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "15:00"
+          },
+          {
+            "open": "17:00",
+            "close": "22:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "15:00"
+          },
+          {
+            "open": "17:00",
+            "close": "22:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "15:00"
+          },
+          {
+            "open": "17:00",
+            "close": "22:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "15:00"
+          },
+          {
+            "open": "17:00",
+            "close": "22:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "15:00"
+          },
+          {
+            "open": "17:00",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "15:00"
+          },
+          {
+            "open": "17:00",
+            "close": "22:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "showroom-frederick",
+      "osm_type": "way",
+      "osm_id": 175801884,
+      "osm_name": "Showroom",
+      "raw_opening_hours": "Mo,Tu off; We-Su 08:00-20:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [],
+        "tue": [],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "spacie-gracie-frederick",
+      "osm_type": "way",
+      "osm_id": 559174708,
+      "osm_name": "Spacie Gracie",
+      "raw_opening_hours": "Mo-Th 16:00-00:00; Fr 16:00-02:00; Sa 12:00-02:00; Su 12:00-00:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "16:00",
+            "close": "00:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "16:00",
+            "close": "00:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "16:00",
+            "close": "00:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "16:00",
+            "close": "00:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "16:00",
+            "close": "02:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "12:00",
+            "close": "02:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "12:00",
+            "close": "00:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "starbucks-842",
+      "osm_type": "way",
+      "osm_id": 313963444,
+      "osm_name": "Starbucks",
+      "raw_opening_hours": "Mo-Th 05:30-20:00; Fr-Sa 05:30-20:30; Su 06:00-20:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "05:30",
+            "close": "20:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "05:30",
+            "close": "20:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "05:30",
+            "close": "20:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "05:30",
+            "close": "20:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "05:30",
+            "close": "20:30"
+          }
+        ],
+        "sat": [
+          {
+            "open": "05:30",
+            "close": "20:30"
+          }
+        ],
+        "sun": [
+          {
+            "open": "06:00",
+            "close": "20:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "starbucks-mount-airy",
+      "osm_type": "way",
+      "osm_id": 169788713,
+      "osm_name": "Starbucks",
+      "raw_opening_hours": "Mo-Fr 04:30-21:00; Sa,Su 05:00-21:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "04:30",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "04:30",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "04:30",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "04:30",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "04:30",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "05:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "05:00",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "subway-196",
+      "osm_type": "node",
+      "osm_id": 5607774490,
+      "osm_name": "Subway",
+      "raw_opening_hours": "Mo-Th 08:00-21:00; Fr-Sa 08:00-21:30; Su 09:00-21:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "21:30"
+          }
+        ],
+        "sat": [
+          {
+            "open": "08:00",
+            "close": "21:30"
+          }
+        ],
+        "sun": [
+          {
+            "open": "09:00",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "subway-middletown",
+      "osm_type": "node",
+      "osm_id": 2695164114,
+      "osm_name": "Subway",
+      "raw_opening_hours": "Mo-Fr 07:00-21:00; Sa 09:00-20:00; Su 10:00-20:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "07:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "07:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "07:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "07:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "07:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "09:00",
+            "close": "20:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "10:00",
+            "close": "20:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "sweet-babes-creamery-2-walkersville",
+      "osm_type": "node",
+      "osm_id": 14132194735,
+      "osm_name": "Sweet Babe's Creamery",
+      "raw_opening_hours": "Mo-We 13:00-21:00; Th 16:00-21:00; Fr-Su 13:00-21:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "13:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "13:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "13:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "16:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "13:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "13:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "13:00",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "sweeties",
+      "osm_type": "node",
+      "osm_id": 2149635916,
+      "osm_name": "Sweeties",
+      "raw_opening_hours": "Mo-Th 12:00-21:00; Fr 12:00-22:00; Sa 11:00-22:30; Su 11:00-21:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "12:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "12:00",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "22:30"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "swirls-of-frederick-frederick",
+      "osm_type": "node",
+      "osm_id": 13289665703,
+      "osm_name": "Swirls of Frederick",
+      "raw_opening_hours": "Tu-Th 13:00-20:00; Fr-Su 13:00-21:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [],
+        "tue": [
+          {
+            "open": "13:00",
+            "close": "20:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "13:00",
+            "close": "20:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "13:00",
+            "close": "20:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "13:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "13:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "13:00",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "taqueria-los-primos-walkersville",
+      "osm_type": "node",
+      "osm_id": 12036531960,
+      "osm_name": "Taqueria Los Primos",
+      "raw_opening_hours": "Mo-Su 09:00-21:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "09:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "09:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "09:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "09:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "09:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "09:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "09:00",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "the-olde-towne-restaurant-woodsboro",
+      "osm_type": "way",
+      "osm_id": 1553015894,
+      "osm_name": "The Olde Towne Restaurant",
+      "raw_opening_hours": "Th-Su 07:00-14:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thu": [
+          {
+            "open": "07:00",
+            "close": "14:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "07:00",
+            "close": "14:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "07:00",
+            "close": "14:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "07:00",
+            "close": "14:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "the-perfect-blend-cafe",
+      "osm_type": "node",
+      "osm_id": 6173171885,
+      "osm_name": "The Perfect Blend",
+      "raw_opening_hours": "Mo-Fr 07:00-16:00; Sa 08:00-15:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "07:00",
+            "close": "16:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "07:00",
+            "close": "16:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "07:00",
+            "close": "16:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "07:00",
+            "close": "16:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "07:00",
+            "close": "16:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "08:00",
+            "close": "15:00"
+          }
+        ],
+        "sun": []
+      }
+    },
+    {
+      "slug": "the-station-market-and-cafe",
+      "osm_type": "node",
+      "osm_id": 13297244208,
+      "osm_name": "The Station Market & Cafe",
+      "raw_opening_hours": "Su, We-Th 09:00-16:00; Fr-Sa 09:00-17:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [],
+        "tue": [],
+        "wed": [
+          {
+            "open": "09:00",
+            "close": "16:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "09:00",
+            "close": "16:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "09:00",
+            "close": "16:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "tractor-supply-frederick",
+      "osm_type": "way",
+      "osm_id": 365397238,
+      "osm_name": "Tractor Supply Company",
+      "raw_opening_hours": "Mo-Sa 08:00-20:00; Su 09:00-19:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "09:00",
+            "close": "19:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "united-states-postal-service-woodsboro",
+      "osm_type": "way",
+      "osm_id": 284694867,
+      "osm_name": "United States Post Office",
+      "raw_opening_hours": "Mo-Fr 08:00-13:00,14:00-17:00; Sa 08:30-12:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "13:00"
+          },
+          {
+            "open": "14:00",
+            "close": "17:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "13:00"
+          },
+          {
+            "open": "14:00",
+            "close": "17:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "13:00"
+          },
+          {
+            "open": "14:00",
+            "close": "17:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "13:00"
+          },
+          {
+            "open": "14:00",
+            "close": "17:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "13:00"
+          },
+          {
+            "open": "14:00",
+            "close": "17:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "08:30",
+            "close": "12:00"
+          }
+        ],
+        "sun": []
+      }
+    },
+    {
+      "slug": "urban-air-adventure-park-frederick",
+      "osm_type": "node",
+      "osm_id": 8224965629,
+      "osm_name": "Urban Air Adventure Park",
+      "raw_opening_hours": "Mo-Th 16:00-20:00; Fr 12:00-23:00; Sa 10:00-23:00; Su 10:00-20:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "16:00",
+            "close": "20:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "16:00",
+            "close": "20:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "16:00",
+            "close": "20:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "16:00",
+            "close": "20:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "12:00",
+            "close": "23:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "10:00",
+            "close": "23:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "10:00",
+            "close": "20:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "village-tavern-walkersville",
+      "osm_type": "node",
+      "osm_id": 8073094731,
+      "osm_name": "Village Tavern",
+      "raw_opening_hours": "Mo-Th 11:00-23:00; Fr-Sa 11:00-24:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "23:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "23:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "23:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "23:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "23:59"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "23:59"
+          }
+        ],
+        "sun": []
+      }
+    },
+    {
+      "slug": "walkersville-barbershop-walkersville",
+      "osm_type": "node",
+      "osm_id": 14132260595,
+      "osm_name": "Walkersville Barbershop",
+      "raw_opening_hours": "Mo-Fr 09:00-18:00; Sa 08:00-13:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "09:00",
+            "close": "18:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "09:00",
+            "close": "18:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "09:00",
+            "close": "18:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "09:00",
+            "close": "18:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "09:00",
+            "close": "18:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "08:00",
+            "close": "13:00"
+          }
+        ],
+        "sun": []
+      }
+    },
+    {
+      "slug": "walkersville-bowling-center-inc-walkersville",
+      "osm_type": "way",
+      "osm_id": 79128106,
+      "osm_name": "Walkersville Bowling Center",
+      "raw_opening_hours": "Su 13:00-17:30; Mo 13:30-21:45; Tu 09:00-21:15; We 09:00-21:45; Th 12:00-21:45; Fr 09:00-12:00,13:30-22:30; Sa 09:00-22:30",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "13:30",
+            "close": "21:45"
+          }
+        ],
+        "tue": [
+          {
+            "open": "09:00",
+            "close": "21:15"
+          }
+        ],
+        "wed": [
+          {
+            "open": "09:00",
+            "close": "21:45"
+          }
+        ],
+        "thu": [
+          {
+            "open": "12:00",
+            "close": "21:45"
+          }
+        ],
+        "fri": [
+          {
+            "open": "09:00",
+            "close": "12:00"
+          },
+          {
+            "open": "13:30",
+            "close": "22:30"
+          }
+        ],
+        "sat": [
+          {
+            "open": "09:00",
+            "close": "22:30"
+          }
+        ],
+        "sun": [
+          {
+            "open": "13:00",
+            "close": "17:30"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "walkersville-community-thrift-store-walkersville",
+      "osm_type": "node",
+      "osm_id": 14129436173,
+      "osm_name": "Glade Valley Community Thrift Shop",
+      "raw_opening_hours": "Sa 10:00-14:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thu": [],
+        "fri": [],
+        "sat": [
+          {
+            "open": "10:00",
+            "close": "14:00"
+          }
+        ],
+        "sun": []
+      }
+    },
+    {
+      "slug": "walkersville-goodwill-retail-store-and-donation-center-walkersville",
+      "osm_type": "node",
+      "osm_id": 9407920386,
+      "osm_name": "Goodwill",
+      "raw_opening_hours": "Mo-Sa 09:00-21:00; Su 10:00-21:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "09:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "09:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "09:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "09:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "09:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "09:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "10:00",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "walkersville-wine-spirits-walkersville",
+      "osm_type": "node",
+      "osm_id": 8073094732,
+      "osm_name": "Walkersville Wine & Spirits",
+      "raw_opening_hours": "Mo-Th 10:30-20:30; Fr-Sa 10:00-21:00; Su 10:30-19:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "10:30",
+            "close": "20:30"
+          }
+        ],
+        "tue": [
+          {
+            "open": "10:30",
+            "close": "20:30"
+          }
+        ],
+        "wed": [
+          {
+            "open": "10:30",
+            "close": "20:30"
+          }
+        ],
+        "thu": [
+          {
+            "open": "10:30",
+            "close": "20:30"
+          }
+        ],
+        "fri": [
+          {
+            "open": "10:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "10:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "10:30",
+            "close": "19:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "wegmans-frederick",
+      "osm_type": "way",
+      "osm_id": 165268362,
+      "osm_name": "Wegmans",
+      "raw_opening_hours": "Mo-Su 06:00-00:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "06:00",
+            "close": "00:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "06:00",
+            "close": "00:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "06:00",
+            "close": "00:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "06:00",
+            "close": "00:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "06:00",
+            "close": "00:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "06:00",
+            "close": "00:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "06:00",
+            "close": "00:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "white-rabbit-gastropub",
+      "osm_type": "way",
+      "osm_id": 1087246020,
+      "osm_name": "White Rabbit Gastropub",
+      "raw_opening_hours": "Mo-Su 11:00-22:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:00",
+            "close": "22:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "widespread-country-market-walkersville",
+      "osm_type": "node",
+      "osm_id": 12213019414,
+      "osm_name": "Widespread Country Market",
+      "raw_opening_hours": "We-Th 10:00-19:00; Fr-Sa 10:00-20:00; Su 10:00-17:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [],
+        "tue": [],
+        "wed": [
+          {
+            "open": "10:00",
+            "close": "19:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "10:00",
+            "close": "19:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "10:00",
+            "close": "20:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "10:00",
+            "close": "20:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "10:00",
+            "close": "17:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "wing-n-pizza-shack-brunswick",
+      "osm_type": "node",
+      "osm_id": 7012516434,
+      "osm_name": "Wing’n Pizza Shack",
+      "raw_opening_hours": "Mo-Th 11:30-21:30; Fr-Sa 11:00-22:30; Su 11:00-21:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "11:30",
+            "close": "21:30"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:30",
+            "close": "21:30"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:30",
+            "close": "21:30"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:30",
+            "close": "21:30"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "22:30"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "22:30"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "wonder-book-video-frederick",
+      "osm_type": "node",
+      "osm_id": 13669721501,
+      "osm_name": "Wonder Book & Video",
+      "raw_opening_hours": "Mo-Su 10:00-21:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "10:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "10:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "10:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "10:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "10:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "10:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "10:00",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "woodsboro-american-legion-woodsboro",
+      "osm_type": "way",
+      "osm_id": 1553018586,
+      "osm_name": "Glen W. Eyler American Legion Post 282",
+      "raw_opening_hours": "Mo-We 16:00-24:00; Th 12:00-24:00; Fr-Sa 12:00-01:00; Su 12:00-24:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "16:00",
+            "close": "23:59"
+          }
+        ],
+        "tue": [
+          {
+            "open": "16:00",
+            "close": "23:59"
+          }
+        ],
+        "wed": [
+          {
+            "open": "16:00",
+            "close": "23:59"
+          }
+        ],
+        "thu": [
+          {
+            "open": "12:00",
+            "close": "23:59"
+          }
+        ],
+        "fri": [
+          {
+            "open": "12:00",
+            "close": "01:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "12:00",
+            "close": "01:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "12:00",
+            "close": "23:59"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "woodsboro-dental-amaris-m-little-dds-woodsboro",
+      "osm_type": "way",
+      "osm_id": 1553244536,
+      "osm_name": "Woodsboro Dental",
+      "raw_opening_hours": "Mo-Tu 08:00-17:00; We 08:00-16:00; Th 08:00-17:00; Fr 08:00-14:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:00",
+            "close": "16:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:00",
+            "close": "17:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:00",
+            "close": "14:00"
+          }
+        ],
+        "sat": [],
+        "sun": []
+      }
+    },
+    {
+      "slug": "woodsboro-elementary-school-woodsboro",
+      "osm_type": "way",
+      "osm_id": 284731618,
+      "osm_name": "Woodsboro Elementary School",
+      "raw_opening_hours": "Mo-Fr 08:30-16:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "08:30",
+            "close": "16:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:30",
+            "close": "16:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:30",
+            "close": "16:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:30",
+            "close": "16:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:30",
+            "close": "16:00"
+          }
+        ],
+        "sat": [],
+        "sun": []
+      }
+    },
+    {
+      "slug": "woodsboro-liquors-woodsboro",
+      "osm_type": "way",
+      "osm_id": 1553244964,
+      "osm_name": "Woodsboro Liquors",
+      "raw_opening_hours": "Mo-Sa 08:30-20:00; Su 11:00-18:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "08:30",
+            "close": "20:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "08:30",
+            "close": "20:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "08:30",
+            "close": "20:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "08:30",
+            "close": "20:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "08:30",
+            "close": "20:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "08:30",
+            "close": "20:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:00",
+            "close": "18:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "zebop",
+      "osm_type": "way",
+      "osm_id": 1215190006,
+      "osm_name": "Zebop",
+      "raw_opening_hours": "Mo-Th,Su 12:00-18:00; Fr-Sa 11:00-19:00",
+      "observed_at": "2026-11-30T16:55:18.441Z",
+      "expires_at": "2026-12-07T16:55:18.441Z",
+      "hours": {
+        "mon": [
+          {
+            "open": "12:00",
+            "close": "18:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "12:00",
+            "close": "18:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "12:00",
+            "close": "18:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "12:00",
+            "close": "18:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "19:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "19:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "12:00",
+            "close": "18:00"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -13,6 +13,9 @@ import { officialHoursForPlace } from "@/lib/official-hours";
 import WEBSITE_HOURS_RAW from "@/data/places-website-hours.json" with { type: "json" };
 import { indexWebsiteHoursArtifact, websiteHoursForPlace } from "@/lib/website-hours";
 const WEBSITE_HOURS_INDEX = indexWebsiteHoursArtifact(WEBSITE_HOURS_RAW);
+import OSM_HOURS_RAW from "@/data/places-osm-hours.json" with { type: "json" };
+import { indexOsmHoursArtifact, osmHoursForPlace } from "@/lib/osm-hours";
+const OSM_HOURS_INDEX = indexOsmHoursArtifact(OSM_HOURS_RAW);
 import { isDisplayOnlyHours, isScheduleEvidenceCurrent } from "@/lib/hours";
 import { PLACES, type Place, type OperationalStatus } from "@/data/places";
 import { CATEGORY_BY_SLUG, CATEGORIES } from "@/data/categories";
@@ -1109,9 +1112,8 @@ export function decoratePlace(p: Place, origin?: LngLat, now: Date = new Date())
     enriched.google_photo_url = undefined;
     enriched.google_photos = [];
   }
-  // Hours provenance, Phase 1 precedence: Google enrichment, then a
-  // curated manual schedule. OSM hours apply to the map's OSM layer,
-  // not the static place records, so they are not stamped here.
+  // Hours provenance precedence: first-party official/merchant/website >
+  // human override in places-overrides.json > OpenStreetMap > Google refresh > static enrichment.
   const e = acceptedEnrichmentIdentity(p).enrichment;
   const hours_source: Place["hours_source"] = hasHoursPatch
     ? "manual_override"
@@ -1142,12 +1144,17 @@ export function decoratePlace(p: Place, origin?: LngLat, now: Date = new Date())
     : undefined;
   const library = officialHoursForPlace(enriched, OFFICIAL_HOURS_RAW, now);
   const merchant = library.enrolled ? library : merchantHoursForPlace(enriched, MERCHANT_HOURS_RAW, now);
-  const official = merchant.enrolled ? merchant : websiteHoursForPlace(enriched, WEBSITE_HOURS_INDEX, now);
+  const official = merchant.enrolled
+    ? merchant
+    : hasHoursPatch
+      ? { enrolled: false as const }
+      : websiteHoursForPlace(enriched, WEBSITE_HOURS_INDEX, now);
+  const osm = official.enrolled || hasHoursPatch ? null : osmHoursForPlace(enriched, OSM_HOURS_INDEX, now);
   // Enrolled first-party identities never fall back to a holiday-blind weekly
   // provider schedule when their closure evidence is absent, invalid or stale.
-  const hours = official.enrolled ? official.hours : refreshedHours ?? enriched.hours;
-  const hoursVerified = official.enrolled ? Boolean(official.hours) : refreshedHours ? true : (enriched.hours_verified ?? false);
-  const hoursVerifiedAt = official.enrolled ? official.observedAt : refreshedHours ? refresh?.refreshed_at : hours_updated_at;
+  const hours = official.enrolled ? official.hours : osm ? osm.hours : refreshedHours ?? enriched.hours;
+  const hoursVerified = official.enrolled ? Boolean(official.hours) : osm ? true : refreshedHours ? true : (enriched.hours_verified ?? false);
+  const hoursVerifiedAt = official.enrolled ? official.observedAt : osm ? osm.observedAt : refreshedHours ? refresh?.refreshed_at : hours_updated_at;
   const mayAssertHours =
     mayAssertOpenState(hoursVerified, hoursVerifiedAt, now) &&
     ((official.enrolled && isDisplayOnlyHours(hours)) || mayPublishVisitabilityHours(p.slug, hours, now)) &&
@@ -1180,10 +1187,10 @@ export function decoratePlace(p: Place, origin?: LngLat, now: Date = new Date())
     // canonical boundary so an unreviewed 24/7 or stale schedule cannot leak
     // back onto a place page as seven raw "Open 24 hours" rows.
     google_hours:
-      mayAssertHours && !official.enrolled && !hoursPatchOutranksRefresh
+      mayAssertHours && !official.enrolled && !osm && !hoursPatchOutranksRefresh
         ? enriched.google_hours
         : undefined,
-    hours_source: official.enrolled ? "first_party" : refreshedHours ? ("google_places" as const) : hours_source,
+    hours_source: official.enrolled ? "first_party" : osm ? ("osm" as const) : refreshedHours ? ("google_places" as const) : hours_source,
     hours_updated_at: hoursVerifiedAt,
     // The one decision point of the hours policy: open and closed states render
     // only from recently verified hours.
@@ -1205,6 +1212,93 @@ export function decoratePlace(p: Place, origin?: LngLat, now: Date = new Date())
     // an em dash; cleanFeedText converts it and is a no-op on clean text.
     field_note_tip: ((tip) => (tip ? cleanFeedText(tip) : tip))(fieldNoteTip(p.slug)),
     ...marketFields(enriched.category, enriched.name),
+  };
+}
+
+const STALE_HOURS_MONTH_FORMAT = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York",
+  month: "short",
+  year: "numeric",
+});
+
+export type StoredStaleGoogleHours = {
+  /** Cleaned Monday-Sunday weekday lines from the last stored Google Places check. */
+  weekdayLines: string[];
+  /** ISO timestamp when Google Places hours were last stored. */
+  checkedAt: string;
+  /** Short month + year label in Eastern time (e.g. "Aug 2026"). */
+  checkedLabel: string;
+};
+
+/**
+ * Read-only reference lookup for stored Google Places hours that are too old
+ * to assert live open-now status.
+ *
+ * Isolation contract:
+ * - Never mutates `decoratePlace()`, `place.hours`, `place.hours_verified`,
+ *   `place.google_hours`, `place.open_status`, or `places-client.json`.
+ * - Returns `null` whenever fresh verified hours exist (so once the Places
+ *   key refresh replaces stale rows, verified hours automatically take over).
+ * - Respects enrichment quarantine, human hours overrides, enrolled
+ *   first-party schedules, permanent closures, accepted provider identity,
+ *   and the 24/7 visitability review guard (`mayPublishVisitabilityHours`).
+ */
+export function storedStaleGoogleHoursForPlace(
+  slug: string,
+  now: Date = new Date(),
+): StoredStaleGoogleHours | null {
+  const p = BASE_BY_SLUG[slug];
+  if (!p) return null;
+
+  const decorated = decoratePlace(p, undefined, now);
+  if (
+    decorated.hours ||
+    decorated.hours_verified ||
+    (decorated.google_hours && decorated.google_hours.length > 0)
+  ) {
+    return null;
+  }
+  if (decorated.is_operational === "closed_permanently") return null;
+  if (ENRICHMENT_QUARANTINE.has(p.slug)) return null;
+  if (OV_PATCH?.[p.slug]?.hours) return null;
+
+  const enriched = applyEnrichment(p);
+  const library = officialHoursForPlace(enriched, OFFICIAL_HOURS_RAW, now);
+  const merchant = library.enrolled
+    ? library
+    : merchantHoursForPlace(enriched, MERCHANT_HOURS_RAW, now);
+  if (merchant.enrolled) return null;
+
+  const accepted = acceptedEnrichmentIdentity(p);
+  const refresh = acceptedHoursRefresh(p.slug, accepted.googlePlaceId);
+  const candidate =
+    refresh?.weekday_hours && refresh.weekday_hours.length > 0
+      ? { lines: refresh.weekday_hours, checkedAt: refresh.refreshed_at }
+      : accepted.enrichment?.weekday_hours && accepted.enrichment.weekday_hours.length > 0
+        ? {
+            lines: accepted.enrichment.weekday_hours,
+            checkedAt: accepted.enrichment.enriched_at ?? ENRICHMENT_VERIFIED_AT,
+          }
+        : null;
+  if (!candidate) return null;
+
+  const checkedMs = Date.parse(candidate.checkedAt);
+  if (!Number.isFinite(checkedMs)) return null;
+
+  const parsed = parseGoogleHours(candidate.lines);
+  if (!parsed || !mayPublishVisitabilityHours(p.slug, parsed, now)) {
+    return null;
+  }
+
+  const weekdayLines = candidate.lines
+    .map((line) => cleanFeedText(line))
+    .filter(Boolean);
+  if (weekdayLines.length === 0) return null;
+
+  return {
+    weekdayLines,
+    checkedAt: candidate.checkedAt,
+    checkedLabel: STALE_HOURS_MONTH_FORMAT.format(new Date(checkedMs)),
   };
 }
 

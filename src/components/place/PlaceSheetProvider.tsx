@@ -9,6 +9,8 @@ import {
   useCallback,
   useEffect,
   useRef,
+  useSyncExternalStore,
+  type ComponentProps,
   type ReactNode,
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -22,14 +24,72 @@ import LazySheetFallback from "@/components/ui/LazySheetFallback";
 import { navigateAfterHistoryLayer } from "@/hooks/useReversibleHistoryLayer";
 import { fetchPlaceSheetLookup } from "@/lib/place-sheet-lookup";
 
-const PlaceSheet = lazy(() => import("./PlaceSheet"));
+type PlaceSheetComponent = typeof import("./PlaceSheet").default;
+let placeSheetRequest: Promise<{ default: PlaceSheetComponent }> | null = null;
+let loadedPlaceSheet: PlaceSheetComponent | null = null;
+const placeSheetListeners = new Set<() => void>();
+
+function loadPlaceSheet() {
+  placeSheetRequest ??= import("./PlaceSheet").then(
+    (loaded) => {
+      loadedPlaceSheet = loaded.default;
+      for (const listener of placeSheetListeners) listener();
+      return loaded;
+    },
+    (error: unknown) => {
+      placeSheetRequest = null;
+      LazyPlaceSheet = lazy(loadPlaceSheet);
+      throw error;
+    },
+  );
+  return placeSheetRequest;
+}
+
+let LazyPlaceSheet = lazy(loadPlaceSheet);
+const subscribePlaceSheet = (listener: () => void) => {
+  placeSheetListeners.add(listener);
+  return () => {
+    placeSheetListeners.delete(listener);
+  };
+};
+const readPlaceSheet = () => loadedPlaceSheet;
+const readNoPlaceSheet = () => null;
 let placeLayerSequence = 0;
 
 function preloadPlaceSheet() {
-  void import("./PlaceSheet").catch(() => {
+  if (loadedPlaceSheet) return;
+  void loadPlaceSheet().catch(() => {
     // A failed speculative request must not create an unhandled page error.
     // React's lazy boundary remains the visible, retryable on-demand path.
   });
+}
+
+function browserSavesData(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  return Boolean(connection?.saveData);
+}
+
+function isPlaceSheetWarmRoute(pathname: string): boolean {
+  return pathname === "/map"
+    || pathname === "/today"
+    || pathname === "/nearby"
+    || pathname === "/open-now"
+    || pathname === "/my-radius"
+    || pathname === "/places"
+    || pathname.startsWith("/category/")
+    || pathname.startsWith("/m/");
+}
+
+function RenderedPlaceSheet(props: ComponentProps<PlaceSheetComponent>) {
+  const Loaded = useSyncExternalStore(
+    subscribePlaceSheet,
+    readPlaceSheet,
+    readNoPlaceSheet,
+  );
+  // eslint-disable-next-line react-hooks/static-components -- module-level chunk export keeps stable component identity
+  if (Loaded) return <Loaded {...props} />;
+  return <LazyPlaceSheet {...props} />;
 }
 
 type InitialPlace = Pick<PlaceCardData, "slug" | "name" | "category" | "municipality" | "geom" | "open_status"> & Partial<PlaceCardData>;
@@ -51,6 +111,7 @@ type Ctx = {
     slug: string,
     options?: LookupOptions,
   ) => void;
+  prefetchSheet?: (slug?: string) => void;
   closeSheet: () => void;
 };
 
@@ -112,6 +173,7 @@ export function PlaceSheetProvider({ children }: { children: ReactNode }) {
   const reqRef = useRef(0);
   const lookupAbortRef = useRef<AbortController | null>(null);
   const lookupCacheRef = useRef(new Map<string, { place: PlaceCardData; at: number }>());
+  const inFlightPrefetchRef = useRef(new Map<string, Promise<PlaceCardData | null>>());
   const abortLookup = useCallback(() => {
     lookupAbortRef.current?.abort();
     lookupAbortRef.current = null;
@@ -127,12 +189,11 @@ export function PlaceSheetProvider({ children }: { children: ReactNode }) {
   // see in their own URL bar.
   const pushRecent = usePushRecentPlace();
 
-  // The sheet stays out of the initial app bundle, but a map user is likely
-  // to open it next. Warm its chunk once the map has painted so an immediate
-  // Details tap opens the useful sheet instead of sitting on a loader while a
-  // cold browser asks for the lazy bundle. Other routes keep the lazy split.
+  // Keep PlaceSheet out of the initial shell bundle, then warm its chunk when
+  // the browser is idle on place-browsing surfaces so the first tap opens the
+  // real sheet with no Suspense fallback delay.
   useEffect(() => {
-    if (pathname !== "/map") return;
+    if (readPlaceSheet() || !isPlaceSheetWarmRoute(pathname) || browserSavesData()) return;
 
     if ("requestIdleCallback" in window) {
       const idleId = window.requestIdleCallback(
@@ -142,9 +203,40 @@ export function PlaceSheetProvider({ children }: { children: ReactNode }) {
       return () => window.cancelIdleCallback(idleId);
     }
 
+    if (pathname !== "/map") return;
     const timer = globalThis.setTimeout(preloadPlaceSheet, 250);
     return () => globalThis.clearTimeout(timer);
   }, [pathname]);
+
+  const prefetchSheet = useCallback((slug?: string) => {
+    preloadPlaceSheet();
+    const normalizedSlug = slug?.trim();
+    if (!normalizedSlug || browserSavesData()) return;
+    const cached = lookupCacheRef.current.get(normalizedSlug);
+    if (cached && Date.now() - cached.at >= 0 && Date.now() - cached.at < LOOKUP_CACHE_AGE_MS) {
+      return;
+    }
+    if (inFlightPrefetchRef.current.has(normalizedSlug)) return;
+    const prefetchController = new AbortController();
+    const request = fetchPlaceSheetLookup(normalizedSlug, prefetchController.signal)
+      .then((resolved) => {
+        if (resolved && hasPlaceIdentity(resolved, normalizedSlug)) {
+          lookupCacheRef.current.set(normalizedSlug, { place: resolved, at: Date.now() });
+          if (lookupCacheRef.current.size > LOOKUP_CACHE_LIMIT) {
+            lookupCacheRef.current.delete(lookupCacheRef.current.keys().next().value!);
+          }
+          return resolved;
+        }
+        return null;
+      })
+      .catch(() => null)
+      .finally(() => {
+        if (inFlightPrefetchRef.current.get(normalizedSlug) === request) {
+          inFlightPrefetchRef.current.delete(normalizedSlug);
+        }
+      });
+    inFlightPrefetchRef.current.set(normalizedSlug, request);
+  }, []);
 
   const openSheet = useCallback(
     (
@@ -259,7 +351,17 @@ export function PlaceSheetProvider({ children }: { children: ReactNode }) {
         });
       };
 
-      fetchPlaceSheetLookup(normalizedSlug, controller.signal)
+      const existingPrefetch = inFlightPrefetchRef.current.get(normalizedSlug);
+      const lookupPromise = existingPrefetch
+        ? existingPrefetch.then((resolved) => {
+            if (resolved) return resolved;
+            return controller.signal.aborted
+              ? null
+              : fetchPlaceSheetLookup(normalizedSlug, controller.signal);
+          })
+        : fetchPlaceSheetLookup(normalizedSlug, controller.signal);
+
+      lookupPromise
         .then((resolved) => {
           if (!isCurrentLookup()) return;
           if (!resolved || !hasPlaceIdentity(resolved, normalizedSlug)) {
@@ -302,7 +404,7 @@ export function PlaceSheetProvider({ children }: { children: ReactNode }) {
   }, [closeSheet, pathname, pendingSlug, place]);
 
   return (
-    <PlaceSheetContext.Provider value={{ openSheet, openSheetBySlug, closeSheet }}>
+    <PlaceSheetContext.Provider value={{ openSheet, openSheetBySlug, prefetchSheet, closeSheet }}>
       {children}
       {pendingSlug && !place ? (
         <LazySheetFallback
@@ -322,7 +424,7 @@ export function PlaceSheetProvider({ children }: { children: ReactNode }) {
             />
           )}
         >
-          <PlaceSheet
+          <RenderedPlaceSheet
             place={place}
             metadataPending={Boolean(pendingSlug)}
             metadataUnavailable={metadataUnavailable}
@@ -346,6 +448,7 @@ export function usePlaceSheet(): Ctx {
     return {
       openSheet: () => {},
       openSheetBySlug: () => {},
+      prefetchSheet: () => {},
       closeSheet: () => {},
     };
   }

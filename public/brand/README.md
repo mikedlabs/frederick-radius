@@ -1,6 +1,6 @@
 # Frederick Radius brand assets
 
-Frederick Radius Brand System 1.4 - October 16, 2026
+Frederick Radius Brand System 2.0 - November 29, 2026
 
 These files are generated from `src/lib/brand.ts`. Run `npm run build:brand` after changing the brand contract or asset templates.
 

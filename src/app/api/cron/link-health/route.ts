@@ -13,7 +13,7 @@
  */
 import { NextResponse } from "next/server";
 import { verifyCronAuth } from "../../ingest/_auth";
-import { PLACES } from "@/data/places";
+import { clientPlaces } from "@/lib/loaders/places-client";
 import { upcomingEvents } from "@/data/events";
 import { checkLinks, sliceForCycle } from "@/lib/quality/link-health";
 
@@ -35,9 +35,9 @@ export async function GET(request: Request) {
     });
   }
 
-  // Build the link set, each tagged so a failure says which record to fix.
+  // Build the link set across the full canonical public catalog.
   const links = new Map<string, { kind: "place" | "event"; slug: string }>();
-  for (const p of PLACES) {
+  for (const p of clientPlaces()) {
     if (p.website) links.set(p.website, { kind: "place", slug: p.slug });
   }
   for (const e of upcomingEvents(new Date())) {

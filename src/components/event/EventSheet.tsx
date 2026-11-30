@@ -33,10 +33,9 @@ import {
   isLikelyEventActionUrl,
 } from "@/lib/events/attendance";
 
-/* On a wide sheet a full-width frame upscaled a 504px flyer to 718px and
- * pushed the description below the fold, so the venue photo and publisher
- * artwork stop at 26rem from the sm breakpoint up. Phones keep full width. */
-const SHEET_MEDIA_CLASS = "mt-4 sm:max-w-[26rem]";
+/* Constrain desktop posters and venue photos so tall event flyers never push
+ * description and attendance actions below the fold on desktop sheets. */
+const SHEET_MEDIA_CLASS = "mt-4 sm:max-w-[26rem] [&_figure]:max-h-[260px] [&_figure]:overflow-hidden [&_img]:max-h-[260px]";
 
 /**
  * EventSheet — the event side of the shared sheet system (app-like

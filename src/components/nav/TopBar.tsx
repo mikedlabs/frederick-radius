@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  createElement,
   lazy,
   Suspense,
   useCallback,
@@ -300,15 +301,26 @@ export default function TopBar() {
   // draws the workspace itself and not its loading frame. A visitor who asked
   // the browser to save data keeps the on-demand request.
   useEffect(() => {
-    if (readSearchOverlay()) return;
+    window.addEventListener("fr:preload-search", preloadSearchOverlay);
+    if (readSearchOverlay()) {
+      return () => window.removeEventListener("fr:preload-search", preloadSearchOverlay);
+    }
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (connection?.saveData) return;
+    if (connection?.saveData) {
+      return () => window.removeEventListener("fr:preload-search", preloadSearchOverlay);
+    }
     if ("requestIdleCallback" in window) {
       const idleId = window.requestIdleCallback(preloadSearchOverlay);
-      return () => window.cancelIdleCallback(idleId);
+      return () => {
+        window.removeEventListener("fr:preload-search", preloadSearchOverlay);
+        window.cancelIdleCallback(idleId);
+      };
     }
-    const timer = globalThis.setTimeout(preloadSearchOverlay, 2_000);
-    return () => globalThis.clearTimeout(timer);
+    const timer = globalThis.setTimeout(preloadSearchOverlay, 600);
+    return () => {
+      window.removeEventListener("fr:preload-search", preloadSearchOverlay);
+      globalThis.clearTimeout(timer);
+    };
   }, []);
 
   // Sticky-header activation can make a browser reposition the document just
@@ -498,10 +510,10 @@ export default function TopBar() {
               </button>
             ) : (
               <AppTransitionLink
-                href="/"
+                href="/today"
                 prefetch={false}
-                onMouseEnter={() => router.prefetch("/")}
-                onFocus={() => router.prefetch("/")}
+                onMouseEnter={() => router.prefetch("/today")}
+                onFocus={() => router.prefetch("/today")}
                 aria-label="Frederick Radius, home"
                 className={`${styles.home} font-brand`}
               >
@@ -587,14 +599,16 @@ export default function TopBar() {
               <AppearanceControl />
             </HeaderDisclosure>
           </div>
-          <div data-header-context className={styles.context}>
-            {pathname === "/today" ? (
-              <Suspense fallback={null}><TodayScopeStatus density="header" /></Suspense>
-            ) : shouldShowGlobalLocation(pathname) ? (
-              <Suspense fallback={null}><LocationChip /></Suspense>
-            ) : null}
-            <PulseIndicator />
-          </div>
+          {pathname !== "/map" && (
+            <div data-header-context className={styles.context}>
+              {pathname === "/today" ? (
+                <Suspense fallback={null}><TodayScopeStatus density="header" /></Suspense>
+              ) : shouldShowGlobalLocation(pathname) ? (
+                <Suspense fallback={null}><LocationChip /></Suspense>
+              ) : null}
+              <PulseIndicator />
+            </div>
+          )}
         </div>
       </header>
 
@@ -626,8 +640,7 @@ function FindWorkspace(props: FindWorkspaceProps) {
     readSearchOverlay,
     readNoSearchOverlay,
   );
-  // eslint-disable-next-line react-hooks/static-components -- the store hands back the chunk's one module-level export, so its identity never changes between renders and no state is reset
-  if (LoadedSearchOverlay) return <LoadedSearchOverlay {...props} />;
+  if (LoadedSearchOverlay) return createElement(LoadedSearchOverlay, props);
   return (
     <Suspense
       fallback={(
@@ -636,6 +649,7 @@ function FindWorkspace(props: FindWorkspaceProps) {
           openerRef={props.openerRef}
           historyLayerId={props.historyLayerId}
           returnScrollY={props.returnScrollY}
+          hasInitialQuery={Boolean(props.initialQuery?.trim())}
         />
       )}
     >
@@ -643,6 +657,8 @@ function FindWorkspace(props: FindWorkspaceProps) {
     </Suspense>
   );
 }
+
+const FIND_FALLBACK_ROWS = [["58%", "36%"], ["44%", "52%"], ["66%", "30%"], ["50%", "42%"]] as const;
 
 /**
  * The loading frame Find shows when an open beats its chunk. Exported for the
@@ -653,11 +669,13 @@ export function SearchOverlayFallback({
   openerRef,
   historyLayerId,
   returnScrollY,
+  hasInitialQuery = false,
 }: {
   onClose: () => void;
   openerRef: RefObject<HTMLElement | null>;
   historyLayerId: string;
   returnScrollY: number | null;
+  hasInitialQuery?: boolean;
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -743,27 +761,38 @@ export function SearchOverlayFallback({
           <Search className="h-5 w-5 shrink-0" strokeWidth={1.75} style={{ color: "var(--app-ink)" }} aria-hidden />
         </div>
         <div
-          className="min-h-0 flex-1 border-t px-4 pt-4 sm:px-5"
+          className="min-h-0 flex-1 border-t"
           style={{ borderColor: "var(--app-border)" }}
           role="status"
           aria-live="polite"
         >
           <span className="sr-only">Loading search.</span>
-          <div
-            aria-hidden
-            className="h-3 w-28 animate-pulse rounded-[var(--app-radius-sm)]"
-            style={{ background: "var(--app-bg-sunken)" }}
-          />
-          <div
-            aria-hidden
-            className="mt-3 h-14 w-full animate-pulse rounded-[var(--app-radius-md)]"
-            style={{ background: "var(--app-bg-sunken)" }}
-          />
-          <div
-            aria-hidden
-            className="mt-2 h-14 w-full animate-pulse rounded-[var(--app-radius-md)]"
-            style={{ background: "var(--app-bg-sunken)" }}
-          />
+          {hasInitialQuery ? (
+            <div aria-hidden className="py-2">
+              {FIND_FALLBACK_ROWS.map(([title, subtitle]) => (
+                <div
+                  key={title}
+                  className="flex min-h-[62px] items-start gap-3 border-b px-4 py-2.5 sm:px-5"
+                  style={{ borderColor: "var(--app-border)" }}
+                >
+                  <div
+                    className="mt-0.5 h-10 w-10 shrink-0 rounded-[var(--app-radius-sm)]"
+                    style={{ background: "var(--app-bg-sunken)" }}
+                  />
+                  <div className="min-w-0 flex-1 space-y-2 pt-1.5">
+                    <div
+                      className="h-3 rounded-[var(--app-radius-sm)]"
+                      style={{ width: title, background: "var(--app-bg-sunken)" }}
+                    />
+                    <div
+                      className="h-2.5 rounded-[var(--app-radius-sm)]"
+                      style={{ width: subtitle, background: "var(--app-bg-sunken)" }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : null}
         </div>
       </div>
     </div>

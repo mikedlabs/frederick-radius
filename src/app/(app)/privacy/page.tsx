@@ -228,7 +228,7 @@ export default function PrivacyPage() {
               target="_blank"
               rel="noopener noreferrer"
               className={linkClass}
-              style={{ color: "var(--app-brand-press)" }}
+              style={{ color: "var(--app-link)" }}
             >
               Google Privacy Policy
             </a>
@@ -274,7 +274,7 @@ export default function PrivacyPage() {
             <a
               href="mailto:hello@frederickradius.app?subject=Privacy%20request"
               className={linkClass}
-              style={{ color: "var(--app-brand-press)" }}
+              style={{ color: "var(--app-link)" }}
             >
               hello@frederickradius.app
             </a>
@@ -306,11 +306,11 @@ export default function PrivacyPage() {
             service. If this policy changes, we will update the effective date
             above and provide additional notice when appropriate. Questions can
             be sent to{" "}
-            <a href="mailto:hello@frederickradius.app?subject=Privacy%20question" className={linkClass} style={{ color: "var(--app-brand-press)" }}>
+            <a href="mailto:hello@frederickradius.app?subject=Privacy%20question" className={linkClass} style={{ color: "var(--app-link)" }}>
               hello@frederickradius.app
             </a>
             . See also our{" "}
-            <Link href="/terms" className={linkClass} style={{ color: "var(--app-brand-press)" }}>
+            <Link href="/terms" className={linkClass} style={{ color: "var(--app-link)" }}>
               Terms of use
             </Link>
             .

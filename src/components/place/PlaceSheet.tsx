@@ -20,8 +20,9 @@ import CityGarageStatus from "./CityGarageStatus";
 import LiveOpenStatus from "./LiveOpenStatus";
 import GoogleHours from "./GoogleHours";
 import HoursBlock from "./HoursBlock";
+import HoursCheckAction from "./HoursCheckAction";
 import { getOpenStatus } from "@/lib/hours";
-import { placeHoursProvenance } from "@/lib/place-hours-provenance";
+import { placeHoursProvenance, placeHoursVerificationLabel } from "@/lib/place-hours-provenance";
 import SaveButton from "@/components/saved/SaveButton";
 import ShareButton from "./ShareButton";
 import PlaceSourceLine from "./PlaceSourceLine";
@@ -428,7 +429,7 @@ function PlaceSheetContent({
             )}
             {place.google_rating !== undefined && (
               <span className="inline-flex items-center gap-1 font-medium" style={{ color: "var(--app-ink-2)" }}>
-                <span style={{ color: "var(--app-accent-press)" }}>★</span>
+                <span style={{ color: "var(--app-accent-text)" }}>★</span>
                 <span className="font-mono tabular-nums">{place.google_rating.toFixed(1)}</span>
                 {place.google_rating_count ? (
                   <span className="font-mono tabular-nums" style={{ color: "var(--app-ink-3)" }}>({place.google_rating_count.toLocaleString()})</span>
@@ -677,6 +678,20 @@ function PlaceSheetContent({
             {placeHoursProvenance(place)}
           </p>
         )}
+        {!isCityGarage(place.slug) && !metadataUnresolved && (() => {
+          const hoursStamp = placeHoursVerificationLabel(place, place.hours_verified ?? false);
+          return (
+            <HoursCheckAction
+              key={place.slug}
+              placeSlug={place.slug}
+              placeName={place.name}
+              verificationLabel={hoursStamp.label}
+              verified={hoursStamp.verified}
+              bordered
+              className="mt-3"
+            />
+          );
+        })()}
 
         {isDestinationCategory(place.category) && isRecommendable(place) && place.is_operational !== "closed_permanently" && (
           <div className="mt-3">

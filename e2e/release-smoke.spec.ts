@@ -194,7 +194,8 @@ function installRuntimeGuards(
     const placeHydrationNavigationAbort =
       options.allowMapDetailNavigationAbort === true &&
       request.method() === "GET" &&
-      url.pathname === "/api/places/by-slugs" &&
+      (url.pathname === "/api/places/by-slugs" ||
+        url.pathname === "/api/civic/telemetry") &&
       /ERR_ABORTED|NS_BINDING_ABORTED/i.test(failure);
     const departingMapResourceAbort =
       departingMapResources?.has(request) && /ERR_ABORTED|NS_BINDING_ABORTED/i.test(failure);
@@ -344,13 +345,13 @@ for (const viewport of VIEWPORTS) {
           await expect(countyStatus.getByText("County status", { exact: true }).filter({ visible: true })).toBeVisible();
           await expect.poll(async () => {
             const label = await countyStatus.getAttribute("aria-label");
-            if (label === "County status: Clear in checked feeds; no active alerts") {
+            if (label === "County status: Clear in checked feeds. No active alerts.") {
               const qualifiedClear = countyStatus.getByText("Clear in checked feeds", { exact: true }).filter({ visible: true });
               return (await qualifiedClear.count()) === 1 && (await countyStatus.getAttribute("data-pulse-state")) === "ready";
             }
-            return /^County status: (?:checking|Unable to verify; current alerts are unverified)$/.test(label ?? "")
-              || /^County status: (?:Checking|Unable to verify)\. (?:Checking again|Current check unavailable)\. Earlier report had \d+ alerts?; current alerts are unverified\.$/.test(label ?? "")
-              || /^County status: (?:Urgent|Advisory); \d+ alerts? reported(?:; some sources unavailable)?$/.test(label ?? "");
+            return /^County status: (?:checking live feeds\.|Unable to verify\. Current alerts cannot be confirmed right now\.)$/.test(label ?? "")
+              || /^County status: (?:checking live feeds|Unable to verify)\. Earlier report had \d+ alerts?, and current alerts (?:are not yet verified|cannot be confirmed right now)\.$/.test(label ?? "")
+              || /^County status: (?:Urgent|Advisory)\. \d+ alerts? reported(?:, with some sources unavailable)?\.$/.test(label ?? "");
           }).toBe(true);
           await showHeaderTools(page);
         }
@@ -500,25 +501,23 @@ test("map search keeps its exact state through place details and Back", async ({
   });
 
   await page.goto(
-    "/map?c=-77.4100,39.4150,12.4&show=transit&layers=parks",
+    "/map?c=-77.4100,39.4150,12.4&show=transit&layers=parks&q=Gravel",
     { waitUntil: "domcontentloaded", timeout: 90_000 },
   );
 
-  await page
-    .getByRole("combobox", {
-      name: /Search (?:this map|Frederick Radius)/,
-    })
-    .fill("Gravel and Grind");
-  const result = page.locator(
-    '[data-map-search-result="place:gravel-and-grind-frederick"]',
+  const sheet = page.locator("[data-spatial-bottom-sheet]");
+  await expect(sheet).toBeVisible({ timeout: 30_000 });
+  const row = sheet.locator(
+    '[data-spatial-venue-row="gravel-and-grind-frederick"]',
   );
-  await expect(result).toBeVisible();
-  await result.click();
-  await expect(
-    page.locator('.map-peek-body[data-map-place-slug="gravel-and-grind-frederick"]'),
-  ).toBeVisible();
+  await expect(row).toBeVisible({ timeout: 15_000 });
+  await row.click();
+  const selected = sheet.locator(
+    '[data-spatial-selected-venue="gravel-and-grind-frederick"]',
+  );
+  await expect(selected).toBeVisible();
 
-  await page.getByRole("button", { name: "Details", exact: true }).click();
+  await selected.getByRole("button", { name: "Details", exact: true }).click();
   const fullPage = page.getByRole("link", { name: /Place details in Radius/ });
   // The map warms this lazy sheet after first paint. Keep a bounded cold-start
   // allowance for a saturated CI runner while still failing a genuinely stuck
@@ -537,7 +536,7 @@ test("map search keeps its exact state through place details and Back", async ({
   expect(mapState.searchParams.get("c")).toBeTruthy();
   expect(mapState.searchParams.get("show")).toBe("transit");
   expect(mapState.searchParams.get("layers")).toBe("parks");
-  expect(mapState.searchParams.get("q")).toBe("Gravel and Grind");
+  expect(mapState.searchParams.get("q")).toBe("Gravel");
   expect(mapState.searchParams.get("place")).toBe(
     "gravel-and-grind-frederick",
   );
@@ -552,16 +551,12 @@ test("map search keeps its exact state through place details and Back", async ({
       return `${url.pathname}${url.search}${url.hash}`;
     })
     .toBe(returnTo);
-  // The returned place remains open on a phone, so the dock is intentionally
-  // inert behind its peek. Close that foreground result before checking the
-  // restored search field a person can actually interact with.
-  await page
-    .getByRole("button", { name: "Close Gravel & Grind" })
-    .click();
   await expect(
-    page.getByRole("combobox", {
-      name: /Search (?:this map|Frederick Radius)/,
-    }),
-  ).toHaveValue("Gravel and Grind");
-  await guard.assertHealthy("map → place → map runtime failures");
+    sheet.locator('[data-spatial-selected-venue="gravel-and-grind-frederick"]'),
+  ).toBeVisible();
+  await sheet.getByRole("button", { name: "Clear selected venue" }).click();
+  await expect(sheet.locator("[data-spatial-active-query]")).toContainText(
+    "Gravel",
+  );
+  await guard.assertHealthy("map -> place -> map runtime failures");
 });

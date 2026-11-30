@@ -29,12 +29,17 @@ describe("Frederick Radius brand contract", () => {
     expect(BRAND.system).toBe("Frederick Radius Brand System");
   });
 
-  it("keeps the owner-approved white, charcoal and coral release identity", () => {
-    expect(BRAND.version).toBe("1.4");
+  it("keeps the owner-approved Design System 2.0 release identity and compatibility keys", () => {
+    expect(BRAND.version).toBe("2.0");
     expect(BRAND.colors.cream).toBe("#FFFFFF");
     expect(BRAND.colors.ink).toBe("#22221F");
     expect(BRAND.colors.brick).toBe("#C34335");
     expect(BRAND.colors.paperDeep).toBe("#F4F4F3");
+    expect(BRAND.colors.darkCanvas).toBe("#090A0C");
+    expect(BRAND.colors.darkSurface).toBe("#111317");
+    expect(BRAND.colors.daylightCanvas).toBe("#F6F5F1");
+    expect(BRAND.colors.signalVermilion).toBe("#FF4F17");
+    expect(BRAND.colors.instrumentAmber).toBe("#F59E0B");
   });
 
   it("keeps brand text colors readable on White", () => {

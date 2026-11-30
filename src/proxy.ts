@@ -17,6 +17,18 @@ function isAdminPath(pathname: string): boolean {
   return pathname === "/admin" || pathname.startsWith("/admin/");
 }
 
+function constantTimeEqual(a: string, b: string): boolean {
+  const enc = new TextEncoder();
+  const ab = enc.encode(a);
+  const bb = enc.encode(b);
+  const maxLen = Math.max(ab.length, bb.length);
+  let diff = ab.length ^ bb.length;
+  for (let i = 0; i < maxLen; i += 1) {
+    diff |= (ab[i] ?? 0) ^ (bb[i] ?? 0);
+  }
+  return diff === 0;
+}
+
 function adminBasicAuth(request: NextRequest): NextResponse | null {
   const expectedUser = process.env.ADMIN_USER;
   const expectedPassword = process.env.ADMIN_PASSWORD;
@@ -34,10 +46,9 @@ function adminBasicAuth(request: NextRequest): NextResponse | null {
 
   const separator = decoded.indexOf(":");
   if (separator < 0) return unauthorized();
-  if (
-    decoded.slice(0, separator) !== expectedUser ||
-    decoded.slice(separator + 1) !== expectedPassword
-  ) {
+  const userMatch = constantTimeEqual(decoded.slice(0, separator), expectedUser);
+  const passMatch = constantTimeEqual(decoded.slice(separator + 1), expectedPassword);
+  if (!userMatch || !passMatch) {
     return unauthorized();
   }
 

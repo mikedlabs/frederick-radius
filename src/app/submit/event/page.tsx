@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import FlyerQuickIntake from "@/components/submit/FlyerQuickIntake";
 import SubmitEventForm from "@/components/submit/SubmitEventForm";
 
 export const metadata: Metadata = {
@@ -36,6 +37,9 @@ export default function SubmitEventPage() {
           on the Today screen, the Events page, and the relevant town page.
         </p>
       </header>
+      <div className="mt-5">
+        <FlyerQuickIntake />
+      </div>
       <SubmitEventForm />
     </div>
   );

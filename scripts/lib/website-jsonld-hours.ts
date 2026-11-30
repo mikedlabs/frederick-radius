@@ -20,100 +20,46 @@ export type WebsiteFetchReceipt = {
   observedAt: string;
 };
 
-const LOCAL_BUSINESS_TYPES = new Set([
-  "LocalBusiness",
-  "FoodEstablishment",
-  "Restaurant",
-  "CafeOrCoffeeShop",
-  "BarOrPub",
-  "Bakery",
-  "Brewery",
-  "Distillery",
-  "Winery",
-  "IceCreamShop",
-  "FastFoodRestaurant",
-  "Store",
-  "GroceryStore",
-  "BookStore",
-  "ClothingStore",
-  "HardwareStore",
-  "HomeGoodsStore",
-  "LiquorStore",
-  "PetStore",
-  "SportingGoodsStore",
-  "ConvenienceStore",
-  "DepartmentStore",
-  "Florist",
-  "FurnitureStore",
-  "GardenStore",
-  "JewelryStore",
-  "MusicStore",
-  "ShoeStore",
-  "ToyStore",
-  "AutoRepair",
-  "AutoDealer",
-  "AutomotiveBusiness",
-  "BeautySalon",
-  "HairSalon",
-  "HealthAndBeautyBusiness",
-  "DaySpa",
-  "NailSalon",
-  "ExerciseGym",
-  "HealthClub",
-  "SportsActivityLocation",
-  "BowlingAlley",
-  "GolfCourse",
-  "MovieTheater",
-  "Museum",
-  "ArtGallery",
-  "Library",
-  "EntertainmentBusiness",
-  "LodgingBusiness",
-  "Hotel",
-  "BedAndBreakfast",
-  "Dentist",
-  "MedicalClinic",
-  "Pharmacy",
-  "VeterinaryCare",
-  "Veterinarian",
-  "AnimalShelter",
-  "DryCleaningOrLaundry",
-  "ProfessionalService",
-  "RealEstateAgent",
-  "FinancialService",
-  "BankOrCreditUnion",
-  "CivicStructure",
-  "Park",
-  "Place",
-  "Organization",
-]);
-
 const FULL_DAY_MAP: Record<string, DayOfWeek> = {
   monday: "mon",
+  mondays: "mon",
   mon: "mon",
   mo: "mon",
+  m: "mon",
   tuesday: "tue",
+  tuesdays: "tue",
+  tues: "tue",
   tue: "tue",
   tu: "tue",
   wednesday: "wed",
+  wednesdays: "wed",
   wed: "wed",
   we: "wed",
+  w: "wed",
   thursday: "thu",
+  thursdays: "thu",
+  thurs: "thu",
+  thur: "thu",
   thu: "thu",
   th: "thu",
   friday: "fri",
+  fridays: "fri",
   fri: "fri",
   fr: "fri",
+  f: "fri",
   saturday: "sat",
+  saturdays: "sat",
   sat: "sat",
   sa: "sat",
   sunday: "sun",
+  sundays: "sun",
   sun: "sun",
   su: "sun",
 };
 
 const compact = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
 const phoneDigits = (value: string) => value.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+
 const normalizeHost = (rawUrl: string): string | null => {
   try {
     const parsed = new URL(rawUrl);
@@ -124,9 +70,60 @@ const normalizeHost = (rawUrl: string): string | null => {
   }
 };
 
+const registrableDomain = (host: string | null): string | null => {
+  if (!host) return null;
+  const parts = host.split(".").filter(Boolean);
+  if (parts.length < 2) return null;
+  // Preserve multi-part public suffixes like .md.us or .co.uk if present.
+  const lastTwo = parts.slice(-2).join(".");
+  if (parts.length >= 3 && /^(?:co\.uk|md\.us|gov\.uk|org\.uk|com\.au)$/.test(lastTwo)) {
+    return parts.slice(-3).join(".");
+  }
+  return lastTwo;
+};
+
+function hostsBelongToSameOrg(placeHost: string | null, receiptHost: string | null): boolean {
+  if (!placeHost || !receiptHost) return false;
+  if (placeHost === receiptHost) return true;
+  const a = registrableDomain(placeHost);
+  const b = registrableDomain(receiptHost);
+  return Boolean(a && b && a === b);
+}
+
+const AGGREGATOR_DOMAINS = new Set([
+  "facebook.com",
+  "instagram.com",
+  "twitter.com",
+  "x.com",
+  "yelp.com",
+  "tripadvisor.com",
+  "google.com",
+  "goo.gl",
+  "yellowpages.com",
+  "mapquest.com",
+  "foursquare.com",
+  "linkedin.com",
+  "youtube.com",
+  "tiktok.com",
+]);
+
+function isAllowedReceiptHost(placeHost: string | null, receiptHost: string | null): boolean {
+  if (!placeHost || !receiptHost) return false;
+  if (hostsBelongToSameOrg(placeHost, receiptHost)) return true;
+  const root = registrableDomain(receiptHost);
+  if (!root || AGGREGATOR_DOMAINS.has(root)) return false;
+  return true;
+}
+
 function normalizeClock(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
-  const trimmed = raw.trim();
+  const trimmed = raw
+    .trim()
+    .replace(/\./g, "")
+    .replace(/\s+/g, " ")
+    .toLowerCase();
+  if (trimmed === "noon") return "12:00";
+  if (trimmed === "midnight") return "23:59";
   const h24 = trimmed.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
   if (h24) {
     const hh = Number(h24[1]);
@@ -148,12 +145,14 @@ function normalizeClock(raw: unknown): string | null {
   return null;
 }
 
-function parseDayToken(raw: unknown): DayOfWeek | null {
+function parseDayToken(raw: unknown, allowSingleLetter = false): DayOfWeek | null {
   if (typeof raw !== "string") return null;
   const cleaned = raw
     .trim()
     .replace(/^https?:\/\/schema\.org\//i, "")
+    .replace(/\.$/, "")
     .toLowerCase();
+  if (!allowSingleLetter && cleaned.length === 1) return null;
   return FULL_DAY_MAP[cleaned] ?? null;
 }
 
@@ -171,15 +170,44 @@ function expandDayRange(start: DayOfWeek, end: DayOfWeek): DayOfWeek[] {
   return days;
 }
 
+function expandDaySpec(spec: string): DayOfWeek[] | null {
+  const normalized = spec.trim().replace(/[–—]/g, "-");
+  if (/^(?:daily|every\s+day|everyday|7\s+days(?:\s+a\s+week)?|open\s+daily)$/i.test(normalized)) {
+    return [...WEEKDAYS];
+  }
+  const out: DayOfWeek[] = [];
+  const parts = normalized.split(/\s*(?:,|&|\band\b)\s*/i).filter(Boolean);
+  if (!parts.length) return null;
+  for (const part of parts) {
+    const range = part.match(/^([A-Za-z.]+)\s*(?:-|to|through|thru)\s*([A-Za-z.]+)$/i);
+    if (range) {
+      const allowSingle = range[1].length === 1 && range[2].length === 1;
+      const start = parseDayToken(range[1], allowSingle);
+      const end = parseDayToken(range[2], allowSingle);
+      if (!start || !end) return null;
+      for (const d of expandDayRange(start, end)) {
+        if (!out.includes(d)) out.push(d);
+      }
+      continue;
+    }
+    const single = parseDayToken(part, false);
+    if (!single) return null;
+    if (!out.includes(single)) out.push(single);
+  }
+  return out.length > 0 ? out : null;
+}
+
 function finalizeHours(raw: Partial<Record<DayOfWeek, HoursWindow[]>>): Hours | null {
   let hasAnyOpen = false;
   const out: Hours = {};
   for (const day of WEEKDAYS) {
     const slots = raw[day] ?? [];
-    // Deduplicate identical windows emitted twice in a graph.
     const unique: HoursWindow[] = [];
     for (const slot of slots) {
       if (slot.open === slot.close) return null;
+      // Reject inverted same-day typos (e.g. "11pm-4pm" -> 23:00-16:00); genuine
+      // overnight schedules close at or before 04:00.
+      if (slot.close < slot.open && slot.close > "04:00") return null;
       if (!unique.some((u) => u.open === slot.open && u.close === slot.close)) {
         unique.push(slot);
       }
@@ -211,13 +239,26 @@ function parseOpeningHoursSpec(spec: unknown): Hours | null {
     if (!dayInput.length) return null;
     const days: DayOfWeek[] = [];
     for (const d of dayInput) {
-      const parsed = parseDayToken(d);
-      if (!parsed) return null;
-      days.push(parsed);
+      if (typeof d !== "string") return null;
+      const expanded = expandDaySpec(d.replace(/^https?:\/\/schema\.org\//i, ""));
+      if (!expanded) return null;
+      for (const day of expanded) {
+        if (!days.includes(day)) days.push(day);
+      }
     }
 
-    const open = normalizeClock(row.opens);
-    const close = normalizeClock(row.closes);
+    const openRaw = typeof row.opens === "string" ? row.opens.trim() : "";
+    const closeRaw = typeof row.closes === "string" ? row.closes.trim() : "";
+    if (/^closed$/i.test(openRaw) || /^closed$/i.test(closeRaw)) {
+      for (const day of days) {
+        if (raw[day] && raw[day]!.length > 0) return null;
+        raw[day] = [];
+      }
+      continue;
+    }
+
+    const open = normalizeClock(openRaw);
+    const close = normalizeClock(closeRaw);
     if (!open || !close) return null;
 
     if (open === "00:00" && close === "00:00") {
@@ -238,24 +279,61 @@ function parseOpeningHoursSpec(spec: unknown): Hours | null {
   return finalizeHours(raw);
 }
 
+function parseTimeWindowsList(rawTimes: string): HoursWindow[] | null {
+  const cleaned = rawTimes.trim().replace(/[–—]/g, "-");
+  if (/^closed$/i.test(cleaned)) return [];
+  const windows: HoursWindow[] = [];
+  const clockExpr = "(\\d{1,2}(?::\\d{2})?(?:\\s*[ap]\\.?m\\.?)?|noon|midnight)";
+  const spanRe = new RegExp(`^${clockExpr}\\s*(?:-|to|through|thru)\\s*${clockExpr}$`, "i");
+  for (const part of cleaned.split(/\s*(?:,|&|\band\b|\/)\s*/i).filter(Boolean)) {
+    const m = part.match(spanRe);
+    if (!m) return null;
+    let openToken = m[1].trim();
+    const closeToken = m[2].trim();
+    // Handle shorthand like "9 - 5pm" where only closing side carries am/pm.
+    const openHasMeridiem = /[ap]\.?m\.?|noon|midnight|:\d{2}$/i.test(openToken);
+    const closeMeridiem = closeToken.match(/([ap])\.?m\.?$/i);
+    if (!openHasMeridiem && closeMeridiem) {
+      const openNum = Number(openToken);
+      const closeNum = Number(closeToken.replace(/[^0-9:].*$/, "").split(":")[0]);
+      if (Number.isFinite(openNum) && Number.isFinite(closeNum)) {
+        const inferred = closeMeridiem[1].toLowerCase() === "p" && openNum > closeNum && openNum < 12 ? "am" : `${closeMeridiem[1]}m`;
+        openToken = `${openToken}${inferred}`;
+      }
+    }
+    const open = normalizeClock(openToken);
+    const close = normalizeClock(closeToken);
+    if (!open || !close || open === close) return null;
+    windows.push({ open, close });
+  }
+  return windows.length > 0 && windows.length <= 2 ? windows : null;
+}
+
 function parseOpeningHoursStrings(value: unknown): Hours | null {
   const items = Array.isArray(value) ? value : typeof value === "string" ? [value] : [];
-  if (!items.length || items.length > 21) return null;
+  if (!items.length || items.length > 28) return null;
   const raw: Partial<Record<DayOfWeek, HoursWindow[]>> = {};
+
+  const segSplitRe = /;|,(?=\s*(?:Mo|Tu|We|Th|Fr|Sa|Su|Mon|Tue|Tues|Wed|Thu|Thur|Thurs|Fri|Sat|Sun|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Daily|Every\s+day)\b[^,;]*(?:\d|closed))/i;
 
   for (const entry of items) {
     if (typeof entry !== "string") return null;
-    for (const segment of entry.split(/[;,]/).map((s) => s.trim()).filter(Boolean)) {
-      const match = segment.match(/^([A-Za-z]{2,9})(?:\s*-\s*([A-Za-z]{2,9}))?\s+(\d{1,2}:\d{2}(?:\s*[ap]m)?)\s*-\s*(\d{1,2}:\d{2}(?:\s*[ap]m)?)$/i);
+    const normalized = entry.trim().replace(/[–—]/g, "-");
+    if (!normalized) continue;
+    for (const rawSegment of normalized.split(segSplitRe)) {
+      const segment = rawSegment.replace(/^[\s,;]+|[\s,;]+$/g, "").trim();
+      if (!segment) continue;
+      const match = segment.match(
+        /^([A-Za-z.,&\s-]+?)\s*:?\s+(closed|\d{1,2}(?::\d{2})?(?:\s*[ap]\.?m\.?)?\s*(?:-|to)\s*(?:\d{1,2}(?::\d{2})?(?:\s*[ap]\.?m\.?)?|noon|midnight)(?:\s*[,&]\s*\d{1,2}(?::\d{2})?(?:\s*[ap]\.?m\.?)?\s*(?:-|to)\s*(?:\d{1,2}(?::\d{2})?(?:\s*[ap]\.?m\.?)?|noon|midnight))?)$/i,
+      );
       if (!match) return null;
-      const startDay = parseDayToken(match[1]);
-      const endDay = match[2] ? parseDayToken(match[2]) : startDay;
-      const open = normalizeClock(match[3]);
-      const close = normalizeClock(match[4]);
-      if (!startDay || !endDay || !open || !close || open === close) return null;
-      for (const day of expandDayRange(startDay, endDay)) {
+      const days = expandDaySpec(match[1]);
+      if (!days) return null;
+      const windows = parseTimeWindowsList(match[2]);
+      if (!windows) return null;
+      for (const day of days) {
         raw[day] ??= [];
-        raw[day]!.push({ open, close });
+        raw[day]!.push(...windows);
       }
     }
   }
@@ -282,13 +360,11 @@ function matchIdentity(
 ): ("phone" | "street" | "postal" | "name")[] | null {
   const matched: ("phone" | "street" | "postal" | "name")[] = [];
 
-  // If entity specifies its own URL, its host must match the place website host.
   if (typeof entity.url === "string" && entity.url.trim()) {
     const entityHost = normalizeHost(entity.url);
-    if (entityHost && entityHost !== pageHost) return null;
+    if (entityHost && !hostsBelongToSameOrg(entityHost, pageHost)) return null;
   }
 
-  // Phone match (strongest single location anchor)
   const expectedPhone = place.phone ? phoneDigits(place.phone) : "";
   const entityPhoneRaw =
     typeof entity.telephone === "string"
@@ -302,7 +378,6 @@ function matchIdentity(
     matched.push("phone");
   }
 
-  // Address match
   const addr = entity.address && typeof entity.address === "object" && !Array.isArray(entity.address)
     ? (entity.address as Record<string, unknown>)
     : undefined;
@@ -324,9 +399,25 @@ function matchIdentity(
       if (entityStreetNum !== expectedStreetNum) return null;
       matched.push("street");
     }
+  } else if (typeof entity.address === "string" && entity.address.trim()) {
+    // Squarespace and similar CMSes emit a plain-text multi-line address string.
+    const addrText = entity.address.trim();
+    const stateMatch = addrText.match(/,\s*(MD|Maryland|VA|Virginia|PA|Pennsylvania|WV|DC)\b/i);
+    if (stateMatch && !/^(?:md|maryland)$/i.test(stateMatch[1])) return null;
+    const expectedPostal = extractPostalCode(place.address);
+    const entityPostal = extractPostalCode(addrText);
+    if (entityPostal && expectedPostal) {
+      if (entityPostal !== expectedPostal) return null;
+      matched.push("postal");
+    }
+    const expectedStreetNum = extractStreetNumber(place.address);
+    const entityStreetNum = extractStreetNumber(addrText);
+    if (expectedStreetNum && entityStreetNum) {
+      if (entityStreetNum !== expectedStreetNum) return null;
+      matched.push("street");
+    }
   }
 
-  // Name match
   const entityName = typeof entity.name === "string" ? entity.name : "";
   if (entityName) {
     const cExpected = compact(place.name);
@@ -336,7 +427,6 @@ function matchIdentity(
     }
   }
 
-  // Require at least one concrete physical/contact anchor (phone or street) OR (postal + name)
   const hasStrongAnchor =
     matched.includes("phone") ||
     matched.includes("street") ||
@@ -345,23 +435,28 @@ function matchIdentity(
   return hasStrongAnchor ? matched : null;
 }
 
-function collectEntities(node: unknown, out: Record<string, unknown>[]) {
+function collectEntities(node: unknown, out: Record<string, unknown>[], depth = 0) {
+  if (depth > 8) return;
   if (Array.isArray(node)) {
-    for (const item of node) collectEntities(item, out);
+    for (const item of node) collectEntities(item, out, depth + 1);
     return;
   }
   if (!node || typeof node !== "object") return;
   const obj = node as Record<string, unknown>;
-  const types = Array.isArray(obj["@type"]) ? obj["@type"] : typeof obj["@type"] === "string" ? [obj["@type"]] : [];
-  if (types.some((t) => typeof t === "string" && LOCAL_BUSINESS_TYPES.has(t.replace(/^https?:\/\/schema\.org\//i, "")))) {
-    if ("openingHoursSpecification" in obj || "openingHours" in obj) {
-      out.push(obj);
-    }
+  if ("openingHoursSpecification" in obj || "openingHours" in obj) {
+    out.push(obj);
   }
-  if (Array.isArray(obj["@graph"])) collectEntities(obj["@graph"], out);
-  for (const key of ["mainEntity", "department", "subOrganization", "location"]) {
-    if (obj[key]) collectEntities(obj[key], out);
+  if (Array.isArray(obj["@graph"])) collectEntities(obj["@graph"], out, depth + 1);
+  for (const key of ["mainEntity", "department", "subOrganization", "location", "publisher", "about", "itemListElement"]) {
+    if (obj[key]) collectEntities(obj[key], out, depth + 1);
   }
+}
+
+function hasBlockingSpecialHours(entity: Record<string, unknown>): boolean {
+  if (!("specialOpeningHoursSpecification" in entity)) return false;
+  const val = entity.specialOpeningHoursSpecification;
+  if (Array.isArray(val)) return val.length > 0;
+  return Boolean(val);
 }
 
 export function extractJsonLdHoursFromHtml(
@@ -370,7 +465,7 @@ export function extractJsonLdHoursFromHtml(
 ): WebsiteHoursRecord | null {
   const placeHost = place.website ? normalizeHost(place.website) : null;
   const receiptHost = normalizeHost(receipt.url);
-  if (!placeHost || !receiptHost || placeHost !== receiptHost) return null;
+  if (!isAllowedReceiptHost(placeHost, receiptHost) || !receiptHost) return null;
 
   const scriptRe = /<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
   const entities: Record<string, unknown>[] = [];
@@ -381,37 +476,13 @@ export function extractJsonLdHoursFromHtml(
       const parsed = JSON.parse(body);
       collectEntities(parsed, entities);
     } catch {
-      // Ignore malformed JSON-LD script blocks.
+      // Ignore malformed JSON-LD blocks.
     }
   }
 
-  if (!entities.length) {
-    const fallback = extractMicrodataOrVisibleHours(place, receipt.html, receipt.observedAt);
-    if (!fallback) return null;
-    const observedAt = new Date(receipt.observedAt).toISOString();
-    const expiresAt = websiteHoursExpiry(observedAt);
-    const sha256 = createHash("sha256").update(receipt.html).digest("hex");
-    return {
-      slug: place.slug,
-      source_url: receipt.url,
-      source_name: place.name,
-      source_sha256: sha256,
-      observed_at: observedAt,
-      expires_at: expiresAt,
-      coverage_from: easternDayKey(new Date(observedAt)),
-      coverage_through: easternDayKey(new Date(expiresAt)),
-      identity_proof: {
-        hostname: receiptHost,
-        matched_fields: fallback.matchedFields,
-      },
-      hours: fallback.hours,
-    };
-  }
-
-  // Reject entities with unparsed specialOpeningHoursSpecification so we never hide holiday overrides.
   const matchedResults: { hours: Hours; matchedFields: ("phone" | "street" | "postal" | "name")[] }[] = [];
   for (const entity of entities) {
-    if ("specialOpeningHoursSpecification" in entity) return null;
+    if (hasBlockingSpecialHours(entity)) return null;
     const matchedFields = matchIdentity(entity, place, receiptHost);
     if (!matchedFields) continue;
     const hours =
@@ -424,7 +495,6 @@ export function extractJsonLdHoursFromHtml(
 
   let resolved: { hours: Hours; matchedFields: ("phone" | "street" | "postal" | "name")[] } | null = null;
   if (matchedResults.length > 0) {
-    // Reject conflicting schedules across multiple matching JSON-LD entities on the same page.
     const firstSerialized = JSON.stringify(matchedResults[0].hours);
     if (matchedResults.some((item) => JSON.stringify(item.hours) !== firstSerialized)) {
       return null;
@@ -463,11 +533,15 @@ function stripHtmlToText(html: string): string {
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
     .replace(/<noscript[\s\S]*?<\/noscript>/gi, " ")
-    .replace(/<\/?(?:p|div|li|br|tr|td|th|h[1-6]|section|footer|dt|dd)\b[^>]*>/gi, "\n")
+    // Keep table cells and definition pairs on the same logical line so
+    // `<tr><td>Monday</td><td>9am - 5pm</td></tr>` becomes `Monday: 9am - 5pm`.
+    .replace(/<\/(?:td|th|dt)>\s*<(?:td|th|dd)\b[^>]*>/gi, ": ")
+    .replace(/<\/?(?:p|div|li|br|tr|h[1-6]|section|footer|article|header|aside|dl)\b[^>]*>/gi, "\n")
     .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/gi, " ")
+    .replace(/&nbsp;|&#160;/gi, " ")
     .replace(/&amp;/gi, "&")
     .replace(/&#8211;|&ndash;|&#8212;|&mdash;/gi, "-")
+    .replace(/&#x2013;|&#x2014;/gi, "-")
     .replace(/[ \t]+/g, " ")
     .replace(/\n+/g, "\n")
     .trim();
@@ -493,14 +567,14 @@ function matchPageIdentity(
   const streetWord = place.address
     ?.replace(/^\d+\s+/, "")
     .split(",")[0]
-    ?.replace(/\b(?:N|S|E|W|North|South|East|West|St|Street|Rd|Road|Ave|Avenue|Blvd|Boulevard|Dr|Drive|Ln|Lane|Pike|Way|Ct|Court|Ste|Suite)\b\.?/gi, "")
+    ?.replace(/\b(?:N|S|E|W|North|South|East|West|St|Street|Rd|Road|Ave|Avenue|Blvd|Boulevard|Dr|Drive|Ln|Lane|Pike|Way|Ct|Court|Ste|Suite|Route|Rt)\b\.?/gi, "")
     .trim()
     .split(/\s+/)[0];
   if (
     expectedStreetNum &&
     streetWord &&
     streetWord.length >= 4 &&
-    new RegExp(`\\b${expectedStreetNum}\\b[^\\n]{0,45}\\b${streetWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(visibleText)
+    new RegExp(`\\b${expectedStreetNum}\\b[^\\n]{0,55}\\b${streetWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(visibleText)
   ) {
     matched.push("street");
   }
@@ -510,35 +584,82 @@ function matchPageIdentity(
     matched.push("name");
   }
 
-  // Require either exact 10-digit phone or street number+name match (never postal alone).
   const hasStrongAnchor =
     matched.includes("phone") ||
-    (matched.includes("street") && (matched.includes("postal") || matched.includes("name")));
+    matched.includes("street") ||
+    (matched.includes("postal") && matched.includes("name"));
 
   return hasStrongAnchor ? matched : null;
 }
 
+const DAY_WORD = "(?:Monday|Mondays|Tuesday|Tuesdays|Wednesday|Wednesdays|Thursday|Thursdays|Friday|Fridays|Saturday|Saturdays|Sunday|Sundays|Mon|Tue|Tues|Wed|Thu|Thur|Thurs|Fri|Sat|Sun|Daily|Every\\s+day|Everyday|Open\\s+daily|7\\s+days(?:\\s+a\\s+week)?)";
+const DAY_SPEC_RE = `(?:${DAY_WORD}(?:\\s*(?:-|to|through|thru|,|&|and)\\s*${DAY_WORD})*|M\\s*-\\s*F)`;
+const CLOCK12 = "(?:\\d{1,2}(?::\\d{2})?\\s*(?:a\\.?m\\.?|p\\.?m\\.?)|noon|midnight)";
+const TIME_SPAN = `(?:\\d{1,2}(?::\\d{2})?(?:\\s*(?:a\\.?m\\.?|p\\.?m\\.?))?|noon|midnight)\\s*(?:-|to|through|thru)\\s*${CLOCK12}`;
+const TIME_LIST_RE = `(?:closed|${TIME_SPAN}(?:\\s*(?:,|&|and|\\/)\\s*${TIME_SPAN})?)`;
+
+const DAY_ONLY_LINE = new RegExp(`^(${DAY_SPEC_RE})\\s*:?$`, "i");
+const TIME_ONLY_LINE = new RegExp(`^(${TIME_LIST_RE})$`, "i");
+const FULL_SCHEDULE_LINE = new RegExp(`^(${DAY_SPEC_RE})\\s*[:|-]?\\s*(${TIME_LIST_RE})$`, "i");
+const CLOSED_PREFIX_LINE = new RegExp(`^closed\\s+(?:on\\s+)?(${DAY_SPEC_RE})$`, "i");
+
+/** Merge 2-line flex/grid hours blocks (`Monday` + `9:00 AM - 5:00 PM`) and split inline pipe/bullet schedules. */
+function normalizeVisibleLines(visibleText: string): string[] {
+  const rawLines: string[] = [];
+  for (const raw of visibleText.replace(/[–—]/g, "-").split("\n")) {
+    const cleaned = raw
+      .replace(/^[•·*]\s*/, "")
+      .replace(/^(?:hours|store\s+hours|business\s+hours|open|opening\s+hours|tasting\s+room\s+hours)\s*:\s*/i, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!cleaned) continue;
+    // Split multi-segment footer lines like "Mon-Fri 9am-5pm | Sat 10am-4pm | Sun Closed"
+    if (/[|•·;]/.test(cleaned) && (cleaned.match(/\b(?:mon|tue|wed|thu|fri|sat|sun|daily|closed)\b/gi)?.length ?? 0) >= 2) {
+      for (const seg of cleaned.split(/\s*[|•·;]\s*/)) {
+        const s = seg.replace(/[,;.]+$/, "").trim();
+        if (s) rawLines.push(s);
+      }
+      continue;
+    }
+    rawLines.push(cleaned.replace(/[,;]+$/, "").trim());
+  }
+
+  const merged: string[] = [];
+  for (let i = 0; i < rawLines.length; i++) {
+    const line = rawLines[i];
+    if (i + 1 < rawLines.length && DAY_ONLY_LINE.test(line) && TIME_ONLY_LINE.test(rawLines[i + 1])) {
+      merged.push(`${line.replace(/:$/, "")}: ${rawLines[i + 1]}`);
+      i++;
+      continue;
+    }
+    merged.push(line);
+  }
+  return merged;
+}
+
+function parseScheduleLine(line: string): { days: DayOfWeek[]; windows: HoursWindow[] } | null {
+  const closedPrefix = line.match(CLOSED_PREFIX_LINE);
+  if (closedPrefix) {
+    const days = expandDaySpec(closedPrefix[1]);
+    if (!days) return null;
+    return { days, windows: [] };
+  }
+  const m = line.match(FULL_SCHEDULE_LINE);
+  if (!m) return null;
+  const days = expandDaySpec(m[1]);
+  if (!days) return null;
+  const windows = parseTimeWindowsList(m[2]);
+  if (!windows) return null;
+  return { days, windows };
+}
+
 function parseVisibleWeeklyHours(visibleText: string): Hours | null {
-  const lines = visibleText.split("\n").map((line) => line.trim()).filter(Boolean);
-  const clock12 = "(\\d{1,2}(?::\\d{2})?\\s*(?:a\\.?m\\.?|p\\.?m\\.?))";
-  const dayToken = "(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Mon|Tue|Tues|Wed|Thu|Thur|Thurs|Fri|Sat|Sun)";
-  const lineRe = new RegExp(
-    `^${dayToken}(?:\\s*(?:-|to|through|thru)\\s*${dayToken})?\\s*[:|]?\\s*(closed|${clock12}\\s*(?:-|to|through|thru)\\s*${clock12})$`,
-    "i",
-  );
-
-  const normalizeDayName = (raw: string): DayOfWeek | null => {
-    const cleaned = raw.toLowerCase().replace(/^tues$/, "tue").replace(/^thurs?$/, "thu");
-    return parseDayToken(cleaned);
-  };
-  const normalize12h = (raw: string): string | null =>
-    normalizeClock(raw.replace(/\./g, "").replace(/\s+/g, " ").trim());
-
-  // Find contiguous blocks of day-schedule lines (allow up to 1 non-matching line gap within a 7-day table).
+  const lines = normalizeVisibleLines(visibleText);
   const parsedBlocks: Hours[] = [];
   let i = 0;
+
   while (i < lines.length) {
-    if (!lineRe.test(lines[i])) {
+    if (!parseScheduleLine(lines[i])) {
       i++;
       continue;
     }
@@ -547,51 +668,30 @@ function parseVisibleWeeklyHours(visibleText: string): Hours | null {
     let valid = true;
     let j = i;
     let gaps = 0;
-    while (j < lines.length && j - i < 14 && coveredDays < 7) {
-      const m = lines[j].match(lineRe);
-      if (!m) {
+    while (j < lines.length && j - i < 16 && coveredDays < 7) {
+      const parsed = parseScheduleLine(lines[j]);
+      if (!parsed) {
         gaps++;
         if (gaps > 1) break;
         j++;
         continue;
       }
       gaps = 0;
-      const startDay = normalizeDayName(m[1]);
-      const endDay = m[2] ? normalizeDayName(m[2]) : startDay;
-      if (!startDay || !endDay) {
-        valid = false;
-        break;
-      }
-      const days = expandDayRange(startDay, endDay);
-      if (m[3].toLowerCase() === "closed") {
-        for (const d of days) {
-          if (raw[d]) {
-            valid = false;
-            break;
-          }
-          raw[d] = [];
-          coveredDays++;
-        }
-      } else {
-        const open = normalize12h(m[4]);
-        const close = normalize12h(m[5]);
-        if (!open || !close || open === close) {
+      for (const d of parsed.days) {
+        if (raw[d]) {
           valid = false;
           break;
         }
-        for (const d of days) {
-          if (raw[d]) {
-            valid = false;
-            break;
-          }
-          raw[d] = [{ open, close }];
-          coveredDays++;
-        }
+        raw[d] = parsed.windows;
+        coveredDays++;
       }
       if (!valid) break;
       j++;
     }
-    if (!valid) return null;
+    if (!valid) {
+      i = Math.max(i + 1, j);
+      continue;
+    }
     if (coveredDays === 7) {
       const finalized = finalizeHours(raw);
       if (finalized) parsedBlocks.push(finalized);
@@ -616,7 +716,7 @@ function extractMicrodataOrVisibleHours(
 
   // 1. Try Schema.org Microdata itemprop="openingHours" attributes first.
   const microdataValues: string[] = [];
-  const metaRe = /<(?:meta|link|time|span|div|li)\b[^>]*\bitemprop\s*=\s*["']openingHours["'][^>]*>/gi;
+  const metaRe = /<(?:meta|link|time|span|div|li|tr)\b[^>]*\bitemprop\s*=\s*["']openingHours["'][^>]*>/gi;
   for (const match of html.matchAll(metaRe)) {
     const tag = match[0];
     const attr = tag.match(/\b(?:content|datetime)\s*=\s*["']([^"']+)["']/i);
@@ -629,7 +729,7 @@ function extractMicrodataOrVisibleHours(
     }
   }
 
-  // 2. Fallback to unambiguous full 7-day visible weekly schedule blocks on single-location pages.
+  // 2. Fallback to unambiguous full 7-day visible weekly schedule blocks on verified pages.
   const visibleHours = parseVisibleWeeklyHours(visibleText);
   if (visibleHours && mayPublishVisitabilityHours(place.slug, visibleHours, new Date(observedAt))) {
     return { hours: visibleHours, matchedFields };

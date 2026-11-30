@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import AppMapClient, {
   type EventPin,
   type MapLineFC,
@@ -48,6 +48,14 @@ import {
 import { loadMapLayers } from "./mapLayersClient";
 import { useMapLayerRefresh } from "./useMapLayerRefresh";
 import type { MapLayerGroup } from "./deferredBrowseLayers";
+import SpatialInstrumentOverlay, {
+  useMapAdapterBridge,
+} from "@/components/shell/SpatialInstrumentOverlay";
+import {
+  matchesSpatialVisualCategory,
+  type VisualFilterKey,
+} from "@/components/shell/SpatialCommandDeck";
+import type { SovereignClusterPick } from "@/components/map/SovereignCountyCanvas";
 
 /**
  * BrowseMapClient — the param-dependent half of /map's browse mode.
@@ -161,10 +169,35 @@ export default function BrowseMapClient({
   transitStops: TransitStopPin[];
   marcStations: MarcStationPin[];
 }) {
+  const router = useRouter();
   const sp = useSearchParams();
-  // A URL-carried scope wins. Otherwise honor the browsing lens the person
-  // already chose in Ask, Today, Events, or the location chip.
-  const explicitScope = parseScope(sp.get(SCOPE_PARAM));
+  const { adapter, mapReadyVersion, handleMapInstance } = useMapAdapterBridge();
+  const [canvasPickedSlug, setCanvasPickedSlug] = useState<string | null>(null);
+  const [canvasPickedCluster, setCanvasPickedCluster] = useState<SovereignClusterPick | null>(null);
+  const [canvasPickedLandmark, setCanvasPickedLandmark] = useState<string | null>(null);
+  const [showHistoricLayer, setShowHistoricLayer] = useState(false);
+  const [showPhotosLayer, setShowPhotosLayer] = useState(false);
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
+  const [spatialFilter, setSpatialFilter] = useState<{
+    openNowOnly: boolean;
+    catFilter: VisualFilterKey;
+  }>({ openNowOnly: false, catFilter: "all" });
+  const handleSpatialFilterChange = useCallback(
+    (next: { openNowOnly: boolean; catFilter: VisualFilterKey }) => {
+      setSpatialFilter((prev) =>
+        prev.openNowOnly === next.openNowOnly && prev.catFilter === next.catFilter
+          ? prev
+          : next,
+      );
+    },
+    [],
+  );
+  // A URL-carried scope (?in= or ?town=) wins. Otherwise honor the browsing
+  // lens the person already chose in Ask, Today, Events, or the location chip.
+  const townParam = sp.get("town")?.trim().toLowerCase();
+  const explicitScope =
+    parseScope(sp.get(SCOPE_PARAM)) ??
+    (townParam ? parseScope(`town:${townParam}`) : null);
   const [scope] = useState<Scope>(() => explicitScope ?? getScope() ?? "county");
   const tParam = sp.get("t") ?? undefined;
   const musicTonight = sp.get("music") === "tonight";
@@ -201,8 +234,8 @@ export default function BrowseMapClient({
     if (placeLoad.status !== "ready") return;
     let alive = true;
 
-    // Keep each layer independent after the first usable map so a slow event
-    // snapshot cannot hold place context or decision signals.
+    // Start secondary civic/event layer fetches non-blockingly right after the
+    // committed place map resolves so initial places render first and live layers follow.
     const groups: MapLayerGroup[] = ["context", "signals"];
     if (defaultEventPins) groups.push("events");
     for (const group of groups) {
@@ -211,11 +244,9 @@ export default function BrowseMapClient({
           if (alive) setDeferredLayers(payload);
         })
         .catch(() => {
-          // Optional layers have always failed soft. The committed place and
-          // county layers remain usable, and a later navigation retries.
+          // Optional layers fail soft; committed places and basemap remain live.
         });
     }
-
     return () => {
       alive = false;
     };
@@ -389,18 +420,6 @@ export default function BrowseMapClient({
   const subFiltered = activeSub
     ? intentPlaces.filter(activeSub.match)
     : intentPlaces;
-  // Third-tier filter: ?open=now collapses the pool to places verifiably
-  // open right this minute (open or closing-soon). open_status is
-  // server-baked per ISR render, so "now" here is bounded-stale
-  // (≤ revalidate + the 5-minute decoration bucket) — same as before.
-  const openNowCount = subFiltered.filter((p) =>
-    isOpenNow(p.open_status),
-  ).length;
-  const decidedHoursCount = subFiltered.filter(
-    (place) =>
-      place.open_status.state !== "unknown" &&
-      place.open_status.state !== "unverified",
-  ).length;
   // A positive confirmed count is always useful. A zero count may only enable
   // the filter when enough of this exact result set can state open or closed;
   // countywide coverage cannot speak for a sparse coffee/town subset.
@@ -410,12 +429,9 @@ export default function BrowseMapClient({
   const afterOpen = openNow
     ? subFiltered.filter((p) => isOpenNow(p.open_status))
     : subFiltered;
-  // Fourth tier: ?deals=today collapses to places running a verified
-  // special today. Count computed BEFORE the filter (same convention as
-  // openNowCount) so the When pane can offer the view with its size.
+  // Fourth tier: ?deals=today collapses to places running a verified special today.
   const dealSet = new Set(dealSlugsToday);
   const dealsOn = sp.get("deals") === "today";
-  const dealsTodayCount = afterOpen.filter((p) => dealSet.has(p.slug)).length;
   const places = dealsOn ? afterOpen.filter((p) => dealSet.has(p.slug)) : afterOpen;
 
   // Events as map pins, scoped to the active temporal window (?t=).
@@ -513,6 +529,28 @@ export default function BrowseMapClient({
     return () => window.clearTimeout(timer);
   }, [musicTonightCount, now, parking.length, smartSignals, sp]);
 
+  const canvasPlaces = useMemo(() => {
+    if (!spatialFilter.openNowOnly && spatialFilter.catFilter === "all") {
+      return allPlaces;
+    }
+    return allPlaces.filter((place) => {
+      if (
+        spatialFilter.openNowOnly &&
+        place.open_status?.state !== "open" &&
+        place.open_status?.state !== "closing-soon"
+      ) {
+        return false;
+      }
+      if (
+        spatialFilter.catFilter !== "all" &&
+        !matchesSpatialVisualCategory(spatialFilter.catFilter, place.category)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [allPlaces, spatialFilter.catFilter, spatialFilter.openNowOnly]);
+
   if (placeLoad.status === "loading") {
     return (
       <MapLoadingScene
@@ -576,7 +614,7 @@ export default function BrowseMapClient({
 
   return (
     <AppMapClient
-      places={allPlaces}
+      places={canvasPlaces}
       activeSlugs={activeSlugs}
       civic={civic}
       extraAmenities={extraAmenities}
@@ -604,6 +642,23 @@ export default function BrowseMapClient({
       mapLayerSourceHealth={sourceHealth}
       onLayerDemand={requestLayerGroups}
       onActiveLayerGroupsChange={updateActiveLayerGroups}
+      onMapInstance={handleMapInstance}
+      onPickPlaceSlug={(slug) => {
+        setCanvasPickedCluster(null);
+        setCanvasPickedLandmark(null);
+        setCanvasPickedSlug(slug);
+      }}
+      onPickCluster={(cluster) => {
+        setCanvasPickedLandmark(null);
+        setCanvasPickedCluster(cluster);
+      }}
+      onPickLandmark={(landmarkId) => {
+        setCanvasPickedCluster(null);
+        setCanvasPickedLandmark(landmarkId);
+      }}
+      onWebglUnavailable={() => setWebglUnavailable(true)}
+      showHistoricLayer={showHistoricLayer}
+      showPhotosLayer={showPhotosLayer}
       fullBleed
       // Center on the user's known location and measure from there when
       // arriving via a category tile (?intent=…) OR under a "near me" scope
@@ -627,30 +682,36 @@ export default function BrowseMapClient({
       cameraMaxBounds={FREDERICK_BROWSE_MAX_BOUNDS}
       fallbackTown={scopeTownSlug(explicitScope ?? activeScope)}
       initialAmenityGroups={initialAmenityGroups}
-      // The map dock (MapDock) — the one instrument that replaced the
-      // intent banner, sub strip, Open-now pill, and Layers drawer. The
-      // dock writes the same URL params this component reads.
-      dock={{
-        intentKey: intent?.key,
-        subKey: activeSub?.key,
-        openNow,
-        openNowCount,
-        openNowAvailable,
-        openNowUnavailableLabel:
-          subFiltered.length > 0
-            ? `Current hours are available for ${decidedHoursCount.toLocaleString("en-US")} of ${subFiltered.length.toLocaleString("en-US")} matches.`
-            : "Open-now filtering is unavailable until place hours are verified.",
-        dealsOn,
-        dealsTodayCount,
-        musicTonight,
-        musicTonightCount,
-        timeMode,
-        timeModeExplicit,
-        everythingCount: allPlaces.length,
-        intentCounts,
-        subCounts,
-        eventWindowCounts: counts,
+      onPickEventSlug={(slug, venueSlug) => {
+        if (venueSlug) {
+          setCanvasPickedSlug(venueSlug);
+        } else {
+          router.push(`/events/${encodeURIComponent(slug)}`);
+        }
       }}
-    />
+    >
+      <SpatialInstrumentOverlay
+        places={allPlaces}
+        placesStatus={placeLoad.status}
+        webglUnavailable={webglUnavailable}
+        onRetryPlaces={() => {
+          setPlaceLoad({ status: "loading", places: [] });
+          setPlaceAttempt((n) => n + 1);
+        }}
+        events={events}
+        adapter={adapter}
+        mapReadyVersion={mapReadyVersion}
+        externalSelectedSlug={canvasPickedSlug}
+        externalClusterPick={canvasPickedCluster}
+        onClearClusterPick={() => setCanvasPickedCluster(null)}
+        externalLandmarkId={canvasPickedLandmark}
+        onClearLandmark={() => setCanvasPickedLandmark(null)}
+        showHistoricLayer={showHistoricLayer}
+        onToggleHistoricLayer={() => setShowHistoricLayer((v) => !v)}
+        showPhotosLayer={showPhotosLayer}
+        onTogglePhotosLayer={() => setShowPhotosLayer((v) => !v)}
+        onSpatialFilterChange={handleSpatialFilterChange}
+      />
+    </AppMapClient>
   );
 }

@@ -7,8 +7,9 @@ import { getAppearance, subscribeAppearance } from "@/lib/appearance";
 import styles from "./AppToaster.module.css";
 
 /** Clears the bottom nav on phones and sits 12px above the edge wherever the
- *  nav reserve is zero. */
+ *  nav reserve is zero. Top toasts clear the sticky header cleanly. */
 const BOTTOM = "calc(env(safe-area-inset-bottom, 0px) + var(--app-bottomnav-reserve) + 12px)";
+const TOP = "calc(env(safe-area-inset-top, 0px) + var(--app-topbar-h, 56px) + 12px)";
 
 /* Inline on purpose. Sonner appends its own stylesheet after the app's, and
    its dark cancel-button rule outranks a class on the button. Both slots get
@@ -39,8 +40,8 @@ export default function AppToaster() {
     <Toaster
       theme={appearance}
       position="bottom-center"
-      offset={{ bottom: BOTTOM }}
-      mobileOffset={{ bottom: BOTTOM, left: "12px", right: "12px" }}
+      offset={{ bottom: BOTTOM, top: TOP }}
+      mobileOffset={{ bottom: BOTTOM, top: TOP, left: "12px", right: "12px" }}
       duration={4000}
       style={{ zIndex: "var(--z-toast)" }}
       icons={{

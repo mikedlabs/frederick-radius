@@ -59,7 +59,7 @@ describe("POST /api/reports photo lifecycle", () => {
         category: "hazard",
         subtype: "pothole",
         note: "Pothole by the curb",
-        photo: "data:image/jpeg;base64,aGVsbG8=",
+        photo: "data:image/jpeg;base64,/9j/4AAQSkZJRgAB",
         lng: -77.4105,
         lat: 39.4143,
       },

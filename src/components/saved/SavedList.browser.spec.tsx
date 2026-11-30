@@ -42,7 +42,7 @@ describe("Saved events that are no longer listed can be acted on", () => {
     mocks.setEventSaved.mockResolvedValueOnce(false);
     await render(notice([row("gone-event")]));
     expect(container.textContent).toContain("1 saved event is no longer listed.");
-    expect(container.textContent).toContain("which kept when you saved it (Nov 18) but not its name.");
+    expect(container.textContent).toContain("This device kept the date you saved it (Nov 18), but not its title.");
     expect(button(REMOVE_ONE).textContent).toBe("Remove from Saved");
     await act(async () => button(REMOVE_ONE).click());
     expect(mocks.setEventSaved).toHaveBeenCalledWith("gone-event", false);
@@ -97,7 +97,7 @@ describe("Saved events that are no longer listed can be acted on", () => {
     mocks.setEventSaved.mockResolvedValue(false);
     await render(notice([row("first-gone", "2026-11-12T15:00:00Z"), row("second-gone", "2026-11-20T15:00:00Z")]));
     expect(container.textContent).toContain("2 saved events are no longer listed.");
-    expect(container.textContent).toContain("which kept when you saved them (Nov 12 to Nov 20) but not their names.");
+    expect(container.textContent).toContain("This device kept the date you saved them (Nov 12 to Nov 20), but not their titles.");
     await act(async () => button("Remove from Saved: the 2 events that are no longer listed").click());
     expect(mocks.setEventSaved.mock.calls).toEqual([["first-gone", false], ["second-gone", false]]);
     expect(mocks.toast).toHaveBeenCalledWith("Removed from Saved · 2 unlisted events", { duration: 6000, action: { label: "Undo", onClick: expect.any(Function) } });

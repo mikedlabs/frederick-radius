@@ -21,7 +21,7 @@
   --font-sans-base: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --font-display: var(--font-libre-caslon), "Libre Caslon Display";
   --font-editorial: var(--font-display), ui-serif, Georgia, serif;
-  --font-mono-base: var(--font-sans-base);
+  --font-mono-base: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
   /* ─────────────────────────────────────────────────────
    * INTERNAL PITCH DECK — isolated from the public product.
@@ -52,37 +52,41 @@
 
   --font-serif: var(--font-sans-base), ui-sans-serif, system-ui, -apple-system, sans-serif;
 
-  /* Product identity, October 2026: White surfaces, Charcoal ink and Deep Coral
-   * actions. Terrain and source-status accents retain their own meanings. */
-  --app-bedrock: #1C1C19;
+  /* Product identity — Design System 2.0 (Editorial Daylight light ground;
+   * Obsidian Studio Dark is the default in :root[data-appearance="dark"] below). */
+  --app-bedrock: #090A0C;
   --app-paper: #FFFFFF;
-  --app-paper-2: #F4F4F3;
+  --app-paper-2: #EFECE6;
 
-  --app-bg: #FFFFFF;
+  --app-bg: #F6F5F1;
   --app-bg-elevated-solid: #FFFFFF;
-  --app-bg-elevated: color-mix(in srgb, #FFFFFF 92%, transparent);
-  --app-bg-sunken: #F4F4F3;
-  --app-border: #E1E1DD;
+  --app-bg-elevated: color-mix(in srgb, #FFFFFF 94%, transparent);
+  --app-surface-interactive: #EFECE6;
+  --app-bg-sunken: #EFECE6;
+  --app-border: color-mix(in srgb, #111111 10%, transparent);
   --app-border-strong: color-mix(in srgb, var(--app-media-ink) 18%, transparent);
   /* Interactive boundaries have stronger contrast than decorative seams. */
-  --app-control-border: #818178;
+  --app-control-border: #6E6E66;
 
-  --app-ink: #22221F;
-  --app-ink-2: #62625C;
-  --app-ink-3: #62625C;
+  --app-ink: #111111;
+  --app-ink-2: #4A4A46;
+  --app-ink-3: #565650;
   --app-ink-inverse: #FFFFFF;
-  /* Photo overlays keep a fixed Charcoal ground in both color schemes. */
-  --app-media-ink: #22221F;
+  /* Photo overlays keep a fixed deep ink ground in both color schemes. */
+  --app-media-ink: #111111;
   --app-control-border-safe: color-mix(in srgb, var(--app-control-border) 95%, var(--app-media-ink));
 
-  --app-brand: #C34335;
-  --app-brand-press: #A8352A;
+  /* Single Signal Accent: Signal Vermilion (#FF4F17) + text/fill-safe Vermilion (#C23305) + Instrument Amber (#F59E0B) */
+  --app-signal: #FF4F17;
+  --app-amber-instrument: #F59E0B;
+  --app-brand: #C23305;
+  --app-brand-press: #A42A04;
   --app-link: var(--app-brand-press);
   --app-focus: var(--app-link);
   --app-on-brand: #FFFFFF;
   --app-brand-2: #315A43;         /* Catoctin Forest — terrain/outdoor accent; never a page wash */
-  --app-amber: #C58A32;           /* Ochre Amber — live/caution/sunlight or Beer selection/flagship fill */
-  --app-amber-text: #925E16;      /* Text-safe on White and inset White; keep caution separate from actions. */
+  --app-amber: #F59E0B;           /* Instrument Amber — live/caution/sunlight or active telemetry */
+  --app-amber-text: #8A540D;      /* Text-safe Amber on Editorial Daylight and inset surfaces */
   --app-accent: #7E2C6F;          /* Plum — limited arts/culture and editorial accent */
   --app-accent-press: #682153;    /* text-safe Plum counterpart */
   --app-cool: #285D73;            /* Creek — supporting data/civic accent */
@@ -109,6 +113,30 @@
   --app-live-text: var(--app-warning-press);
   --app-info: #285D73;
   --app-civic: #285D73;           /* Creek alias for official/government provenance */
+
+  /* Unified 7-family Category System (Editorial Daylight — mirrored in Obsidian Dark below).
+     Single source of truth for map markers, legend, filter chips, list rows, and place headers. */
+  --cat-food-fill: #C8401B;
+  --cat-food-text: #9A2B0E;
+  --cat-food-tint: color-mix(in srgb, #C8401B 11%, transparent);
+  --cat-coffee-fill: #9A581B;
+  --cat-coffee-text: #7A4210;
+  --cat-coffee-tint: color-mix(in srgb, #9A581B 12%, transparent);
+  --cat-drinks-fill: #9D2446;
+  --cat-drinks-text: #7D1835;
+  --cat-drinks-tint: color-mix(in srgb, #9D2446 11%, transparent);
+  --cat-outdoors-fill: #2A6B45;
+  --cat-outdoors-text: #1D5234;
+  --cat-outdoors-tint: color-mix(in srgb, #2A6B45 12%, transparent);
+  --cat-arts-fill: #7E2C6F;
+  --cat-arts-text: #611F55;
+  --cat-arts-tint: color-mix(in srgb, #7E2C6F 11%, transparent);
+  --cat-shops-fill: #1F6E7A;
+  --cat-shops-text: #16525C;
+  --cat-shops-tint: color-mix(in srgb, #1F6E7A 11%, transparent);
+  --cat-civic-fill: #465A75;
+  --cat-civic-text: #33445C;
+  --cat-civic-tint: color-mix(in srgb, #465A75 11%, transparent);
 
   /* OPEN-STATE SEMANTIC SET (Premium Overhaul, identity pillar). Open is
      a state, not an alert, so closed is a muted neutral, never red. The
@@ -205,9 +233,10 @@
 
   /* Reserve the two phone bands before hydration. TopBar publishes its actual
      row height when the browser lays out wrapping text or a safe area. */
-  --app-topbar-h: 100px;
+  --app-topbar-h: 88px;
   --app-topbar-offset: var(--app-topbar-h);
   --app-bottomnav-reserve: 57px;
+  --app-rail-w: 0px;
   --app-browse-map-height: calc(
     100dvh - var(--app-topbar-h) - var(--app-bottomnav-reserve) -
       env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
@@ -252,32 +281,46 @@
   --app-ease-spring: cubic-bezier(0.32, 1.56, 0.45, 1);
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 48rem) {
   :root {
     --app-bottomnav-reserve: 0px;
+    --app-rail-w: 72px;
+  }
+}
+
+@media (min-width: 75rem) {
+  :root {
+    --app-rail-w: 228px;
+  }
+  :root[data-rail-collapsed="true"] {
+    --app-rail-w: 72px;
   }
 }
 
 @media (min-width: 640px) {
-  :root { --app-topbar-h: 68px; }
+  :root { --app-topbar-h: 56px; }
 }
 
-/* A deliberate dark choice uses Charcoal grounds. Filled actions keep Deep Coral and white;
- * links and supporting text use separately measured dark foregrounds. */
+/* Design System 2.0: Obsidian Studio Dark (Default Product Mode).
+ * Precision 1px hairlines (rgba(255,255,255,0.08)), Signal Vermilion (#FF4F17),
+ * and Instrument Amber (#F59E0B) with zero blur soup or neon glow. */
 :root[data-appearance="dark"] {
     color-scheme: dark;
     --app-native-scheme: dark;
-    --app-bg: #1C1C19;
-    --app-bg-elevated-solid: #292925;
+    --app-bg: #090A0C;
+    --app-bg-elevated-solid: #12151C;
     --app-bg-elevated: var(--app-bg-elevated-solid);
-    --app-bg-sunken: #242420;
-    --app-ink: #F7F7F4;
-    --app-ink-2: #C1C1B8;
-    --app-ink-3: #C1C1B8;
-    --app-border: #464640;
-    --app-border-strong: var(--app-border);
-    --app-control-border: #A5A59A;
-    --app-link: #FFAAA0;
+    --app-surface-interactive: #1B202B;
+    --app-bg-sunken: #0D1016;
+    --app-ink: #F5F5F3;
+    --app-ink-2: #C2C8D4;
+    --app-ink-3: #AAB1C0;
+    --app-border: color-mix(in srgb, #FFFFFF 15%, transparent);
+    --app-border-strong: color-mix(in srgb, #FFFFFF 24%, transparent);
+    --app-control-border: #9CA3B2;
+    --app-link: #FF7849;
+    --app-signal: #FF4F17;
+    --app-amber-instrument: #F59E0B;
     --app-brand-text: var(--app-link);
     --app-cool-text: color-mix(in srgb, var(--app-cool) 45%, var(--app-ink));
     --app-accent-text: color-mix(in srgb, var(--app-accent) 45%, var(--app-ink));
@@ -286,28 +329,95 @@
     --state-closing: color-mix(in srgb, var(--app-warning) 50%, var(--app-paper));
     --state-closed: var(--app-ink-3);
     --state-unknown: var(--app-ink-3);
-    --state-live: var(--app-amber);
+    --state-live: #F59E0B;
     --app-danger-text: color-mix(in srgb, var(--app-danger) 55%, var(--app-paper));
-    /* #C9AF8B. On a 14% Ochre tint it measures 7.14:1 over the dark canvas,
-       6.13:1 over the dark surface and 6.52:1 over the dark inset, where
-       the pressed Ochre measured 2.08, 1.79 and 1.90. */
     --app-warning-text: color-mix(in srgb, var(--app-warning) 50%, var(--app-paper));
-    --app-live-text: var(--app-amber);
+    --app-live-text: #F59E0B;
+    --cat-food-fill: #FF6B42;
+    --cat-food-text: #FF9470;
+    --cat-food-tint: color-mix(in srgb, #FF6B42 16%, transparent);
+    --cat-coffee-fill: #F59E0B;
+    --cat-coffee-text: #FCD34D;
+    --cat-coffee-tint: color-mix(in srgb, #F59E0B 16%, transparent);
+    --cat-drinks-fill: #F45D85;
+    --cat-drinks-text: #FDA4AF;
+    --cat-drinks-tint: color-mix(in srgb, #F45D85 16%, transparent);
+    --cat-outdoors-fill: #34D399;
+    --cat-outdoors-text: #6EE7B7;
+    --cat-outdoors-tint: color-mix(in srgb, #34D399 15%, transparent);
+    --cat-arts-fill: #C084FC;
+    --cat-arts-text: #D8B4FE;
+    --cat-arts-tint: color-mix(in srgb, #C084FC 16%, transparent);
+    --cat-shops-fill: #38BDF8;
+    --cat-shops-text: #7DD3FC;
+    --cat-shops-tint: color-mix(in srgb, #38BDF8 15%, transparent);
+    --cat-civic-fill: #94A3B8;
+    --cat-civic-text: #CBD5E1;
+    --cat-civic-tint: color-mix(in srgb, #94A3B8 15%, transparent);
     --app-hi: 0 0 0 0 transparent;
     --app-paper-light: linear-gradient(transparent, transparent);
-    /* The zeroed decorative tiers stay zero in dark. The tiers that separate
-       a sheet, popover or toast from the page use the media ink token at a
-       much higher strength than in light, because a faint Charcoal shadow
-       disappears on the Charcoal ground. Tokens only, no raw colors. */
     --app-shadow-3:
-      0 2px 6px color-mix(in srgb, var(--app-media-ink) 45%, transparent),
-      0 18px 36px -8px color-mix(in srgb, var(--app-media-ink) 70%, transparent);
+      0 2px 6px color-mix(in srgb, var(--app-media-ink) 55%, transparent),
+      0 18px 36px -8px color-mix(in srgb, var(--app-media-ink) 78%, transparent);
     --app-elev-3:
-      0 3px 8px color-mix(in srgb, var(--app-media-ink) 45%, transparent),
-      0 18px 38px -20px color-mix(in srgb, var(--app-media-ink) 75%, transparent);
+      0 3px 8px color-mix(in srgb, var(--app-media-ink) 55%, transparent),
+      0 18px 38px -20px color-mix(in srgb, var(--app-media-ink) 80%, transparent);
     --app-elev-4:
-      0 4px 10px color-mix(in srgb, var(--app-media-ink) 50%, transparent),
-      0 24px 52px -24px color-mix(in srgb, var(--app-media-ink) 80%, transparent);
+      0 4px 10px color-mix(in srgb, var(--app-media-ink) 60%, transparent),
+      0 24px 52px -24px color-mix(in srgb, var(--app-media-ink) 86%, transparent);
+}
+
+/* Tactile Spatial Instrument utilities: tabular monospace telemetry, tight
+ * editorial headings, tactile press micro-physics, and 100dvh viewport lock. */
+.telemetry-mono {
+  font-family: var(--font-mono-base);
+  font-variant-numeric: tabular-nums;
+}
+
+.editorial-heading {
+  letter-spacing: -0.025em;
+}
+
+.tactile-press {
+  transition: transform 120ms var(--app-ease-out), background-color 140ms var(--app-ease-out), border-color 140ms var(--app-ease-out);
+}
+.tactile-press:active {
+  transform: scale(0.98);
+}
+
+.spatial-shell-lock {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+html:has([data-spatial-viewport-lock="true"]),
+html:has([data-spatial-viewport-lock="true"]) body {
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* M7 Accessibility: ensure MapLibre GL zoom controls honor 44x44px touch targets
+   and match Obsidian Studio Dark and Editorial Daylight surfaces cleanly. */
+.maplibregl-ctrl-group {
+  background: var(--app-bg-elevated-solid) !important;
+  border: 1px solid var(--app-border-strong) !important;
+  border-radius: var(--app-radius-md) !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+.maplibregl-ctrl-group button {
+  width: 44px !important;
+  height: 44px !important;
+  color: var(--app-ink) !important;
+}
+.maplibregl-ctrl-group button + button {
+  border-top: 1px solid var(--app-border) !important;
+}
+:root[data-appearance="dark"] .maplibregl-ctrl-group .maplibregl-ctrl-icon {
+  filter: invert(1) brightness(1.15);
 }
 
 /* Neutral listing grammar belongs only to the four primary destinations.
@@ -385,7 +495,7 @@
  * reading row at any text size, and each row overlaps the one above by its
  * 1px hairline, so every seam is a single rule and the list keeps one 6px
  * corner at each end. */
-[data-app-primary-tab="/my-radius"] .sw-stack { margin-inline: 0; }
+[data-app-primary-tab="/my-radius"] .sw-stack { max-width: none; margin-inline: 0; }
 [data-app-primary-tab="/my-radius"] .sw-slot:not(:first-child) { margin-top: -1px; }
 [data-app-primary-tab="/my-radius"] .sw-slot:not(.is-open) > .sw-card { min-height: 0; }
 [data-app-primary-tab="/my-radius"] .sw-slot:not(:first-child) > .sw-card {
@@ -398,6 +508,9 @@
 }
 [data-app-primary-tab="/my-radius"] .sw-card,
 [data-app-primary-tab="/my-radius"] .sw-card.is-open {
+  min-height: 0;
+  max-width: 100%;
+  overflow: hidden;
   color: var(--app-ink);
   border-radius: var(--app-radius-md);
   box-shadow: inset 0 0 0 1px var(--app-border);
@@ -596,8 +709,8 @@
 
 @media (min-width: 1024px) {
   .app-main-reading {
-    padding-left: 6rem;
-    padding-right: 1.25rem;
+    padding-left: 1.75rem;
+    padding-right: 1.75rem;
   }
 }
 
@@ -823,6 +936,12 @@ button, [role="button"], .tactile, .tactile-interactive, .tap-44 {
   :where(.app-main-reading) :where(a, button, summary, input, select, textarea, [tabindex]) {
     scroll-margin-top: calc(var(--app-topbar-h) + env(safe-area-inset-top, 0px) + 12px);
     scroll-margin-bottom: calc(var(--app-bottomnav-reserve) + env(safe-area-inset-bottom, 0px) + 12px);
+  }
+  /* Anchored cards and sections scrolled into view (fragment links, Saved card
+     raises, and section jumps) must clear the live measured sticky TopBar plus
+     16px of breathing room so card tops are never clipped under the header. */
+  :where(.app-main-reading) :where(section, article, [id]:not(#main-content)) {
+    scroll-margin-top: calc(var(--app-topbar-h) + env(safe-area-inset-top, 0px) + 16px);
   }
   /* A bar pinned directly under the header is already clear of it, and it
      can never sit 12px lower, so the margin above made the page jump each
@@ -3207,7 +3326,7 @@ input[type="range"]:active::-moz-range-thumb { transform: scale(1.18); }
 /* Stub actions — ONE primary (Open page), a quiet Directions link, and the
    disabled Notify bell (a promise with a mono tag, not a broken button). */
 .sw-actions {
-  display: flex; align-items: center; gap: 12px; margin-top: 11px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 11px;
   padding-top: 9px; border-top: 1px solid var(--app-border);
 }
 .sw-act-primary {

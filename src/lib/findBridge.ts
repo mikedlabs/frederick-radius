@@ -19,3 +19,9 @@ export function consumeFindRequest(target: FindTarget): boolean {
   delete win.__frPendingFind;
   return true;
 }
+
+/** Warm the global Find workspace chunk ahead of click without coupling launchers to TopBar. */
+export function preloadFindOverlay(): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent("fr:preload-search"));
+}

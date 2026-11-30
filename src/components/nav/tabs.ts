@@ -1,74 +1,44 @@
 import {
   Sun,
   Map as MapIcon,
-  Calendar,
+  CalendarDays,
   Bookmark,
   type LucideIcon,
 } from "lucide-react";
 import { radiusJourneyForPath, type RadiusJourney } from "@/data/radius-tools";
 
 /**
- * Shared primary-tab definition for BottomNav (mobile) + SideRail
- * (desktop). One source of truth — change a label here and both
- * navs follow.
+ * Shared 4-chapter primary navigation across all device classes:
+ *   - Today     /today      (daily briefing, weather, live county pulse, outings)
+ *   - Map       /map        (100dvh spatial instrument across all 13 communities)
+ *   - Events    /events     (structured upcoming calendar across Frederick County)
+ *   - Saved     /my-radius  (named outings, saved places, saved events, transit)
  *
- * Four tabs — each label names the destination literally:
- *   - Today     /today      (weather + what's on + the live county pulse —
- *                            the daily-return surface, and now the front door)
- *   - Map       /map
- *   - Events    /events
- *   - Saved     /my-radius  (the page is titled "Saved" to match this tab)
- *
- * Ask Radius lives at /ask as a focused decision workspace. It is deliberately
- * not a fifth bottom tab: Today carries its compact launcher, while Compass
- * carries the full entry. The old /guide URL redirects to /ask.
- *
- * Today leads the nav: the UI survey found the temporal / ambient-live-data
- * layer is the single biggest daily-return driver for residents. Secondary
- * destinations (amenities, contacts, trails…) live behind the header "More"
- * sheet; /guide is now among them rather than a tab.
+ * Rendered as a flat 4-column BottomNav on phones (<768px), a 72px left rail on
+ * tablets/foldables (768px-1199px), and a collapsible labeled field-guide
+ * sidebar on desktop (>=1200px).
  */
 
 export type Tab = {
   href: string;
   label: string;
   icon: LucideIcon;
-  /**
-   * These four destinations are the permanent app shell. Most are compact
-   * enough for Next's automatic prefetch. The county map is deliberately
-   * excluded: its server payload is large, and prefetching it duplicated that
-   * payload on Today, Transit, place pages, and even the map itself.
-   */
   prefetch: "auto" | false;
-  /** Switch from outline to filled when this tab is active. Only the
-   *  icons that have a clean filled variant in Lucide set this true. */
   fillOnActive: boolean;
 };
 
 export const TABS: readonly Tab[] = [
-  { href: "/today",     label: "Today",  icon: Sun,      prefetch: "auto", fillOnActive: false },
-  { href: "/map",       label: "Map",    icon: MapIcon,  prefetch: false,  fillOnActive: false },
-  { href: "/events",    label: "Events", icon: Calendar, prefetch: "auto", fillOnActive: false },
-  { href: "/my-radius", label: "Saved",  icon: Bookmark, prefetch: "auto", fillOnActive: true  },
+  { href: "/today",     label: "Today",  icon: Sun,          prefetch: "auto", fillOnActive: false },
+  { href: "/map",       label: "Map",    icon: MapIcon,      prefetch: false,  fillOnActive: false },
+  { href: "/events",    label: "Events", icon: CalendarDays, prefetch: "auto", fillOnActive: false },
+  { href: "/my-radius", label: "Saved",  icon: Bookmark,     prefetch: "auto", fillOnActive: true  },
 ] as const;
 
-/**
- * Secondary surfaces that belong UNDER a primary tab so the nav
- * highlights the right home. Place-browse + town + collection routes
- * read as the "Map" (explore places) context — index 1 now that Today
- * leads at index 0 and the Find tab is gone. Anything not listed returns
- * -1 → no tab highlighted (correct for /settings, /about, /parks,
- * a place detail, etc.).
- */
 const SECTION_PREFIXES: ReadonlyArray<readonly [string, number]> = [
   ["/places", 1],
   ["/category", 1],
   ["/m/", 1],
-  // Today's fast lane. Every "I want…" tile and live-layer door on /today
-  // lands on one of these; without an entry the nav went dark and the TopBar
-  // swapped the wordmark for a Back button, so the app's MOST-trafficked flow
-  // read as "you left the app." They highlight Today (index 0) because they
-  // are extensions of the front door's answer, not places to explore the map.
+  ["/events", 2],
   ["/nearby", 0],
   ["/open-now", 0],
   ["/trails", 1],

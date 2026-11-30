@@ -13,7 +13,7 @@
  * include, bounce MX) — they exist to be published in DNS.
  */
 import { NextResponse, type NextRequest } from "next/server";
-import { requireJsonRequest } from "@/lib/security/admin-request";
+import { requireJsonRequest, verifyAdminRequestOrigin } from "@/lib/security/admin-request";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -57,6 +57,8 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const contentType = requireJsonRequest(req);
   if (contentType) return contentType;
+  const originError = verifyAdminRequestOrigin(req);
+  if (originError) return originError;
 
   let body: { action?: string; id?: string };
   try {

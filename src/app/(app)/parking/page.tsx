@@ -214,7 +214,7 @@ export default function ParkingPage() {
           style={{ borderColor: "var(--app-border)" }}
         >
           <div className="flex items-center gap-2">
-            <KeyRound className="h-5 w-5" style={{ color: "var(--app-brand)" }} aria-hidden />
+            <KeyRound className="h-5 w-5" style={{ color: "var(--app-link)" }} aria-hidden />
             <h2 className="text-[15px] font-semibold" style={{ color: "var(--app-ink)" }}>
               Tickets, passes, and help
             </h2>
