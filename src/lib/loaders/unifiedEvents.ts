@@ -692,7 +692,8 @@ const cachedAssemble = unstable_cache(
   // v41: county and Mount Airy rows that named only a street address carry
   // their reviewed venue name, and library programs are free unless their
   // own text states a price. Cached venue names and free flags change.
-  ["unified-events-v41"],
+  // v42: refresh the substituted published hours for two holiday sessions.
+  ["unified-events-v42"],
   // Tagged "events" (isr-1) so the daily ingest crons can revalidateTag the
   // assembled /today + /events pages on demand the moment fresh rows land,
   // instead of fresh data waiting out the cache TTL + a cold-miss request.

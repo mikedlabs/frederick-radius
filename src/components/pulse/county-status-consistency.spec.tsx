@@ -116,7 +116,7 @@ describe("County status API, visible pill and Pulse masthead", () => {
     const roadConditions = rows.get("MDOT road conditions");
     expect(roadConditions?.textContent).toContain(roadFailure ? "Source time unavailable" : "Verified for this snapshot");
     if (roadFailure) expect(roadConditions?.querySelector("time")).toBeNull();
-    if (level === "Advisory") expect(container.querySelector("a")?.getAttribute("aria-label")).toContain("3 alerts reported; some sources unavailable");
+    if (level === "Advisory") expect(container.querySelector("a")?.getAttribute("aria-label")).toContain("3 alerts reported, with some sources unavailable.");
     if (level === "Unknown") expect(container.querySelector("a")?.getAttribute("aria-label")).not.toContain("Clear");
   });
   it("expires the actual mounted pill and masthead together at the shared snapshot boundary", async () => {

@@ -91,7 +91,7 @@ describe("PulseIndicator status transport", () => {
     const fetchMock = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => ({ active: false, count: 0, tone: "quiet", level: "Clear", ok: true, lastUpdated: "2026-10-07T03:00:00.000Z", validUntil: quiet.validUntil }) }).mockRejectedValueOnce(new Error("offline"));
     vi.stubGlobal("fetch", fetchMock);
     await mountPulse();
-    expect(container.querySelector("a")?.getAttribute("aria-label")).toBe("County status: Clear in checked feeds; no active alerts");
+    expect(container.querySelector("a")?.getAttribute("aria-label")).toBe("County status: Clear in checked feeds. No active alerts.");
     await advance(5 * 60 * 1000);
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(container.querySelector("a")?.getAttribute("aria-label")).toContain("Unable to verify");
@@ -100,7 +100,7 @@ describe("PulseIndicator status transport", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(response(alerts)).mockRejectedValueOnce(new Error("offline")));
     await mountPulse();
     await advance(5 * 60 * 1000);
-    expect(container.querySelector("a")?.getAttribute("aria-label")).toContain("Earlier report had 2 alerts; current alerts are unverified");
+    expect(container.querySelector("a")?.getAttribute("aria-label")).toContain("Earlier report had 2 alerts, and current alerts cannot be confirmed right now.");
     expect(container.querySelector("[data-pulse-mobile-state]")?.textContent).toBe("Unverified");
     expect(container.querySelector("[data-pulse-indicator]")?.getAttribute("data-pulse-state")).toBe("unavailable");
   });
@@ -122,7 +122,7 @@ describe("PulseIndicator status transport", () => {
   ])("rejects %s without promoting it to all-clear", async (_label, payload) => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response(payload)));
     await mountPulse();
-    expect(container.querySelector("a")?.getAttribute("aria-label")).toBe("County status: Unable to verify; current alerts are unverified");
+    expect(container.querySelector("a")?.getAttribute("aria-label")).toBe("County status: Unable to verify. Current alerts cannot be confirmed right now.");
     expect(container.querySelector("[data-pulse-mobile-state]")?.textContent).toBe("Unverified");
     expect(container.querySelector("a")?.getAttribute("data-pulse-mobile-visible")).toBe("true");
   });
@@ -133,16 +133,16 @@ describe("PulseIndicator status transport", () => {
     await mountPulse();
     await advance(5 * 60 * 1000);
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(label()).toBe("County status: Urgent; 2 alerts reported");
+    expect(label()).toBe("County status: Urgent. 2 alerts reported.");
     expect(phase()).toBe("ready");
     await advance(PULSE_STATUS_TIMEOUT_MS);
     expect(fetchMock.mock.calls[1][1].signal.aborted).toBe(true);
-    expect(container.querySelector("a")?.getAttribute("aria-label")).toContain("unverified");
+    expect(container.querySelector("a")?.getAttribute("aria-label")).toContain("cannot be confirmed");
     await act(async () => body.resolve(quiet));
-    expect(container.querySelector("a")?.getAttribute("aria-label")).toContain("unverified");
+    expect(container.querySelector("a")?.getAttribute("aria-label")).toContain("cannot be confirmed");
     await advance(5 * 60 * 1000);
     expect(fetchMock).toHaveBeenCalledTimes(3);
-    expect(container.querySelector("a")?.getAttribute("aria-label")).toBe("County status: Clear in checked feeds; no active alerts");
+    expect(container.querySelector("a")?.getAttribute("aria-label")).toBe("County status: Clear in checked feeds. No active alerts.");
     expect(container.querySelector("[data-pulse-mobile-state]")?.textContent).toBe("Clear in checked feeds");
     expect(container.querySelector("a")?.getAttribute("data-pulse-state")).toBe("ready");
   });
@@ -151,7 +151,7 @@ describe("PulseIndicator status transport", () => {
     await mountPulse();
     await advance(PULSE_STATUS_TIMEOUT_MS);
     await act(async () => body.reject(new Error("late body failure")));
-    expect(container.querySelector("a")?.getAttribute("aria-label")).toBe("County status: Unable to verify; current alerts are unverified");
+    expect(container.querySelector("a")?.getAttribute("aria-label")).toBe("County status: Unable to verify. Current alerts cannot be confirmed right now.");
   });
   it("bounds ignored header abort and schedules one retry a minute later instead of overlapping polls", async () => {
     const transport = deferred<Response>(); const fetchMock = vi.fn().mockReturnValue(transport.promise); vi.stubGlobal("fetch", fetchMock);
@@ -182,19 +182,19 @@ describe("PulseIndicator status transport", () => {
     await flushFrames();
     expect(fetchMock).toHaveBeenCalledTimes(2);
     await act(async () => body.resolve(alerts));
-    expect(container.querySelector("a")?.getAttribute("aria-label")).toBe("County status: Clear in checked feeds; no active alerts");
+    expect(container.querySelector("a")?.getAttribute("aria-label")).toBe("County status: Clear in checked feeds. No active alerts.");
   });
   it("reports known alerts with incomplete coverage without suggesting an all-clear", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response({ ...alerts, ok: false })));
     await mountPulse();
-    expect(container.querySelector("a")?.getAttribute("aria-label")).toBe("County status: Urgent; 2 alerts reported; some sources unavailable");
+    expect(container.querySelector("a")?.getAttribute("aria-label")).toBe("County status: Urgent. 2 alerts reported, with some sources unavailable.");
     expect(container.querySelector("[data-pulse-mobile-state]")?.textContent).toBe("Urgent");
   });
   it.each([
-    ["Advisory", { ...alerts, tone: "caution", level: "Advisory", count: 3, ok: false }, "; 3 alerts reported; some sources unavailable"],
-    ["Urgent", { ...alerts, ok: false }, "; 2 alerts reported; some sources unavailable"],
-    ["Clear", quiet, "; no active alerts"],
-    ["Unknown", { ...quiet, ok: false, level: "Unknown" }, "; current alerts are unverified"],
+    ["Advisory", { ...alerts, tone: "caution", level: "Advisory", count: 3, ok: false }, ". 3 alerts reported, with some sources unavailable."],
+    ["Urgent", { ...alerts, ok: false }, ". 2 alerts reported, with some sources unavailable."],
+    ["Clear", quiet, ". No active alerts."],
+    ["Unknown", { ...quiet, ok: false, level: "Unknown" }, ". Current alerts cannot be confirmed right now."],
   ])("uses the same %s meaning in the visible pill and accessible name", async (level, payload, details) => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response(payload)));
     await mountPulse();
@@ -220,30 +220,30 @@ describe("PulseIndicator status transport", () => {
     const payload = { ...quiet, lastUpdated: new Date(Date.now() + offset).toISOString() };
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response(payload)));
     await mountPulse();
-    expect(container.querySelector("a")?.getAttribute("aria-label")).toBe("County status: Unable to verify; current alerts are unverified");
+    expect(container.querySelector("a")?.getAttribute("aria-label")).toBe("County status: Unable to verify. Current alerts cannot be confirmed right now.");
     expect(container.querySelector("[data-pulse-mobile-state]")?.textContent).toBe("Unverified");
   });
   it("expires a still-displayed quiet snapshot at its age boundary and reads again only after the minimum gap", async () => {
     const payload = { ...quiet, lastUpdated: new Date(Date.now() - 6 * 60 * 1000 + 1).toISOString() };
     const fetchMock = vi.fn().mockResolvedValue(response(payload)); vi.stubGlobal("fetch", fetchMock);
     await mountPulse();
-    expect(container.querySelector("a")?.getAttribute("aria-label")).toBe("County status: Clear in checked feeds; no active alerts");
+    expect(container.querySelector("a")?.getAttribute("aria-label")).toBe("County status: Clear in checked feeds. No active alerts.");
     await advance(1);
-    expect(container.querySelector("a")?.getAttribute("aria-label")).toBe("County status: Unable to verify; current alerts are unverified");
+    expect(container.querySelector("a")?.getAttribute("aria-label")).toBe("County status: Unable to verify. Current alerts cannot be confirmed right now.");
     expect(fetchMock).toHaveBeenCalledTimes(1);
     await advance(10_000 - 2);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     await advance(1);
     expect(fetchMock).toHaveBeenCalledTimes(2);
     // The second answer is the same report, now past its deadline.
-    expect(label()).toBe("County status: Unable to verify; current alerts are unverified");
+    expect(label()).toBe("County status: Unable to verify. Current alerts cannot be confirmed right now.");
   });
   it("keeps an expired positive snapshot labeled earlier rather than current", async () => {
     const payload = { ...alerts, lastUpdated: new Date(Date.now() - 6 * 60 * 1000 + 1).toISOString() };
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response(payload)));
     await mountPulse();
     await advance(1);
-    expect(container.querySelector("a")?.getAttribute("aria-label")).toContain("Earlier report had 2 alerts; current alerts are unverified");
+    expect(container.querySelector("a")?.getAttribute("aria-label")).toContain("Earlier report had 2 alerts, and current alerts cannot be confirmed right now.");
   });
 
   it.each([quiet, alerts])("drops the level when a short source deadline passes before the next read is due", async (sample) => {
@@ -263,7 +263,7 @@ describe("PulseIndicator status transport", () => {
     const payload = { ...quiet, lastUpdated: new Date(Date.now() + 5 * 60 * 1000).toISOString() };
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response(payload)));
     await mountPulse();
-    expect(container.querySelector("a")?.getAttribute("aria-label")).toBe("County status: Clear in checked feeds; no active alerts");
+    expect(container.querySelector("a")?.getAttribute("aria-label")).toBe("County status: Clear in checked feeds. No active alerts.");
   });
 
   it("keeps mobile status present through failure, checking and a qualified quiet recovery", async () => {
@@ -287,7 +287,7 @@ describe("PulseIndicator status transport", () => {
       await act(async () => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: false })));
       await flushFrames();
       expect(fetchMock).toHaveBeenCalledTimes(1);
-      expect(label()).toBe("County status: Urgent; 2 alerts reported");
+      expect(label()).toBe("County status: Urgent. 2 alerts reported.");
     });
     it("reads once shortly before the report expires and keeps the level on screen", async () => {
       const body = deferred<unknown>();
@@ -300,15 +300,15 @@ describe("PulseIndicator status transport", () => {
       await advance(1);
       expect(fetchMock).toHaveBeenCalledTimes(2);
       expect(phase()).toBe("ready");
-      expect(label()).toBe("County status: Urgent; 2 alerts reported");
+      expect(label()).toBe("County status: Urgent. 2 alerts reported.");
       expect(mobile()).toBe("Urgent");
       await act(async () => body.resolve(fresh({ ...alerts, count: 3 })));
       expect(phase()).toBe("ready");
-      expect(label()).toBe("County status: Urgent; 3 alerts reported");
+      expect(label()).toBe("County status: Urgent. 3 alerts reported.");
       // The old deadline passes without another read or a lost level.
       await advance(PULSE_STATUS_TIMEOUT_MS + 1);
       expect(fetchMock).toHaveBeenCalledTimes(2);
-      expect(label()).toBe("County status: Urgent; 3 alerts reported");
+      expect(label()).toBe("County status: Urgent. 3 alerts reported.");
     });
     it.each([
       ["a rejected read", () => Promise.reject(new Error("offline"))],
@@ -322,7 +322,7 @@ describe("PulseIndicator status transport", () => {
       await advance(120_000 - PULSE_STATUS_TIMEOUT_MS);
       expect(fetchMock).toHaveBeenCalledTimes(2);
       expect(phase()).toBe("unavailable");
-      expect(label()).toBe("County status: Unable to verify. Current check unavailable. Earlier report had 2 alerts; current alerts are unverified.");
+      expect(label()).toBe("County status: Unable to verify. Earlier report had 2 alerts, and current alerts cannot be confirmed right now.");
       expect(mobile()).toBe("Unverified");
       // A reload must not paint the contradicted report as current.
       expect(window.sessionStorage.getItem(PULSE_STATUS_STORAGE_KEY)).toBeNull();
@@ -340,13 +340,13 @@ describe("PulseIndicator status transport", () => {
       await advance(10_000);
       expect(fetchMock).toHaveBeenCalledTimes(2);
       await advance(9_999);
-      expect(label()).toBe("County status: Urgent; 2 alerts reported");
+      expect(label()).toBe("County status: Urgent. 2 alerts reported.");
       await advance(1);
       expect(phase()).toBe("checking");
-      expect(label()).toBe("County status: Checking. Checking again. Earlier report had 2 alerts; current alerts are unverified.");
+      expect(label()).toBe("County status: checking live feeds. Earlier report had 2 alerts, and current alerts are not yet verified.");
       expect(mobile()).toBe("Checking");
       await act(async () => body.resolve(fresh(quiet)));
-      expect(label()).toBe("County status: Clear in checked feeds; no active alerts");
+      expect(label()).toBe("County status: Clear in checked feeds. No active alerts.");
     });
     it("does not answer short-lived reports with back-to-back reads", async () => {
       const fetchMock = vi.fn().mockImplementation(async () => response(fresh(alerts, 1_000))); vi.stubGlobal("fetch", fetchMock);
@@ -359,7 +359,7 @@ describe("PulseIndicator status transport", () => {
       expect(fetchMock).toHaveBeenCalledTimes(2);
       expect(phase()).toBe("ready");
     });
-    it("aborts the refresh when the tab hides and returns to the still-valid report when it shows again", async () => {
+    it("aborts the refresh when the tab hides without flashing unverified while the report is still valid", async () => {
       const body = deferred<unknown>();
       const fetchMock = vi.fn().mockResolvedValueOnce(response(alerts)).mockResolvedValueOnce({ ok: true, json: () => body.promise }).mockImplementationOnce(async () => response(fresh(quiet)));
       vi.stubGlobal("fetch", fetchMock);
@@ -369,20 +369,20 @@ describe("PulseIndicator status transport", () => {
       expect(phase()).toBe("ready");
       await setVisibility("hidden");
       expect(fetchMock.mock.calls[1][1].signal.aborted).toBe(true);
-      expect(phase()).toBe("unavailable");
+      expect(phase()).toBe("ready");
       await advance(30_000);
       expect(fetchMock).toHaveBeenCalledTimes(2);
       // Half a minute of the six-minute window is left.
       await setVisibility("visible");
       expect(phase()).toBe("ready");
-      expect(label()).toBe("County status: Urgent; 2 alerts reported");
+      expect(label()).toBe("County status: Urgent. 2 alerts reported.");
       await flushFrames();
       expect(fetchMock).toHaveBeenCalledTimes(3);
-      expect(label()).toBe("County status: Clear in checked feeds; no active alerts");
+      expect(label()).toBe("County status: Clear in checked feeds. No active alerts.");
       await act(async () => body.resolve(alerts));
-      expect(label()).toBe("County status: Clear in checked feeds; no active alerts");
+      expect(label()).toBe("County status: Clear in checked feeds. No active alerts.");
     });
-    it("does not bring a report back after the tab was hidden past its deadline", async () => {
+    it("drops an expired report on return without flashing Unable to verify before the fresh check begins", async () => {
       const body = deferred<unknown>();
       const fetchMock = vi.fn().mockResolvedValueOnce(response(alerts)).mockResolvedValueOnce({ ok: true, json: () => body.promise });
       vi.stubGlobal("fetch", fetchMock);
@@ -390,11 +390,11 @@ describe("PulseIndicator status transport", () => {
       await setVisibility("hidden");
       await advance(6 * 60 * 1000);
       await setVisibility("visible");
-      expect(phase()).toBe("unavailable");
+      expect(phase()).toBe("checking");
       await flushFrames();
       expect(fetchMock).toHaveBeenCalledTimes(2);
       expect(phase()).toBe("checking");
-      expect(label()).toBe("County status: Checking. Checking again. Earlier report had 2 alerts; current alerts are unverified.");
+      expect(label()).toBe("County status: checking live feeds. Earlier report had 2 alerts, and current alerts are not yet verified.");
     });
   });
 
@@ -448,7 +448,7 @@ describe("PulseIndicator status transport", () => {
     it("reads a report with incomplete coverage again within half a minute, and backs off if it stays incomplete", async () => {
       const { reads } = recorded((now) => ({ ...alerts, ok: false, lastUpdated: iso(now), validUntil: iso(now + 360_000) }));
       await mountPulse();
-      expect(label()).toBe("County status: Urgent; 2 alerts reported; some sources unavailable");
+      expect(label()).toBe("County status: Urgent. 2 alerts reported, with some sources unavailable.");
       await run(600);
       expect(reads).toEqual([0, 30, 60, 100, 180, 340]);
     });
@@ -460,7 +460,7 @@ describe("PulseIndicator status transport", () => {
       expect(fetchMock).toHaveBeenCalledTimes(1);
       await run(1);
       expect(fetchMock).toHaveBeenCalledTimes(2);
-      expect(label()).toBe("County status: Urgent; 2 alerts reported");
+      expect(label()).toBe("County status: Urgent. 2 alerts reported.");
     });
     it("retries a failed read after a minute, then backs off, and shows no level until a read succeeds", async () => {
       const start = Date.now(); const reads: number[] = [];
@@ -477,21 +477,21 @@ describe("PulseIndicator status transport", () => {
       await run(419, () => expect(phase()).toBe("unavailable"));
       await run(1);
       expect(reads).toEqual([0, 300, 360, 480, 720]);
-      expect(label()).toBe("County status: Clear in checked feeds; no active alerts");
+      expect(label()).toBe("County status: Clear in checked feeds. No active alerts.");
     });
     it("drops an expired level within half a minute when timers paused while the tab stayed visible", async () => {
       const body = deferred<unknown>();
       const fetchMock = vi.fn().mockImplementationOnce(async () => response(fresh(quiet, 170_000))).mockResolvedValueOnce({ ok: true, json: () => body.promise });
       vi.stubGlobal("fetch", fetchMock);
       await mountPulse();
-      expect(label()).toBe("County status: Clear in checked feeds; no active alerts");
+      expect(label()).toBe("County status: Clear in checked feeds. No active alerts.");
       // A system sleep: the wall clock moves 30 minutes and no timer runs.
       vi.setSystemTime(new Date(Date.now() + 30 * 60_000));
       await advance(29_000);
       expect(phase()).toBe("ready");
       await advance(1_000);
       expect(phase()).toBe("checking");
-      expect(label()).toBe("County status: checking");
+      expect(label()).toBe("County status: checking live feeds.");
       // The read that was due during the sleep starts now.
       expect(fetchMock).toHaveBeenCalledTimes(2);
     });
@@ -514,22 +514,27 @@ describe("PulseIndicator status transport", () => {
       expect(phase()).not.toBe("ready");
       await flushFrames();
       expect(phase()).toBe("checking");
-      expect(label()).toBe("County status: checking");
+      expect(label()).toBe("County status: checking live feeds.");
     });
     it("does not repaint a report a failed check contradicted after a back-forward cache restore", async () => {
       await failedRefresh();
       await act(async () => window.dispatchEvent(new Event("pagehide")));
       await act(async () => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
       expect(phase()).not.toBe("ready");
-      expect(label()).toBe("County status: Unable to verify; current alerts are unverified");
+      expect(label()).toBe("County status: Unable to verify. Current alerts cannot be confirmed right now.");
     });
-    it("drops the level on pagehide", async () => {
-      vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => response(fresh(alerts))));
+    it("stops background timers on pagehide without flashing unverified while valid, and expires past deadline on restore", async () => {
+      const fetchMock = vi.fn().mockImplementation(async () => response(fresh(alerts)));
+      vi.stubGlobal("fetch", fetchMock);
       await mountPulse();
       expect(phase()).toBe("ready");
       await act(async () => window.dispatchEvent(new Event("pagehide")));
-      expect(phase()).toBe("unavailable");
-      expect(label()).toBe("County status: Unable to verify. Current check unavailable. Earlier report had 2 alerts; current alerts are unverified.");
+      await advance(1);
+      expect(vi.getTimerCount()).toBe(0);
+      expect(phase()).toBe("ready");
+      await advance(6 * 60 * 1000);
+      await act(async () => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
+      expect(phase()).toBe("checking");
     });
     it("leaves no timer running while the tab is hidden", async () => {
       vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => response(fresh(alerts))));
@@ -557,13 +562,13 @@ describe("PulseIndicator status transport", () => {
       await act(async () => root.render(createElement(PulseIndicator)));
       expect(fetchMock).not.toHaveBeenCalled();
       expect(phase()).toBe("ready");
-      expect(label()).toBe("County status: Urgent; 2 alerts reported");
+      expect(label()).toBe("County status: Urgent. 2 alerts reported.");
       expect(mobile()).toBe("Urgent");
       await flushFrames();
       expect(fetchMock).toHaveBeenCalledTimes(1);
       expect(phase()).toBe("ready");
       await act(async () => body.resolve(fresh(quiet)));
-      expect(label()).toBe("County status: Clear in checked feeds; no active alerts");
+      expect(label()).toBe("County status: Clear in checked feeds. No active alerts.");
       expect(JSON.parse(window.sessionStorage.getItem(PULSE_STATUS_STORAGE_KEY) ?? "null").level).toBe("Clear");
     });
     it("drops a stored report at its deadline when the first read is slow", async () => {
@@ -572,10 +577,10 @@ describe("PulseIndicator status transport", () => {
       vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: () => body.promise }));
       await mountPulse();
       await advance(4_999);
-      expect(label()).toBe("County status: Urgent; 2 alerts reported");
+      expect(label()).toBe("County status: Urgent. 2 alerts reported.");
       await advance(1);
       expect(phase()).toBe("checking");
-      expect(label()).toBe("County status: Checking. Checking again. Earlier report had 2 alerts; current alerts are unverified.");
+      expect(label()).toBe("County status: checking live feeds. Earlier report had 2 alerts, and current alerts are not yet verified.");
       await advance(PULSE_STATUS_TIMEOUT_MS - 5_000);
       expect(phase()).toBe("unavailable");
     });
@@ -584,7 +589,7 @@ describe("PulseIndicator status transport", () => {
       vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
       await mountPulse();
       expect(phase()).toBe("unavailable");
-      expect(label()).toBe("County status: Unable to verify. Current check unavailable. Earlier report had 2 alerts; current alerts are unverified.");
+      expect(label()).toBe("County status: Unable to verify. Earlier report had 2 alerts, and current alerts cannot be confirmed right now.");
       expect(window.sessionStorage.getItem(PULSE_STATUS_STORAGE_KEY)).toBeNull();
     });
     it.each([
@@ -600,7 +605,7 @@ describe("PulseIndicator status transport", () => {
       vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: () => body.promise }));
       await mountPulse();
       expect(phase()).toBe("checking");
-      expect(label()).toBe("County status: checking");
+      expect(label()).toBe("County status: checking live feeds.");
       expect(mobile()).toBe("Checking");
     });
     it("works the same when storage is blocked", async () => {
@@ -613,7 +618,7 @@ describe("PulseIndicator status transport", () => {
         await mountPulse();
         expect(reads).toHaveBeenCalledWith(PULSE_STATUS_STORAGE_KEY);
         expect(writes).toHaveBeenCalled();
-        expect(label()).toBe("County status: Urgent; 2 alerts reported");
+        expect(label()).toBe("County status: Urgent. 2 alerts reported.");
         await advance(5 * 60 * 1000);
         expect(removals).toHaveBeenCalledWith(PULSE_STATUS_STORAGE_KEY);
         expect(phase()).toBe("unavailable");

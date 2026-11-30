@@ -74,6 +74,18 @@ export function daypartBrowseHref(
   return `/nearby?${params.toString()}`;
 }
 
+/**
+ * The generic open-now destination for Today's brief "Confirmed open now"
+ * heading. Brief mode hides category tabs, so linking a generic open-now
+ * heading to a single category (such as bars after 9 PM) contradicted the
+ * label. Carry the active scope so town and county lenses stay aligned.
+ */
+export function openNowBrowseHref(scope: Scope | null = null): string {
+  if (!scope) return "/open-now";
+  const params = new URLSearchParams({ in: scopeToParam(scope) });
+  return `/open-now?${params.toString()}`;
+}
+
 /** Every category below has a mapping, so the fallback is unreachable today;
  *  it exists so a future need added without one still links somewhere that
  *  honors the shelf's open-now claim. */

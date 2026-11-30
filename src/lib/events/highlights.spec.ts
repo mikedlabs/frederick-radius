@@ -125,16 +125,56 @@ describe("the Events overview", () => {
     const current = buildHorizonBounds(new Date("2026-11-21T16:00:00-05:00"));
     const duplicate = { ...saturday, starts_at: "2026-11-22T00:00:00Z" };
     expect(selectEventHighlights([saturday, duplicate], current)).toEqual({
-      tonight: [saturday], weekend: [], weekendIncludesTonight: true,
+      tonight: [saturday],
+      weekend: [],
+      weekendIncludesTonight: true,
+      tonightWindow: "tonight",
+      weekendWindow: "this",
     });
-    expect(selectEventHighlights([late], bounds)).toEqual({ tonight: [late], weekend: [], weekendIncludesTonight: false });
+    expect(selectEventHighlights([late], bounds)).toEqual({
+      tonight: [late],
+      weekend: [],
+      weekendIncludesTonight: false,
+      tonightWindow: "tonight",
+      weekendWindow: "this",
+    });
   });
 
   it("keeps a distinct later showing with the same event slug", () => {
     const repeat = { ...saturday, slug: late.slug };
     expect(selectEventHighlights([late, repeat], bounds)).toEqual({
-      tonight: [late], weekend: [repeat], weekendIncludesTonight: false,
+      tonight: [late],
+      weekend: [repeat],
+      weekendIncludesTonight: false,
+      tonightWindow: "tonight",
+      weekendWindow: "this",
     });
+  });
+
+  it("rolls an empty Sunday evening weekend forward to next weekend and fills empty Tonight with Coming up next", () => {
+    const sundayNight = buildHorizonBounds(new Date("2026-11-29T19:30:00-05:00"));
+    const mondayShow = show("monday-jazz", "2026-11-30T19:00:00-05:00", "2026-11-30T21:00:00-05:00");
+    const nextSat = show("candlelight-sat", "2026-12-05T17:00:00-05:00", "2026-12-05T21:00:00-05:00");
+    const nextSun = show("candlelight-sun", "2026-12-06T12:00:00-05:00", "2026-12-06T16:00:00-05:00");
+
+    const result = selectEventHighlights([mondayShow, nextSat, nextSun], sundayNight);
+    expect(result.tonightWindow).toBe("upcoming");
+    expect(result.tonight.map((e) => e.slug)).toEqual(["monday-jazz"]);
+    expect(result.weekendWindow).toBe("next");
+    expect(result.weekend.map((e) => e.slug)).toEqual(["candlelight-sat", "candlelight-sun"]);
+    expect(result.weekendIncludesTonight).toBe(false);
+  });
+
+  it("uses Coming up next on a quiet weekday without stealing from This weekend", () => {
+    const mondayMorning = buildHorizonBounds(new Date("2026-11-30T08:00:00-05:00"));
+    const tuesdayShow = show("tuesday-film", "2026-12-01T19:00:00-05:00", "2026-12-01T21:00:00-05:00");
+    const satShow = show("saturday-market", "2026-12-05T10:00:00-05:00", "2026-12-05T14:00:00-05:00");
+
+    const result = selectEventHighlights([tuesdayShow, satShow], mondayMorning);
+    expect(result.tonightWindow).toBe("upcoming");
+    expect(result.tonight.map((e) => e.slug)).toEqual(["tuesday-film"]);
+    expect(result.weekendWindow).toBe("this");
+    expect(result.weekend.map((e) => e.slug)).toEqual(["saturday-market"]);
   });
 
   it("keeps cancellations, private events, meetings and online listings without a joining link out", () => {

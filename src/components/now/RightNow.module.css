@@ -298,8 +298,11 @@
   line-height: 1.4;
 }
 
-/* The one plain line Open now shows when almost nothing nearby is open. */
+/* One plain observation line above a thin Confirmed open list, with a one-tap
+   action to view every listing. */
 .thinNote {
+  display: grid;
+  gap: 0.625rem;
   margin: 0;
   padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--app-border);
@@ -308,6 +311,10 @@
   font-size: 0.875rem;
   line-height: 1.5;
   text-wrap: pretty;
+}
+
+.thinNote p {
+  margin: 0;
 }
 
 /* Honest empty states: plain text and real next steps, no dashed box. */

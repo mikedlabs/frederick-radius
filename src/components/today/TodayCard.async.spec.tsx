@@ -123,9 +123,11 @@ describe("TodayCard provider composition", () => {
     expect(html).toContain('data-weather-density="masthead"');
     expect(html.match(/<summary\b/g)).toHaveLength(1);
     expect(html.indexOf('href="/pulse?open=weather"')).toBeGreaterThan(html.indexOf("</summary>"));
-    // A missing air-quality reading is routine evidence behind the forecast details.
+    // A missing air-quality reading surfaces plainly in Today's conditions
+    // strip while keeping the full sentence behind the forecast details.
     expect(html.slice(html.indexOf("</summary>"), html.indexOf("</details>"))).toContain("The air-quality reading is unavailable.");
     expect(html.slice(html.indexOf("</details>"))).not.toContain("The air-quality reading is unavailable.");
+    expect(html.slice(html.indexOf("</details>"))).toContain("Air quality unavailable");
     for (const fact of ["72°", "Mostly sunny", "NWS forecast · Frederick", "Oct 8, 2026, 7:35 AM EDT", "High 76°", "Sunset", "data-daylight-scale", "of daylight left", "The air-quality reading is unavailable."]) {
       expect(html).toContain(fact);
     }
@@ -137,14 +139,15 @@ describe("TodayCard provider composition", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("prints a routine air-quality reading as evidence inside the forecast details", async () => {
+  it("surfaces a pollutant-scoped air-quality reading on Today and keeps timestamped evidence in details", async () => {
     const html = renderToStaticMarkup(await TodayCard({ density: "masthead" }));
     const details = html.slice(html.indexOf("</summary>"), html.indexOf("</details>"));
+    const firstRead = html.slice(html.indexOf("</details>"));
     expect(visibleText(details)).toContain(AIR_READING);
     expect(details).toMatch(/data-weather-air-quality[^>]*>[^]*datetime="2026-10-08T13:00:00.000Z"/i);
-    // The reading is evidence. It never joins the summary or the first read.
     expect(html.slice(0, html.indexOf("</summary>"))).not.toContain("Air quality");
-    expect(html.slice(html.indexOf("</details>"))).not.toContain("Air quality");
+    expect(firstRead).toContain('data-weather-fact="air-quality"');
+    expect(visibleText(firstRead)).toContain("Air quality: PM2.5 42 · Good");
     expect(html).not.toContain("The air-quality reading is unavailable.");
     expect(visibleText(await renderCard())).toContain(AIR_READING);
   });

@@ -51,7 +51,17 @@ export function nearbyCountSentence({
     return `${places(openCount)} ${openCount === 1 ? "is" : "are"} open and closing within the hour.`;
   }
   if (mode === "open-only") {
-    return `${places(openCount)} ${openCount === 1 ? "is" : "are"} confirmed open${withPhrase(phrase)} right now.`;
+    if (openCount > 0) {
+      return `${places(openCount)} ${openCount === 1 ? "is" : "are"} confirmed open${withPhrase(phrase)} right now.`;
+    }
+    if (total === 1) {
+      return mayReportNoneOpen
+        ? `This place is not open${withPhrase(phrase)} right now.`
+        : `This place has no confirmed open hours${withPhrase(phrase)} right now.`;
+    }
+    return mayReportNoneOpen
+      ? `None of the ${places(total)} are open${withPhrase(phrase)} right now.`
+      : `None of the ${places(total)} have confirmed open hours${withPhrase(phrase)} right now.`;
   }
   if (openCount > 0) {
     return `${openCount.toLocaleString("en-US")} of ${places(total)} ${openCount === 1 ? "is" : "are"} confirmed open${withPhrase(phrase)} right now.`;
@@ -75,32 +85,27 @@ export const OPEN_NOW_THIN_COUNT = 3;
 export const OPEN_NOW_NEARBY_RADIUS_M = 4_800;
 
 /**
- * The one plain line above the nearest places when Open now finds almost
- * nothing nearby. `area` reads inside the sentence: "nearby", "in Thurmont"
- * or "in the county". `closestOpen` is the nearest confirmed-open place
- * outside that area, passed only when nothing inside it is open and its
- * distance is measured from where the visitor is.
+ * One plain observation line above a thin Confirmed open list so the reader
+ * understands why only a handful of rows appear, without mixing unconfirmed
+ * listings into an active Confirmed open filter.
  */
 export function openNowThinNote({
   nearbyOpen,
   area,
   phrase,
   closestOpen,
-  order = "nearest",
 }: {
   nearbyOpen: number;
   area: string;
   phrase?: string | null;
   closestOpen?: { distance_m: number; town: string | null } | null;
-  /** How the rows below are ordered, so the note names the same order:
-   * by distance from a trustworthy origin, by rating, or by best match. */
+  /** Retained for caller compatibility; Confirmed open never mixes in other orders. */
   order?: "nearest" | "rated" | "best";
 }): string {
-  const listed = order === "nearest" ? "the nearest places" : order === "rated" ? "the top rated places" : "the best matches";
   if (nearbyOpen > 0) {
-    return `Only ${places(nearbyOpen)} ${area} ${nearbyOpen === 1 ? "is" : "are"} confirmed open${withPhrase(phrase)} right now, so ${nearbyOpen === 1 ? "it is" : "they are"} marked among ${listed}.`;
+    return `Only ${places(nearbyOpen)} ${area} ${nearbyOpen === 1 ? "has" : "have"} confirmed open hours${withPhrase(phrase)} right now.`;
   }
-  const lead = `Nothing ${area} is confirmed open${withPhrase(phrase)} right now, so ${listed} are shown instead.`;
+  const lead = `Nothing ${area} has confirmed open hours${withPhrase(phrase)} right now.`;
   if (!closestOpen) return lead;
   const where = closestOpen.town ? `, in ${closestOpen.town}` : "";
   return `${lead} The closest place confirmed open is ${formatDistance(closestOpen.distance_m)} away${where}.`;

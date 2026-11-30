@@ -118,4 +118,33 @@ describe("POST /api/feedback durable receipt", () => {
     expect(values).toHaveBeenCalledTimes(1);
     expect(returning).toHaveBeenCalledTimes(1);
   });
+
+  it("persists an hours-check confirmation in the moderated submissions queue", async () => {
+    mocks.readJsonBodyWithLimit.mockResolvedValueOnce({
+      ok: true,
+      value: {
+        source: "hours-check",
+        reason: "still_right",
+        resultRef: "/places/thai-table-frederick",
+        pathname: "/places/thai-table-frederick",
+      },
+    });
+    const { db, values } = fakeDb();
+    mocks.getDb.mockReturnValue(db);
+
+    const response = await POST(request());
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ ok: true });
+    expect(values).toHaveBeenCalledWith(
+      expect.objectContaining({
+        kind: "feedback",
+        payload: expect.objectContaining({
+          source: "hours-check",
+          reason: "still_right",
+          result_ref: "/places/thai-table-frederick",
+        }),
+      }),
+    );
+  });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Activity } from "lucide-react";
 import { usePathname } from "next/navigation";
 import AppTransitionLink from "./AppTransitionLink";
@@ -123,10 +123,31 @@ const TONE_FOREGROUND: Record<PulseStatus["tone"], string> = {
   quiet: "var(--state-open)",
 };
 
+/** True once the client has hydrated at least once in this document, allowing
+ *  subsequent mounts to paint a valid stored report synchronously on first
+ *  render without hydration mismatch or a "Checking" flash. */
+let pulseClientHydrated = false;
+
 export default function PulseIndicator() {
   const pathname = usePathname();
-  const [status, setStatus] = useState<PulseStatus | null>(null);
-  const [phase, setPhase] = useState<"checking" | "ready" | "unavailable">("checking");
+  const [initial] = useState<PulseStatus | null>(() =>
+    pulseClientHydrated ? readStoredStatus() : null,
+  );
+  const [status, setStatus] = useState<PulseStatus | null>(initial);
+  const [phase, setPhase] = useState<"checking" | "ready" | "unavailable">(
+    initial ? "ready" : "checking",
+  );
+
+  // On initial document hydration, restore any valid session-cached report
+  // before first paint so reloads do not flash "Checking".
+  useLayoutEffect(() => {
+    pulseClientHydrated = true;
+    const stored = readStoredStatus();
+    if (stored) {
+      setStatus(stored);
+      setPhase("ready");
+    }
+  }, []);
 
   useEffect(() => {
     let disposed = false;
@@ -143,6 +164,7 @@ export default function PulseIndicator() {
     // Hurried reads and failed reads in a row, for backoff.
     let hurried = 0;
     let failures = 0;
+    let lastCheckFailed = false;
     // An early read returned the same deadline: the server holds its report
     // until then, so reading before the deadline only repeats it.
     let serverHoldsDeadline = false;
@@ -245,10 +267,12 @@ export default function PulseIndicator() {
             // A well-formed report already past its deadline: the server has
             // not turned it over yet, or this device's clock runs ahead. It
             // also replaces the earlier report, as a failed check does.
+            lastCheckFailed = true;
             storeStatus(null);
             setPhase("unavailable");
             nextRead = pace(0, true);
           } else {
+            lastCheckFailed = false;
             storeStatus(payload);
             if (previous) serverHoldsDeadline = previous.validUntil === payload.validUntil;
             // Inside the lead window, aim at the deadline itself.
@@ -262,6 +286,7 @@ export default function PulseIndicator() {
         if (!disposed && id === generation && visible()) {
           // A failed check outranks the earlier report, even inside its window.
           current = null;
+          lastCheckFailed = true;
           storeStatus(null);
           if (expiry) clearTimeout(expiry);
           expiry = undefined;
@@ -281,14 +306,24 @@ export default function PulseIndicator() {
     };
     const onVisibility = () => {
       if (visible()) {
-        showCurrent();
+        const remaining = showCurrent();
         scheduleStatus();
+        if (remaining === null && !lastCheckFailed) {
+          setPhase("checking");
+        }
       } else {
         cancel();
-        setPhase("unavailable");
+        if (!current || currentUntil(current, Date.now()) === null) {
+          current = null;
+        }
       }
     };
-    const onPageHide = () => { cancel(); setPhase("unavailable"); };
+    const onPageHide = () => {
+      cancel();
+      if (!current || currentUntil(current, Date.now()) === null) {
+        current = null;
+      }
+    };
     // The ordinary first pageshow follows a mount that has already started
     // its read. Only a back-forward cache restore needs a new one.
     const onPageShow = (event: PageTransitionEvent) => { if (event.persisted) onVisibility(); };
@@ -320,14 +355,16 @@ export default function PulseIndicator() {
   const reportLabel = level === "Clear" ? countyStatusLabel(level) : stateLabel;
   const mobileLabel = level === "Unknown" ? "Unverified" : reportLabel;
   const statusLabel = earlier
-    ? `County status: ${stateLabel}. ${checking ? "Checking again." : "Current check unavailable."} Earlier report had ${alertCount}; current alerts are unverified.`
+    ? checking
+      ? `County status: checking live feeds. Earlier report had ${alertCount}, and current alerts are not yet verified.`
+      : `County status: Unable to verify. Earlier report had ${alertCount}, and current alerts cannot be confirmed right now.`
     : checking
-      ? "County status: checking"
+      ? "County status: checking live feeds."
       : phase === "unavailable" || !status || level === "Unknown"
-        ? "County status: Unable to verify; current alerts are unverified"
+        ? "County status: Unable to verify. Current alerts cannot be confirmed right now."
         : active
-          ? `County status: ${countyStatusLabel(status.level)}; ${alertCount} reported${status.ok === false ? "; some sources unavailable" : ""}`
-          : `County status: ${countyStatusLabel(status.level)}; no active alerts`;
+          ? `County status: ${countyStatusLabel(status.level)}. ${alertCount} reported${status.ok === false ? ", with some sources unavailable" : ""}.`
+          : `County status: ${countyStatusLabel(status.level)}. No active alerts.`;
   const currentAlerts = active && !unverified;
 
   return (
@@ -348,7 +385,7 @@ export default function PulseIndicator() {
         current
           ? "bg-[var(--app-bg-sunken)] [--pulse-ground:var(--app-bg-sunken)]"
           : "bg-[var(--app-bg)] [--pulse-ground:var(--app-bg)]"
-      } relative inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-[var(--app-radius-sm)] px-1.5 transition hover:bg-[var(--app-bg-sunken)] hover:[--pulse-ground:var(--app-bg-sunken)] sm:px-2.5`}
+      } relative inline-flex min-h-11 min-w-11 items-center justify-start gap-2 rounded-[var(--app-radius-sm)] px-1.5 transition hover:bg-[var(--app-bg-sunken)] hover:[--pulse-ground:var(--app-bg-sunken)] sm:px-2.5`}
       style={{
         color: current
           ? "var(--app-link)"

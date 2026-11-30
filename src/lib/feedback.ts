@@ -10,6 +10,7 @@
 
 /** A single note is capped so a runaway paste can't bloat a jsonb row. */
 export const FEEDBACK_MAX_MESSAGE = 4000;
+export const FEEDBACK_MAX_HOURS_NOTE = 400;
 export const FEEDBACK_MAX_PATHNAME = 512;
 export const FEEDBACK_MAX_VERSION = 80;
 
@@ -27,7 +28,15 @@ export const ASK_CORRECTION_REASONS = {
 } as const;
 
 export type AskCorrectionReason = keyof typeof ASK_CORRECTION_REASONS;
-export type FeedbackSource = "feedback-widget" | "ask-correction";
+
+/** Fixed vocabulary for inline "Still right?" place hours checks. */
+export const HOURS_CHECK_REASONS = {
+  still_right: "Hours are still right",
+  hours_changed: "Hours changed",
+} as const;
+
+export type HoursCheckReason = keyof typeof HOURS_CHECK_REASONS;
+export type FeedbackSource = "feedback-widget" | "ask-correction" | "hours-check";
 
 // Deliberately simple: catches typos ("a@b", no TLD) without rejecting valid
 // unusual addresses. Email is optional; we only run this when the visitor
@@ -57,6 +66,12 @@ export type ParsedFeedback = ParsedFeedbackBase &
         /** Canonical local place/event route, never a query or answer. */
         resultRef: string | null;
       }
+    | {
+        source: "hours-check";
+        reason: HoursCheckReason;
+        /** Canonical local place route, e.g. "/places/dublin-roasters-frederick". */
+        resultRef: string;
+      }
   );
 
 export type ParseResult =
@@ -67,6 +82,13 @@ function askCorrectionReason(value: unknown): AskCorrectionReason | null {
   return typeof value === "string" &&
     Object.hasOwn(ASK_CORRECTION_REASONS, value)
     ? (value as AskCorrectionReason)
+    : null;
+}
+
+function hoursCheckReason(value: unknown): HoursCheckReason | null {
+  return typeof value === "string" &&
+    Object.hasOwn(HOURS_CHECK_REASONS, value)
+    ? (value as HoursCheckReason)
     : null;
 }
 
@@ -84,6 +106,14 @@ function askCorrectionResultRef(value: unknown): string | null | undefined {
   return match?.[0] ?? undefined;
 }
 
+function hoursCheckPlaceRef(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const match = value
+    .trim()
+    .match(/^\/places\/[a-z0-9][a-z0-9-]{0,127}(?=[?#]|$)/i);
+  return match?.[0] ?? null;
+}
+
 function askCorrectionMessage(
   reason: AskCorrectionReason,
   resultRef: string | null,
@@ -92,6 +122,17 @@ function askCorrectionMessage(
   return resultRef
     ? `Ask answer marked: ${label}. Result: ${resultRef}.`
     : `Ask answer marked: ${label}.`;
+}
+
+function hoursCheckMessage(
+  reason: HoursCheckReason,
+  resultRef: string,
+  note: string | null,
+): string {
+  const label = HOURS_CHECK_REASONS[reason];
+  return note
+    ? `Hours check: ${label}. Place: ${resultRef}. Note: ${note}`
+    : `Hours check: ${label}. Place: ${resultRef}.`;
 }
 
 /**
@@ -114,10 +155,18 @@ export function parseFeedback(raw: unknown): ParseResult {
       : null;
 
   const source: FeedbackSource =
-    r.source === "ask-correction" ? "ask-correction" : "feedback-widget";
+    r.source === "ask-correction"
+      ? "ask-correction"
+      : r.source === "hours-check"
+        ? "hours-check"
+        : "feedback-widget";
   let correction: {
     reason: AskCorrectionReason;
     resultRef: string | null;
+  } | null = null;
+  let hoursCheck: {
+    reason: HoursCheckReason;
+    resultRef: string;
   } | null = null;
   let message: string;
 
@@ -130,6 +179,17 @@ export function parseFeedback(raw: unknown): ParseResult {
     }
     correction = { reason, resultRef: parsedResultRef };
     message = askCorrectionMessage(reason, parsedResultRef);
+  } else if (source === "hours-check") {
+    const reason = hoursCheckReason(r.reason);
+    if (!reason) return { ok: false, error: "bad-reason" };
+    const placeRef = hoursCheckPlaceRef(r.resultRef);
+    if (!placeRef) return { ok: false, error: "bad-result-ref" };
+    const rawNote = typeof r.note === "string" ? r.note.trim() : "";
+    if (rawNote.length > FEEDBACK_MAX_HOURS_NOTE) {
+      return { ok: false, error: "too-long" };
+    }
+    hoursCheck = { reason, resultRef: placeRef };
+    message = hoursCheckMessage(reason, placeRef, rawNote || null);
   } else {
     message = typeof r.message === "string" ? r.message.trim() : "";
     if (!message) return { ok: false, error: "empty" };
@@ -142,6 +202,21 @@ export function parseFeedback(raw: unknown): ParseResult {
   if (rawEmail) {
     if (!EMAIL_RE.test(rawEmail)) return { ok: false, error: "bad-email" };
     email = rawEmail;
+  }
+
+  if (hoursCheck) {
+    return {
+      ok: true,
+      value: {
+        message,
+        email,
+        pathname,
+        version,
+        source: "hours-check",
+        reason: hoursCheck.reason,
+        resultRef: hoursCheck.resultRef,
+      },
+    };
   }
 
   return correction
@@ -182,7 +257,7 @@ export type FeedbackRow = {
     /** Server-stamped deploy SHA (VERCEL_GIT_COMMIT_SHA), the reliable one. */
     commit: string | null;
     source: FeedbackSource;
-    reason?: AskCorrectionReason;
+    reason?: AskCorrectionReason | HoursCheckReason;
     result_ref?: string | null;
   };
   submitter_email: string | null;
@@ -202,7 +277,7 @@ export function buildFeedbackRow(value: ParsedFeedback, commit: string | null): 
       version: value.version,
       commit: commit && commit.trim() ? commit.trim().slice(0, 64) : null,
       source: value.source,
-      ...(value.source === "ask-correction"
+      ...(value.source === "ask-correction" || value.source === "hours-check"
         ? { reason: value.reason, result_ref: value.resultRef }
         : {}),
     },

@@ -286,6 +286,11 @@
   .context :global([data-pulse-indicator]):only-child { grid-column: 1 / -1; }
   .context .todayHeaderTrigger { max-width: 100%; }
 }
+@media (min-width: 360px) and (max-width: 639.98px) {
+  /* Reserve the full county status label width so the pill stays steady
+     between Checking, Urgent, Unverified, and Clear in checked feeds. */
+  .context :global([data-pulse-indicator]) { min-inline-size: min(9.75rem, 48vw); }
+}
 @media (max-width: 359.98px) {
   .bar { --header-gutter: 10px; }
   .home { gap: 0.25rem; }
@@ -330,7 +335,10 @@
   .context :global([data-location-scope-label="full"]),
   .todayHeaderTrigger [data-today-scope-full] { display: inline; }
   .context .todayHeaderTrigger, .context :global([data-pulse-indicator]) > span { color: var(--masthead-type); }
-  .context :global([data-pulse-indicator]) { --pulse-ground: var(--masthead-ground); }
+  .context :global([data-pulse-indicator]) {
+    --pulse-ground: var(--masthead-ground);
+    min-inline-size: min(8.25rem, 35vw);
+  }
   .context :is(a, button, summary):focus-visible { outline-color: var(--masthead-type); }
   .context :is(.todayHeaderPanel, [data-location-scope-menu]) :is(a, button, summary):focus-visible { outline-color: var(--app-focus); }
   .todayDisclosure { position: relative; }
@@ -360,6 +368,11 @@
   .context .todayHeaderTrigger[data-today-area-trigger] > svg:first-child,
   .context :global([data-location-chip]) > svg:first-child { display: none; }
 }
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  /* Reserve stable status pill width at tablet widths while keeping the
+     single-row masthead within 768px. */
+  .context :global([data-pulse-indicator]) { min-inline-size: min(9.5rem, 38vw); }
+}
 @media (min-width: 1024px) {
   .bar { --header-bottom-space: env(safe-area-inset-bottom, 0px); }
   .row { padding-inline-start: max(min(6rem, 96px), env(safe-area-inset-left, 0px)); gap: 1.25rem; }
@@ -373,6 +386,9 @@
     font: 500 0.6875rem/1.2 var(--font-sans-base), sans-serif;
   }
   .context { gap: 1rem; padding-inline-start: 1.25rem; }
+  /* Reserve the full "Clear in checked feeds" width on desktop without
+     cyclic percentage sizing so the masthead stays on one compact row. */
+  .context :global([data-pulse-indicator]) { min-inline-size: min(10.75rem, 45vw); }
 }
 @media (forced-colors: active) {
   .bar, .context, .search { border-block-end: 1px solid CanvasText; }

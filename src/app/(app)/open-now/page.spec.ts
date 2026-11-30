@@ -9,6 +9,10 @@ describe("Open now scope contract", () => {
     expect(source).toContain("const origin = homeCentroid ?? undefined");
   });
 
+  it("honors an explicit ?in= scope query param ahead of the stored cookie", () => {
+    expect(source).toContain('rawIn ?? store.get("fr_scope")?.value ?? null');
+  });
+
   it("passes the selected-town boundary and origin trust to both inventories", () => {
     expect(source).toContain(
       "municipality: rankingContext.filterMunicipality ?? undefined",
