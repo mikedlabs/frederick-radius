@@ -13,6 +13,7 @@ const AUTOMATED_PR_ALLOWED_PATHS = {
     'src/data/copy-scores.json',
     'src/data/places-official-hours.json',
     'src/data/places-merchant-hours.json',
+    'src/data/places-website-hours.json',
   ],
   'bot/data-steward': [
     'docs/coverage-scorecard.md',

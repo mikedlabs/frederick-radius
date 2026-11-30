@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { parse } from "yaml";
 const require = createRequire(import.meta.url);
 const read = (name: string) => readFileSync(`.github/workflows/${name}`, "utf8");
-const expectedPaths = ["docs/coverage-scorecard.md", "docs/hours-refresh-review.md", "src/data/copy-scores.json", "src/data/data-release.json", "src/data/event-venue-photo-credits.json", "src/data/place-refresh-identities.json", "src/data/places-client-hours.json", "src/data/places-client.json", "src/data/places-official-hours.json", "src/data/places-merchant-hours.json"].sort();
+const expectedPaths = ["docs/coverage-scorecard.md", "docs/hours-refresh-review.md", "src/data/copy-scores.json", "src/data/data-release.json", "src/data/event-venue-photo-credits.json", "src/data/place-refresh-identities.json", "src/data/places-client-hours.json", "src/data/places-client.json", "src/data/places-official-hours.json", "src/data/places-merchant-hours.json", "src/data/places-website-hours.json"].sort();
 describe("official library hours delivery boundary", () => {
   it("reuses the existing schedule and credential-isolated publication with a fail-closed semantic gate", () => {
     const workflow = parse(read("data-steward.yml"));
