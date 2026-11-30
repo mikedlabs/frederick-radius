@@ -44,7 +44,6 @@ export default function BottomNav() {
   const [pendingIdx, setPendingIdx] = useState<number | null>(null);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- pathname completion clears the optimistic destination
     setPendingIdx(null);
   }, [pathname]);
 
@@ -79,7 +78,7 @@ export default function BottomNav() {
           aria-busy={pendingIdx !== null}
           className={`${styles.dock} relative mx-auto max-w-screen-md`}
         >
-          <ul className="mx-auto grid max-w-screen-md grid-cols-4">
+          <ul className="mx-auto grid max-w-screen-md grid-cols-3">
             {TABS.map(({ href, label, icon: Icon, prefetch, fillOnActive }, idx) => {
               const isAtDestination = pathname === href || pathname.startsWith(`${href}/`);
               const isRealActive = realIdx === idx;

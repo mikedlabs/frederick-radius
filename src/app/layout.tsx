@@ -102,9 +102,9 @@ export const viewport: Viewport = {
   // Keep fixed-bottom UI (BottomNav, sheets, the search overlay) above the
   // on-screen keyboard on Android Chrome instead of being shoved/covered.
   interactiveWidget: "resizes-content",
-  // First visits are light; the saved explicit choice updates this meta tag
-  // in the early bootstrap and the shared appearance control.
-  themeColor: PLATFORM_BRAND.themeColor,
+  // First visits default to Obsidian Studio Dark (#090A0C); the saved explicit
+  // choice updates this meta tag in the early bootstrap and shared appearance control.
+  themeColor: PLATFORM_BRAND.darkThemeColor,
 };
 
 export default function RootLayout({
@@ -144,7 +144,7 @@ export default function RootLayout({
       // Only explicit editorial signatures use a bundled font variable.
       className={libreCaslonDisplay.variable}
       data-season={season}
-      data-appearance="light"
+      data-appearance="dark"
       style={{ "--season-accent": seasonAccent, "--season-depth": seasonAccent } as React.CSSProperties}
     >
       <head>

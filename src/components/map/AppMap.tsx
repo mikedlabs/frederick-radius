@@ -685,6 +685,7 @@ type Props = {
   >;
   onLayerDemand?: (groups: readonly MapLayerGroup[]) => void;
   onActiveLayerGroupsChange?: (groups: readonly MapLayerGroup[]) => void;
+  onMapInstance?: (map: unknown) => void;
 };
 
 export default function AppMap({
@@ -729,6 +730,7 @@ export default function AppMap({
   mapLayerSourceHealth,
   onLayerDemand,
   onActiveLayerGroupsChange,
+  onMapInstance,
 }: Props) {
   const mapRef = useRef<MapRef>(null);
   const isBrowseMap = Boolean(dock);
@@ -5246,6 +5248,7 @@ export default function AppMap({
             installCountySpotlight(e.target);
             markMapOnLoad();
             commitResultViewport(e.target);
+            onMapInstance?.(e.target);
             // `load` means Mapbox has a renderable style. Waiting for a later
             // network-idle event kept the decorative loading cover over an
             // already usable map, especially on slow live feeds. Two paint

@@ -1,6 +1,52 @@
-import { layers } from "@protomaps/basemaps";
+import { DARK, layers, type Flavor } from "@protomaps/basemaps";
 import type * as maplibregl from "maplibre-gl";
 import { FREDERICK_FLAVOR } from "@/lib/map/frederickBasemapFlavor";
+
+/**
+ * High-legibility Obsidian Studio Dark vector cartography for Frederick County.
+ * Roads, creeks, parks, and town labels maintain strong visual separation so
+ * streets and geography are immediately readable at every zoom level.
+ */
+const FREDERICK_OBSIDIAN_FLAVOR: Flavor = {
+  ...DARK,
+  background: "#0B0E14",
+  earth: "#11151E",
+  water: "#16293D",
+  ocean_label: "#7EB2D6",
+  park_a: "#14241C",
+  park_b: "#122019",
+  wood_a: "#13221A",
+  wood_b: "#101D16",
+  buildings: "#1A202C",
+  highway: "#3B475E",
+  highway_casing_early: "#222938",
+  highway_casing_late: "#222938",
+  major: "#2E384B",
+  major_casing_early: "#1A202C",
+  major_casing_late: "#1A202C",
+  minor_a: "#232B3A",
+  minor_b: "#1F2633",
+  minor_casing: "#151A24",
+  minor_service: "#1B212D",
+  minor_service_casing: "#131720",
+  link: "#2B3446",
+  link_casing: "#181E29",
+  other: "#1C222E",
+  bridges_highway: "#43516B",
+  bridges_major: "#333E54",
+  railway: "#2F394A",
+  boundaries: "#4B566B",
+  city_label: "#F5F6FA",
+  city_label_halo: "#0B0E14",
+  state_label: "#9DA7B8",
+  state_label_halo: "#0B0E14",
+  subplace_label: "#CBD2DF",
+  subplace_label_halo: "#0B0E14",
+  roads_label_major: "#CBD2DF",
+  roads_label_major_halo: "#0B0E14",
+  roads_label_minor: "#99A3B5",
+  roads_label_minor_halo: "#0B0E14",
+};
 
 /**
  * The Frederick Radius basemap style, fully self-hosted (task #36).
@@ -14,7 +60,7 @@ import { FREDERICK_FLAVOR } from "@/lib/map/frederickBasemapFlavor";
  * Shared by the bench pane and the full-screen preview so the judged
  * style and the felt style can never drift apart.
  */
-export const COUNTY_TILES_PATH = "/basemap/frederick-county.pmtiles";
+const COUNTY_TILES_PATH = "/basemap/frederick-county.pmtiles";
 
 /**
  * MapLibre v6 boots its tile worker from `new Worker(new URL(...))`
@@ -72,12 +118,13 @@ const PRODUCT_SUPPRESSED_LAYERS = new Set(["pois", "address_label"]);
 
 export function buildFrederickFlavorStyle(
   origin: string,
-  { pois = false }: { pois?: boolean } = {},
+  { pois = false, dark = false }: { pois?: boolean; dark?: boolean } = {},
 ): maplibregl.StyleSpecification {
   // Cast bridges the duplicated @maplibre/maplibre-gl-style-spec package
   // (one copy under maplibre-gl, one under @protomaps/basemaps) —
   // identical spec, nominally distinct types.
-  const flavorLayers = layers("protomaps", FREDERICK_FLAVOR, {
+  const activeFlavor = dark ? FREDERICK_OBSIDIAN_FLAVOR : FREDERICK_FLAVOR;
+  const flavorLayers = layers("protomaps", activeFlavor, {
     lang: "en",
   }) as unknown as maplibregl.LayerSpecification[];
   return {

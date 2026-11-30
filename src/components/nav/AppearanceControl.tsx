@@ -6,7 +6,7 @@ import { applyAppearance, getAppearance, subscribeAppearance } from "@/lib/appea
 import styles from "./NavChrome.module.css";
 
 export default function AppearanceControl() {
-  const appearance = useSyncExternalStore(subscribeAppearance, getAppearance, () => "light");
+  const appearance = useSyncExternalStore(subscribeAppearance, getAppearance, () => "dark");
   const dark = appearance === "dark";
   const label = dark ? "Switch to light appearance" : "Switch to dark appearance";
   useEffect(() => { applyAppearance(getAppearance(), false); }, []);

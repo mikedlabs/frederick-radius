@@ -14,66 +14,65 @@ beforeEach(() => {
 afterEach(() => { vi.restoreAllMocks(); });
 
 describe("explicit product appearance", () => {
-  it("starts light without consulting the operating system", () => {
-    window.matchMedia = vi.fn(() => ({ matches: true })) as unknown as typeof window.matchMedia;
-    window.eval(APPEARANCE_BOOTSTRAP);
-    expect(getAppearance()).toBe("light");
-    expect(document.documentElement.style.colorScheme).toBe("light");
-    expect(window.matchMedia).not.toHaveBeenCalled();
-    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe(BRAND.colors.cream);
-  });
-  it("restores only an explicit saved dark choice before hydration", () => {
-    window.localStorage.setItem(APPEARANCE_KEY, "dark");
+  it("starts in Obsidian Studio Dark without consulting the operating system", () => {
+    window.matchMedia = vi.fn(() => ({ matches: false })) as unknown as typeof window.matchMedia;
     window.eval(APPEARANCE_BOOTSTRAP);
     expect(getAppearance()).toBe("dark");
+    expect(document.documentElement.style.colorScheme).toBe("dark");
+    expect(window.matchMedia).not.toHaveBeenCalled();
     expect(document.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe(BRAND.colors.darkCanvas);
-    window.localStorage.setItem(APPEARANCE_KEY, "unexpected");
+  });
+  it("restores only an explicit saved light choice before hydration", () => {
+    window.localStorage.setItem(APPEARANCE_KEY, "light");
     window.eval(APPEARANCE_BOOTSTRAP);
     expect(getAppearance()).toBe("light");
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe(BRAND.colors.daylightCanvas);
+    window.localStorage.setItem(APPEARANCE_KEY, "unexpected");
+    window.eval(APPEARANCE_BOOTSTRAP);
+    expect(getAppearance()).toBe("dark");
   });
   it("keeps the control, native chrome and storage in the same selected appearance", () => {
     const notify = vi.fn();
     const unsubscribe = subscribeAppearance(notify);
-    applyAppearance("dark");
-    expect(getAppearance()).toBe("dark");
-    expect(window.localStorage.getItem(APPEARANCE_KEY)).toBe("dark");
-    expect(document.documentElement.style.colorScheme).toBe("dark");
-    expect(notify).toHaveBeenCalledOnce();
-    window.dispatchEvent(new StorageEvent("storage", { key: APPEARANCE_KEY, newValue: "light" }));
+    applyAppearance("light");
     expect(getAppearance()).toBe("light");
+    expect(window.localStorage.getItem(APPEARANCE_KEY)).toBe("light");
+    expect(document.documentElement.style.colorScheme).toBe("light");
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe(BRAND.colors.daylightCanvas);
+    expect(notify).toHaveBeenCalledOnce();
+    window.dispatchEvent(new StorageEvent("storage", { key: APPEARANCE_KEY, newValue: "dark" }));
+    expect(getAppearance()).toBe("dark");
     expect(notify).toHaveBeenCalledTimes(2);
     unsubscribe();
-    applyAppearance("dark");
+    applyAppearance("light");
     expect(notify).toHaveBeenCalledTimes(2);
   });
   it("keeps switching usable when browser storage is blocked", () => {
     vi.spyOn(window.Storage.prototype, "setItem").mockImplementation(() => { throw new Error("blocked"); });
-    expect(() => applyAppearance("dark")).not.toThrow();
-    expect(getAppearance()).toBe("dark");
+    expect(() => applyAppearance("light")).not.toThrow();
+    expect(getAppearance()).toBe("light");
     vi.spyOn(window.Storage.prototype, "getItem").mockImplementation(() => { throw new Error("blocked"); });
     expect(() => window.eval(APPEARANCE_BOOTSTRAP)).not.toThrow();
-    expect(getAppearance()).toBe("light");
+    expect(getAppearance()).toBe("dark");
   });
-  it("restores a saved dark choice on a client-built shell where the bootstrap never ran", () => {
-    window.localStorage.setItem(APPEARANCE_KEY, "dark");
-    // A client-built not-found shell starts from the layout's light attribute.
-    document.documentElement.dataset.appearance = "light";
+  it("restores a saved light choice on a client-built shell where the bootstrap never ran", () => {
+    window.localStorage.setItem(APPEARANCE_KEY, "light");
+    document.documentElement.dataset.appearance = "dark";
     const notify = vi.fn();
     const unsubscribe = subscribeAppearance(notify);
     restoreSavedAppearance();
-    expect(getAppearance()).toBe("dark");
-    expect(document.documentElement.style.colorScheme).toBe("dark");
-    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe(BRAND.colors.darkCanvas);
+    expect(getAppearance()).toBe("light");
+    expect(document.documentElement.style.colorScheme).toBe("light");
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe(BRAND.colors.daylightCanvas);
     expect(notify).toHaveBeenCalledOnce();
-    // On a normal page the bootstrap already applied it, so nothing changes.
     restoreSavedAppearance();
     expect(notify).toHaveBeenCalledOnce();
     unsubscribe();
   });
-  it("reads light when nothing is saved or storage is blocked", () => {
-    expect(readSavedAppearance()).toBe("light");
+  it("reads dark when nothing is saved or storage is blocked", () => {
+    expect(readSavedAppearance()).toBe("dark");
     vi.spyOn(window.Storage.prototype, "getItem").mockImplementation(() => { throw new Error("blocked"); });
-    expect(readSavedAppearance()).toBe("light");
+    expect(readSavedAppearance()).toBe("dark");
     expect(() => restoreSavedAppearance()).not.toThrow();
   });
 });

@@ -79,8 +79,11 @@ export default defineConfig({
           },
         ],
       }
-    : {
+      : {
         environment: "node",
+        ...(process.allowedNodeEnvironmentFlags.has("--no-experimental-webstorage")
+          ? { execArgv: ["--no-experimental-webstorage"] }
+          : {}),
         include: ["src/**/*.spec.{ts,tsx}", "tests/**/*.spec.{ts,tsx}"],
         exclude: ["node_modules", ".next", "e2e/**"],
         // 20s, up from the 5s default. This is a FLAKE fix, not a slow-test

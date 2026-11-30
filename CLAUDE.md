@@ -47,18 +47,18 @@ truth is `src/lib/brand.ts`, mirrored by the `--app-*` tokens in
   cover story headline on Today, and selected specialty guide headlines.
   All controls, data and ordinary page titles use the system sans. Do not synthesize bold or italic Caslon, rename
   packaged Public Sans as a system font, or download a new family.
-- **Palette (Brand System 1.4, October 16, 2026, owner-approved):** Always use
-  `var(--app-*)` in app UI. White `--app-bg #FFFFFF`, Charcoal `--app-ink #22221F`,
-  Deep Coral `--app-brand #C34335`, and soft gray inset surfaces `#F4F4F3` form
-  the light shell. Existing `BRAND.colors.cream`, `.ink`, and `.brick` are
-  compatible keys for White, Charcoal, and Deep Coral. Dark appearance is an explicit saved choice and uses `darkCanvas #1C1C19`, `darkSurface #292925`,
-  `darkInk #F7F7F4`, `darkMutedInk #C1C1B8`, `darkBorder #464640`,
-  `darkControlBorder #A5A59A`, and `darkLink #FFAAA0` from the contract.
-  Use theme-readable text and control tokens; light coral link fills need
-  dark text. Catoctin Forest `#315A43` stays a terrain/outdoor/positive cue;
-  Creek `#285D73` stays civic/map/transit/data; Plum `#7E2C6F` stays a limited
-  cultural accent. Ochre Amber `#C58A32` retains live/caution/sunlight and
-  Beer-specific meaning. Semantic colors do not become shell themes.
+- **Palette (Brand System 2.0, November 29, 2026, owner-approved Dual-Mode Tactile Editorial):** Always use
+  `var(--app-*)` in app UI. Obsidian Studio Dark is the default product mode (`darkCanvas #090A0C`,
+  `darkSurface #111317`, `darkInteractive #181B20`, `darkInset #14171C`, `darkInk #F5F5F3`,
+  `darkMutedInk #A6AAB4`, `1px solid rgba(255,255,255,0.08)` hairlines, `darkControlBorder #8E94A0`,
+  and `darkLink #FF7849`). Editorial Daylight (`daylightCanvas #F6F5F1`, `daylightSurface #FFFFFF`,
+  `daylightInteractive #EFECE6`, `daylightInk #111111`, `daylightMutedInk #4A4A46`) is the crisp
+  high-contrast light mode. Signal Vermilion (`signalVermilion #FF4F17`, text/fill-safe `#C23305`)
+  and Instrument Amber (`instrumentAmber #F59E0B`) serve as the single active signal accents.
+  Existing `BRAND.colors.cream`, `.ink`, and `.brick` remain compatible keys for exported artwork
+  and launcher icons (`#FFFFFF`, `#22221F`, `#C34335`). Catoctin Forest `#315A43` stays a
+  terrain/outdoor/positive cue; Creek `#285D73` stays civic/map/transit/data; Plum `#7E2C6F` stays
+  a limited cultural accent; Ochre Amber `#C58A32` retains print/Beer compatibility.
 - **Mark:** use `RippleMark` or an exported asset from `public/brand`. The full
   three-arc mark is for 48 px and larger, the compact two-arc mark is for
   24–47 px, and the one-arc favicon is for smaller sizes. Do not redraw it,

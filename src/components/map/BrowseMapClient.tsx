@@ -48,6 +48,9 @@ import {
 import { loadMapLayers } from "./mapLayersClient";
 import { useMapLayerRefresh } from "./useMapLayerRefresh";
 import type { MapLayerGroup } from "./deferredBrowseLayers";
+import SpatialInstrumentOverlay, {
+  useMapAdapterBridge,
+} from "@/components/shell/SpatialInstrumentOverlay";
 
 /**
  * BrowseMapClient — the param-dependent half of /map's browse mode.
@@ -162,6 +165,8 @@ export default function BrowseMapClient({
   marcStations: MarcStationPin[];
 }) {
   const sp = useSearchParams();
+  const { adapter, mapReadyVersion, handleMapInstance } = useMapAdapterBridge();
+  const [canvasPickedSlug, setCanvasPickedSlug] = useState<string | null>(null);
   // A URL-carried scope wins. Otherwise honor the browsing lens the person
   // already chose in Ask, Today, Events, or the location chip.
   const explicitScope = parseScope(sp.get(SCOPE_PARAM));
@@ -604,6 +609,8 @@ export default function BrowseMapClient({
       mapLayerSourceHealth={sourceHealth}
       onLayerDemand={requestLayerGroups}
       onActiveLayerGroupsChange={updateActiveLayerGroups}
+      onMapInstance={handleMapInstance}
+      onPickPlaceSlug={(slug) => setCanvasPickedSlug(slug)}
       fullBleed
       // Center on the user's known location and measure from there when
       // arriving via a category tile (?intent=…) OR under a "near me" scope
@@ -651,6 +658,14 @@ export default function BrowseMapClient({
         subCounts,
         eventWindowCounts: counts,
       }}
-    />
+    >
+      <SpatialInstrumentOverlay
+        places={allPlaces}
+        events={events}
+        adapter={adapter}
+        mapReadyVersion={mapReadyVersion}
+        externalSelectedSlug={canvasPickedSlug}
+      />
+    </AppMapClient>
   );
 }

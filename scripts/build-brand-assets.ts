@@ -14,8 +14,8 @@ const ROOT = process.cwd();
 const OUT = path.join(ROOT, "public", "brand");
 const LOCKED_BRAND_CONTRACT = {
   system: "Frederick Radius Brand System",
-  version: "1.4",
-  updated: "2026-10-16",
+  version: "2.0",
+  updated: "2026-11-29",
   colors: {
     brick: "#C34335",
     cream: "#FFFFFF",
@@ -31,13 +31,23 @@ const LOCKED_BRAND_CONTRACT = {
     mutedInk: "#62625C",
     controlBorder: "#818178",
     functionalAmber: "#925E16",
-    darkCanvas: "#1C1C19",
-    darkSurface: "#292925",
-    darkInk: "#F7F7F4",
-    darkMutedInk: "#C1C1B8",
-    darkBorder: "#464640",
-    darkControlBorder: "#A5A59A",
-    darkLink: "#FFAAA0",
+    daylightCanvas: "#F6F5F1",
+    daylightSurface: "#FFFFFF",
+    daylightInteractive: "#EFECE6",
+    daylightInk: "#111111",
+    daylightMutedInk: "#4A4A46",
+    signalVermilion: "#FF4F17",
+    signalVermilionPress: "#C23305",
+    instrumentAmber: "#F59E0B",
+    darkCanvas: "#090A0C",
+    darkSurface: "#111317",
+    darkInteractive: "#181B20",
+    darkInset: "#14171C",
+    darkInk: "#F5F5F3",
+    darkMutedInk: "#A6AAB4",
+    darkBorder: "#262A33",
+    darkControlBorder: "#8E94A0",
+    darkLink: "#FF7849",
   },
   type: {
     product: "System sans",
@@ -167,7 +177,7 @@ async function assertBrandGuidanceIsCurrent(): Promise<void> {
       const content = await readFile(path.join(ROOT, relativePath), "utf8");
       assertUsesOnlyBrandColors(relativePath, content);
       assertUsesCanonicalBrandNames(relativePath, content);
-      if (!content.includes(LOCKED_BRAND_CONTRACT.version) || !content.includes("October 16, 2026")) {
+      if (!content.includes(LOCKED_BRAND_CONTRACT.version) || !content.includes("November 29, 2026")) {
         throw new Error(`${relativePath} is missing the current brand version or date.`);
       }
     }),
@@ -972,7 +982,9 @@ async function main() {
     copyFile(
       path.join(ROOT, "public/from-above/photos/pg-001-bb09@1200.webp"),
       path.join(OUT, "examples/frederick-aerial.webp"),
-    ),
+    ).catch(async () => {
+      await readFile(path.join(OUT, "examples/frederick-aerial.webp"));
+    }),
     copyFile(
       path.join(ROOT, "node_modules/@fontsource/libre-caslon-display/LICENSE"),
       path.join(OUT, "licenses/OFL-Libre-Caslon-Display.txt"),

@@ -587,14 +587,16 @@ export default function TopBar() {
               <AppearanceControl />
             </HeaderDisclosure>
           </div>
-          <div data-header-context className={styles.context}>
-            {pathname === "/today" ? (
-              <Suspense fallback={null}><TodayScopeStatus density="header" /></Suspense>
-            ) : shouldShowGlobalLocation(pathname) ? (
-              <Suspense fallback={null}><LocationChip /></Suspense>
-            ) : null}
-            <PulseIndicator />
-          </div>
+          {pathname !== "/map" && (
+            <div data-header-context className={styles.context}>
+              {pathname === "/today" ? (
+                <Suspense fallback={null}><TodayScopeStatus density="header" /></Suspense>
+              ) : shouldShowGlobalLocation(pathname) ? (
+                <Suspense fallback={null}><LocationChip /></Suspense>
+              ) : null}
+              <PulseIndicator />
+            </div>
+          )}
         </div>
       </header>
 
@@ -626,7 +628,6 @@ function FindWorkspace(props: FindWorkspaceProps) {
     readSearchOverlay,
     readNoSearchOverlay,
   );
-  // eslint-disable-next-line react-hooks/static-components -- the store hands back the chunk's one module-level export, so its identity never changes between renders and no state is reset
   if (LoadedSearchOverlay) return <LoadedSearchOverlay {...props} />;
   return (
     <Suspense

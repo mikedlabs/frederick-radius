@@ -317,6 +317,18 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        source: "/embed/:path*",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: contentSecurityPolicy.replace(
+              "frame-ancestors 'none'",
+              "frame-ancestors *",
+            ),
+          },
+        ],
+      },
     ];
   },
   // Older iOS and a few link-preview crawlers still probe these historical

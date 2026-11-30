@@ -21,7 +21,7 @@
   --font-sans-base: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --font-display: var(--font-libre-caslon), "Libre Caslon Display";
   --font-editorial: var(--font-display), ui-serif, Georgia, serif;
-  --font-mono-base: var(--font-sans-base);
+  --font-mono-base: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
   /* ─────────────────────────────────────────────────────
    * INTERNAL PITCH DECK — isolated from the public product.
@@ -52,37 +52,41 @@
 
   --font-serif: var(--font-sans-base), ui-sans-serif, system-ui, -apple-system, sans-serif;
 
-  /* Product identity, October 2026: White surfaces, Charcoal ink and Deep Coral
-   * actions. Terrain and source-status accents retain their own meanings. */
-  --app-bedrock: #1C1C19;
+  /* Design System 2.0 (Editorial Daylight light ground; Obsidian Studio Dark
+   * is the default in :root[data-appearance="dark"] below). */
+  --app-bedrock: #090A0C;
   --app-paper: #FFFFFF;
-  --app-paper-2: #F4F4F3;
+  --app-paper-2: #EFECE6;
 
-  --app-bg: #FFFFFF;
+  --app-bg: #F6F5F1;
   --app-bg-elevated-solid: #FFFFFF;
-  --app-bg-elevated: color-mix(in srgb, #FFFFFF 92%, transparent);
-  --app-bg-sunken: #F4F4F3;
-  --app-border: #E1E1DD;
+  --app-bg-elevated: color-mix(in srgb, #FFFFFF 94%, transparent);
+  --app-surface-interactive: #EFECE6;
+  --app-bg-sunken: #EFECE6;
+  --app-border: color-mix(in srgb, #111111 10%, transparent);
   --app-border-strong: color-mix(in srgb, var(--app-media-ink) 18%, transparent);
   /* Interactive boundaries have stronger contrast than decorative seams. */
-  --app-control-border: #818178;
+  --app-control-border: #6E6E66;
 
-  --app-ink: #22221F;
-  --app-ink-2: #62625C;
-  --app-ink-3: #62625C;
+  --app-ink: #111111;
+  --app-ink-2: #4A4A46;
+  --app-ink-3: #565650;
   --app-ink-inverse: #FFFFFF;
-  /* Photo overlays keep a fixed Charcoal ground in both color schemes. */
-  --app-media-ink: #22221F;
+  /* Photo overlays keep a fixed deep ink ground in both color schemes. */
+  --app-media-ink: #111111;
   --app-control-border-safe: color-mix(in srgb, var(--app-control-border) 95%, var(--app-media-ink));
 
-  --app-brand: #C34335;
-  --app-brand-press: #A8352A;
+  /* Single Signal Accent: Signal Vermilion (#FF4F17) + text/fill-safe Vermilion (#C23305) + Instrument Amber (#F59E0B) */
+  --app-signal: #FF4F17;
+  --app-amber-instrument: #F59E0B;
+  --app-brand: #C23305;
+  --app-brand-press: #A42A04;
   --app-link: var(--app-brand-press);
   --app-focus: var(--app-link);
   --app-on-brand: #FFFFFF;
   --app-brand-2: #315A43;         /* Catoctin Forest — terrain/outdoor accent; never a page wash */
-  --app-amber: #C58A32;           /* Ochre Amber — live/caution/sunlight or Beer selection/flagship fill */
-  --app-amber-text: #925E16;      /* Text-safe on White and inset White; keep caution separate from actions. */
+  --app-amber: #F59E0B;           /* Instrument Amber — live/caution/sunlight or active telemetry */
+  --app-amber-text: #8A540D;      /* Text-safe Amber on Editorial Daylight and inset surfaces */
   --app-accent: #7E2C6F;          /* Plum — limited arts/culture and editorial accent */
   --app-accent-press: #682153;    /* text-safe Plum counterpart */
   --app-cool: #285D73;            /* Creek — supporting data/civic accent */
@@ -262,22 +266,26 @@
   :root { --app-topbar-h: 68px; }
 }
 
-/* A deliberate dark choice uses Charcoal grounds. Filled actions keep Deep Coral and white;
- * links and supporting text use separately measured dark foregrounds. */
+/* Design System 2.0: Obsidian Studio Dark (Default Product Mode).
+ * Precision 1px hairlines (rgba(255,255,255,0.08)), Signal Vermilion (#FF4F17),
+ * and Instrument Amber (#F59E0B) with zero blur soup or neon glow. */
 :root[data-appearance="dark"] {
     color-scheme: dark;
     --app-native-scheme: dark;
-    --app-bg: #1C1C19;
-    --app-bg-elevated-solid: #292925;
+    --app-bg: #090A0C;
+    --app-bg-elevated-solid: #12151C;
     --app-bg-elevated: var(--app-bg-elevated-solid);
-    --app-bg-sunken: #242420;
-    --app-ink: #F7F7F4;
-    --app-ink-2: #C1C1B8;
-    --app-ink-3: #C1C1B8;
-    --app-border: #464640;
-    --app-border-strong: var(--app-border);
-    --app-control-border: #A5A59A;
-    --app-link: #FFAAA0;
+    --app-surface-interactive: #1B202B;
+    --app-bg-sunken: #0D1016;
+    --app-ink: #F5F5F3;
+    --app-ink-2: #C2C8D4;
+    --app-ink-3: #AAB1C0;
+    --app-border: color-mix(in srgb, #FFFFFF 15%, transparent);
+    --app-border-strong: color-mix(in srgb, #FFFFFF 24%, transparent);
+    --app-control-border: #9CA3B2;
+    --app-link: #FF7849;
+    --app-signal: #FF4F17;
+    --app-amber-instrument: #F59E0B;
     --app-brand-text: var(--app-link);
     --app-cool-text: color-mix(in srgb, var(--app-cool) 45%, var(--app-ink));
     --app-accent-text: color-mix(in srgb, var(--app-accent) 45%, var(--app-ink));
@@ -286,28 +294,69 @@
     --state-closing: color-mix(in srgb, var(--app-warning) 50%, var(--app-paper));
     --state-closed: var(--app-ink-3);
     --state-unknown: var(--app-ink-3);
-    --state-live: var(--app-amber);
+    --state-live: #F59E0B;
     --app-danger-text: color-mix(in srgb, var(--app-danger) 55%, var(--app-paper));
-    /* #C9AF8B. On a 14% Ochre tint it measures 7.14:1 over the dark canvas,
-       6.13:1 over the dark surface and 6.52:1 over the dark inset, where
-       the pressed Ochre measured 2.08, 1.79 and 1.90. */
     --app-warning-text: color-mix(in srgb, var(--app-warning) 50%, var(--app-paper));
-    --app-live-text: var(--app-amber);
+    --app-live-text: #F59E0B;
     --app-hi: 0 0 0 0 transparent;
     --app-paper-light: linear-gradient(transparent, transparent);
-    /* The zeroed decorative tiers stay zero in dark. The tiers that separate
-       a sheet, popover or toast from the page use the media ink token at a
-       much higher strength than in light, because a faint Charcoal shadow
-       disappears on the Charcoal ground. Tokens only, no raw colors. */
     --app-shadow-3:
-      0 2px 6px color-mix(in srgb, var(--app-media-ink) 45%, transparent),
-      0 18px 36px -8px color-mix(in srgb, var(--app-media-ink) 70%, transparent);
+      0 2px 6px color-mix(in srgb, var(--app-media-ink) 55%, transparent),
+      0 18px 36px -8px color-mix(in srgb, var(--app-media-ink) 78%, transparent);
     --app-elev-3:
-      0 3px 8px color-mix(in srgb, var(--app-media-ink) 45%, transparent),
-      0 18px 38px -20px color-mix(in srgb, var(--app-media-ink) 75%, transparent);
+      0 3px 8px color-mix(in srgb, var(--app-media-ink) 55%, transparent),
+      0 18px 38px -20px color-mix(in srgb, var(--app-media-ink) 80%, transparent);
     --app-elev-4:
-      0 4px 10px color-mix(in srgb, var(--app-media-ink) 50%, transparent),
-      0 24px 52px -24px color-mix(in srgb, var(--app-media-ink) 80%, transparent);
+      0 4px 10px color-mix(in srgb, var(--app-media-ink) 60%, transparent),
+      0 24px 52px -24px color-mix(in srgb, var(--app-media-ink) 86%, transparent);
+}
+
+/* Tactile Spatial Instrument utilities: tabular monospace telemetry, tight
+ * editorial headings, tactile press micro-physics, and 100dvh viewport lock. */
+.telemetry-mono {
+  font-family: var(--font-mono-base);
+  font-variant-numeric: tabular-nums;
+}
+
+.editorial-heading {
+  letter-spacing: -0.025em;
+}
+
+.tactile-press {
+  transition: transform 120ms var(--app-ease-out), background-color 140ms var(--app-ease-out), border-color 140ms var(--app-ease-out);
+}
+.tactile-press:active {
+  transform: scale(0.98);
+}
+
+.spatial-shell-lock {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+html:has([data-spatial-viewport-lock="true"]),
+html:has([data-spatial-viewport-lock="true"]) body {
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+@media (min-width: 1024px) {
+  html:has([data-spatial-command-deck]) .dock {
+    left: 436px;
+    right: 16px;
+    max-width: 560px;
+    margin-inline: 0;
+  }
+}
+
+@media (max-width: 1023.98px) {
+  html:has([data-spatial-bottom-sheet]) .dock:not(.dock-open):not([data-search-open="true"]) {
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 
 /* Neutral listing grammar belongs only to the four primary destinations.

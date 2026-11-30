@@ -298,7 +298,7 @@ describe("primary tab palette contrast", () => {
       expect(resolveColor(dark, `var(${role})`), role).not.toEqual(resolveColor(dark, `var(${fill})`));
     }
     expect(resolveColor(dark, "var(--app-brand-text)")).toEqual(resolveColor(dark, "var(--app-link)"));
-    expect(dark.get("--app-link")).toBe("#FFAAA0");
+    expect(dark.get("--app-link")).toBe("#FF7849");
   });
 
   for (const mode of ["light", "dark"] as const) {

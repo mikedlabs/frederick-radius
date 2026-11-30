@@ -1,6 +1,6 @@
 # Frederick Radius brand guide
 
-Version 1.4 - Frederick Radius Brand System - October 16, 2026
+Version 2.0 - Frederick Radius Brand System - November 29, 2026
 
 This is the source of truth for Frederick Radius. It applies to the product, social posts, presentations, printed material, app icons, and partner handoffs.
 
@@ -105,17 +105,22 @@ decorative yellow theme.
 | Muted Charcoal | `#62625C` | Secondary copy on White |
 | Amber text | `#925E16` | Text-safe Amber on White and in Beer controls |
 
-### Dark appearance
+### Dark appearance (Obsidian Studio Dark — Default Product Mode) & Editorial Daylight
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| Dark canvas | `#1C1C19` | Product page ground |
-| Dark surface | `#292925` | Sheets, menus, and controls |
-| Dark ink | `#F7F7F4` | Primary text |
-| Dark muted ink | `#C1C1B8` | Secondary text |
-| Dark border | `#464640` | Decorative separators |
-| Dark control border | `#A5A59A` | Essential control boundaries |
-| Dark link | `#FFAAA0` | Links, selected actions, and focus cues |
+| Dark canvas | `#090A0C` | Obsidian Studio Dark product & map ground |
+| Dark surface | `#111317` | Elevated sheets, command deck, and menus |
+| Dark interactive | `#181B20` | Interactive rows and tactile controls |
+| Dark ink | `#F5F5F3` | Primary text |
+| Dark muted ink | `#A6AAB4` | Secondary text |
+| Dark border | `#262A33` | Solid fallback for 1px hairline separators |
+| Dark control border | `#8E94A0` | Essential control boundaries |
+| Dark link | `#FF7849` | Links, selected text cues, and focus rings |
+| Signal Vermilion | `#FF4F17` | Active pin, ring, and primary spatial signal |
+| Instrument Amber | `#F59E0B` | Live telemetry and closing-soon indicators |
+| Daylight canvas | `#F6F5F1` | Editorial Daylight warm alabaster ground |
+| Daylight ink | `#111111` | High-contrast Editorial Daylight ink |
 
 Dark ink, secondary text, and links meet normal-text AA on both dark grounds.
 Dark control borders meet 3:1 on both. Use Dark canvas text on a filled Dark
