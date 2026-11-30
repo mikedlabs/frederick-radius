@@ -11,6 +11,10 @@ import { DEPARTMENTS, FREDERICK_HEALTH_URGENT_CARE_URL, POISON_CONTROL } from "@
 import { formatPhone, telHref } from "@/lib/format/usPhone";
 import { clientPlaceBySlug } from "@/lib/loaders/places-client";
 import { clientPlaceOperationalState } from "@/lib/place-operational-policy";
+import { getCountyEmergencyShelters } from "@/lib/integrations/fc-public-safety";
+import CountySheltersSection from "@/components/emergency/CountySheltersSection";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Emergency & urgent care",
@@ -81,13 +85,14 @@ function LineRow({
   );
 }
 
-export default function EmergencyPage() {
+export default async function EmergencyPage() {
   const nine11 = bySlug("emergency-911");
   const tollHouse = clientPlaceBySlug("frederick-health-urgent-care");
   const crisis = bySlug("suicide-crisis-988");
   const cityPolice = bySlug("city-frederick-police");
   const sheriff = bySlug("county-sheriff");
   const hospital = bySlug("frederick-health-hospital");
+  const shelters = await getCountyEmergencyShelters().catch(() => []);
 
   return (
     <div className="relative mx-auto max-w-md space-y-6 py-6">
@@ -306,6 +311,8 @@ export default function EmergencyPage() {
           ) : null}
         </div>
       </section>
+
+      <CountySheltersSection shelters={shelters} />
 
       <p className="text-[11px] leading-relaxed" style={{ color: "var(--app-ink-3)" }}>
         Text-to-911 guidance comes from Frederick County. The hospital and

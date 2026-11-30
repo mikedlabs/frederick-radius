@@ -1,6 +1,8 @@
 import {
+  getMarylandPlannedRoadClosuresFrederick,
   getMarylandRoadClosuresFrederick,
   marylandRoadClosuresGeoJson,
+  mergeMarylandRoadClosures,
 } from "@/lib/integrations/md-road-closures";
 import {
   geoJsonOverlayResponse,
@@ -11,9 +13,15 @@ export const runtime = "nodejs";
 export const revalidate = 60;
 
 export async function GET(request: Request) {
-  const snapshot = await getMarylandRoadClosuresFrederick({
-    revalidateSeconds: revalidate,
-  });
+  const [active, planned] = await Promise.all([
+    getMarylandRoadClosuresFrederick({
+      revalidateSeconds: revalidate,
+    }),
+    getMarylandPlannedRoadClosuresFrederick({
+      revalidateSeconds: 300,
+    }),
+  ]);
+  const snapshot = mergeMarylandRoadClosures(active, planned);
   if (
     snapshot.availability === "unavailable" ||
     snapshot.coverage === "none" ||
