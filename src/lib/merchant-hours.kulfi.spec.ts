@@ -109,6 +109,31 @@ describe("Kulfi's exact official shop hours", () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    '<div style="position:absolute;left:-11407px"><a href="https://hugo-cassinos-no.com">hugo casino promo code</a></div>',
+    '<p><a href="https://casinotest2.com/">test2</a></p>',
+    '<a href="https://unrelated.example/">Casino promo code</a>',
+  ])("holds the source when an unrelated casino promotion accompanies otherwise valid hours", (promotion) => {
+    expect(() => parse(html + promotion)).toThrow(/third-party casino promotion/);
+  });
+
+  it("retains the entire previous row and suppresses its public hours while the new source is held", async () => {
+    const previous = artifact();
+    const checkedAt = new Date("2026-10-21T15:00:00.000Z");
+    const result = await collectMerchantOfficialHours(previous, async (url) => {
+      if (url !== source.url) throw new Error("Outside this fixture");
+      return { url, observedAt: checkedAt.toISOString(), html: html + '<a href="//casinotest2.com/">test2</a>' };
+    }, checkedAt);
+    expect(result.reviewRequired).toBe(true);
+    expect(result.artifact.places).toEqual(previous.places);
+    expect(result.artifact.review.find((row) => row.slug === source.slug)).toEqual({
+      slug: source.slug, checked_at: checkedAt.toISOString(), reason: "unparseable_or_conflicted",
+    });
+    expect(merchantHoursForPlace(place, previous, checkedAt).hours).toBeDefined();
+    expect(merchantHoursForPlace(place, result.artifact, checkedAt)).toEqual({ enrolled: true });
+    expect(parse(html + '<a href="https://community.example/">Casino night fundraiser</a>').hours).toEqual(expected);
+  });
+
   it("keeps a new enrollment pending until exact acceptance and retains actual proof after a failed refresh", async () => {
     const empty: MerchantHoursArtifact = { schema_version: 1, places: [], review: [] };
     const fetcher = vi.fn(async (url: string) => {

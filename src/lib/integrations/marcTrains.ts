@@ -15,7 +15,7 @@
  * The schedule + calendar logic is pure and unit-tested. Only the
  * protobuf fetch/decode is server-only.
  */
-import { brunswickCancelled } from "@/lib/transit-service-calendar";
+import { brunswickHolidayService } from "@/lib/transit-service-calendar";
 import { gtfsRealtime } from "@/lib/integrations/gtfsRealtimeBindings";
 import SCHEDULE from "@/data/marc-schedule.json";
 import {
@@ -31,6 +31,7 @@ const TRIP_UPDATES_URL =
 const ALERTS_URL = "https://feeds.mta.maryland.gov/alerts.pb";
 /** Brunswick Line route_id from the GTFS routes.txt. */
 const BRUNSWICK_ROUTE_ID = "11704";
+const BRUNSWICK_REDUCED_SERVICE_ID = "101BrunswickR";
 
 type ScheduledDep = {
   t: string;
@@ -92,13 +93,30 @@ export function activeServiceIds(
   weekday: number,
   sched: ScheduleJson = SCHED,
 ): Set<string> {
+  return brunswickServices(ymd, weekday, sched) ?? new Set();
+}
+
+/** A dated bulletin selects the Brunswick service pattern. GTFS supplies its actual trips. */
+function brunswickServices(ymd: string, weekday: number, sched: ScheduleJson): Set<string> | null {
   const active = new Set<string>();
   const serviceDate = `${ymd.slice(0, 4)}-${ymd.slice(4, 6)}-${ymd.slice(6, 8)}`;
-  if (brunswickCancelled(serviceDate)) return active;
+  const holiday = brunswickHolidayService(serviceDate);
+  if (holiday?.kind === "cancelled") return active;
+  const ex = sched.exceptions[ymd];
+  if (holiday?.kind === "reduced") {
+    const id = BRUNSWICK_REDUCED_SERVICE_ID;
+    const period = sched.calendar[id];
+    const inRange = period && period.start <= ymd && ymd <= period.end;
+    const countyRows = [...MARC_STOP_IDS].flatMap((stop) => sched.stops[stop] ?? []);
+    // A missing pattern or a conflicting dated override leaves the board unknown.
+    if ((!inRange && !ex?.added.includes(id)) || ex?.removed.includes(id)
+      || !countyRows.some((row) => row.svc === id)
+      || countyRows.some((row) => row.svc !== id && ex?.added.includes(row.svc))) return null;
+    return new Set([id]);
+  }
   for (const [svc, c] of Object.entries(sched.calendar)) {
     if (c.days[weekday] === 1 && ymd >= c.start && ymd <= c.end) active.add(svc);
   }
-  const ex = sched.exceptions[ymd];
   if (ex) {
     for (const s of ex.removed) active.delete(s);
     for (const s of ex.added) active.add(s);
@@ -215,6 +233,12 @@ export type MarcStationBoard = {
   departures: Record<MarcDirection, MarcDeparture[]>;
 };
 
+export type MarcBoard = {
+  stations: MarcStationBoard[];
+  /** Null when scheduled departures cannot be established. */
+  serviceToday: boolean | null;
+};
+
 /** Normalize GTFS's 24-hour HH:MM strings for display. Realtime clocks from
  * Intl are already 12-hour labels; accepting those too keeps this safe at the
  * overlay seam and makes every Pulse/MARC surface speak one clock format. */
@@ -259,15 +283,17 @@ function etClock(epochSec: number): string {
  */
 export async function getMarcBoard(
   now: Date,
-): Promise<{ stations: MarcStationBoard[]; serviceToday: boolean }> {
+  sched: ScheduleJson = SCHED,
+): Promise<MarcBoard> {
   const { ymd, weekday, minutes } = etNowParts(now);
-  const active = activeServiceIds(ymd, weekday);
+  const services = brunswickServices(ymd, weekday, sched);
+  const active = services ?? new Set<string>();
   // Whether ANY county stop has a scheduled train today (ignoring the
   // current time). Lets the UI show one honest "weekday commuter
   // service, none today" note on weekends instead of four empty cards.
-  const serviceToday = MARC_STATIONS.some((s) =>
+  const serviceToday = services === null ? null : MARC_STATIONS.some((s) =>
     [s.stopIds.eb, s.stopIds.wb].some(
-      (stop) => nextScheduled(stop, 0, active, 1).length > 0,
+      (stop) => nextScheduled(stop, 0, active, 1, sched).length > 0,
     ),
   );
   const predictions = serviceToday ? await getTripPredictions() : new Map<string, number>();
@@ -302,10 +328,10 @@ export async function getMarcBoard(
   const stations = MARC_STATIONS.map((station) => ({
     station,
     departures: {
-      eb: nextScheduled(station.stopIds.eb, minutes, active, 2).map((d) =>
+      eb: nextScheduled(station.stopIds.eb, minutes, active, 2, sched).map((d) =>
         overlay(d, station.stopIds.eb),
       ),
-      wb: nextScheduled(station.stopIds.wb, minutes, active, 2).map((d) =>
+      wb: nextScheduled(station.stopIds.wb, minutes, active, 2, sched).map((d) =>
         overlay(d, station.stopIds.wb),
       ),
     },

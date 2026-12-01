@@ -391,19 +391,13 @@
       "slug": "thai-meric-eatery-bar-frederick",
       "source_url": "https://www.thaimeric.com/",
       "source_name": "Thai Meric Eatery & Bar",
-      "source_sha256": "b6a4152d67f6d8f82ecba07a4fed1e5349161fb31302150f8dde02f98bff10d7",
-      "observed_at": "2026-11-18T09:22:42.421Z",
-      "expires_at": "2026-11-25T09:22:42.421Z",
-      "coverage_from": "2026-11-18",
-      "coverage_through": "2026-11-25",
+      "source_sha256": "9539196a2ae9e365e220155f02871181162d30e32f66ec7438a579a1b1f83142",
+      "observed_at": "2026-12-01T09:30:50.995Z",
+      "expires_at": "2026-12-08T09:30:50.995Z",
+      "coverage_from": "2026-12-01",
+      "coverage_through": "2026-12-08",
       "kind": "weekly",
       "hours": {
-        "sun": [
-          {
-            "open": "12:00",
-            "close": "20:45"
-          }
-        ],
         "mon": [
           {
             "open": "11:00",
@@ -458,6 +452,12 @@
           {
             "open": "12:00",
             "close": "21:15"
+          }
+        ],
+        "sun": [
+          {
+            "open": "12:00",
+            "close": "20:45"
           }
         ]
       }
@@ -1969,8 +1969,8 @@
   ],
   "review": [
     {
-      "slug": "thai-meric-eatery-bar-frederick",
-      "checked_at": "2026-11-30T14:53:08.183Z",
+      "slug": "kulfi-ice-creams-frederick",
+      "checked_at": "2026-12-01T09:30:52.835Z",
       "reason": "unparseable_or_conflicted"
     }
   ]

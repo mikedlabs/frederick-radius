@@ -69,6 +69,44 @@ describe("five exact official merchant hours adapters", () => {
     expect(merchantHoursForPlace(place(slug), artifact(slug), new Date(Date.parse(row.expires_at) - 1)).hours).toBeDefined();
     expect(merchantHoursForPlace(place(slug), artifact(slug), new Date(row.expires_at))).toEqual({ enrolled: true });
   });
+  describe("ThaiMeric’s grouped opening-hours cards", () => {
+    const slug = "thai-meric-eatery-bar-frederick";
+    const cards = readFileSync("tests/fixtures/merchant-hours/thai-meric-day-cards.html", "utf8");
+
+    it("reads each card and preserves both weekday services and the posted weekend hours", () => {
+      expect(parse(slug, cards).hours).toEqual(expected[slug]);
+      expect(parse(slug, cards.replace("4:00PM-9:15PM", "4:30PM-9:00PM")).hours.fri)
+        .toEqual([slot("11:00", "14:15"), slot("16:30", "21:00")]);
+    });
+
+    it.each([
+      ["merchant name", "Thai Meric Eatery &amp; Bar - Frederick", "Another Restaurant - Frederick"],
+      ["contact suite", "Ste E", "Ste F"],
+      ["footer city", "<li>1170 W Patrick St Ste E Frederick", "<li>1170 W Patrick St Ste E Baltimore"],
+      ["second telephone", "228-9794", "228-9795"],
+      ["hidden contact", "<p>1170", "<p hidden>1170"],
+      ["hidden day", "<h3>Sunday", "<h3 hidden>Sunday"],
+      ["service qualifier", "<h2>Opening Hours", "<h2>Takeout Opening Hours"],
+      ["incomplete week", ">Monday to Thursday<", ">Monday to Wednesday<"],
+      ["duplicate day", ">Friday<", ">Saturday<"],
+      ["missing evening service", "<br>4:00PM-9:15PM", ""],
+      ["overlapping day services", "4:00PM-9:15PM", "1:00PM-9:15PM"],
+      ["missing service gap", "4:00PM-9:15PM", "2:15PM-9:15PM"],
+      ["overnight weekend", "12:00PM-9:15PM", "12:00PM-9:15AM"],
+      ["current closure", "<!-- We are closed on November 23rd. -->", "<p>We are closed on December 3rd.</p>"],
+    ])("rejects %s even when the remaining cards and location evidence match", (_kind, before, after) => {
+      expect(cards).toContain(before);
+      expect(() => parse(slug, cards.replace(before, after))).toThrow();
+    });
+
+    it.each(["<p>Sunday noon to five</p>", "<p>Open late on December 1</p>", "<p>Pickup only</p>", "<p>5pm-9pm</p>"])("holds the conflicting weekly cards alongside %s", (extra) => {
+      expect(() => parse(slug, cards + extra)).toThrow(/additional ThaiMeric/);
+    });
+
+    it("rejects mixed legacy and redesigned schedules", () => {
+      expect(() => parse(slug, cards + page(slug).html)).toThrow();
+    });
+  });
   it("keeps JoJo’s closed days and actual overnight venue hours, without promising dining-room service", () => {
     const row = parse("jojos-restaurant-tap-house");
     expect(getOpenStatus(row.hours, { verified: true }, new Date("2026-10-24T05:30:00Z"))).toMatchObject({ state: "closing-soon", closesAt: "02:00" });

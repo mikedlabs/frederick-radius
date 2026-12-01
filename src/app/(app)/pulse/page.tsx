@@ -362,7 +362,7 @@ export default async function PulsePage() {
     withTimeoutStatus(
       getMarcBoard(requestNow),
       FEED_MS,
-      { stations: [], serviceToday: false },
+      { stations: [], serviceToday: null },
     ),
     withTimeout(getMarcAlerts(), FEED_MS, []),
     // DNR trout stockings in Frederick waters (Carroll Creek included) —
@@ -2019,11 +2019,12 @@ export default async function PulsePage() {
       key: "train",
       label: "MARC trains",
       iconName: "TrainFront",
-      countLabel: !marcBoard.serviceToday ? "No service" : marcNext ? marcNext.label : "Done today",
+      countLabel: marcBoard.serviceToday === null ? "Times unavailable"
+        : marcBoard.serviceToday ? marcNext?.label ?? "Done today" : "No service",
       accent: marcAlerts.length > 0 ? "var(--app-warning)" : "var(--app-cool)",
       active: marcAlerts.length > 0,
       attention: false,
-      degraded: !marcBoardAvailable,
+      degraded: !marcBoardAvailable || marcBoard.serviceToday === null,
       kind: "status",
       sourceLabel: "MTA MARC · Brunswick Line",
       peek: marcAlerts.length > 0

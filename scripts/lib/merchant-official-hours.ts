@@ -29,7 +29,7 @@ function textPage(html: string): { text: string; document: Document; body: HTMLE
   return { text: (clone.textContent ?? "").replace(/\s+/g, " ").trim(), document, body: clone };
 }
 
-function hiddenDelaplaineElement(node: Element) {
+function hiddenElement(node: Element) {
   for (let current: Element | null = node; current; current = current.parentElement) {
     if (current.hasAttribute("hidden") || current.hasAttribute("inert") || current.getAttribute("aria-hidden") === "true"
       || /display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse)/i.test(current.getAttribute("style") ?? "")) return true;
@@ -43,12 +43,12 @@ function delaplaineNoticeText(body: HTMLElement) {
   const programTime = "2nd & 4th Saturday of each month, unless the Delaplaine is closed • 10 am–3 pm";
   const programUrl = "https://delaplaine.org/events/category/programs/open-studios/third-space-open-studio/";
   for (const note of body.querySelectorAll(".swiper-slide[role='group'] .elementor-widget-text-editor > .elementor-widget-container > p")) {
-    if (note.children.length || note.textContent?.replace(/\s+/g, " ").trim() !== programTime || hiddenDelaplaineElement(note)) continue;
+    if (note.children.length || note.textContent?.replace(/\s+/g, " ").trim() !== programTime || hiddenElement(note)) continue;
     const card = note.closest(".elementor-widget-text-editor")!.parentElement;
     const heading = card?.querySelector(":scope > .elementor-widget-heading > .elementor-widget-container > h2");
     const link = card?.querySelector(`:scope > .elementor-widget-button a[href="${programUrl}"]`);
     if (heading?.textContent?.trim() === "Third Space Open Studio" && !heading.childElementCount
-      && !hiddenDelaplaineElement(heading) && link && !hiddenDelaplaineElement(link)) {
+      && !hiddenElement(heading) && link && !hiddenElement(link)) {
       note.replaceWith(body.ownerDocument.createTextNode(" "));
       break;
     }
@@ -90,6 +90,51 @@ function setWindows(hours: Hours, days: DayOfWeek[], clocks: string[]) {
     hours[day] = slots.map((slot) => ({ ...slot }));
   }
 }
+/** The redesigned ThaiMeric site posts the whole restaurant week in four day cards. */
+function thaiMericCardHours(body: HTMLElement, source: MerchantHoursSource, hours: Hours) {
+  const textOf = (node: Element | null) => (node?.textContent ?? "").replace(/\s+/g, " ").trim();
+  const contact = [...body.querySelectorAll(".contact-details > h3")].filter((node) => textOf(node) === "Thai Meric Eatery & Bar - Frederick");
+  const address = contact[0]?.nextElementSibling;
+  const footers = body.querySelectorAll("footer .footer-contacts");
+  if (contact.length !== 1 || hiddenElement(contact[0]) || !address?.matches("p") || hiddenElement(address)
+    || footers.length !== 1 || hiddenElement(footers[0])) throw new Error("Missing exact ThaiMeric location identity.");
+  requireVisibleLocation(textOf(contact[0]) + " " + textOf(address), source);
+  const street = /\b1170 W Patrick St Ste E Frederick,? MD 21703\b/i;
+  const phones = /\(240\) 651-0998 or \(301\) 228-9794/;
+  if (![address, footers[0]].every((node) => street.test(textOf(node)) && phones.test(textOf(node))
+    && ![...node.querySelectorAll("*")].some(hiddenElement))) throw new Error("Conflicting ThaiMeric location identity.");
+
+  const blocks = body.querySelectorAll("section.parallax-section .work-time");
+  const heading = blocks[0]?.parentElement?.querySelector(":scope > h2");
+  if (blocks.length !== 1 || !heading || textOf(heading) !== "Opening Hours" || heading.childElementCount || hiddenElement(heading)) throw new Error("Missing ThaiMeric opening hours block.");
+  const labels = blocks[0].querySelectorAll("h3");
+  const groups: [string, DayOfWeek[], boolean][] = [
+    ["Monday to Thursday", ["mon", "tue", "wed", "thu"], true], ["Friday", ["fri"], true],
+    ["Saturday", ["sat"], false], ["Sunday", ["sun"], false],
+  ];
+  if (labels.length !== groups.length || body.querySelectorAll(".hours").length !== groups.length) throw new Error("Incomplete or competing ThaiMeric week.");
+  const range = `${CLOCK}\\s*[-–—]\\s*${CLOCK}`;
+  for (const [i, [label, days, split]] of groups.entries()) {
+    const day = labels[i];
+    const card = day.nextElementSibling;
+    if (textOf(day) !== label || day.childElementCount || hiddenElement(day) || !card?.matches(".hours") || hiddenElement(card)
+      || [...card.children].some((child) => child.tagName !== "BR" || hiddenElement(child))) throw new Error("Missing or conflicting visible ThaiMeric day card.");
+    const match = textOf(card).match(new RegExp(split ? `^${range}\\s+${range}$` : `^${range}$`, "i"));
+    if (!match) throw new Error("Incomplete ThaiMeric service periods.");
+    const clocks = match.slice(1);
+    if (time(clocks[0]) >= time(clocks[1]) || (split && time(clocks[1]) >= time(clocks[2]))) throw new Error("Invalid ThaiMeric service gap or overnight hours.");
+    setWindows(hours, days, clocks);
+    day.remove();
+    card.remove();
+  }
+  // The script-free clone still contains every unreviewed banner, day and clock.
+  heading.remove();
+  const other = textOf(body);
+  if (/\b(?:hours?|week(?:days?|ends?)|mon(?:day)?|tue(?:sday)?|wed(?:nesday)?|thu(?:rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?|closed|closures?|holidays?|seasonal|temporar(?:ily|y)|by appointment|until further notice)\b/i.test(other)
+    || /\b(?:open(?:ing)?|clos(?:es?|ing))\s+(?:late|early|at|on)\b|\b(?:lunch|dinner|bar|kitchen|dine[- ]in|pickup|pick-up|delivery|take[- ]?out)\s+only\b/i.test(other)
+    || /\b\d{1,2}(?::\d{2}\b|\s*[ap]m\b)/i.test(other)) throw new Error("Unresolved additional ThaiMeric schedule, notice or service qualifier.");
+}
+
 function structuredOpeningHours(document: Document, source: MerchantHoursSource): (string | Hours)[] {
   const permitFlat = source.slug === "gravel-and-grind-frederick" || source.slug === "dublin-roasters-frederick";
   const schedules: (string | Hours)[] = [];
@@ -237,7 +282,7 @@ export function parseMerchantOfficialHours(source: MerchantHoursSource, page: Of
     const pattern = new RegExp(`\\bOPEN DAILY Monday\\s*[-–—]\\s*Saturday,?\\s*${range} Sunday,?\\s*${range}\\.?`, "i");
     const matches = [...text.matchAll(new RegExp(pattern.source, "gi"))];
     const markers = [...text.matchAll(/\bOPEN DAILY\b/gi)];
-    if (blocks.length < 2 || !blocks.some((node) => footer.contains(node)) || blocks.some(hiddenDelaplaineElement)
+    if (blocks.length < 2 || !blocks.some((node) => footer.contains(node)) || blocks.some(hiddenElement)
       || !/\bPlan Your VISIT OPEN DAILY\b/i.test(text) || matches.length !== blocks.length || markers.length !== matches.length
       || blocks.some((node) => [...(node.textContent ?? "").replace(/\s+/g, " ").matchAll(new RegExp(pattern.source, "gi"))].length !== 1)) throw new Error("Missing or conflicting visible Delaplaine gallery schedules.");
     const outsideSchedule = text.replace(new RegExp(pattern.source, "gi"), " ");
@@ -279,6 +324,11 @@ export function parseMerchantOfficialHours(source: MerchantHoursSource, page: Of
   } else if (source.slug === "kulfi-ice-creams-frederick") {
     if (!/Kulfi Ice Cream\b/i.test(text) || !/5241 Buckeystown Pike Frederick MD 21704/i.test(text) || !/\(240\) 815-5466/.test(text)) throw new Error("Missing exact Kulfi location identity.");
     if (/\b(?:seasonal|summer|winter|pickup|pick-up|delivery|takeout|take-out|online)(?:\s+only)?\s+hours\b|\b(?:pickup|pick-up|delivery|takeout|take-out|online)\s+only\b|\bhours (?:vary|may|subject to)|by appointment/i.test(text)) throw new Error("Unresolved Kulfi notice or service qualifier.");
+    for (const anchor of body.querySelectorAll("a[href]")) {
+      const destination = URL.parse(anchor.getAttribute("href")!, source.url);
+      if (!destination || !["http:", "https:"].includes(destination.protocol) || destination.hostname.replace(/^www\./, "") === new URL(source.url).hostname.replace(/^www\./, "")) continue;
+      if (/(^|\.)(?:casinotest2\.com|hugo-cassinos-no\.com)$/i.test(destination.hostname) || /\bcasino promo code\b/i.test(anchor.textContent ?? "")) throw new Error("Unrelated third-party casino promotion on Kulfi's source.");
+    }
     // Both posted copies share the PM suffix in these exact afternoon ranges.
     // This reviewed typography belongs only to Kulfi, not other sources.
     const normalized = text.replace(/\b([123])(?=\s*[-–—]\s*(?:9|11)pm\b)/gi, "$1pm");
@@ -323,6 +373,8 @@ export function parseMerchantOfficialHours(source: MerchantHoursSource, page: Of
     const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
     const match = reviewedVisibleSchedule(normalized, new RegExp(`BUSINESS HOURS:\\s*${days.map((day) => `${day}: ${range}`).join(" ")}`, "i"));
     for (let i = 0; i < days.length; i++) setWindows(hours, [WEEKDAYS[i]], match.slice(1 + i * 2, 3 + i * 2));
+  } else if (source.slug === "thai-meric-eatery-bar-frederick" && body.querySelector(".work-time")) {
+    thaiMericCardHours(body, source, hours);
   } else {
     requireVisibleLocation(text, source);
     const range = `${CLOCK}\\s*(?:[-–—]|to)\\s*${CLOCK}`;

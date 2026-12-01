@@ -58,13 +58,26 @@ export function countyTransitBulletinUrlForDay(day: string | null): string {
   return COUNTY_TRANSIT_BULLETIN_URL;
 }
 
+export function brunswickHolidayService(day: string | null) {
+  switch (day) {
+    case "2026-11-26":
+    case "2026-11-27":
+      return { kind: "cancelled", notice: BRUNSWICK_CANCELLATION } as const;
+    case "2026-12-24":
+      return { kind: "reduced", notice: BRUNSWICK_CHRISTMAS_EVE_NOTICE } as const;
+    case "2026-12-25":
+      return { kind: "cancelled", notice: BRUNSWICK_CHRISTMAS_CANCELLATION } as const;
+    case "2026-12-31":
+      return { kind: "reduced", notice: BRUNSWICK_NEW_YEARS_EVE_NOTICE } as const;
+    case "2027-01-01":
+      return { kind: "cancelled", notice: BRUNSWICK_NEW_YEARS_CANCELLATION } as const;
+    default:
+      return null;
+  }
+}
+
 export function brunswickHolidayNotice(day: string | null): string | null {
-  if (day === "2026-11-26" || day === "2026-11-27") return BRUNSWICK_CANCELLATION;
-  if (day === "2026-12-24") return BRUNSWICK_CHRISTMAS_EVE_NOTICE;
-  if (day === "2026-12-25") return BRUNSWICK_CHRISTMAS_CANCELLATION;
-  if (day === "2026-12-31") return BRUNSWICK_NEW_YEARS_EVE_NOTICE;
-  if (day === "2027-01-01") return BRUNSWICK_NEW_YEARS_CANCELLATION;
-  return null;
+  return brunswickHolidayService(day)?.notice ?? null;
 }
 
 /** Dated rider publications take precedence over conflicting regular GTFS trips. */
@@ -123,12 +136,7 @@ export function transitBulletinForDisplay(day: string) {
 }
 
 export function brunswickCancelled(day: string | null): boolean {
-  return (
-    day === "2026-11-26" ||
-    day === "2026-11-27" ||
-    day === "2026-12-25" ||
-    day === "2027-01-01"
-  );
+  return brunswickHolidayService(day)?.kind === "cancelled";
 }
 
 // Exact instants avoid repeated time-zone conversions for large live stop feeds.

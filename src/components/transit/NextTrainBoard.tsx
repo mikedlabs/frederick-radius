@@ -4,7 +4,7 @@ import {
   getMarcAlerts,
   type MarcAlert,
   type MarcDeparture,
-  type MarcStationBoard,
+  type MarcBoard,
 } from "@/lib/integrations/marcTrains";
 
 /**
@@ -78,7 +78,7 @@ export default async function NextTrainBoard({
   board: providedBoard,
   alerts: providedAlerts,
 }: {
-  board?: { stations: MarcStationBoard[]; serviceToday: boolean };
+  board?: MarcBoard;
   alerts?: MarcAlert[];
 } = {}) {
   // /pulse already fetched both values for its summary, while /transit can
@@ -131,7 +131,9 @@ export default async function NextTrainBoard({
           className="rounded-[var(--app-radius-md)] border border-dashed px-4 py-5 text-center text-[13px]"
           style={{ borderColor: "var(--app-border)", color: "var(--app-ink-3)" }}
         >
-          The Brunswick Line runs weekday commuter service. No county trains are scheduled today.
+          {serviceToday === null
+            ? "Today's Brunswick Line departure times are unavailable."
+            : "The Brunswick Line runs weekday commuter service. No county trains are scheduled today."}
         </p>
       ) : (
         <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">

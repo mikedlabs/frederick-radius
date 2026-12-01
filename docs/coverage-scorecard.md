@@ -7,7 +7,7 @@ currently allowed to support an open-now claim. Regenerate with
 `npm run coverage:scorecard`. The Downtown-Frederick centre of gravity
 (BACKLOG Cluster A) is the share of the dataset in the first row.
 
-_Generated 2026-11-30 — 1571 places._
+_Generated 2026-12-01 — 1571 places._
 
 Current checked schedules: 343. Current qualified schedules: 4.
 Qualified venue or service tables retain their conditions and expiry. They
@@ -69,14 +69,14 @@ successful image loading is a separate browser check.
 | Theaters | 12 | 2 (16.7%) | 11 (91.7%) | 1 (8.3%) | 10 (83.3%) |
 | Bars | 23 | 9 (39.1%) | 22 (95.7%) | 2 (8.7%) | 22 (95.7%) |
 | Services | 59 | 16 (27.1%) | 38 (64.4%) | 6 (10.2%) | 55 (93.2%) |
-| Ice cream & treats | 28 | 17 (60.7%) | 25 (89.3%) | 3 (10.7%) | 26 (92.9%) |
+| Ice cream & treats | 28 | 16 (57.1%) | 25 (89.3%) | 3 (10.7%) | 26 (92.9%) |
 | Bakeries | 36 | 9 (25%) | 33 (91.7%) | 4 (11.1%) | 33 (91.7%) |
 | Libraries | 15 | 10 (66.7%) | 12 (80%) | 2 (13.3%) | 14 (93.3%) |
 | Family | 39 | 7 (17.9%) | 32 (82.1%) | 7 (17.9%) | 39 (100%) |
 | Coffee | 37 | 14 (37.8%) | 33 (89.2%) | 6 (16.2%) | 31 (83.8%) |
 | Government | 10 | 2 (20%) | 5 (50%) | 2 (20%) | 10 (100%) |
 | Pizza | 18 | 8 (44.4%) | 18 (100%) | 3 (16.7%) | 16 (88.9%) |
-| Restaurants | 178 | 84 (47.2%) | 162 (91%) | 42 (23.6%) | 171 (96.1%) |
+| Restaurants | 178 | 85 (47.8%) | 162 (91%) | 42 (23.6%) | 171 (96.1%) |
 | Breweries | 16 | 5 (31.3%) | 12 (75%) | 5 (31.3%) | 16 (100%) |
 | Wineries | 14 | 5 (35.7%) | 14 (100%) | 11 (78.6%) | 14 (100%) |
 | Markets | 57 | 24 (42.1%) | 53 (93%) | 21 (36.8%) | 56 (98.2%) |

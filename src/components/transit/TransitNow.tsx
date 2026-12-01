@@ -14,6 +14,7 @@ import { MARC_STATIONS } from "@/data/marc-stations";
 import {
   marcCountdownMins,
   type MarcDeparture,
+  type MarcBoard,
   type MarcStationBoard,
 } from "@/lib/integrations/marcTrains";
 import { useGeolocation } from "@/hooks/useGeolocation";
@@ -135,7 +136,7 @@ function DelayNote({ dep }: { dep: MarcDeparture }) {
 export default function TransitNow({
   board,
 }: {
-  board: { stations: MarcStationBoard[]; serviceToday: boolean };
+  board: MarcBoard;
 }) {
   const { state: geoState, request: requestGeo } = useGeolocation();
   const {
@@ -213,7 +214,7 @@ export default function TransitNow({
           ? `${vehicles.length} reporting`
           : "No reports";
   const marcTabStatus = !board.serviceToday
-    ? "No service today"
+    ? board.serviceToday === null ? "Times unavailable" : "No service today"
     : !next
       ? "Done today"
       : countdown != null && countdown <= COUNTDOWN_WINDOW_MIN
@@ -483,7 +484,8 @@ export default function TransitNow({
         ) : (
           <div className="mt-3">
             <p className="text-[14px] font-semibold" style={{ color: "var(--app-ink)" }}>
-              {board.serviceToday ? "No more trains stop here today." : "No county MARC trains run today."}
+              {board.serviceToday === null ? "Today's MARC departure times are unavailable."
+                : board.serviceToday ? "No more trains stop here today." : "No county MARC trains run today."}
             </p>
             <p className="mt-1 text-[12px]" style={{ color: "var(--app-ink-3)" }}>
               The Brunswick Line runs weekday commuter service.{" "}
