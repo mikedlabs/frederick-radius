@@ -1,14 +1,14 @@
 {
   "source": "https://feeds.mta.maryland.gov/gtfs/marc",
   "feedDate": null,
-  "generatedAt": "2026-11-02",
+  "generatedAt": "2026-12-01",
   "staticFeed": {
     "sourceUrl": "https://feeds.mta.maryland.gov/gtfs/marc",
-    "fetchedOn": "2026-11-02",
-    "observedAt": "2026-11-02T12:59:01.315Z",
-    "sourceSha256": "28aad239a63ec7cd1c0e353228e984745e00819857219f108ff2ea74e2e49805",
+    "fetchedOn": "2026-12-01",
+    "observedAt": "2026-12-01T08:05:09.338Z",
+    "sourceSha256": "abfef0a980903baf55fad38d90f73a52615050745f2be0ff6e7129df949651e5",
     "serviceWindowStart": "2022-11-14",
-    "serviceWindowEnd": "2026-12-31"
+    "serviceWindowEnd": "2027-11-26"
   },
   "stations": 8,
   "departures": 54,
@@ -236,198 +236,6 @@
     }
   },
   "exceptions": {
-    "20250101": {
-      "added": [],
-      "removed": [
-        "101P",
-        "101C",
-        "101B",
-        "101PMT"
-      ]
-    },
-    "20250106": {
-      "added": [],
-      "removed": [
-        "101P",
-        "101C",
-        "101B",
-        "101PMT"
-      ]
-    },
-    "20250107": {
-      "added": [
-        "101PennR",
-        "101CamdenR",
-        "101BrunswickR"
-      ],
-      "removed": [
-        "101P",
-        "101C",
-        "101B"
-      ]
-    },
-    "20250206": {
-      "added": [
-        "101BrunswickR",
-        "Bruns25Special"
-      ],
-      "removed": [
-        "101B"
-      ]
-    },
-    "20250212": {
-      "added": [
-        "101PennR",
-        "101CamdenR",
-        "101BrunswickR"
-      ],
-      "removed": [
-        "101P",
-        "101C",
-        "101B"
-      ]
-    },
-    "20250217": {
-      "added": [
-        "101PennR",
-        "101CamdenR",
-        "101BrunswickR"
-      ],
-      "removed": [
-        "101P",
-        "101C",
-        "101B"
-      ]
-    },
-    "20250526": {
-      "added": [],
-      "removed": [
-        "101PMT",
-        "101P",
-        "101C",
-        "101B"
-      ]
-    },
-    "20250607": {
-      "added": [
-        "102Special"
-      ],
-      "removed": []
-    },
-    "20250614": {
-      "added": [
-        "102Special"
-      ],
-      "removed": []
-    },
-    "20250620": {
-      "added": [
-        "101PennR",
-        "101CamdenR"
-      ],
-      "removed": [
-        "101P",
-        "101C",
-        "101B"
-      ]
-    },
-    "20250704": {
-      "added": [
-        "102"
-      ],
-      "removed": [
-        "101P",
-        "101C",
-        "101B",
-        "101PF"
-      ]
-    },
-    "20250901": {
-      "added": [],
-      "removed": [
-        "101P",
-        "101C",
-        "101B",
-        "101PMT"
-      ]
-    },
-    "20251013": {
-      "added": [
-        "101PennR",
-        "101CamdenR",
-        "101BrunswickR"
-      ],
-      "removed": [
-        "101P",
-        "101C",
-        "101B"
-      ]
-    },
-    "20251127": {
-      "added": [],
-      "removed": [
-        "101P",
-        "101C",
-        "101B",
-        "101PMT"
-      ]
-    },
-    "20251128": {
-      "added": [
-        "102"
-      ],
-      "removed": [
-        "101P",
-        "101C",
-        "101B",
-        "101PF"
-      ]
-    },
-    "20251224": {
-      "added": [
-        "101PennR",
-        "101CamdenR",
-        "101BrunswickR"
-      ],
-      "removed": [
-        "101P",
-        "101C",
-        "101B"
-      ]
-    },
-    "20251225": {
-      "added": [],
-      "removed": [
-        "101P",
-        "101C",
-        "101B",
-        "101PMT"
-      ]
-    },
-    "20251226": {
-      "added": [
-        "101PennR",
-        "101CamdenR",
-        "101BrunswickR"
-      ],
-      "removed": [
-        "101P",
-        "101C",
-        "101B"
-      ]
-    },
-    "20251231": {
-      "added": [
-        "101PennR",
-        "101CamdenR",
-        "101BrunswickR"
-      ],
-      "removed": [
-        "101P",
-        "101C",
-        "101B"
-      ]
-    },
     "20260101": {
       "added": [],
       "removed": [
@@ -550,6 +358,116 @@
         "101C",
         "101B",
         "101PMT"
+      ]
+    },
+    "20261126": {
+      "added": [],
+      "removed": [
+        "101P",
+        "101C",
+        "101B",
+        "101PMT"
+      ]
+    },
+    "20261127": {
+      "added": [
+        "102"
+      ],
+      "removed": [
+        "101P",
+        "101PF",
+        "101C",
+        "101B",
+        "104"
+      ]
+    },
+    "20270101": {
+      "added": [],
+      "removed": [
+        "101P",
+        "101C",
+        "101B",
+        "101PF",
+        "104"
+      ]
+    },
+    "20270118": {
+      "added": [
+        "101PennR",
+        "101CamdenR",
+        "101BrunswickR"
+      ],
+      "removed": [
+        "101P",
+        "101C",
+        "101B",
+        "101PMT"
+      ]
+    },
+    "20270215": {
+      "added": [
+        "101PennR",
+        "101CamdenR",
+        "101BrunswickR"
+      ],
+      "removed": [
+        "101P",
+        "101C",
+        "101B",
+        "101PMT"
+      ]
+    },
+    "20270531": {
+      "added": [],
+      "removed": [
+        "101P",
+        "101C",
+        "101B",
+        "101PMT"
+      ]
+    },
+    "20270705": {
+      "added": [
+        "101PennR",
+        "101CamdenR",
+        "101BrunswickR",
+        "101PF"
+      ],
+      "removed": [
+        "101P",
+        "101C",
+        "101B",
+        "101PMT"
+      ]
+    },
+    "20270906": {
+      "added": [],
+      "removed": [
+        "101P",
+        "101C",
+        "101B",
+        "101PMT"
+      ]
+    },
+    "20271125": {
+      "added": [],
+      "removed": [
+        "101P",
+        "101C",
+        "101B",
+        "101PMT"
+      ]
+    },
+    "20271126": {
+      "added": [
+        "102"
+      ],
+      "removed": [
+        "101P",
+        "101PF",
+        "101C",
+        "101B",
+        "104"
       ]
     }
   },
