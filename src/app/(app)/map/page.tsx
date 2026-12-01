@@ -7,14 +7,8 @@ import MapWarmup from "@/components/map/MapWarmup";
 import MapLoadingScene from "@/components/map/MapLoadingScene";
 import { todaysDeals } from "@/lib/loaders/todaysDeals";
 import { CURRENT_TRANSIT_STOPS } from "@/lib/transit-static";
-import { MARC_STATIONS } from "@/data/marc-stations";
-import {
-  activeServiceIds,
-  etNowParts,
-  formatMarcClock,
-  nextScheduled,
-} from "@/lib/integrations/marcTrains";
-import type { MarcStationPin, TransitStopPin } from "@/components/map/types";
+import { scheduledMarcStationPins } from "@/lib/integrations/marcTrains";
+import type { TransitStopPin } from "@/components/map/types";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/map" },
@@ -151,25 +145,7 @@ async function BrowseMapArea() {
     lng: stop.lng,
     lat: stop.lat,
   }));
-  const marc = etNowParts(now);
-  const marcActive = activeServiceIds(marc.ymd, marc.weekday);
-  const marcStations: MarcStationPin[] = MARC_STATIONS.map((station) => ({
-    name: station.name,
-    lng: station.lng,
-    lat: station.lat,
-    departures: [
-      ...nextScheduled(station.stopIds.eb, marc.minutes, marcActive, 2),
-      ...nextScheduled(station.stopIds.wb, marc.minutes, marcActive, 2),
-    ]
-      .sort((a, b) => a.min - b.min)
-      .slice(0, 3)
-      .map((departure) => ({
-        clock: formatMarcClock(departure.t),
-        headsign: departure.headsign
-          .toLowerCase()
-          .replace(/\b[a-z]/g, (letter) => letter.toUpperCase()),
-      })),
-  }));
+  const marcStations = scheduledMarcStationPins(now);
 
   return (
     <div className="relative" style={{ height: BROWSE_MAP_HEIGHT }}>

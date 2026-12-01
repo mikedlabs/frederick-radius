@@ -55,16 +55,16 @@ describe("activeServiceIds (real schedule)", () => {
   it("includes weekday service on a weekday, not on a weekend", () => {
     // 2026-05-28 is a Thursday → weekday index 3.
     const thu = activeServiceIds("20260528", 3);
-    expect(thu.has("101B")).toBe(true);
+    expect(thu?.has("101B")).toBe(true);
     // 2026-05-30 is a Saturday → weekday index 5.
     const sat = activeServiceIds("20260530", 5);
-    expect(sat.has("101B")).toBe(false);
+    expect(sat?.has("101B")).toBe(false);
   });
 
   it("excludes a service outside its date range", () => {
     // Far future, past every calendar end_date (2026-12-31).
     const future = activeServiceIds("20300101", 0);
-    expect(future.has("101B")).toBe(false);
+    expect(future?.has("101B")).toBe(false);
   });
 });
 
@@ -72,7 +72,7 @@ describe("nextScheduled (Frederick eb, real schedule)", () => {
   const FRED_EB = "11944";
 
   it("returns the morning trains in order from start of day", () => {
-    const active = activeServiceIds("20260528", 3); // Thursday
+    const active = activeServiceIds("20260528", 3)!; // Thursday
     const deps = nextScheduled(FRED_EB, 0, active, 5);
     expect(deps.length).toBeGreaterThan(0);
     // Sorted ascending by minute.
@@ -83,19 +83,19 @@ describe("nextScheduled (Frederick eb, real schedule)", () => {
   });
 
   it("only returns departures at or after the given time", () => {
-    const active = activeServiceIds("20260528", 3);
+    const active = activeServiceIds("20260528", 3)!;
     const deps = nextScheduled(FRED_EB, 6 * 60 + 30, active, 5); // 6:30am
     expect(deps.every((d) => d.min >= 6 * 60 + 30)).toBe(true);
   });
 
   it("returns nothing after the last morning train", () => {
-    const active = activeServiceIds("20260528", 3);
+    const active = activeServiceIds("20260528", 3)!;
     const deps = nextScheduled(FRED_EB, 23 * 60, active, 5); // 11pm
     expect(deps).toEqual([]);
   });
 
   it("never returns two departures with the same time and headsign", () => {
-    const active = activeServiceIds("20260528", 3);
+    const active = activeServiceIds("20260528", 3)!;
     const deps = nextScheduled(FRED_EB, 0, active, 10);
     const keys = deps.map((d) => `${d.t}|${d.headsign}`);
     expect(new Set(keys).size).toBe(keys.length);

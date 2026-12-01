@@ -327,7 +327,9 @@ export function parseMerchantOfficialHours(source: MerchantHoursSource, page: Of
     for (const anchor of body.querySelectorAll("a[href]")) {
       const destination = URL.parse(anchor.getAttribute("href")!, source.url);
       if (!destination || !["http:", "https:"].includes(destination.protocol) || destination.hostname.replace(/^www\./, "") === new URL(source.url).hostname.replace(/^www\./, "")) continue;
-      if (/(^|\.)(?:casinotest2\.com|hugo-cassinos-no\.com)$/i.test(destination.hostname) || /\bcasino promo code\b/i.test(anchor.textContent ?? "")) throw new Error("Unrelated third-party casino promotion on Kulfi's source.");
+      const knownPromotionHost = /(^|\.)(?:casinotest2\.com|hugo-cassinos-no\.com)$/i.test(destination.hostname);
+      const casinoOffer = /\bcasino\s+(?:(?:welcome\s+)?bonus(?:es)?|promo(?:tion)?s?)\b/i.test(anchor.textContent ?? "");
+      if (knownPromotionHost || casinoOffer) throw new Error("Unrelated third-party casino promotion on Kulfi's source.");
     }
     // Both posted copies share the PM suffix in these exact afternoon ranges.
     // This reviewed typography belongs only to Kulfi, not other sources.

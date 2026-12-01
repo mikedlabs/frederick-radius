@@ -86,18 +86,14 @@ export function etNowParts(now: Date): {
 /**
  * Service IDs running on a given Eastern date: those whose weekly
  * calendar covers the weekday and date range, then calendar_dates
- * exceptions applied (removed pulled out, added folded in).
+ * exceptions applied (removed pulled out, added folded in). A reviewed
+ * reduced service with insufficient GTFS support returns null.
  */
 export function activeServiceIds(
   ymd: string,
   weekday: number,
   sched: ScheduleJson = SCHED,
-): Set<string> {
-  return brunswickServices(ymd, weekday, sched) ?? new Set();
-}
-
-/** A dated bulletin selects the Brunswick service pattern. GTFS supplies its actual trips. */
-function brunswickServices(ymd: string, weekday: number, sched: ScheduleJson): Set<string> | null {
+): Set<string> | null {
   const active = new Set<string>();
   const serviceDate = `${ymd.slice(0, 4)}-${ymd.slice(4, 6)}-${ymd.slice(6, 8)}`;
   const holiday = brunswickHolidayService(serviceDate);
@@ -156,6 +152,30 @@ export function nextScheduled(
     if (out.length >= limit) break;
   }
   return out;
+}
+
+/** Static map pins never need realtime predictions. A null departure list
+ * distinguishes an unverified schedule from a known day with no trips left. */
+export function scheduledMarcStationPins(now: Date, sched: ScheduleJson = SCHED) {
+  const { ymd, weekday, minutes } = etNowParts(now);
+  const active = activeServiceIds(ymd, weekday, sched);
+  return MARC_STATIONS.map((station) => ({
+    name: station.name,
+    lng: station.lng,
+    lat: station.lat,
+    departures: active === null ? null : [
+      ...nextScheduled(station.stopIds.eb, minutes, active, 2, sched),
+      ...nextScheduled(station.stopIds.wb, minutes, active, 2, sched),
+    ]
+      .sort((a, b) => a.min - b.min)
+      .slice(0, 3)
+      .map((departure) => ({
+        clock: formatMarcClock(departure.t),
+        headsign: departure.headsign
+          .toLowerCase()
+          .replace(/\b[a-z]/g, (letter) => letter.toUpperCase()),
+      })),
+  }));
 }
 
 // ── Realtime overlay (server-only) ───────────────────────────────
@@ -286,7 +306,7 @@ export async function getMarcBoard(
   sched: ScheduleJson = SCHED,
 ): Promise<MarcBoard> {
   const { ymd, weekday, minutes } = etNowParts(now);
-  const services = brunswickServices(ymd, weekday, sched);
+  const services = activeServiceIds(ymd, weekday, sched);
   const active = services ?? new Set<string>();
   // Whether ANY county stop has a scheduled train today (ignoring the
   // current time). Lets the UI show one honest "weekday commuter

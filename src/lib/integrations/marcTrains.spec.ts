@@ -22,8 +22,8 @@ describe("MARC Brunswick Line Thanksgiving service", () => {
       exceptions: { [ymd]: { added: ["extra"], removed: [] } },
       stops: {},
     };
-    expect(activeServiceIds(ymd, weekday, schedule).size).toBe(0);
-    expect([...activeServiceIds("20261130", 0, schedule)]).toEqual(["regular"]);
+    expect(activeServiceIds(ymd, weekday, schedule)).toEqual(new Set());
+    expect(activeServiceIds("20261130", 0, schedule)).toEqual(new Set(["regular"]));
     const board = await getMarcBoard(new Date(`2026-11-${ymd.slice(6)}T08:00:00-05:00`));
     expect(board.serviceToday).toBe(false);
     expect(board.stations.every(({ departures }) => !departures.eb.length && !departures.wb.length)).toBe(true);
@@ -46,10 +46,10 @@ describe("MARC Brunswick Line reduced holiday departures", () => {
   it("leaves surrounding regular weekdays and published cancellations intact", () => {
     for (const date of ["20261223", "20261230"]) {
       const active = activeServiceIds(date, 2);
-      expect(active.has("101B")).toBe(true);
-      expect(active.has("101BrunswickR")).toBe(false);
+      expect(active?.has("101B")).toBe(true);
+      expect(active?.has("101BrunswickR")).toBe(false);
     }
-    for (const date of ["20261225", "20270101"]) expect(activeServiceIds(date, 4).size).toBe(0);
+    for (const date of ["20261225", "20270101"]) expect(activeServiceIds(date, 4)).toEqual(new Set());
   });
 
   it("requires dated support and actual reduced-service county rows; conflicts leave departures unknown", async () => {

@@ -110,11 +110,20 @@ describe("Kulfi's exact official shop hours", () => {
   });
 
   it.each([
-    '<div style="position:absolute;left:-11407px"><a href="https://hugo-cassinos-no.com">hugo casino promo code</a></div>',
-    '<p><a href="https://casinotest2.com/">test2</a></p>',
-    '<a href="https://unrelated.example/">Casino promo code</a>',
-  ])("holds the source when an unrelated casino promotion accompanies otherwise valid hours", (promotion) => {
+    ["captured offscreen offer", '<div style="position:absolute;left:-11407px"><a href="https://hugo-cassinos-no.com">hugo casino promo code</a></div>'],
+    ["known promotion host", '<a href="https://casinotest2.com/">test2</a>'],
+    ["promo code on another host", '<a href="https://unrelated.example/">Casino promo code</a>'],
+    ["bonus on another host", '<a href="https://offers.example/">Claim your casino welcome bonus</a>'],
+    ["promotion on another host", '<a href="https://deals.example/">Casino promotions available now</a>'],
+  ])("holds the Kulfi source for a third-party casino link (%s)", (_label, promotion) => {
     expect(() => parse(html + promotion)).toThrow(/third-party casino promotion/);
+  });
+
+  it.each([
+    ["community fundraiser", '<a href="https://community.example/">Casino night fundraiser</a>'],
+    ["retail rewards", '<a href="https://rewards.example/">Claim your welcome bonus</a>'],
+  ])("preserves the shop schedule alongside an unrelated non-casino offer or event (%s)", (_label, link) => {
+    expect(parse(html + link).hours).toEqual(expected);
   });
 
   it("retains the entire previous row and suppresses its public hours while the new source is held", async () => {
@@ -131,7 +140,6 @@ describe("Kulfi's exact official shop hours", () => {
     });
     expect(merchantHoursForPlace(place, previous, checkedAt).hours).toBeDefined();
     expect(merchantHoursForPlace(place, result.artifact, checkedAt)).toEqual({ enrolled: true });
-    expect(parse(html + '<a href="https://community.example/">Casino night fundraiser</a>').hours).toEqual(expected);
   });
 
   it("keeps a new enrollment pending until exact acceptance and retains actual proof after a failed refresh", async () => {
