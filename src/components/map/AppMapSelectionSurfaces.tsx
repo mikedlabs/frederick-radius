@@ -314,7 +314,7 @@ export default function AppMapSelectionSurfaces({
               <p className="font-sans text-[14px] font-semibold" style={{ color: "var(--app-ink)" }}>
                 MARC · {st.name}
               </p>
-              {st.departures.length > 0 ? (
+              {st.departures?.length ? (
                 <ul className="mt-1 space-y-0.5">
                   {st.departures.map((d, i) => (
                     <li key={i} className="text-[12px]" style={{ color: "var(--app-ink-2)" }}>
@@ -324,7 +324,7 @@ export default function AppMapSelectionSurfaces({
                 </ul>
               ) : (
                 <p className="mt-1 text-[12px]" style={{ color: "var(--app-ink-3)" }}>
-                  No more departures are scheduled today.
+                  {st.departures === null ? "Today's MARC departure times are unavailable." : "No more departures are scheduled today."}
                 </p>
               )}
               <div className="mt-2 flex items-center gap-2">

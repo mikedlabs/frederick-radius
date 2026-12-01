@@ -274,7 +274,8 @@ export type MarcStationPin = {
   name: string;
   lng: number;
   lat: number;
-  departures: Array<{ clock: string; headsign: string }>;
+  /** Null when the dated MARC schedule cannot be verified. */
+  departures: Array<{ clock: string; headsign: string }> | null;
 };
 
 /** Map selection union. Discriminated by `_kind`. */

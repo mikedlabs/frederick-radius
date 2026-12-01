@@ -109,6 +109,39 @@ describe("Kulfi's exact official shop hours", () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    ["captured offscreen offer", '<div style="position:absolute;left:-11407px"><a href="https://hugo-cassinos-no.com">hugo casino promo code</a></div>'],
+    ["known promotion host", '<a href="https://casinotest2.com/">test2</a>'],
+    ["promo code on another host", '<a href="https://unrelated.example/">Casino promo code</a>'],
+    ["bonus on another host", '<a href="https://offers.example/">Claim your casino welcome bonus</a>'],
+    ["promotion on another host", '<a href="https://deals.example/">Casino promotions available now</a>'],
+  ])("holds the Kulfi source for a third-party casino link (%s)", (_label, promotion) => {
+    expect(() => parse(html + promotion)).toThrow(/third-party casino promotion/);
+  });
+
+  it.each([
+    ["community fundraiser", '<a href="https://community.example/">Casino night fundraiser</a>'],
+    ["retail rewards", '<a href="https://rewards.example/">Claim your welcome bonus</a>'],
+  ])("preserves the shop schedule alongside an unrelated non-casino offer or event (%s)", (_label, link) => {
+    expect(parse(html + link).hours).toEqual(expected);
+  });
+
+  it("retains the entire previous row and suppresses its public hours while the new source is held", async () => {
+    const previous = artifact();
+    const checkedAt = new Date("2026-10-21T15:00:00.000Z");
+    const result = await collectMerchantOfficialHours(previous, async (url) => {
+      if (url !== source.url) throw new Error("Outside this fixture");
+      return { url, observedAt: checkedAt.toISOString(), html: html + '<a href="//casinotest2.com/">test2</a>' };
+    }, checkedAt);
+    expect(result.reviewRequired).toBe(true);
+    expect(result.artifact.places).toEqual(previous.places);
+    expect(result.artifact.review.find((row) => row.slug === source.slug)).toEqual({
+      slug: source.slug, checked_at: checkedAt.toISOString(), reason: "unparseable_or_conflicted",
+    });
+    expect(merchantHoursForPlace(place, previous, checkedAt).hours).toBeDefined();
+    expect(merchantHoursForPlace(place, result.artifact, checkedAt)).toEqual({ enrolled: true });
+  });
+
   it("keeps a new enrollment pending until exact acceptance and retains actual proof after a failed refresh", async () => {
     const empty: MerchantHoursArtifact = { schema_version: 1, places: [], review: [] };
     const fetcher = vi.fn(async (url: string) => {

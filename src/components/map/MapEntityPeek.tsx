@@ -467,7 +467,7 @@ export function MapMarcPeek({
         <span className="map-peek-text">
           <span className="map-peek-cat">MARC station</span>
           <span className="map-peek-name font-serif">{station.name}</span>
-          {station.departures.length > 0 ? (
+          {station.departures?.length ? (
             <span className="map-entity-departures">
               {station.departures.slice(0, 3).map((departure, index) => (
                 <span key={`${departure.clock}:${departure.headsign}:${index}`}>
@@ -477,7 +477,7 @@ export function MapMarcPeek({
             </span>
           ) : (
             <span className="map-peek-detail">
-              No more departures are scheduled today.
+              {station.departures === null ? "Today's MARC departure times are unavailable." : "No more departures are scheduled today."}
             </span>
           )}
           <span className="map-peek-source">Published MARC schedule</span>
