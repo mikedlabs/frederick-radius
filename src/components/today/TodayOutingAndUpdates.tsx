@@ -5,16 +5,18 @@ type TodayOutingAndUpdatesProps = {
   verifiedHoursCount: number;
   upcomingEventsCount: number;
   todayEventsCount: number;
+  eventsDegraded?: boolean;
 };
 
 /**
- * Daily county snapshot + calm business/organizer "Claim or add your listing" doorway.
+ * Daily county snapshot + calm business/organizer "Add or fix your listing" doorway.
  * The primary outing now lives in the swappable hero at the top of Today so it never duplicates.
  */
 export default function TodayOutingAndUpdates({
   verifiedHoursCount,
   upcomingEventsCount,
   todayEventsCount,
+  eventsDegraded = false,
 }: TodayOutingAndUpdatesProps) {
   return (
     <div className="mt-6 min-w-0 max-w-full space-y-6" data-today-return-signals>
@@ -37,8 +39,14 @@ export default function TodayOutingAndUpdates({
             <span className="flex min-w-0 flex-1 items-center gap-[10px]" style={{ color: "var(--app-ink)" }}>
               <CalendarDays className="h-[16px] w-[16px] shrink-0" style={{ color: "var(--app-link)" }} aria-hidden />
               <span className="min-w-0 break-words">
-                <strong className="telemetry-mono">{todayEventsCount}</strong> scheduled today and{" "}
-                <strong className="telemetry-mono">{upcomingEventsCount}</strong> verified upcoming listings across the county.
+                {eventsDegraded ? (
+                  "Event listings are refreshing. Open Events for the live county calendar."
+                ) : (
+                  <>
+                    <strong className="telemetry-mono">{todayEventsCount}</strong> scheduled today and{" "}
+                    <strong className="telemetry-mono">{upcomingEventsCount}</strong> verified upcoming listings across the county.
+                  </>
+                )}
               </span>
             </span>
             <Link
@@ -83,7 +91,7 @@ export default function TodayOutingAndUpdates({
         </ul>
       </section>
 
-      {/* Claim or add your listing doorway */}
+      {/* Add or fix your listing doorway */}
       <section
         aria-label="Local business and organizer listings"
         data-today-claim-listing
@@ -110,7 +118,7 @@ export default function TodayOutingAndUpdates({
             }}
           >
             <PlusCircle className="h-[16px] w-[16px] shrink-0" aria-hidden />
-            <span>Claim or add your listing</span>
+            <span>Add or fix your listing</span>
           </Link>
           <Link
             href="/submit/event"

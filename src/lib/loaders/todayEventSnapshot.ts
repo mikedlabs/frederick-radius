@@ -11,6 +11,7 @@ import { isPublicEvent } from "@/lib/events/classify";
 import { FROSTY_FRIDAY, TENTH_WARD_CONCERT, type HolidayGuideStatus } from "@/data/thanksgiving-events";
 import { activeEventNotices, applyEventNotices } from "@/lib/events/notices";
 import { dedupeCrossSourceShows } from "@/lib/events/normalize";
+import { clientPlaceBySlug } from "@/lib/loaders/places-client";
 import {
   allUpcoming,
   type EventWithMeta,
@@ -41,19 +42,19 @@ type ArchiveEnvelope = {
 // 300-800ms of TLS + auth before the query even runs, so the first request an
 // instance served always fell back to the ~10 curated seeds while 900+ real
 // events sat readable in the archive (events-outage diagnosis, 2026-08-18).
-// One second keeps the briefing budget honest while letting a cold connection
-// finish; warm reads still answer in tens of milliseconds.
-export const TODAY_EVENT_SNAPSHOT_TIMEOUT_MS = 1_000;
+// Two seconds combined with the shared 5-minute archive cache gives cold pooled
+// connections room to succeed while warm reads answer in milliseconds.
+export const TODAY_EVENT_SNAPSHOT_TIMEOUT_MS = 2_000;
 export const TODAY_EVENT_SNAPSHOT_MAX_AGE_MS = 5 * 60 * 60 * 1_000;
 const TODAY_EVENT_HORIZON_DAYS = 9;
 const TODAY_EVENT_SNAPSHOT_LIMIT = 1_000;
 const WEEKEND_EVENT_SNAPSHOT_LIMIT = 250;
 // Discovery can tolerate a slightly longer first read than Today's briefing.
 // The archive query itself is fast, but a cold serverless connection can take
-// more than 700 ms to reach Supabase. Giving the connection the full bounded
-// read budget prevents the Events board from collapsing to the small curated
-// build fallback even while the archive and its heartbeat are healthy.
-export const EVENT_BROWSE_SNAPSHOT_TIMEOUT_MS = 2_500;
+// more than 2 seconds to reach Supabase. Giving the connection 4 seconds
+// prevents the Events board from collapsing to the small curated build
+// fallback even while the archive and its heartbeat are healthy.
+export const EVENT_BROWSE_SNAPSHOT_TIMEOUT_MS = 4_000;
 export const EVENT_BROWSE_HORIZON_DAYS = 90;
 export const EVENT_BROWSE_SNAPSHOT_LIMIT = 1_500;
 // Callers may deliberately allow a little more headroom for a cold pooled
@@ -336,7 +337,24 @@ export function hydrateTodayEventSnapshot(
       invalidSnapshots += 1;
       continue;
     }
-    if (!bySlug.has(event.slug)) bySlug.set(event.slug, event);
+    // Suppress archived DFP Vibemap 1 AM-4:59 AM Eastern timezone-corrupted rows.
+    if (event.source === "dfp" && !event.is_all_day) {
+      const startHour = easternParts(new Date(event.starts_at)).hour;
+      if (startHour >= 1 && startHour <= 4) continue;
+    }
+    // Backfill missing street address from the matched venue place record.
+    let hydrated = event;
+    if (!hydrated.address?.trim() && hydrated.venue_place_slug) {
+      const place = clientPlaceBySlug(hydrated.venue_place_slug, now);
+      if (place?.address?.trim()) {
+        const cityStateZip = [place.city, place.state, place.postal_code].filter(Boolean).join(" ");
+        hydrated = {
+          ...hydrated,
+          address: cityStateZip ? `${place.address.trim()}, ${cityStateZip}` : place.address.trim(),
+        };
+      }
+    }
+    if (!bySlug.has(hydrated.slug)) bySlug.set(hydrated.slug, hydrated);
   }
 
   const finishedAt = envelope.archive_finished_at
@@ -407,6 +425,7 @@ export async function loadTodayEventSnapshot(
     horizonDays: TODAY_EVENT_HORIZON_DAYS,
     limit: TODAY_EVENT_SNAPSHOT_LIMIT,
     timeoutMs: TODAY_EVENT_SNAPSHOT_TIMEOUT_MS,
+    cache: true,
   });
 }
 
@@ -720,7 +739,21 @@ export async function loadEventArchiveSnapshot(
         start.toISOString(), end.toISOString(), String(limit), String(timeoutMs),
         ...(startsInWindow ? ["starts-in-window"] : []),
       ], { revalidate: 300, tags: ["events", "durable-event-archive"] });
-      const encoded = await cachedRead();
+      let encoded: Awaited<ReturnType<typeof cachedRead>>;
+      try {
+        encoded = await cachedRead();
+      } catch (cacheError) {
+        if (
+          cacheError instanceof Error &&
+          cacheError.message.includes("incrementalCache missing")
+        ) {
+          return hydrateTodayEventSnapshot(
+            await readArchiveEnvelope(window, limit, timeoutMs, controller.signal),
+            now,
+          );
+        }
+        throw cacheError;
+      }
       if (freshUncachedEnvelope) return hydrateTodayEventSnapshot(freshUncachedEnvelope, now);
       const envelope = await decodeArchiveEnvelope(encoded);
       if (!isArchiveEnvelope(envelope)) throw new ArchiveSnapshotReadError("event_archive_unavailable");

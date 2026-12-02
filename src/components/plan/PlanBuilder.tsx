@@ -93,7 +93,7 @@ const DURATIONS: PlanInputs["duration_hours"][] = [2, 3, 4, 6];
 
 const OPEN_LABEL: Record<Plan["stops"][number]["open"], { text: string; color: string }> = {
   open: { text: "Open for this stop", color: "var(--app-positive)" },
-  likely: { text: "Likely open", color: "var(--app-warning)" },
+  likely: { text: "Likely open", color: "var(--app-warning-text)" },
   unknown: { text: "Hours unconfirmed", color: "var(--app-ink-3)" },
   closed: { text: "Closed at this time", color: "var(--app-negative)" },
 };
@@ -571,7 +571,7 @@ export default function PlanBuilder({
             {constraintLabels.length > 0 && <ul className={styles.preferences} aria-label="Plan requirements">{constraintLabels.map((label) => <li key={label}>{label}</li>)}</ul>}
             {plan.weather_note && (
               <p data-plan-weather-note className="mt-3 flex items-start gap-2 rounded-[var(--app-radius-sm)] bg-[var(--app-bg-sunken)] p-3 text-[13px] leading-relaxed" style={{ color: "var(--app-ink-2)" }}>
-                <CloudRain className="mt-0.5 h-4 w-4 shrink-0" style={{ color: "var(--app-cool)" }} aria-hidden />
+                <CloudRain className="mt-0.5 h-4 w-4 shrink-0" style={{ color: "var(--app-cool-text)" }} aria-hidden />
                 {plan.weather_note}
               </p>
             )}
@@ -875,7 +875,7 @@ export default function PlanBuilder({
                       <span className="block font-serif text-[15px] font-semibold" style={{ color: "var(--app-ink)" }}>{place.name}</span>
                       <span className="mt-0.5 block truncate text-[12px]" style={{ color: "var(--app-ink-3)" }}>{CATEGORY_BY_SLUG[place.category]?.name ?? place.category}</span>
                     </span>
-                    <Plus className="h-4 w-4 shrink-0" style={{ color: "var(--app-cool)" }} aria-hidden />
+                    <Plus className="h-4 w-4 shrink-0" style={{ color: "var(--app-cool-text)" }} aria-hidden />
                   </button>
                 </li>
               ))}

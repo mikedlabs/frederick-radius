@@ -7,7 +7,7 @@ currently allowed to support an open-now claim. Regenerate with
 `npm run coverage:scorecard`. The Downtown-Frederick centre of gravity
 (BACKLOG Cluster A) is the share of the dataset in the first row.
 
-_Generated 2026-12-01 — 1571 places._
+_Generated 2026-12-02 — 1571 places._
 
 Current checked schedules: 343. Current qualified schedules: 4.
 Qualified venue or service tables retain their conditions and expiry. They
@@ -43,6 +43,7 @@ successful image loading is a separate browser check.
 | Lodging | 34 | 0 (0%) | 31 (91.2%) | 2 (5.9%) | 34 (100%) |
 | Salon & barber | 28 | 6 (21.4%) | 22 (78.6%) | 0 (0%) | 27 (96.4%) |
 | Trails | 22 | 0 (0%) | 17 (77.3%) | 4 (18.2%) | 11 (50%) |
+| Live music | 21 | 0 (0%) | 18 (85.7%) | 1 (4.8%) | 19 (90.5%) |
 | Massage | 19 | 3 (15.8%) | 15 (78.9%) | 0 (0%) | 19 (100%) |
 | Antiques | 15 | 2 (13.3%) | 14 (93.3%) | 0 (0%) | 13 (86.7%) |
 | Playgrounds | 13 | 1 (7.7%) | 8 (61.5%) | 0 (0%) | 5 (38.5%) |
@@ -52,21 +53,19 @@ successful image loading is a separate browser check.
 | Golf | 7 | 0 (0%) | 3 (42.9%) | 6 (85.7%) | 1 (14.3%) |
 | Public safety | 5 | 0 (0%) | 4 (80%) | 0 (0%) | 5 (100%) |
 | Pharmacies | 3 | 1 (33.3%) | 3 (100%) | 0 (0%) | 3 (100%) |
-| Community | 2 | 0 (0%) | 0 (0%) | 2 (100%) | 2 (100%) |
 | Tours & rides | 2 | 0 (0%) | 1 (50%) | 2 (100%) | 2 (100%) |
 | Transit | 1 | 0 (0%) | 1 (100%) | 0 (0%) | 0 (0%) |
 | Churches & worship | 162 | 7 (4.3%) | 130 (80.2%) | 1 (0.6%) | 149 (92%) |
-| Shopping | 176 | 42 (23.9%) | 161 (91.5%) | 2 (1.1%) | 169 (96%) |
+| Shopping | 177 | 43 (24.3%) | 162 (91.5%) | 2 (1.1%) | 170 (96%) |
 | Yoga & fitness | 42 | 11 (26.2%) | 40 (95.2%) | 1 (2.4%) | 40 (95.2%) |
 | Parks | 138 | 4 (2.9%) | 120 (87%) | 16 (11.6%) | 100 (72.5%) |
 | Civic & public | 75 | 5 (6.7%) | 62 (82.7%) | 2 (2.7%) | 67 (89.3%) |
 | Galleries | 27 | 3 (11.1%) | 23 (85.2%) | 1 (3.7%) | 26 (96.3%) |
-| Live music | 23 | 2 (8.7%) | 20 (87%) | 1 (4.3%) | 21 (91.3%) |
+| Farms & pick-your-own | 23 | 5 (21.7%) | 20 (87%) | 1 (4.3%) | 22 (95.7%) |
 | Wellness | 137 | 13 (9.5%) | 109 (79.6%) | 6 (4.4%) | 135 (98.5%) |
-| Farms & pick-your-own | 22 | 4 (18.2%) | 19 (86.4%) | 1 (4.5%) | 21 (95.5%) |
 | Museums | 18 | 1 (5.6%) | 15 (83.3%) | 4 (22.2%) | 16 (88.9%) |
+| Theaters | 11 | 1 (9.1%) | 10 (90.9%) | 1 (9.1%) | 9 (81.8%) |
 | Book stores | 12 | 2 (16.7%) | 11 (91.7%) | 1 (8.3%) | 12 (100%) |
-| Theaters | 12 | 2 (16.7%) | 11 (91.7%) | 1 (8.3%) | 10 (83.3%) |
 | Bars | 23 | 9 (39.1%) | 22 (95.7%) | 2 (8.7%) | 22 (95.7%) |
 | Services | 59 | 16 (27.1%) | 38 (64.4%) | 6 (10.2%) | 55 (93.2%) |
 | Ice cream & treats | 28 | 16 (57.1%) | 25 (89.3%) | 3 (10.7%) | 26 (92.9%) |
@@ -78,6 +77,7 @@ successful image loading is a separate browser check.
 | Pizza | 18 | 8 (44.4%) | 18 (100%) | 3 (16.7%) | 16 (88.9%) |
 | Restaurants | 178 | 85 (47.8%) | 162 (91%) | 42 (23.6%) | 171 (96.1%) |
 | Breweries | 16 | 5 (31.3%) | 12 (75%) | 5 (31.3%) | 16 (100%) |
+| Community | 3 | 1 (33.3%) | 1 (33.3%) | 2 (66.7%) | 3 (100%) |
 | Wineries | 14 | 5 (35.7%) | 14 (100%) | 11 (78.6%) | 14 (100%) |
 | Markets | 57 | 24 (42.1%) | 53 (93%) | 21 (36.8%) | 56 (98.2%) |
 | Auto care | 16 | 14 (87.5%) | 9 (56.3%) | 7 (43.8%) | 16 (100%) |

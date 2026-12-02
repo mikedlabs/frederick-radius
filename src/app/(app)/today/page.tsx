@@ -42,7 +42,8 @@ import TodayMasthead from "@/components/today/TodayMasthead";
 import TodayGeographicDoorway from "@/components/today/TodayGeographicDoorway";
 import TodayOutingAndUpdates from "@/components/today/TodayOutingAndUpdates";
 import TodaysHappyHours from "@/components/today/TodaysHappyHours";
-import clientHoursSnapshot from "@/data/places-client-hours.json" with { type: "json" };
+import { getOpenNowSnapshot } from "@/lib/loaders/places";
+import { publicDataSnapshot } from "@/lib/public-data-snapshot";
 import { downtownFeatureForToday, weekendGuideDateLabel } from "@/lib/today/local-outing-guides";
 import { buildSwappableOutingCatalog } from "@/lib/today/swappable-outings";
 import styles from "@/components/today/TodayLayout.module.css";
@@ -155,6 +156,7 @@ export default async function HomePage({ searchParams }: {
     new Promise<null>((resolve) => setTimeout(() => resolve(null), 400)),
   ]);
   const baseDaypartRows = buildDaypartRows(now, null);
+  const countyConfirmedOpenCount = getOpenNowSnapshot(now).count;
 
   // Keep the location-aware answer mounted on every render. LocationChip's
   // shared town lens is applied by DaypartNeeds through /api/want; replacing
@@ -162,11 +164,12 @@ export default async function HomePage({ searchParams }: {
   // inert on any day with a promoted draw. Events still get their editorial
   // feature after the scoped event shortlist below.
   const decisionLead = (
-    <Suspense fallback={<OpenPlaceLead rows={baseDaypartRows} note={null} />}>
+    <Suspense fallback={<OpenPlaceLead rows={baseDaypartRows} note={null} countyConfirmedOpenCount={countyConfirmedOpenCount} />}>
       <WeatherAwareOpenPlaceLead
         now={now}
         baseRows={baseDaypartRows}
         forecastPromise={forecastForLean}
+        countyConfirmedOpenCount={countyConfirmedOpenCount}
       />
     </Suspense>
   );
@@ -337,11 +340,20 @@ type DaypartRows = ReturnType<typeof buildDaypartRows>;
 function OpenPlaceLead({
   rows,
   note,
+  countyConfirmedOpenCount,
 }: {
   rows: DaypartRows;
   note: string | null;
+  countyConfirmedOpenCount?: number;
 }) {
-  return <DaypartNeeds rows={rows} note={note} variant="brief" />;
+  return (
+    <DaypartNeeds
+      rows={rows}
+      note={note}
+      variant="brief"
+      countyConfirmedOpenCount={countyConfirmedOpenCount}
+    />
+  );
 }
 
 /** Weather-aware ordering is a progressive enhancement. The ordinary local
@@ -351,10 +363,12 @@ async function WeatherAwareOpenPlaceLead({
   now,
   baseRows,
   forecastPromise,
+  countyConfirmedOpenCount,
 }: {
   now: Date;
   baseRows: DaypartRows;
   forecastPromise: ReturnType<typeof getNwsForecast>;
+  countyConfirmedOpenCount?: number;
 }) {
   const forecast = await forecastPromise;
   const lean = leanFromForecast(forecast, now);
@@ -387,7 +401,7 @@ async function WeatherAwareOpenPlaceLead({
           ? "It is a hot one, so cool-down picks lead."
           : "It is a hot one out there."
         : null;
-  return <OpenPlaceLead rows={rows} note={note} />;
+  return <OpenPlaceLead rows={rows} note={note} countyConfirmedOpenCount={countyConfirmedOpenCount} />;
 }
 
 /** Eastern wall-clock hour (0-23) of an ISO instant — the program's
@@ -422,12 +436,18 @@ async function TodayDailyReturnSignals({
   const todayEventsCount = snapshot.publicEvents.filter(
     (event) => easternDayKey(new Date(event.starts_at)) === todayKey,
   ).length;
-  const verifiedHoursCount = Array.isArray(clientHoursSnapshot) ? clientHoursSnapshot.length : 0;
+  let verifiedHoursCount = 0;
+  try {
+    verifiedHoursCount = publicDataSnapshot().counts.placesWithCurrentHours.value;
+  } catch {
+    verifiedHoursCount = 0;
+  }
   return (
     <TodayOutingAndUpdates
       verifiedHoursCount={verifiedHoursCount}
       upcomingEventsCount={snapshot.publicEvents.length}
       todayEventsCount={todayEventsCount}
+      eventsDegraded={snapshot.sourceHealth.degraded}
     />
   );
 }

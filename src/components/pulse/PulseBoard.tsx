@@ -107,10 +107,10 @@ export type PulseHeroChip = {
 };
 
 const CHIP_TONE: Record<PulseHeroChip["tone"], string> = {
-  danger: "var(--app-danger)",
-  warning: "var(--app-warning)",
-  cool: "var(--app-cool)",
-  positive: "var(--app-positive)",
+  danger: "var(--app-danger-text)",
+  warning: "var(--app-warning-text)",
+  cool: "var(--app-cool-text)",
+  positive: "var(--app-forest-text)",
 };
 
 // A severity WORD always sits beside the color, so state never relies on tint
@@ -926,7 +926,7 @@ function SecondarySignals({
               aria-hidden
               className="h-4 w-4 shrink-0"
               strokeWidth={2.25}
-              style={{ color: "var(--app-warning)" }}
+              style={{ color: "var(--app-warning-text)" }}
             />
           ) : (
             <Shield
@@ -940,7 +940,7 @@ function SecondarySignals({
             <span className={styles.rowTitle} style={{ color: "var(--app-ink)" }}>
               Source status
             </span>
-            <span className={styles.sourceDescription} style={{ color: degraded.length > 0 ? "var(--app-warning)" : "var(--app-ink-3)" }}>
+            <span className={styles.sourceDescription} style={{ color: degraded.length > 0 ? "var(--app-warning-text)" : "var(--app-ink-3)" }}>
               {degradedSummary || `${updates.length} supporting ${updates.length === 1 ? "check is" : "checks are"} current`}
             </span>
           </span>

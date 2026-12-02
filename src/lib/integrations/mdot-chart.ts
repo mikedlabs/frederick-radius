@@ -11,6 +11,8 @@
  * consumer keeps working.
  */
 
+import { humanizeAllCapsRoadText } from "./mdot-wzdx";
+
 const ENDPOINT =
   "https://chartexp1.sha.maryland.gov/CHARTExportClientService/getEventMapDataJSON.do";
 
@@ -293,7 +295,7 @@ export function humanizeChartText(text: string): string {
   });
   // Strip bracketed device tags: "[Traffic Control Signal]".
   t = t.replace(/\[[^\]]*\]/g, "");
-  return t.replace(/\s+/g, " ").trim();
+  return humanizeAllCapsRoadText(t.replace(/\s+/g, " ").trim());
 }
 
 /** A plain sentence describing what kind of event this is, chosen from the

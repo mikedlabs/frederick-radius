@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Clock, PlusCircle } from "lucide-react";
-import { verifiedLabel } from "@/lib/loaders/fieldNotes";
+import { fieldNoteCheck, recordedFieldNoteVerificationDate } from "@/lib/loaders/fieldNotes";
 import { getMergedHappyHours } from "@/lib/loaders/fieldNotesDb";
 // eslint-disable-next-line no-restricted-imports -- SERVER component: client index never enters client bundle here
 import { clientPlaceBySlug } from "@/lib/loaders/places-client";
@@ -43,6 +43,19 @@ function fmtMin(m: number): string {
   return mm === 0 ? `${h12} ${mer}` : `${h12}:${String(mm).padStart(2, "0")} ${mer}`;
 }
 
+function happyHourCheckedLabel(iso: string | undefined, nowMs: number): string | null {
+  const check = fieldNoteCheck(iso, nowMs);
+  if (!check) return null;
+  if (check.current) {
+    return `${check.label.charAt(0).toUpperCase()}${check.label.slice(1)}`;
+  }
+  const recorded = recordedFieldNoteVerificationDate(iso);
+  if (!recorded) return "Confirm on arrival";
+  const days = Math.max(1, Math.floor((nowMs - Date.parse(recorded)) / 86_400_000));
+  const months = Math.max(2, Math.round(days / 30));
+  return `Checked ${months} months ago · confirm on arrival`;
+}
+
 type TodayHappyHourRow = {
   slug: string;
   name: string;
@@ -81,7 +94,7 @@ export default async function TodaysHappyHours({ now }: { now: Date }) {
     const town = MUNICIPALITY_BY_SLUG[place.municipality]?.name ?? place.city;
     const categoryLabel = CATEGORY_BY_SLUG[place.category]?.name ?? place.category;
     const deal = entry.happy_hour.details ?? "";
-    const checkedLabel = verifiedLabel(entry.happy_hour.last_verified, now.getTime());
+    const checkedLabel = happyHourCheckedLabel(entry.happy_hour.last_verified, now.getTime());
 
     if (live && !isClosedNow(place.hours, place.hours_verified ?? false, now)) {
       rows.push({
@@ -147,7 +160,7 @@ export default async function TodaysHappyHours({ now }: { now: Date }) {
         deal: entry.happy_hour.details ?? "",
         status: "upcoming",
         timeBadge: `${WEEKDAY_NAMES[soonest.targetDay]} · ${fmtMin(soonest.start)}${soonest.end < 1440 ? ` to ${fmtMin(soonest.end)}` : ""}`,
-        checkedLabel: verifiedLabel(entry.happy_hour.last_verified, now.getTime()),
+        checkedLabel: happyHourCheckedLabel(entry.happy_hour.last_verified, now.getTime()),
         sortKey: soonest.offset * 10_000 + soonest.start,
       });
     }
@@ -162,6 +175,7 @@ export default async function TodaysHappyHours({ now }: { now: Date }) {
 
   return (
     <section
+      id="happy-hours"
       aria-labelledby="today-happy-hours-heading"
       data-today-happy-hours
       className="mt-6 min-w-0 max-w-full border-t pt-5"
@@ -236,16 +250,18 @@ export default async function TodaysHappyHours({ now }: { now: Date }) {
                   <DealLines
                     deal={row.deal}
                     max={2}
+                    layout="inline"
+                    uniform
                     vague={dealQuality(row.deal) === 0}
-                    className="space-y-0.5 text-[13px]"
+                    className="text-[13.5px]"
                   />
                 ) : (
-                  <p className="text-[13px]" style={{ color: "var(--app-ink-2)" }}>
+                  <p className="text-[13.5px]" style={{ color: "var(--app-ink-2)" }}>
                     Specials are posted on site.
                   </p>
                 )}
                 {row.checkedLabel && (
-                  <p className="telemetry-mono text-[11px]" style={{ color: "var(--app-ink-3)" }}>
+                  <p className="text-[12px]" style={{ color: "var(--app-ink-3)" }}>
                     {row.checkedLabel}
                   </p>
                 )}

@@ -95,7 +95,7 @@ export default function EmergencyPage() {
       <nav aria-label="Breadcrumb" className="text-xs">
         <Link
           href="/contacts"
-          className="tap-44-y inline-flex items-center gap-1 hover:underline"
+          className="tap-44-y inline-flex min-h-11 items-center gap-1 hover:underline"
           style={{ color: "var(--app-ink-3)" }}
         >
           <ArrowLeft className="h-3 w-3" strokeWidth={2.25} aria-hidden />
@@ -127,7 +127,7 @@ export default function EmergencyPage() {
             <a
               href={telHref(nine11.phone!)}
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--app-radius-md)] bg-white px-3 text-[14px] font-semibold"
-              style={{ color: "var(--app-link)" }}
+              style={{ color: "var(--app-brand-press)" }}
             >
               <Phone className="h-4 w-4" strokeWidth={2.25} aria-hidden />
               Call 911
@@ -182,7 +182,7 @@ export default function EmergencyPage() {
               <div className="mt-2 flex flex-wrap gap-2">
                 <a
                   href={telHref(crisis.phone!)}
-                  className="tap-44-y inline-flex items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold"
+                  className="tap-44-y inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold"
                   style={{ borderColor: "var(--app-border)", color: "var(--app-link)" }}
                 >
                   <Phone className="h-3.5 w-3.5" aria-hidden />
@@ -190,7 +190,7 @@ export default function EmergencyPage() {
                 </a>
                 <a
                   href="sms:988"
-                  className="tap-44-y inline-flex items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold"
+                  className="tap-44-y inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold"
                   style={{ borderColor: "var(--app-border)", color: "var(--app-link)" }}
                 >
                   <MessageSquareText className="h-3.5 w-3.5" aria-hidden />
@@ -200,7 +200,7 @@ export default function EmergencyPage() {
                   href="https://chat.988lifeline.org/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="tap-44-y inline-flex items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold"
+                  className="tap-44-y inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold"
                   style={{ borderColor: "var(--app-border)", color: "var(--app-link)" }}
                 >
                   Chat

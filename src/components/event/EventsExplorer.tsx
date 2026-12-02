@@ -107,6 +107,28 @@ export function nearbyEventsWhereLabel({
   return "Nearby results are partial";
 }
 
+/**
+ * Passively recover once on mount whenever the initial SSR HTML arrived with
+ * an empty degraded board OR a curated-only fallback from a build-time or
+ * cold-timeout archive outage (`event_archive_unavailable` / `event_archive_timeout`).
+ * Genuine partial archives with loaded archive records stay quiet until the
+ * visitor requests a refresh.
+ */
+export function shouldPassivelyRecoverDegradedEvents(
+  events: readonly EventWithMeta[],
+  sourceHealth: EventSourceHealth,
+): boolean {
+  if (!sourceHealth.degraded) return false;
+  if (events.length === 0) return true;
+  const issues = (sourceHealth as { issues?: ReadonlyArray<{ code?: string }> }).issues;
+  if (!Array.isArray(issues) || issues.length === 0) return false;
+  return issues.some(
+    (issue) =>
+      issue.code === "event_archive_unavailable" ||
+      issue.code === "event_archive_timeout",
+  );
+}
+
 /** No loaded matches is not evidence of an empty calendar during recovery. */
 export function eventsEmptyState({
   loading,
@@ -536,7 +558,9 @@ export default function EventsExplorer({
   const requestRef = useRef<Promise<void> | null>(null);
   const eventPoolRef = useRef(events);
   const liveSlugsRef = useRef(liveSlugs);
-  const passiveRecoveryPendingRef = useRef(events.length === 0 && sourceHealth.degraded);
+  const passiveRecoveryPendingRef = useRef(
+    shouldPassivelyRecoverDegradedEvents(events, sourceHealth),
+  );
 
   // Server-safe defaults let this Client Component emit useful static HTML.
   // URL and device preferences are applied after hydration, then mirrored

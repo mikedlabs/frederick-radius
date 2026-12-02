@@ -12,7 +12,7 @@ import ReportClient from "./ReportClient";
  * noindex — it's an input tool, not content.
  */
 export const metadata: Metadata = {
-  title: "Mark a spot · Frederick Radius",
+  title: "Mark a spot",
   description: "Mark a hazard, a live condition, or a local tip on the Frederick County map.",
   robots: { index: false, follow: false },
 };

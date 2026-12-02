@@ -330,7 +330,7 @@ export function SpatialIntelligenceContent({
       >
         {(
           [
-            ["spots", "Spots", `${corridorResults.length}`],
+            ["spots", "Places", `${corridorResults.length}`],
             ["loops", "Outings", activeLoop ? `${activeLoop.stops.length}` : `${TOWN_OUTINGS.length}`],
             ["civic", "Civic", `${civicItemCount}`],
           ] as const
@@ -794,6 +794,7 @@ export function SpatialIntelligenceContent({
               type="button"
               data-filter-walking-rings
               aria-pressed={showWalkingRings}
+              title="Show 3, 5, and 8 minute walking rings"
               onClick={() => {
                 haptic("light");
                 onToggleWalkingRings();
@@ -808,7 +809,7 @@ export function SpatialIntelligenceContent({
               }}
             >
               <Footprints className="h-3.5 w-3.5 shrink-0" aria-hidden />
-              <span>3·5·8m Walk</span>
+              <span>Short walks</span>
             </button>
           </div>
 

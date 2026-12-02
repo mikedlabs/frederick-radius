@@ -191,7 +191,7 @@ describe("Today decision hierarchy", () => {
     const decision = todayPage.slice(decisionStart, decisionEnd);
 
     expect(decision).toContain(
-      "fallback={<OpenPlaceLead rows={baseDaypartRows} note={null} />}",
+      "fallback={<OpenPlaceLead rows={baseDaypartRows} note={null} countyConfirmedOpenCount={countyConfirmedOpenCount} />}",
     );
     expect(decision).toContain("<WeatherAwareOpenPlaceLead");
     expect(decision).not.toContain("<TodayDecisionLead");
@@ -235,9 +235,8 @@ describe("Today decision hierarchy", () => {
 
   it("renders the location-aware DaypartNeeds implementation once and removes its lower duplicate", () => {
     expect(todayPage.match(/<DaypartNeeds\b/g)).toHaveLength(1);
-    expect(todayPage).toContain(
-      '<DaypartNeeds rows={rows} note={note} variant="brief" />',
-    );
+    expect(todayPage).toContain('variant="brief"');
+    expect(todayPage).toContain("countyConfirmedOpenCount={countyConfirmedOpenCount}");
     expect(todayPage).not.toContain('label="Right now"');
   });
 

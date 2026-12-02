@@ -50,8 +50,12 @@ export const metadata: Metadata = {
   title: "Open now",
   description:
     "Places confirmed open right now in Frederick County, from recently checked hours and ranked from your town.",
-  openGraph: { title: "Open now", description:
-    "Places confirmed open right now in Frederick County, from recently checked hours and ranked from your town." },
+  openGraph: {
+    title: "Open now",
+    description:
+      "Places confirmed open right now in Frederick County, from recently checked hours and ranked from your town.",
+    images: [{ url: "/api/og", width: 1200, height: 630 }],
+  },
 };
 
 export default async function OpenNowPage({

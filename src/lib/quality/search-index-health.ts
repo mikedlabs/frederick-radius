@@ -100,19 +100,27 @@ export function classifyRadiusSearchIndexHealth(
  * matches today's promoted catalog. The query returns aggregate counts only;
  * no place names, slugs, content, or database errors reach public health.
  */
-export async function getRadiusSearchIndexHealth(): Promise<RadiusSearchIndexHealth> {
-  const sql = getSql();
-  if (!sql) return UNKNOWN_RADIUS_SEARCH_INDEX_HEALTH;
+let cachedExpectedDocumentsJson: string | null = null;
 
+function getExpectedDocumentsJson(): string | null {
+  if (cachedExpectedDocumentsJson !== null) return cachedExpectedDocumentsJson;
   const expectedDocuments = radiusSearchDocuments().map((document) => ({
     source_id: document.id,
     content_hash: document.contentHash,
   }));
-  if (expectedDocuments.length === 0) {
+  if (expectedDocuments.length === 0) return null;
+  cachedExpectedDocumentsJson = JSON.stringify(expectedDocuments);
+  return cachedExpectedDocumentsJson;
+}
+
+export async function getRadiusSearchIndexHealth(): Promise<RadiusSearchIndexHealth> {
+  const sql = getSql();
+  if (!sql) return UNKNOWN_RADIUS_SEARCH_INDEX_HEALTH;
+
+  const expectedJson = getExpectedDocumentsJson();
+  if (!expectedJson) {
     return UNKNOWN_RADIUS_SEARCH_INDEX_HEALTH;
   }
-
-  const expectedJson = JSON.stringify(expectedDocuments);
   try {
     const rows = (await sql`
       WITH expected AS (

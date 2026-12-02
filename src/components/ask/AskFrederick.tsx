@@ -2044,7 +2044,7 @@ export default function AskFrederick({
             className="text-[32px] font-semibold leading-tight tracking-tight"
             style={{ color: "var(--app-ink)" }}
           >
-            Ask Radius.
+            Ask Radius
           </h1>
         </header>
       ) : !hideLabel ? (
@@ -2505,7 +2505,7 @@ export default function AskFrederick({
                       >
                         <Clock3
                           className="mt-0.5 h-4 w-4 shrink-0"
-                          style={{ color: "var(--app-warning)" }}
+                          style={{ color: "var(--app-warning-text)" }}
                           aria-hidden
                         />
                         <span>{evidenceLabels.hoursLimitation}</span>

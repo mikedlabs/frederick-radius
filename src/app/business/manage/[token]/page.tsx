@@ -47,13 +47,13 @@ export default async function ManageBusinessPage({
 
   return (
     <div className="mx-auto max-w-screen-md px-4 py-8">
-      <Link href="/" className="text-xs" style={{ color: "var(--app-cool)" }}>
+      <Link href="/" className="text-xs" style={{ color: "var(--app-cool-text)" }}>
         Back to Frederick Radius
       </Link>
       <header className="mt-4 space-y-2">
         <p
           className="text-[12px] font-semibold uppercase tracking-wide"
-          style={{ color: "var(--app-cool)" }}
+          style={{ color: "var(--app-cool-text)" }}
         >
           Owner tools
         </p>

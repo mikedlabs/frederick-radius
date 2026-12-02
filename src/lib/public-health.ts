@@ -1,5 +1,6 @@
 import "server-only";
 
+import { unstable_cache } from "next/cache";
 import { getSql } from "@/lib/db/client";
 import { EVENT_ARCHIVE_REQUIREMENTS } from "@/lib/ingest/event-schema-readiness";
 import { getSourceHealthLedger } from "@/lib/quality/source-ledger.server";
@@ -745,5 +746,36 @@ export function createCoalescedPublicHealthLoader(
   };
 }
 
+async function loadSharedPublicHealthSnapshot(): Promise<PublicHealthSnapshot> {
+  // Share a healthy 30s snapshot across serverless instances via Next Data
+  // Cache so cold probes do not repeat four pooled SQL queries. Unreachable
+  // database answers are never persisted in the shared cache.
+  let uncachedFallback: PublicHealthSnapshot | null = null;
+  const cached = unstable_cache(
+    async () => {
+      const value = await getPublicHealthSnapshot();
+      if (value.database.status !== "reachable") {
+        uncachedFallback = value;
+        throw new Error("skip_cache_for_unreachable_database");
+      }
+      return value;
+    },
+    ["public-health-snapshot-v1"],
+    { revalidate: Math.floor(PUBLIC_HEALTH_CACHE_MAX_AGE_MS / 1_000) },
+  );
+  try {
+    return await cached();
+  } catch (error) {
+    if (uncachedFallback) return uncachedFallback;
+    if (
+      error instanceof Error &&
+      error.message.includes("incrementalCache missing")
+    ) {
+      return getPublicHealthSnapshot();
+    }
+    return getPublicHealthSnapshot();
+  }
+}
+
 export const getCachedPublicHealthSnapshot =
-  createCoalescedPublicHealthLoader(getPublicHealthSnapshot);
+  createCoalescedPublicHealthLoader(loadSharedPublicHealthSnapshot);

@@ -117,7 +117,7 @@ export default function CollapsibleSection({
       disabled={!mounted}
       aria-expanded={mounted ? open : defaultOpen}
       aria-controls={contentId}
-      aria-label={preview ? ariaTitle : undefined}
+      aria-label={countAriaOnly ? ariaTitle : undefined}
       className="tap-44 flex w-full items-center justify-between gap-2 px-1 py-1.5 text-left transition active:opacity-70"
     >
       <span className="flex min-w-0 items-center gap-2">

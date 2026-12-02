@@ -7,7 +7,7 @@
 .trails li + li { border-top: 1px solid var(--app-border); }
 .trails a { display: grid; gap: .24rem; padding: .55rem .15rem; color: var(--app-ink); }
 .row { display: flex; align-items: baseline; justify-content: space-between; gap: .65rem; line-height: 1.2; }
-.row > span { flex: none; font-variant-numeric: tabular-nums; color: var(--app-positive); font-weight: 650; }
+.row > span { flex: none; font-variant-numeric: tabular-nums; color: var(--app-forest-text); font-weight: 650; }
 .track { height: .38rem; border-radius: .25rem; background: var(--app-border); overflow: hidden; }
 .track > span { display: block; height: 100%; background: var(--app-positive); }
 .meta { font-size: .8rem; color: var(--app-ink-2); }

@@ -31,7 +31,7 @@ export default async function OnTapNow() {
   return (
     <section id="on-tap-now" aria-labelledby="on-tap-heading" className="scroll-mt-[calc(var(--app-topbar-h)+env(safe-area-inset-top,0px)+16px)]">
       <header>
-        <p className="font-mono text-[9px] font-bold uppercase tracking-[0.16em]" style={{ color: "var(--app-brand-press)" }}>
+        <p className="font-mono text-[9px] font-bold uppercase tracking-[0.16em]" style={{ color: "var(--app-link)" }}>
           Pouring right now
         </p>
         <h2 id="on-tap-heading" className="mt-1 font-serif text-[32px] font-semibold leading-tight tracking-[-0.035em] sm:text-[42px]" style={{ color: "var(--app-ink)" }}>

@@ -32,12 +32,29 @@ export type EventBrowseSummary = {
  * attendance URLs and the address remain because shared attendance inference
  * must reach the same answer before and after this projection.
  */
+/**
+ * Trim a browse-card description cleanly at a word boundary with an ellipsis
+ * instead of slicing mid-word. Falls back to an exact-length cut + ellipsis
+ * when there is no whitespace in the trailing window.
+ */
+export function clampBrowseDescription(raw: string, maxLen = 160): string {
+  const clean = (raw ?? "").replace(/\s+/g, " ").trim();
+  if (clean.length <= maxLen) return clean;
+  const head = clean.slice(0, maxLen - 1);
+  const lastSpace = head.lastIndexOf(" ");
+  if (lastSpace >= Math.floor(maxLen * 0.65)) {
+    const trimmed = head.slice(0, lastSpace).replace(/[\s,;:\-\u2013\u2014]+$/, "");
+    if (trimmed.length > 0) return `${trimmed}…`;
+  }
+  return `${head}…`;
+}
+
 export function slimEventForBrowse(e: EventWithMeta): EventWithMeta {
   return {
     slug: e.slug,
     title: e.title,
     ...(typeof e.presenter === "string" && e.presenter.trim() ? { presenter: e.presenter } : {}),
-    description: e.description.slice(0, 160),
+    description: clampBrowseDescription(e.description, 160),
     starts_at: e.starts_at,
     ends_at: e.ends_at,
     is_all_day: e.is_all_day,

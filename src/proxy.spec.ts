@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextRequest, NextResponse } from "next/server";
+import nextConfig from "../next.config";
 
 const { updateSessionMock } = vi.hoisted(() => ({
   updateSessionMock: vi.fn(),
@@ -97,5 +98,25 @@ describe("proxy auth routing", () => {
     expect(response.status).toBe(401);
     expect(response.headers.get("www-authenticate")).toContain("Basic");
     expect(updateSessionMock).not.toHaveBeenCalled();
+  });
+
+  it("rewrites unscoped /today to the static county ISR shell via beforeFiles", async () => {
+    const configured = await nextConfig.rewrites?.();
+    const beforeFiles = Array.isArray(configured) ? configured : (configured?.beforeFiles ?? []);
+    expect(beforeFiles).toContainEqual({
+      source: "/today",
+      missing: [
+        { type: "query", key: "in" },
+        { type: "cookie", key: "fr_scope" },
+      ],
+      destination: "/today/county",
+    });
+  });
+
+  it("redirects direct visits to /today/county back to canonical /today", async () => {
+    const response = await proxy(request("/today/county"));
+
+    expect(response.status).toBe(308);
+    expect(response.headers.get("location")).toBe("https://frederickradius.app/today");
   });
 });

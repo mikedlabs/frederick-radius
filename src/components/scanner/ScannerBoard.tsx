@@ -215,7 +215,7 @@ export default function ScannerBoard({
           {activeCount > 0 && (
             <>
               {" · "}
-              <span className="font-semibold" style={{ color: "var(--app-brand-press)" }}>
+              <span className="font-semibold" style={{ color: "var(--app-link)" }}>
                 {activeCount} active
               </span>
             </>

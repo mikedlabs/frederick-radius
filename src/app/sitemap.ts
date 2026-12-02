@@ -19,8 +19,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // it stays out. /today is priority 1 and /ask is the canonical decision tool.
   const top: MetadataRoute.Sitemap = [
     { url: `${BASE}/today`, lastModified: now, changeFrequency: "hourly", priority: 1 },
-    { url: `${BASE}/today/weekend`, changeFrequency: "daily", priority: 0.8 },
-    { url: `${BASE}/today/two-hours-downtown`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${BASE}/today/weekend`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
+    { url: `${BASE}/today/two-hours-downtown`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${BASE}/ask`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${BASE}/map`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
     { url: `${BASE}/compass`, lastModified: now, changeFrequency: "weekly", priority: 0.6 },
@@ -32,10 +32,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/places`, lastModified: now, changeFrequency: "daily", priority: 0.7 },
     { url: `${BASE}/amenities`, lastModified: now, changeFrequency: "weekly", priority: 0.6 },
     { url: `${BASE}/parks`, lastModified: now, changeFrequency: "weekly", priority: 0.6 },
-    { url: `${BASE}/parking`, changeFrequency: "weekly", priority: 0.6 },
-    { url: `${BASE}/transit`, changeFrequency: "daily", priority: 0.6 },
-    { url: `${BASE}/towns`, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${BASE}/install`, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${BASE}/parking`, lastModified: now, changeFrequency: "weekly", priority: 0.6 },
+    { url: `${BASE}/transit`, lastModified: now, changeFrequency: "daily", priority: 0.6 },
+    { url: `${BASE}/towns`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${BASE}/install`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE}/contacts`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE}/access`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE}/pulse`, lastModified: now, changeFrequency: "hourly", priority: 0.75 },
@@ -43,12 +43,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // /map?mode=radius) — never list a redirect. /trails remains noindex;
     // /my-radius is user-state; /submit, /settings, /business carry robots:{index:false}.
   ];
-  const places = publicPlaces().map((p) => ({
-    url: `${BASE}/places/${p.slug}`,
-    lastModified: new Date(p.updated_at),
-    changeFrequency: "weekly" as const,
-    priority: 0.8,
-  }));
+  const places = publicPlaces().map((p) => {
+    const timestamps = [p.updated_at, p.hours_updated_at, p.last_verified_at]
+      .filter((value): value is string => Boolean(value))
+      .map((value) => Date.parse(value))
+      .filter(Number.isFinite);
+    const latestMs = timestamps.length > 0 ? Math.max(...timestamps) : Date.parse(p.updated_at);
+    return {
+      url: `${BASE}/places/${p.slug}`,
+      lastModified: new Date(Number.isFinite(latestMs) ? latestMs : now.getTime()),
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    };
+  });
   // Event window (T2): only current/upcoming within ~60 days, so the
   // sitemap doesn't bloat with expired events. lastModified = the event's
   // own start, not a single build timestamp.

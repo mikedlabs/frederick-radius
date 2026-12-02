@@ -905,7 +905,7 @@ export default function SpatialInstrumentOverlay({
             >
               {selectedPlace
                 ? selectedPlace.name
-                : `${scopeTitle} · ${elasticEnvelope.results.length} active`}
+                : `${scopeTitle} · ${elasticEnvelope.results.length} ${elasticEnvelope.results.length === 1 ? "place shown" : "places shown"}`}
             </p>
           </div>
         }

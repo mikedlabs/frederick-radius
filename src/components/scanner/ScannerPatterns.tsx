@@ -180,7 +180,7 @@ export default function ScannerPatterns({ patterns }: { patterns: Patterns }) {
         >
           <p className="mb-2 flex items-baseline justify-between gap-2 text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--app-ink-3)" }}>
             <span>When crashes happen</span>
-            <span style={{ color: "var(--app-brand-press)" }}>
+            <span style={{ color: "var(--app-link)" }}>
               Busiest around {to12h(peakHour)}{peakWeekday !== null ? `, ${WEEKDAY_FULL[peakWeekday]}` : ""}
             </span>
           </p>

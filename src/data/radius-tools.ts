@@ -411,6 +411,7 @@ export const RADIUS_TOOL_GROUPS: readonly RadiusToolGroup[] = [
         icon: "activity",
         tone: "brand",
         featured: true,
+        parentJourney: null,
         keywords: [
           "traffic", "weather", "air quality", "aqi", "smoke", "alerts",
           "power outage", "outage", "school closings", "road closures",

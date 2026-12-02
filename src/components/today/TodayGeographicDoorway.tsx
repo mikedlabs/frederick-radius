@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { Suspense, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -21,6 +21,8 @@ import styles from "./TodayLayout.module.css";
 export type TodayDiscoveryTask = "food" | "outside";
 export type TodayGuidePhotos = {
   downtown: string;
+  downtownPhotoAlt?: string;
+  downtownPhotoCredit?: string;
   downtownTitle: string;
   downtownTeaser: string;
   downtownWhen: string;
@@ -46,6 +48,14 @@ function OutingLink({ href, title, scope, Icon }: {
   );
 }
 
+function defaultDowntownCredit(src: string): string {
+  if (src.includes("/winter/")) return "Carroll Creek · Frederick Radius winter archive";
+  if (src.includes("/fall/")) return "Downtown Frederick · Frederick Radius autumn archive";
+  if (src.includes("/spring/")) return "Downtown Frederick · Frederick Radius spring archive";
+  if (src.includes("/summer/")) return "Carroll Creek · Frederick Radius summer archive";
+  return "Carroll Creek · Frederick Radius archive";
+}
+
 function FeaturedWalk({ guide, href, scope }: { guide: TodayGuidePhotos; href: string; scope: string }) {
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const showPhoto = failedImage !== guide.downtown;
@@ -55,10 +65,10 @@ function FeaturedWalk({ guide, href, scope }: { guide: TodayGuidePhotos; href: s
       {showPhoto && (
         <span className={styles.outingPhoto} data-today-feature-photo data-today-photo-lead>
           <Image src={guide.downtown}
-            alt="Summer light reflects off Carroll Creek between the bridges and brick buildings in downtown Frederick."
+            alt={guide.downtownPhotoAlt ?? "Carroll Creek between the bridges and brick buildings in downtown Frederick."}
             fill sizes="(max-width: 640px) 140vw, (max-width: 980px) 80vw, 760px"
             loading="eager" fetchPriority="high" onError={() => setFailedImage(guide.downtown)} />
-          <span className={styles.outingCredit}>Carroll Creek · Frederick Radius summer archive</span>
+          <span className={styles.outingCredit}>{guide.downtownPhotoCredit ?? defaultDowntownCredit(guide.downtown)}</span>
         </span>
       )}
       <div className={styles.featuredCopy} data-time-preview={guide.routePreview ? "" : undefined}>
@@ -202,7 +212,7 @@ const snapshot = () => JSON.stringify([getScope() ?? "county", window.location.s
 
 /** The URL lens wins even when present but invalid; a saved town must not
  * replace that explicit county fallback. Back retains intent and section. */
-export default function TodayGeographicDoorway({ guidePhotos, outingCatalog, initialScope = "county" }: {
+function ScopedTodayGeographicDoorway({ guidePhotos, outingCatalog, initialScope = "county" }: {
   guidePhotos?: TodayGuidePhotos; outingCatalog?: SwappableOutingCatalog; initialScope?: Scope;
 }) {
   const stored = useSyncExternalStore(subscribe, snapshot, () => JSON.stringify([initialScope, "", ""]));
@@ -212,4 +222,24 @@ export default function TodayGeographicDoorway({ guidePhotos, outingCatalog, ini
   const returnParams = new URLSearchParams(params.toString());
   returnParams.set("in", scopeToParam(scope));
   return <TodayGeographicDoorwayView scope={scope} returnTo={`/today?${returnParams}${hash}`} guidePhotos={guidePhotos} outingCatalog={outingCatalog} />;
+}
+
+export default function TodayGeographicDoorway(props: {
+  guidePhotos?: TodayGuidePhotos; outingCatalog?: SwappableOutingCatalog; initialScope?: Scope;
+}) {
+  const initialScope = props.initialScope ?? "county";
+  return (
+    <Suspense
+      fallback={
+        <TodayGeographicDoorwayView
+          scope={initialScope}
+          returnTo={`/today?in=${scopeToParam(initialScope)}`}
+          guidePhotos={props.guidePhotos}
+          outingCatalog={props.outingCatalog}
+        />
+      }
+    >
+      <ScopedTodayGeographicDoorway {...props} />
+    </Suspense>
+  );
 }

@@ -58,7 +58,7 @@ export default function BeerTasteFlight() {
     <section aria-labelledby="flight-heading">
       <header className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
         <div>
-          <p className="font-mono text-[9px] font-bold uppercase tracking-[0.16em]" style={{ color: "var(--app-brand-press)" }}>Beer finder</p>
+          <p className="font-mono text-[9px] font-bold uppercase tracking-[0.16em]" style={{ color: "var(--app-link)" }}>Beer finder</p>
           <h2 id="flight-heading" className="mt-1 font-serif text-[32px] font-semibold leading-tight tracking-[-0.035em] sm:text-[42px]" style={{ color: "var(--app-ink)" }}>Match a beer to your taste.</h2>
           <p className="mt-2 max-w-[38rem] text-[13px] leading-relaxed" style={{ color: "var(--app-ink-2)" }}>Choose a flavor and strength to see a short list from different Frederick County breweries.</p>
         </div>
@@ -106,7 +106,7 @@ export default function BeerTasteFlight() {
           {flight.map((beer, index) => <PourCard key={beerKey(beer)} beer={beer} index={index} saved={savedKeys.has(beerKey(beer))} pathKey={pathKey} />)}
         </ol>
       ) : (
-        <div className="mt-3 border-y py-6 text-center" style={{ borderColor: "var(--app-border)" }}><p className="text-[13px]" style={{ color: "var(--app-ink-2)" }}>No pours fit that strength.</p><button type="button" onClick={() => setStrength("any")} className="mt-2 inline-flex min-h-11 items-center text-[12px] font-semibold underline" style={{ color: "var(--app-brand-press)" }}>Show any ABV</button></div>
+        <div className="mt-3 border-y py-6 text-center" style={{ borderColor: "var(--app-border)" }}><p className="text-[13px]" style={{ color: "var(--app-ink-2)" }}>No pours fit that strength.</p><button type="button" onClick={() => setStrength("any")} className="mt-2 inline-flex min-h-11 items-center text-[12px] font-semibold underline" style={{ color: "var(--app-link)" }}>Show any ABV</button></div>
       )}
       <p className="mt-3 text-[10px]" style={{ color: "var(--app-ink-3)" }}>These are signature beers, not a live tap list. Check availability with the brewery.</p>
     </section>

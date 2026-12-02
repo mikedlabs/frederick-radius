@@ -75,7 +75,7 @@ export default function OfflinePage() {
         <div>
           <p
             className="font-mono text-[10px] font-bold uppercase tracking-[0.15em]"
-            style={{ color: "var(--app-brand-press)" }}
+            style={{ color: "var(--app-link)" }}
           >
             Saved on this device
           </p>

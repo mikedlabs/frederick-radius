@@ -45,6 +45,6 @@ export function eventTimeCaution(event: Event): string | null {
   if (event.is_all_day) return "Listed as all day. Check the event page for daily opening or admission hours.";
   if (publishedEventTime(event) === "date") return "The publisher has not listed a start time. Check the event page before making plans.";
   if (isRangeListing(event) || Date.parse(event.ends_at) - Date.parse(event.starts_at) > 18 * 60 * 60 * 1000) return "This listing spans several days. Check the event page for individual dates and opening hours.";
-  if (publishedEventTime(event) === "start") return "The publisher has not listed an end time.";
+  if (publishedEventTime(event) === "start") return "End time not listed.";
   return null;
 }

@@ -635,7 +635,7 @@ export default function TransitMap({
           <div className="max-w-sm">
             <MapIcon
               className="mx-auto h-7 w-7"
-              style={{ color: "var(--app-cool)" }}
+              style={{ color: "var(--app-cool-text)" }}
               strokeWidth={1.5}
               aria-hidden
             />

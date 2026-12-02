@@ -29,8 +29,12 @@ export const metadata: Metadata = {
   alternates: { canonical: "/events" },
   title: "Events",
   description: "Browse event listings from official calendars and ticketing feeds across Frederick County.",
-  openGraph: { title: "Events", description:
-    "Browse event listings from official calendars and ticketing feeds across Frederick County." },
+  openGraph: {
+    title: "Events",
+    description:
+      "Browse event listings from official calendars and ticketing feeds across Frederick County.",
+    images: [{ url: "/api/og", width: 1200, height: 630 }],
+  },
 };
 
 // 5 min: the "Tonight" hero + weekend buckets are computed against now,

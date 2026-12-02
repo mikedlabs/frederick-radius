@@ -11,6 +11,7 @@ export const metadata: Metadata = {
     title: "Ask Radius",
     description:
       "Get a short, source-backed answer from the Frederick Radius local guide.",
+    images: [{ url: "/api/og", width: 1200, height: 630 }],
   },
 };
 

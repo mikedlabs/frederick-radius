@@ -480,6 +480,67 @@ describe("dedupeCrossSourceShows", () => {
     expect(out).toHaveLength(1);
     expect(out[0].slug).toBe("twin-a");
   });
+
+  it("merges DFP and FCPL room-suffixed duplicates and keeps the free primary FCPL row", () => {
+    const dfpRow = mkEvent({
+      slug: "tween-holiday-soda-tasting-2026-12-02",
+      title: "Tween Holiday Soda Tasting",
+      source: "dfp",
+      venue_name: "C. Burr Artz Public Library",
+      starts_at: "2026-12-02T21:00:00.000Z",
+      is_free: false,
+    });
+    const fcplRow = mkEvent({
+      slug: "tween-holiday-soda-tasting-fcpl-20261202",
+      title: "Tween Holiday Soda Tasting",
+      source: "fcpl",
+      venue_name: "C. Burr Artz Public Library, STEM Lab",
+      starts_at: "2026-12-02T21:00:00.000Z",
+      is_free: true,
+    });
+    const out = dedupeCrossSourceShows([dfpRow, fcplRow]);
+    expect(out).toHaveLength(1);
+    expect(out[0].slug).toBe("tween-holiday-soda-tasting-fcpl-20261202");
+    expect(out[0].is_free).toBe(true);
+  });
+
+  it("collapses same-source +5h UTC-shifted midnight ghost rows while keeping distinct matinee/evening shows", () => {
+    const realEvening = mkEvent({
+      slug: "early-college-information-night-2026-12-02",
+      title: "Early College Information Night",
+      source: "fcc",
+      venue_name: "Student Center (H Building)",
+      starts_at: "2026-12-03T00:00:00.000Z", // 7 PM EST
+    });
+    const midnightGhost = mkEvent({
+      slug: "early-college-information-night-2026-12-03",
+      title: "Early College Information Night",
+      source: "fcc",
+      venue_name: "Student Center (H Building)",
+      starts_at: "2026-12-03T05:00:00.000Z", // 12 AM EST (+5h ghost)
+    });
+    const deduped = dedupeCrossSourceShows([realEvening, midnightGhost]);
+    expect(deduped).toHaveLength(1);
+    expect(deduped[0].slug).toBe("early-college-information-night-2026-12-02");
+
+    const matinee = mkEvent({
+      slug: "nutcracker-matinee",
+      title: "The Nutcracker Ballet Performance",
+      source: "venue-extract",
+      source_id: "venue:weinberg-center:2026-12-05T19:00:00.000Z",
+      venue_name: "Weinberg Center for the Arts",
+      starts_at: "2026-12-05T19:00:00.000Z", // 2 PM EST
+    });
+    const evening = mkEvent({
+      slug: "nutcracker-evening",
+      title: "The Nutcracker Ballet Performance",
+      source: "venue-extract",
+      source_id: "venue:weinberg-center:2026-12-06T00:00:00.000Z",
+      venue_name: "Weinberg Center for the Arts",
+      starts_at: "2026-12-06T00:00:00.000Z", // 7 PM EST (5h later, NOT 00:00-05:59 ET)
+    });
+    expect(dedupeCrossSourceShows([matinee, evening])).toHaveLength(2);
+  });
 });
 
 describe("cleanTitle — trailing genre-tag pipe suffix", () => {

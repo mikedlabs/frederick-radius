@@ -55,8 +55,8 @@ const RAIL: Record<string, string> = {
   county: "var(--app-cool)", state: "var(--app-cool)",
 };
 const NUM_COLOR: Record<string, string> = {
-  emergency: "var(--app-danger)", city: "var(--app-brand-press)",
-  county: "var(--app-cool)", state: "var(--app-cool)",
+  emergency: "var(--app-danger-text)", city: "var(--app-link)",
+  county: "var(--app-cool-text)", state: "var(--app-cool-text)",
 };
 const TAG_LABEL: Record<string, string> = {
   emergency: "24/7", city: "City", county: "County", state: "State",
@@ -251,7 +251,7 @@ export default function ContactsDirectory({
         style={{ borderColor: "var(--app-border-strong)", background: "var(--app-bg-elevated-solid)", boxShadow: "var(--app-elev-1), var(--app-hi)" }}
       >
         <div className="mb-2.5 flex items-baseline justify-between gap-2">
-          <p className="flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em]" style={{ color: "var(--app-danger)" }}>
+          <p className="flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em]" style={{ color: "var(--app-danger-text)" }}>
             <AlertCircle className="h-3 w-3" strokeWidth={2.5} aria-hidden />
             Most important numbers
           </p>
@@ -310,7 +310,7 @@ export default function ContactsDirectory({
       {resolver && (
         <div className="flex items-start gap-2.5 rounded-[var(--app-radius-md)] border px-3.5 py-2.5" style={{ borderColor: "var(--app-border)", background: "var(--app-bg-sunken)" }}>
           <span aria-hidden className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full" style={{ background: "color-mix(in srgb, var(--app-brand) 14%, transparent)" }}>
-            <House className="h-3 w-3" strokeWidth={2.2} style={{ color: "var(--app-brand-press)" }} />
+            <House className="h-3 w-3" strokeWidth={2.2} style={{ color: "var(--app-link)" }} />
           </span>
           <p className="text-[12.5px] leading-relaxed" style={{ color: "var(--app-ink-2)" }}>
             <span className="font-semibold" style={{ color: "var(--app-ink)" }}>{resolver.title}</span>{" "}
@@ -323,7 +323,7 @@ export default function ContactsDirectory({
           situation. The 911 / 988 / Poison lines live in the card above. */}
       {emergencyCare.length > 0 && (
         <div>
-          <p className="mb-1.5 flex items-center gap-1.5 px-0.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em]" style={{ color: "var(--app-danger)" }}>
+          <p className="mb-1.5 flex items-center gap-1.5 px-0.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em]" style={{ color: "var(--app-danger-text)" }}>
             <AlertCircle className="h-3 w-3" strokeWidth={2.5} aria-hidden />
             Emergency care
           </p>
@@ -358,7 +358,7 @@ export default function ContactsDirectory({
           {total === 0 && (
             <div className="rounded-[var(--app-radius-md)] border px-3.5 py-3 text-[13px] leading-relaxed" style={{ borderColor: "var(--app-border)", background: "var(--app-bg-sunken)", color: "var(--app-ink-2)" }}>
               No contact matches. Try a broader term, or{" "}
-              <Link href="/ask" className="font-semibold underline" style={{ color: "var(--app-cool)" }}>ask in your own words</Link>.
+              <Link href="/ask" className="font-semibold underline" style={{ color: "var(--app-cool-text)" }}>ask in your own words</Link>.
             </div>
           )}
         </div>
@@ -420,7 +420,7 @@ export default function ContactsDirectory({
             style={{ borderColor: "var(--app-border)", background: "var(--app-bg-elevated)" }}
           >
             <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full" style={{ background: "color-mix(in srgb, var(--app-cool) 14%, transparent)" }}>
-              <Sparkles className="h-4 w-4" strokeWidth={2} style={{ color: "var(--app-cool)" }} />
+              <Sparkles className="h-4 w-4" strokeWidth={2} style={{ color: "var(--app-cool-text)" }} />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[13.5px] font-semibold" style={{ color: "var(--app-ink)" }}>Not sure who to call?</span>
@@ -489,9 +489,9 @@ function EssentialRow({ d }: { d: DepartmentContact }) {
   return (
     <li>
       {d.phone ? (
-        <a href={telHref(d.phone)} aria-label={`Call ${d.name}: ${formatPhone(d.phone)}`} className={cls} style={style}>{inner}</a>
+        <a href={telHref(d.phone)} aria-label={`Call ${d.name} ${formatPhone(d.phone)}`} className={cls} style={style}>{inner}</a>
       ) : (
-        <a href={d.website} target={d.website.startsWith("/") ? undefined : "_blank"} rel={d.website.startsWith("/") ? undefined : "noopener noreferrer"} aria-label={`${d.name}: more`} className={cls} style={style}>{inner}</a>
+        <a href={d.website} target={d.website.startsWith("/") ? undefined : "_blank"} rel={d.website.startsWith("/") ? undefined : "noopener noreferrer"} className={cls} style={style}>{inner}</a>
       )}
     </li>
   );
@@ -526,13 +526,13 @@ function DeptRow({
             </span>
           )}
           {show247 && (
-            <span className="shrink-0 rounded-[5px] px-1.5 py-[1px] font-mono text-[9px] font-bold uppercase tracking-[0.05em]" style={{ color: "var(--app-positive)", background: "color-mix(in srgb, var(--app-positive) 15%, transparent)" }}>
+            <span className="shrink-0 rounded-[5px] px-1.5 py-[1px] font-mono text-[9px] font-bold uppercase tracking-[0.05em]" style={{ color: "var(--app-forest-text)", background: "color-mix(in srgb, var(--app-positive) 15%, transparent)" }}>
               24/7
             </span>
           )}
         </p>
         {d.phone ? (
-          <a href={telHref(d.phone)} aria-label={`Call ${d.name}: ${formatPhone(d.phone)}`} className="tap-44-y mt-0.5 inline-flex items-center gap-1.5 font-mono text-[13px] font-semibold tabular-nums" style={{ color: NUM_COLOR[j] ?? "var(--app-brand-press)" }}>
+          <a href={telHref(d.phone)} aria-label={`Call ${d.name} ${formatPhone(d.phone)}`} className="tap-44-y mt-0.5 inline-flex items-center gap-1.5 font-mono text-[13px] font-semibold tabular-nums" style={{ color: NUM_COLOR[j] ?? "var(--app-link)" }}>
             <Phone className="h-3 w-3" strokeWidth={2.6} aria-hidden />
             {formatPhone(d.phone)}
           </a>

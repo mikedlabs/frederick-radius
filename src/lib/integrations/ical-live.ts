@@ -2299,6 +2299,14 @@ export function parseVibemapEvents(
     // Predicted recurring instances arrive date-only ("… 00:00:00",
     // is_all_day false): the real clock time was lost upstream. Drop.
     if (!allDay && /[T ]00:00(:00)?$/.test(startRaw.trim())) continue;
+    // Vibemap occasionally emits UTC-shifted recurring clones at 01:00-04:59
+    // local time (e.g. an 8 PM event written as 01:00-04:00 the next day).
+    // Drop unverified 1 AM-4:59 AM entries so phantom overnight times never publish.
+    const startHourMatch = startRaw.trim().match(/[T ](\d{2}):(\d{2})/);
+    if (!allDay && startHourMatch) {
+      const startHour = Number(startHourMatch[1]);
+      if (startHour >= 1 && startHour <= 4) continue;
+    }
     // All-day rows anchor to ET noon / end 23:59, same as the iCal path,
     // so the row lands on the right Eastern day with no fabricated clock.
     const dm = startRaw.match(/^(\d{4})-(\d{2})-(\d{2})/);

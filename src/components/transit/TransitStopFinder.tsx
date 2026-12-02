@@ -871,7 +871,7 @@ export default function TransitStopFinder() {
                     className="h-4 w-4 shrink-0"
                     strokeWidth={2.15}
                     aria-hidden
-                    style={{ color: "var(--app-cool)" }}
+                    style={{ color: "var(--app-cool-text)" }}
                   />
                   <span
                     className={`${styles.resultName} font-semibold`}

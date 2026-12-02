@@ -23,7 +23,11 @@ const townSubjects = {
   thurmont: ["historic-utica-covered-bridge-thurmont", "catoctin-mountain-park"],
 } as const;
 const geographicPhotoPaths = new Set<string>([
-  "/images/seasons/summer/SUMMER CARROL CREEK.jpg", ...diningSubjects.map(subject => subject.src), ...businessPhotoPaths,
+  "/images/seasons/summer/SUMMER CARROL CREEK.jpg",
+  "/images/seasons/fall/FALL COLORS.jpg",
+  "/images/seasons/winter/WINTER BOATS.jpg",
+  "/images/seasons/spring/SPRING NEW 1.jpg",
+  ...diningSubjects.map(subject => subject.src), ...businessPhotoPaths,
   ...Object.values(townSubjects).flat().map(slug => CREDITED_LOCAL_PLACE_PHOTOS[slug].image.src),
 ]);
 

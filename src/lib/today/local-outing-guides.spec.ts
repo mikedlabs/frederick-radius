@@ -45,7 +45,9 @@ describe("local outing guides", () => {
       "Carroll Creek and Community Bridge",
     ]);
     expect(downtownGuide.photo).toMatchObject({ src: "/history-photos/carroll-creek-park.jpg", credit: { creator: "Art Anderson", capturedYear: 2015, license: { label: "CC BY-SA 3.0" } } });
-    expect(downtownFeatureForToday(new Date("2026-11-24T15:00:00Z")).downtown).toBe("/images/seasons/summer/SUMMER CARROL CREEK.jpg");
+    expect(downtownFeatureForToday(new Date("2026-11-24T15:00:00Z")).downtown).toBe("/images/seasons/fall/FALL COLORS.jpg");
+    expect(downtownFeatureForToday(new Date("2026-12-02T15:00:00Z")).downtown).toBe("/images/seasons/winter/WINTER BOATS.jpg");
+    expect(downtownFeatureForToday(new Date("2026-07-15T15:00:00Z")).downtown).toBe("/images/seasons/summer/SUMMER CARROL CREEK.jpg");
     expect(new Set(downtownGuide.stops.map(stop => stop.anchor)).size).toBe(4);
     expect(downtownGuide.stops.every(stop => stop.anchor && stop.routeName)).toBe(true);
     expect(downtownGuide.stops[1].detail).toContain("accessible restroom");

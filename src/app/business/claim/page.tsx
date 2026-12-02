@@ -27,7 +27,7 @@ export default async function ClaimBusinessPage({
   const { place } = await searchParams;
   return (
     <main id="main-content" tabIndex={-1} className="mx-auto max-w-screen-md px-4 py-8">
-      <Link href="/" className="text-xs" style={{ color: "var(--app-cool)" }}>
+      <Link href="/" className="inline-flex min-h-11 items-center text-xs" style={{ color: "var(--app-cool-text)" }}>
         Back to Frederick Radius
       </Link>
       <header className="mt-4 space-y-2">
@@ -39,7 +39,7 @@ export default async function ClaimBusinessPage({
             fontWeight: 700,
             letterSpacing: "0.12em",
             textTransform: "uppercase",
-            color: "var(--app-accent-press)",
+            color: "var(--app-accent-text)",
             border:
               "1px solid color-mix(in srgb, var(--app-accent) 45%, transparent)",
             borderRadius: "6px",
@@ -90,7 +90,7 @@ export default async function ClaimBusinessPage({
           <a
             href="mailto:hello@frederickradius.app?subject=Business listing"
             className="underline"
-            style={{ color: "var(--app-cool)" }}
+            style={{ color: "var(--app-cool-text)" }}
           >
             hello@frederickradius.app
           </a>{" "}

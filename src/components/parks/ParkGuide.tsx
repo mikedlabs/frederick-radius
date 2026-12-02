@@ -38,7 +38,7 @@ export default function ParkGuide({ parks }: { parks: ParkGuideItem[] }) {
           <p className={styles.context}>{[selected.type, selected.area].filter(Boolean).join(" · ")}</p>
           {selected.address && <p>{selected.address}</p>}
           <div className={styles.actions}>
-            <Link href={`/map?at=${selected.lat},${selected.lng}`} aria-label={`View ${selected.name} on the map`}>View on map</Link>
+            <Link href={`/map?at=${selected.lat},${selected.lng}`} aria-label={`View on map: ${selected.name}`}>View on map</Link>
             {selected.official && <a href={selected.official}>Official park page</a>}
           </div>
           {photo && <details className={styles.credit}><summary>Photo credit</summary><PhotoCreditLine credit={photo.credit} /></details>}
