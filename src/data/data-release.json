@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "data_version": "sha256:9a8bd43ec34e8f1c95f3a558856cbf8c118261b395baa7a8e7c1182d134483e6",
+  "data_version": "sha256:77210045905fb06360dabc0c2139210149f1ca06295cbf6167545b7e83d85a5b",
   "streams": {
     "basemap": {
       "promoted_at": "2026-11-30T01:54:33.481Z",
@@ -14,7 +14,7 @@
       ]
     },
     "places": {
-      "promoted_at": "2026-12-01T15:41:23.021Z",
+      "promoted_at": "2026-12-02T15:57:12.674Z",
       "artifacts": [
         {
           "path": "src/data/places.ts",
@@ -72,9 +72,9 @@
         },
         {
           "path": "src/data/places-merchant-hours.json",
-          "sha256": "63d4e696e1fe8e04344eb7711780ef5602baabcd1f68904c93b4cde80dcc8db3",
-          "records": 35,
-          "bytes": 45346
+          "sha256": "39a3f6591a2298c7faeace7d48c106c3afa12dd4989589797985f1cc4bae8966",
+          "records": 36,
+          "bytes": 47018
         },
         {
           "path": "src/data/places-website-hours.json",
@@ -630,9 +630,9 @@
         },
         {
           "path": "src/data/places-client.json",
-          "sha256": "1a539ee2502d75738acdd76cc9c5054b39df588b4032e5b785002c41c3ba4ad5",
+          "sha256": "38d6405ba6dd0c371cc5334bda776caf029d9e7bed0d46814067c5caa7fabf36",
           "records": 1571,
-          "bytes": 2484115
+          "bytes": 2484957
         },
         {
           "path": "src/data/copy-scores.json",
@@ -642,9 +642,9 @@
         },
         {
           "path": "src/data/places-client-hours.json",
-          "sha256": "5d0b0772d46b4ef4db1932baafea5f20617a8c36ffd78050f034141ab0ac106e",
-          "records": 343,
-          "bytes": 247160
+          "sha256": "6ce223a57f6692f04c649cb226b18406810c19f9779b50fc99d5f322f2785cc4",
+          "records": 344,
+          "bytes": 248116
         },
         {
           "path": "src/data/event-venue-photo-credits.json",
@@ -655,13 +655,13 @@
       ]
     },
     "sources": {
-      "promoted_at": "2026-11-30T01:54:33.481Z",
+      "promoted_at": "2026-12-02T15:58:04.833Z",
       "artifacts": [
         {
           "path": "src/data/source-registry.generated.json",
-          "sha256": "da81eaa2e6c8ad12052d57e8c7b3ad5837c69a9ef0e8fd78567a0637e11b71b9",
-          "records": 170,
-          "bytes": 114959
+          "sha256": "f39fce117a2e226056868757e3aa692eb12c974b5d441c85dd5ab06965390036",
+          "records": 171,
+          "bytes": 115688
         }
       ]
     },

@@ -2514,6 +2514,29 @@ sources:
       Exact 5 Ridgeside Court, Mount Airy MD 21771 identity and telephone 3018291575.
       Reviewed visible contact cohort preserves the complete primary week, including the source's explicit thru/to wording. Existing native owner, ordinary 512000-byte cap and seven-day evidence limit. No credentials, redirects, retries or additional provider. Registration and parser replay do not accept facts or renew an observation. Contacts and images have separate review and reuse requirements.
 
+  - id: matsutake_hours
+    name: Matsutake Sushi & Steak - First-party Hours
+    owner: Matsutake Sushi & Steak
+    url: https://www.matsutakerestaurant.com/
+    endpoint_type: html
+    format: html
+    refresh_cadence: daily
+    snapshot_cadence: daily
+    license: public first-party business hours facts; no page or image reuse
+    contact: Matsutake Sushi & Steak
+    status: active
+    collection: workflow
+    evidence_aliases: [matsutake_hours, https://www.matsutakerestaurant.com/]
+    last_validated: 2026-12-02
+    last_success: null
+    schema_file: src/lib/merchant-hours.ts
+    transform_file: scripts/lib/merchant-official-hours.ts
+    notes: >-
+      Matches the restaurant's Frederick introduction, both telephone links (301-631-5060)
+      and its single published map marker at 5225 Buckeystown Pike, Frederick, MD 21704.
+      Read the HTML without requesting the map. Preserve separate weekday lunch and dinner
+      periods from the restaurant's Opening hours section and both weekend days.
+
   - id: monocacy_taproom_hours
     name: Monocacy Brewing Company - First-party Taproom Hours
     owner: Monocacy Brewing Company

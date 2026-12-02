@@ -368,6 +368,14 @@ postal code and telephone identity, visible complete weeks, outside-notice
 checks and authoritative replay. Enrollment does not accept hours, contacts
 or photographs, change a capture date, or grant page/image reuse rights.
 
+Matsutake Sushi & Steak identifies its Frederick restaurant in its introduction,
+two telephone links and one embedded map marker. The native parser decodes the
+marker address from the retained HTML and matches 5225 Buckeystown Pike,
+Frederick, MD 21704 and 301-631-5060. It makes no map request. The restaurant's
+Opening hours section gives separate weekday lunch and dinner periods and one
+continuous period on each weekend day. A second location, an incomplete week,
+competing hours or changed reservation conditions require fresh review.
+
 Museum and Hootch source conditions name annual closures without observed
 calendar dates. A weekly evidence window spanning one of those boundaries is
 held for a separate dated review. Calendar calculations only detect that hold;

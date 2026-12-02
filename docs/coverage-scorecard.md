@@ -7,15 +7,15 @@ currently allowed to support an open-now claim. Regenerate with
 `npm run coverage:scorecard`. The Downtown-Frederick centre of gravity
 (BACKLOG Cluster A) is the share of the dataset in the first row.
 
-_Generated 2026-12-01 — 1571 places._
+_Generated 2026-12-02 — 1571 places._
 
-Current checked schedules: 343. Current qualified schedules: 4.
+Current checked schedules: 344. Current qualified schedules: 4.
 Qualified venue or service tables retain their conditions and expiry. They
 are counted separately and cannot support generic Open now claims.
 
 | Municipality | Places | Stored schedule | Published fresh hours | With rating | Publishable photo | Field-notes | Local favorites |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Frederick | 855 | 680 (80%) | 200 (23%) | 711 (83%) | 714 (84%) | 50 | 297 |
+| Frederick | 855 | 680 (80%) | 201 (24%) | 711 (83%) | 714 (84%) | 50 | 297 |
 | Thurmont | 110 | 75 (68%) | 20 (18%) | 100 (91%) | 99 (90%) | 3 | 30 |
 | Brunswick | 97 | 65 (67%) | 14 (14%) | 84 (87%) | 78 (80%) | 2 | 24 |
 | Walkersville | 86 | 66 (77%) | 29 (34%) | 81 (94%) | 78 (91%) | 2 | 29 |
@@ -28,7 +28,7 @@ are counted separately and cannot support generic Open now claims.
 | Urbana | 30 | 21 (70%) | 8 (27%) | 24 (80%) | 25 (83%) | 2 | 10 |
 | Burkittsville | 30 | 15 (50%) | 3 (10%) | 28 (93%) | 30 (100%) | 2 | 8 |
 | Rosemont | 2 | 0 (0%) | 0 (0%) | 1 (50%) | 1 (50%) | 0 | 1 |
-| **Total** | **1571** | 1164 (74%) | 339 (22%) | 1342 (85%) | 1333 (85%) | **79** | **502** |
+| **Total** | **1571** | 1164 (74%) | 340 (22%) | 1342 (85%) | 1333 (85%) | **79** | **502** |
 
 ## Coverage by category
 
@@ -76,7 +76,7 @@ successful image loading is a separate browser check.
 | Coffee | 37 | 14 (37.8%) | 33 (89.2%) | 6 (16.2%) | 31 (83.8%) |
 | Government | 10 | 2 (20%) | 5 (50%) | 2 (20%) | 10 (100%) |
 | Pizza | 18 | 8 (44.4%) | 18 (100%) | 3 (16.7%) | 16 (88.9%) |
-| Restaurants | 178 | 85 (47.8%) | 162 (91%) | 42 (23.6%) | 171 (96.1%) |
+| Restaurants | 178 | 86 (48.3%) | 162 (91%) | 42 (23.6%) | 171 (96.1%) |
 | Breweries | 16 | 5 (31.3%) | 12 (75%) | 5 (31.3%) | 16 (100%) |
 | Wineries | 14 | 5 (35.7%) | 14 (100%) | 11 (78.6%) | 14 (100%) |
 | Markets | 57 | 24 (42.1%) | 53 (93%) | 21 (36.8%) | 56 (98.2%) |

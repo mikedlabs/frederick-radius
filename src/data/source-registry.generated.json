@@ -2404,6 +2404,27 @@
     "publicationApplicability": "required"
   },
   {
+    "id": "matsutake_hours",
+    "name": "Matsutake Sushi & Steak - First-party Hours",
+    "owner": "Matsutake Sushi & Steak",
+    "url": "https://www.matsutakerestaurant.com/",
+    "license": "public first-party business hours facts; no page or image reuse",
+    "status": "active",
+    "collection": "workflow",
+    "refreshCadence": "daily",
+    "snapshotCadence": "daily",
+    "changeCadence": null,
+    "manifestLastSuccess": null,
+    "schemaFile": "src/lib/merchant-hours.ts",
+    "transformFile": "scripts/lib/merchant-official-hours.ts",
+    "evidenceAliases": [
+      "https://www.matsutakerestaurant.com/",
+      "matsutake_hours"
+    ],
+    "rowsRequired": false,
+    "publicationApplicability": "required"
+  },
+  {
     "id": "monocacy_taproom_hours",
     "name": "Monocacy Brewing Company - First-party Taproom Hours",
     "owner": "Monocacy Brewing Company",

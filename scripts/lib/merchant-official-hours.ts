@@ -217,6 +217,84 @@ function structuredOpeningHours(document: Document, source: MerchantHoursSource)
   return schedules;
 }
 
+/** Matsutake publishes the street and ZIP in its sole embedded location marker.
+ * Read the authored URL as data. No map, embedded document or script is loaded. */
+function parseMatsutakeHours(document: Document, body: HTMLElement, hours: Hours) {
+  const textOf = (node: Element) => (node.textContent ?? "").replace(/\s+/g, " ").trim();
+  const concealed = (node: Element) => hiddenElement(node) || Boolean(node.closest(".hidden,.invisible,.d-none,.sr-only,.visually-hidden"));
+  function single(root: Element | Document, selector: string) {
+    const nodes = root.querySelectorAll(selector);
+    if (nodes.length !== 1 || concealed(nodes[0])) throw new Error("Missing, hidden or ambiguous Matsutake location or schedule element.");
+    return nodes[0];
+  }
+  const about = single(body, "section#about.about-section");
+  const name = [...about.querySelectorAll("p")].filter((node) => textOf(node) === "Welcome to Matsutake Sushi & Steak in Frederick, Maryland.");
+  const canonicals = document.querySelectorAll('link[rel~="canonical" i]');
+  if (textOf(single(document, "title")) !== "Matsutake" || name.length !== 1 || name[0].children.length || concealed(name[0])
+    || canonicals.length > 1 || (canonicals.length === 1 && canonicals[0].getAttribute("href") !== "https://www.matsutakerestaurant.com/")
+    || document.querySelector('script[type="application/ld+json"],[itemtype],[itemprop*="address" i],[itemprop*="openingHours" i],address')) {
+    throw new Error("Missing or conflicting Matsutake page identity.");
+  }
+  const map = single(body, "iframe");
+  if (!map.matches("section#location.map > iframe") || body.querySelectorAll("#location").length !== 1 || map.hasAttribute("srcdoc")) throw new Error("Ambiguous Matsutake map.");
+  const url = URL.parse(map.getAttribute("src") ?? "");
+  const fields = url?.searchParams.get("pb")?.split("!") ?? [];
+  const marker = "1s0x89c9d9889c72c38f:0x5ea2959a29d7218f";
+  const address = "2s5225 Buckeystown Pike, Frederick, MD 21704";
+  // The other published 2s field is the US locale. Keep it distinct from
+  // the decoded place address. A second marker or address needs review.
+  if (!url || url.origin !== "https://www.google.com" || url.pathname !== "/maps/embed" || url.username || url.password || url.hash
+    || url.searchParams.size !== 1 || fields.filter((field) => field.startsWith("1s") && field !== "1sen").length !== 1
+    || !fields.includes(marker) || fields[fields.indexOf(marker) + 1] !== address
+    || fields.filter((field) => field.startsWith("2s") && field !== "2sus").length !== 1) throw new Error("Wrong or ambiguous Matsutake map marker or address.");
+
+  const section = single(body, "section.opening-hours");
+  const phone = single(section, 'a[href="callto:3016315060"]');
+  const reservation = single(body, "section#events.section-events p");
+  const bookingPhone = single(reservation, 'a[href="tel:3016315060"]');
+  if (body.querySelectorAll('a[href^="callto:" i],a[href^="tel:" i]').length !== 2
+    || textOf(phone) !== "Call us: 301 631 5060" || textOf(bookingPhone) !== "301-631-5060"
+    || textOf(reservation) !== "We gladly accept parties of any size, please call to reserve a table at 301-631-5060."
+    || [...reservation.querySelectorAll("*"), ...section.querySelectorAll("*")].some(concealed)) throw new Error("Unresolved Matsutake telephone or reservation conditions.");
+
+  const heading = single(section, "h3");
+  const boxes = section.querySelectorAll(".opening-hours-box");
+  if (textOf(heading) !== "Opening hours" || boxes.length !== 2) throw new Error("Missing Matsutake restaurant opening hours.");
+  const range = new RegExp("^" + CLOCK + "\\s*[-–—]\\s*" + CLOCK + "$", "i");
+  function interval(node: Element) {
+    const match = textOf(node).match(range);
+    if (!match || node.children.length || time(match[1]) >= time(match[2])) throw new Error("Invalid Matsutake service interval.");
+    return match.slice(1, 3);
+  }
+  const lunchDay = single(boxes[0], ":scope > h1");
+  const lunchTime = single(boxes[0], ":scope > h6");
+  if (textOf(lunchDay) !== "Mon-Fri, Lunch" || boxes[0].children[0] !== lunchDay) throw new Error("Missing Matsutake weekday lunch.");
+  const lunch = interval(lunchTime);
+  const rows = [...boxes[1].children];
+  const labels = ["Mon-Thur, Dinner:", "Friday, Dinner:", "Saturday:", "Sunday:"];
+  if (rows.length !== labels.length) throw new Error("Incomplete Matsutake week.");
+  const windows = rows.map((row, index) => {
+    const detail = single(row, ":scope > span.opening-hours-detail");
+    const period = interval(detail);
+    detail.remove();
+    if (!row.matches("h1") || row.children.length || textOf(row) !== labels[index]) throw new Error("Unrecognized Matsutake day or service.");
+    row.remove();
+    return period;
+  });
+  if (time(lunch[1]) >= time(windows[0][0]) || time(lunch[1]) >= time(windows[1][0])) throw new Error("Unresolved Matsutake weekday service gap.");
+  setWindows(hours, ["mon", "tue", "wed", "thu"], [...lunch, ...windows[0]]);
+  setWindows(hours, ["fri"], [...lunch, ...windows[1]]);
+  setWindows(hours, ["sat"], windows[2]);
+  setWindows(hours, ["sun"], windows[3]);
+
+  for (const consumed of [heading, lunchDay, lunchTime, phone, reservation]) consumed.remove();
+  if (textOf(section)) throw new Error("Unexpected Matsutake opening-hours notice.");
+  const outside = textOf(body);
+  const schedule = /\b(?:hours?|closed?|closings?|holidays?|Christmas|Thanksgiving|New Year's?|seasonal|weekdays?|weekends?|mon(?:day)?|tue(?:sday)?|wed(?:nesday)?|thu(?:rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?|appointments?|until|only|last seating|reservations? (?:required|mandatory)|by reservation|temporar(?:y|ily)|additional location|second location|locations)\b|\b\d{1,2}(?::\d{2}|\s*[ap]\.?m\.?\b)/i;
+  const otherAddressOrPhone = /\b\d+\s+(?:[\w.'-]+\s+){1,6}(?:street|st|avenue|ave|pike|road|rd|lane|ln|blvd|boulevard|drive|dr)\b|\b[A-Z]{2}\s+\d{5}\b|\b\d{3}[\s)./-]*\d{3}[\s./-]*\d{4}\b/i;
+  if (schedule.test(outside) || otherAddressOrPhone.test(outside)) throw new Error("Competing Matsutake location, hours or service notice.");
+}
+
 /** Explicit source adapters only. Unknown notices, missing days, duplicate dates or conflicting facts require review. */
 export function parseMerchantOfficialHours(source: MerchantHoursSource, page: OfficialPageReceipt, now = new Date()): MerchantHoursRecord {
   if (!MERCHANT_HOURS_SOURCES.some((item) => item.slug === source.slug && item.url === source.url) || page.url !== source.url || !isHoursFresh(page.observedAt, now)) throw new Error("Unapproved merchant source or observation.");
@@ -300,6 +378,8 @@ export function parseMerchantOfficialHours(source: MerchantHoursSource, page: Of
     const match = oneVisibleSchedule(text, new RegExp(`Hours Mon\\s*[-–—]\\s*Fri:\\s*${CLOCK}\\s*[-–—]\\s*${CLOCK} Sat\\s*[-–—]\\s*Sun:\\s*${CLOCK}\\s*[-–—]\\s*${CLOCK}`, "i"));
     set(hours, ["mon", "tue", "wed", "thu", "fri"], match[1], match[2]);
     set(hours, ["sat", "sun"], match[3], match[4]);
+  } else if (source.slug === "matsutake-sushi-and-steak-frederick") {
+    parseMatsutakeHours(document, body, hours);
   } else if (source.slug === "beans-in-the-belfry-brunswick") {
     if (!/Beans in the Belfry/i.test(text) || !/122 West Potomac Street,? Brunswick,? MD\s*21716/i.test(text) || !/301[ -]834[ -]7178/.test(text)) throw new Error("Missing exact Beans in the Belfry identity.");
     const match = oneVisibleSchedule(text, new RegExp(`Opening Hours Monday to Friday ${CLOCK} to ${CLOCK} Saturday and Sunday ${CLOCK} to ${CLOCK}`, "i"));
