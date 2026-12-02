@@ -815,7 +815,7 @@ function DaypartNeedsShelf({
   );
   const briefAlsoOpen =
     variant === "brief" && !briefUsesOpeningSoon && visiblePicks.length > 0
-      ? decisionPicks.slice(1, 4)
+      ? decisionPicks.slice(1).filter((pick) => pick.confidence === "confirmed").slice(0, 3)
       : [];
   const showCategoryTabs = variant === "full" && rows.length > 1;
   // Brief mode hides category tabs and prints a generic open-now heading
@@ -1017,6 +1017,12 @@ function DaypartNeedsShelf({
                       <Link
                         href={`/places/${place.slug}`}
                         prefetch={false}
+                        data-decision-impression="true"
+                        data-decision-surface="today"
+                        data-decision-entity="place"
+                        data-decision-id={place.slug}
+                        data-decision-position="brief-more"
+                        data-decision-action="open"
                         className="tap-44 flex min-h-11 items-center justify-between gap-3 py-2 text-[13.5px] transition hover:opacity-85"
                       >
                         <span className="min-w-0 truncate font-semibold" style={{ color: "var(--app-ink)" }}>

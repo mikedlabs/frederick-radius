@@ -193,7 +193,7 @@ const KEEP_UPPER_ROAD_TOKENS = new Set([
 
 const LOWER_CONNECTOR_TOKENS = new Set([
   "between", "and", "at", "of", "to", "from", "near", "on", "in", "by",
-  "for", "or", "the", "a", "an", "mile", "county", "northbound", "southbound",
+  "for", "or", "the", "a", "an", "mile", "county", "past", "northbound", "southbound",
   "eastbound", "westbound",
 ]);
 
@@ -233,13 +233,15 @@ export function humanizeAllCapsRoadText(text: string): string {
 function cleanDescription(value: unknown): string {
   const normalized = cleanText(value)
     .replace(/^Active Closure\s*@\s*/i, "")
-    .replace(/\bCTY MP\b/gi, "county mile ")
     // WZDx sometimes repeats a cardinal direction at the boundary between
     // the route and its location phrase: “US 15 SOUTH SOUTH OF MM 1.0”.
     .replace(/\b(NORTH|SOUTH|EAST|WEST)\s+\1\s+OF\b/gi, "$1 OF")
     .replace(/\s+/g, " ")
     .trim();
-  return humanizeAllCapsRoadText(normalized);
+  return humanizeAllCapsRoadText(normalized)
+    .replace(/\bCTY MP\b/gi, "county mile ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function normalizeDirection(value: unknown): string | undefined {

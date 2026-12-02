@@ -794,6 +794,7 @@ export function SpatialIntelligenceContent({
               type="button"
               data-filter-walking-rings
               aria-pressed={showWalkingRings}
+              aria-label="Short walks (3, 5, and 8 minute walking rings)"
               title="Show 3, 5, and 8 minute walking rings"
               onClick={() => {
                 haptic("light");

@@ -40,7 +40,7 @@ export default function TodayOutingAndUpdates({
               <CalendarDays className="h-[16px] w-[16px] shrink-0" style={{ color: "var(--app-link)" }} aria-hidden />
               <span className="min-w-0 break-words">
                 {eventsDegraded ? (
-                  "Event listings are refreshing. Open Events for the live county calendar."
+                  "Event coverage is temporarily incomplete. Open Events for current listings."
                 ) : (
                   <>
                     <strong className="telemetry-mono">{todayEventsCount}</strong> scheduled today and{" "}

@@ -737,7 +737,7 @@ export default function EventsExplorer({
 
     if (!forceRefresh) {
       const cached = readCachedEventsBrowse();
-      if (cached) {
+      if (cached && !(cached as BrowseResponse).sourceHealth?.degraded) {
         applyBrowsePayload(cached as BrowseResponse);
         return Promise.resolve();
       }

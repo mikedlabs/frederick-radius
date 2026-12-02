@@ -751,6 +751,10 @@ async function loadSharedPublicHealthSnapshot(): Promise<PublicHealthSnapshot> {
   // Cache so cold probes do not repeat four pooled SQL queries. Unreachable
   // database answers are never persisted in the shared cache.
   let uncachedFallback: PublicHealthSnapshot | null = null;
+  const cacheRevisionKey = [
+    process.env.VERCEL_ENV ?? process.env.NODE_ENV ?? "local",
+    process.env.VERCEL_GIT_COMMIT_SHA ?? "local",
+  ].join(":");
   const cached = unstable_cache(
     async () => {
       const value = await getPublicHealthSnapshot();
@@ -760,7 +764,7 @@ async function loadSharedPublicHealthSnapshot(): Promise<PublicHealthSnapshot> {
       }
       return value;
     },
-    ["public-health-snapshot-v1"],
+    ["public-health-snapshot-v1", cacheRevisionKey],
     { revalidate: Math.floor(PUBLIC_HEALTH_CACHE_MAX_AGE_MS / 1_000) },
   );
   try {
