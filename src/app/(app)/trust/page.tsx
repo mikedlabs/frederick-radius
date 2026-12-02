@@ -393,7 +393,7 @@ export default async function TrustPage() {
       >
         <p
           className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em]"
-          style={{ color: "var(--app-warning)" }}
+          style={{ color: "var(--app-warning-text)" }}
         >
           <AlertCircle className="h-3 w-3" strokeWidth={2.5} aria-hidden />
           What we don&apos;t do

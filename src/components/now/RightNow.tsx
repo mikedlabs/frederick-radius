@@ -631,7 +631,7 @@ export default function RightNow({
             type="button"
             onClick={() => setShowAllCravings(true)}
             className="tactile-interactive flex min-h-[44px] w-full items-center justify-center border-b text-[13px] font-semibold"
-            style={{ borderColor: "var(--app-border)", color: "var(--app-brand-press)" }}
+            style={{ borderColor: "var(--app-border)", color: "var(--app-link)" }}
           >
             Show all {CRAVINGS.length} options
           </button>

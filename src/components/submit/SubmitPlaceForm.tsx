@@ -104,7 +104,7 @@ export default function SubmitPlaceForm({ variant = "place" }: { variant?: "plac
             ? "We’ll verify the details and contact you before the listing goes live."
             : "We’ll cross-check the details and reach out if anything needs clarification."}
         </p>
-        <Link href="/" className="inline-flex min-h-11 items-center text-sm font-semibold" style={{ color: "var(--app-cool)" }}>
+        <Link href="/" className="inline-flex min-h-11 items-center text-sm font-semibold" style={{ color: "var(--app-cool-text)" }}>
           Back to Frederick Radius <ArrowRight aria-hidden className="ml-1 inline h-3.5 w-3.5 -translate-y-px" strokeWidth={2.25} />
         </Link>
       </div>
@@ -173,7 +173,7 @@ export default function SubmitPlaceForm({ variant = "place" }: { variant?: "plac
       </div>
 
       {error && (
-        <div role="alert" className="space-y-1 rounded-[var(--app-radius-md)] px-3 py-2 text-sm" style={{ background: "var(--app-danger-tint-14)", color: "var(--app-danger)" }}>
+        <div role="alert" className="space-y-1 rounded-[var(--app-radius-md)] px-3 py-2 text-sm" style={{ background: "var(--app-danger-tint-14)", color: "var(--app-danger-text)" }}>
           <p>{error}</p>
           <SubmissionByEmail kind={isFoodTruck ? "food truck" : "place"} />
         </div>
@@ -198,7 +198,7 @@ function FieldText({ name, label, required, type = "text", placeholder }: { name
   return (
     <label className="block space-y-1">
       <span className="text-xs font-medium" style={{ color: "var(--app-ink-2)" }}>
-        {label}{required && <span aria-hidden style={{ color: "var(--app-brand-press)" }}> *</span>}
+        {label}{required && <span aria-hidden style={{ color: "var(--app-link)" }}> *</span>}
       </span>
       <input
         name={name} type={type} required={required} placeholder={placeholder}
@@ -228,7 +228,7 @@ function FieldSelect({ name, label, required, options }: { name: string; label: 
   return (
     <label className="block space-y-1">
       <span className="text-xs font-medium" style={{ color: "var(--app-ink-2)" }}>
-        {label}{required && <span aria-hidden style={{ color: "var(--app-brand-press)" }}> *</span>}
+        {label}{required && <span aria-hidden style={{ color: "var(--app-link)" }}> *</span>}
       </span>
       <select
         name={name} required={required}

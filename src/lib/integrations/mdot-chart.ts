@@ -11,6 +11,8 @@
  * consumer keeps working.
  */
 
+import { humanizeAllCapsRoadText } from "./mdot-wzdx";
+
 const ENDPOINT =
   "https://chartexp1.sha.maryland.gov/CHARTExportClientService/getEventMapDataJSON.do";
 
@@ -279,7 +281,9 @@ function humanizeSegment(seg: string): string {
  */
 export function humanizeChartText(text: string): string {
   if (!text) return "";
-  let t = text;
+  // Strip bracketed device tags: "[Traffic Control Signal]", then humanize
+  // ALL-CAPS highway text before inserting lowercase ramp/direction words.
+  let t = humanizeAllCapsRoadText(text.replace(/\[[^\]]*\]/g, ""));
   // "RAMP 8 FR US 15 SB TO US 40 WB" -> "the ramp from US 15 South to US 40 West"
   t = t.replace(
     /\bRAMP\s*\d*\s*FR\s+(.+?)\s+TO\s+(.+?)(?=[.,;]|$)/gi,
@@ -291,8 +295,6 @@ export function humanizeChartText(text: string): string {
     const laneWord = lane ? LANE[lane.toLowerCase()] : "";
     return [bound, laneWord].filter(Boolean).join(", ");
   });
-  // Strip bracketed device tags: "[Traffic Control Signal]".
-  t = t.replace(/\[[^\]]*\]/g, "");
   return t.replace(/\s+/g, " ").trim();
 }
 

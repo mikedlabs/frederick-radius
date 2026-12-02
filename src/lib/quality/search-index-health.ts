@@ -100,19 +100,42 @@ export function classifyRadiusSearchIndexHealth(
  * matches today's promoted catalog. The query returns aggregate counts only;
  * no place names, slugs, content, or database errors reach public health.
  */
-export async function getRadiusSearchIndexHealth(): Promise<RadiusSearchIndexHealth> {
-  const sql = getSql();
-  if (!sql) return UNKNOWN_RADIUS_SEARCH_INDEX_HEALTH;
+let cachedExpectedDocuments: { monthKey: string; json: string } | null = null;
 
+function currentEasternMonthKey(now = new Date()): string {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
+    year: "numeric",
+    month: "2-digit",
+  }).formatToParts(now);
+  const year = parts.find((p) => p.type === "year")?.value ?? "";
+  const month = parts.find((p) => p.type === "month")?.value ?? "";
+  return `${year}-${month}`;
+}
+
+function getExpectedDocumentsJson(): string | null {
+  const monthKey = currentEasternMonthKey();
+  if (cachedExpectedDocuments?.monthKey === monthKey) {
+    return cachedExpectedDocuments.json;
+  }
   const expectedDocuments = radiusSearchDocuments().map((document) => ({
     source_id: document.id,
     content_hash: document.contentHash,
   }));
-  if (expectedDocuments.length === 0) {
+  if (expectedDocuments.length === 0) return null;
+  const json = JSON.stringify(expectedDocuments);
+  cachedExpectedDocuments = { monthKey, json };
+  return json;
+}
+
+export async function getRadiusSearchIndexHealth(): Promise<RadiusSearchIndexHealth> {
+  const sql = getSql();
+  if (!sql) return UNKNOWN_RADIUS_SEARCH_INDEX_HEALTH;
+
+  const expectedJson = getExpectedDocumentsJson();
+  if (!expectedJson) {
     return UNKNOWN_RADIUS_SEARCH_INDEX_HEALTH;
   }
-
-  const expectedJson = JSON.stringify(expectedDocuments);
   try {
     const rows = (await sql`
       WITH expected AS (

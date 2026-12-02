@@ -113,7 +113,7 @@ export default function SubmitEventForm() {
           Thanks, submitted
         </SubmissionReceiptHeading>
         <p className="text-sm" style={{ color: "var(--app-ink-2)" }}>We review submissions and reply within three business days.</p>
-        <Link href="/" className="inline-flex min-h-11 items-center text-sm font-semibold" style={{ color: "var(--app-cool)" }}>Back to Frederick Radius <ArrowRight aria-hidden className="ml-1 inline h-3.5 w-3.5" strokeWidth={2.25} /></Link>
+        <Link href="/" className="inline-flex min-h-11 items-center text-sm font-semibold" style={{ color: "var(--app-cool-text)" }}>Back to Frederick Radius <ArrowRight aria-hidden className="ml-1 inline h-3.5 w-3.5" strokeWidth={2.25} /></Link>
       </div>
     );
   }
@@ -165,7 +165,7 @@ export default function SubmitEventForm() {
         <Field name="submitter_email" label="Your email" required type="email" />
       </div>
       {error && (
-        <div role="alert" className="space-y-1 rounded-[var(--app-radius-md)] px-3 py-2 text-sm" style={{ background: "var(--app-danger-tint-14)", color: "var(--app-danger)" }}>
+        <div role="alert" className="space-y-1 rounded-[var(--app-radius-md)] px-3 py-2 text-sm" style={{ background: "var(--app-danger-tint-14)", color: "var(--app-danger-text)" }}>
           <p>{error}</p>
           <SubmissionByEmail kind="event" />
         </div>
@@ -203,7 +203,7 @@ function Field({
   return (
     <label className="block space-y-1">
       <span className="text-xs font-medium" style={{ color: "var(--app-ink-2)" }}>
-        {label}{required && <span aria-hidden style={{ color: "var(--app-brand-press)" }}> *</span>}
+        {label}{required && <span aria-hidden style={{ color: "var(--app-link)" }}> *</span>}
       </span>
       <input
         name={name} type={type} required={required} placeholder={placeholder}

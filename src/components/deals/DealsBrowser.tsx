@@ -231,7 +231,7 @@ function OfferEntry({ item }: { item: DisplayOffer }) {
         <details className="group/details">
           <summary
             className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-[12px] font-semibold [&::-webkit-details-marker]:hidden"
-            style={{ color: "var(--app-brand-press)" }}
+            style={{ color: "var(--app-link)" }}
           >
             Full details
             <ChevronRight
@@ -273,7 +273,7 @@ function OfferEntry({ item }: { item: DisplayOffer }) {
             target="_blank"
             rel="noreferrer"
             className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2.5 text-[11.5px] font-semibold hover:bg-[var(--app-bg-sunken)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--app-brand)]"
-            style={{ color: "var(--app-cool)" }}
+            style={{ color: "var(--app-cool-text)" }}
             aria-label={`Check source for ${item.headline} at ${item.row.name}`}
           >
             Check source
@@ -421,7 +421,7 @@ function DealCard({
           <Link
             href={`/places/${venue.slug}`}
             className="inline-flex min-h-11 items-center gap-1 rounded-full px-2.5 text-[11.5px] font-semibold hover:bg-[var(--app-bg-sunken)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--app-brand)]"
-            style={{ color: "var(--app-brand-press)" }}
+            style={{ color: "var(--app-link)" }}
           >
             Place details
             <ChevronRight className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden />
@@ -916,7 +916,7 @@ export default function DealsBrowser({
                 style={{
                   borderColor: "var(--app-border)",
                   background: "var(--app-bg-elevated)",
-                  color: "var(--app-brand-press)",
+                  color: "var(--app-link)",
                 }}
               >
                 Clear filters

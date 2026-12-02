@@ -152,7 +152,7 @@ export default async function BeerTaproomEvents() {
       <section id="beer-week" aria-labelledby="beer-week-heading" className="scroll-mt-[calc(var(--app-topbar-h)+env(safe-area-inset-top,0px)+16px)]">
         <header className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
           <div>
-            <p className="font-mono text-[9px] font-bold uppercase tracking-[0.16em]" style={{ color: "var(--app-brand-press)" }}>
+            <p className="font-mono text-[9px] font-bold uppercase tracking-[0.16em]" style={{ color: "var(--app-link)" }}>
               {tonight.length > 0 ? "On tonight" : "Coming up"}
             </p>
             <h2 id="beer-week-heading" className="mt-1 font-serif text-[32px] leading-tight tracking-[-0.035em] sm:text-[42px]" style={{ color: "var(--app-ink)" }}>
@@ -176,7 +176,7 @@ export default async function BeerTaproomEvents() {
                 <li key={event.slug}>
                   <Link href={`/events/${event.slug}`} className="group grid min-h-[82px] grid-cols-[68px_minmax(0,1fr)_28px] items-center gap-3 py-3.5 outline-none focus-visible:ring-2 focus-visible:ring-[var(--app-brand)] focus-visible:ring-offset-2 sm:grid-cols-[92px_minmax(0,1fr)_32px]">
                     <span>
-                      <span className="block font-mono text-[8px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--app-brand-press)" }}>
+                      <span className="block font-mono text-[8px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--app-link)" }}>
                         {started ? "On now" : "Tonight"}
                       </span>
                       <span className="mt-1 block text-[11px] font-semibold text-[var(--app-ink-3)]">{EVENT_TIME.format(starts)}</span>

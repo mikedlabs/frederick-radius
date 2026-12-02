@@ -77,7 +77,7 @@ export default function StayDeepLinks({
     return (
       <section aria-labelledby="stay-deeplinks-heading" className="space-y-2 border-t pt-3" style={{ borderColor: "var(--app-border)" }}>
         <div className="flex items-center gap-2">
-          <BedDouble className="h-4 w-4" strokeWidth={2} style={{ color: "var(--app-cool)" }} aria-hidden />
+          <BedDouble className="h-4 w-4" strokeWidth={2} style={{ color: "var(--app-cool-text)" }} aria-hidden />
           <h3 id="stay-deeplinks-heading" className="text-[15px] font-semibold" style={{ color: "var(--app-ink)" }}>
             Staying in {townName}?
           </h3>

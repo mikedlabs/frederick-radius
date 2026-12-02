@@ -122,7 +122,7 @@ export default function FreshnessChip({
       ? { color: "var(--app-forest-text)", textColor: "var(--app-forest-text)", Icon: CheckCircle2 }
       : tier === "recent"
       ? { color: "var(--app-ink-3)", textColor: "var(--app-ink-3)", Icon: Clock }
-      : { color: "var(--app-warning)", textColor: "var(--app-ink-2)", Icon: AlertCircle };
+      : { color: "var(--app-warning-text)", textColor: "var(--app-ink-2)", Icon: AlertCircle };
   const { Icon } = palette;
 
   return (

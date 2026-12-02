@@ -24,6 +24,7 @@ export default function DealLines({
   max = 3,
   tone = "ink",
   vague = false,
+  uniform = false,
   layout = "stacked",
   className = "",
 }: {
@@ -33,6 +34,8 @@ export default function DealLines({
   tone?: "ink" | "onPhoto";
   /** The deal names no figure — render as one muted "specials vary" line. */
   vague?: boolean;
+  /** Render figures and figureless copy in one calm, uniform editorial style. */
+  uniform?: boolean;
   /** "stacked" = one clause per line (hero/intel). "inline" = clauses flow on a
    *  wrapping line separated by " · " (the dense list — half the height, same
    *  clarity since each figure stays glued to its item). */
@@ -45,13 +48,21 @@ export default function DealLines({
   const subColor = tone === "onPhoto" ? "rgba(255,255,255,0.92)" : "var(--app-ink-2)";
   // Ink-tone figures use the text-role token: Plum on light surfaces, lifted
   // in dark appearance, where the pressed Plum measured 1.34:1.
-  const figColor = tone === "onPhoto" ? "color-mix(in srgb, var(--app-accent) 72%, #fff)" : "var(--app-accent-text)";
-  const vagueColor = tone === "onPhoto" ? "rgba(255,255,255,0.78)" : "var(--app-ink-3)";
+  const figColor = uniform
+    ? (tone === "onPhoto" ? "rgba(255,255,255,0.98)" : "var(--app-ink)")
+    : tone === "onPhoto"
+      ? "color-mix(in srgb, var(--app-accent) 72%, #fff)"
+      : "var(--app-accent-text)";
+  const vagueColor = uniform
+    ? subColor
+    : tone === "onPhoto"
+      ? "rgba(255,255,255,0.78)"
+      : "var(--app-ink-3)";
 
   // Figureless at source: one honest, visibly-muted line, never gold figures.
   if (vague) {
     return (
-      <p className={`italic leading-snug ${className}`} style={{ color: vagueColor }}>
+      <p className={`${uniform ? "" : "italic "}leading-snug ${className}`} style={{ color: vagueColor }}>
         {clauses.join(" · ")}
       </p>
     );
@@ -60,7 +71,11 @@ export default function DealLines({
   const renderClause = (clause: string) =>
     emphasizeFigures(clause).map((part, j) =>
       part.figure ? (
-        <span key={j} className="font-mono font-bold tabular-nums" style={{ color: figColor }}>
+        <span
+          key={j}
+          className={uniform ? "font-semibold tabular-nums" : "font-mono font-bold tabular-nums"}
+          style={{ color: figColor }}
+        >
           {part.text}
         </span>
       ) : (

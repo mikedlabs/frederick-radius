@@ -57,7 +57,7 @@ export default function ScopeBar({
           The select is transparent, so the label draws its keyboard focus. */}
       <label
         className="relative inline-flex items-center gap-1 rounded-[4px] text-[12px] font-semibold has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--app-focus)]"
-        style={{ color: "color-mix(in srgb, var(--app-brand-press) 82%, var(--app-ink))" }}
+        style={{ color: "var(--app-link)" }}
       >
         <span>{currentName ? "Change town" : "Set your town"}</span>
         {isPending ? (

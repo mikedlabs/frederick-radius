@@ -203,12 +203,56 @@ export function routeTimePreview(stops: GuideStop[], allowanceMinutes: number): 
   };
 }
 
+export type SeasonalDowntownHero = {
+  src: string;
+  alt: string;
+  credit: string;
+};
+
+/**
+ * Pick a seasonally honest Carroll Creek / downtown Frederick archive photo
+ * based on meteorological season in Eastern time so winter visitors never see
+ * a midsummer creek scene.
+ */
+export function seasonalDowntownHero(now: Date): SeasonalDowntownHero {
+  const { month } = easternParts(now);
+  if (month === 12 || month <= 2) {
+    return {
+      src: "/images/seasons/winter/WINTER BOATS.jpg",
+      alt: "Illuminated sailboats float along Carroll Creek between the bridges in downtown Frederick.",
+      credit: "Carroll Creek · Frederick Radius winter archive",
+    };
+  }
+  if (month >= 3 && month <= 5) {
+    return {
+      src: "/images/seasons/spring/SPRING NEW 1.jpg",
+      alt: "Spring light over downtown Frederick and the surrounding hills.",
+      credit: "Downtown Frederick · Frederick Radius spring archive",
+    };
+  }
+  if (month >= 9 && month <= 11) {
+    return {
+      src: "/images/seasons/fall/FALL COLORS.jpg",
+      alt: "Autumn trees and brick streets across downtown Frederick.",
+      credit: "Downtown Frederick · Frederick Radius autumn archive",
+    };
+  }
+  return {
+    src: "/images/seasons/summer/SUMMER CARROL CREEK.jpg",
+    alt: "Summer light reflects off Carroll Creek between the bridges and brick buildings in downtown Frederick.",
+    credit: "Carroll Creek · Frederick Radius summer archive",
+  };
+}
+
 export function downtownFeatureForToday(now: Date) {
   const tomorrow = easternParts(now).hour >= 15;
   const visit = tomorrow ? nextFrederickDay(now) : now;
   const guide = downtownGuideForDate(visit);
+  const hero = seasonalDowntownHero(visit);
   return {
-    downtown: "/images/seasons/summer/SUMMER CARROL CREEK.jpg",
+    downtown: hero.src,
+    downtownPhotoAlt: hero.alt,
+    downtownPhotoCredit: hero.credit,
     downtownTitle: guide.title,
     routePreview: routeTimePreview(guide.stops, guide.route.allowanceMinutes),
     downtownTeaser: guide.route.teaser,

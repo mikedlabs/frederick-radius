@@ -72,7 +72,7 @@ describe("Maryland WZDx normalization", () => {
       id: "zone-1",
       road: "I-70",
       roadNames: ["I-70", "BALTO NATIONAL PIKE"],
-      description: "I-70 WEST BETWEEN MD 85 AND US 15",
+      description: "I-70 westbound between MD 85 and US 15",
       direction: "westbound",
       status: "active",
       lanes: {
@@ -112,7 +112,14 @@ describe("Maryland WZDx normalization", () => {
 
     expect(normalizeMdotWzdx(raw, NOW).data[0]).toMatchObject({
       road: "US 15 Business",
-      description: "US 15 SOUTH OF MM 1.0",
+      description: "US 15 south of MM 1.0",
+    });
+
+    core.road_names = ["MD464"];
+    core.description = "Active Closure @ MD 464 EAST BETWEEN NINTH AVE AND SECOND AVE";
+    expect(normalizeMdotWzdx(raw, NOW).data[0]).toMatchObject({
+      road: "MD 464",
+      description: "MD 464 eastbound between Ninth Ave and Second Ave",
     });
   });
 

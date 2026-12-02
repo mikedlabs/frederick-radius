@@ -100,7 +100,7 @@ export default function AnalyticsOptOut() {
           : "Beta invite activity logging is on for this device while you use an invite."}
       </p>
       {failed && (
-        <p role="alert" className="mt-2 text-[12.5px]" style={{ color: "var(--app-danger)" }}>
+        <p role="alert" className="mt-2 text-[12.5px]" style={{ color: "var(--app-danger-text)" }}>
           That did not save. Check your connection and try again.
         </p>
       )}

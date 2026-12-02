@@ -36,7 +36,7 @@ export default class ErrorBoundary extends Component<Props, State> {
           aria-hidden
           className="h-6 w-6"
           strokeWidth={1.5}
-          style={{ color: "var(--app-warning)" }}
+          style={{ color: "var(--app-warning-text)" }}
         />
         <h2 className="font-sans text-xl font-bold tracking-[-0.02em]" style={{ color: "var(--app-ink)" }}>
           Something glitched

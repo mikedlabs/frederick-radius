@@ -340,17 +340,31 @@ const nextConfig: NextConfig = {
   // Older iOS and a few link-preview crawlers still probe these historical
   // root names. Rewrite both to the one canonical App Router metadata icon so
   // a future brand rebuild updates every caller without duplicated PNG files.
+  // Unscoped visits to /today (no ?in= query and no fr_scope cookie) also
+  // rewrite in-process to the static ISR twin /today/county so the CDN can
+  // serve fast cached HTML while scoped visits still render exact town photos.
   async rewrites() {
-    return [
-      {
-        source: "/apple-touch-icon.png",
-        destination: "/apple-icon.png",
-      },
-      {
-        source: "/apple-touch-icon-precomposed.png",
-        destination: "/apple-icon.png",
-      },
-    ];
+    return {
+      beforeFiles: [
+        {
+          source: "/today",
+          missing: [
+            { type: "query", key: "in" },
+            { type: "query", key: "intent" },
+            { type: "cookie", key: "fr_scope" },
+          ],
+          destination: "/today/county",
+        },
+        {
+          source: "/apple-touch-icon.png",
+          destination: "/apple-icon.png",
+        },
+        {
+          source: "/apple-touch-icon-precomposed.png",
+          destination: "/apple-icon.png",
+        },
+      ],
+    };
   },
   // Permanent route consolidation — duplicate editorial pages and
   // legacy /today URL fold into their canonical homes. Preserves
@@ -458,14 +472,15 @@ const nextConfig: NextConfig = {
       { source: "/markers", destination: "/map", permanent: true },
       { source: "/nonprofits/:path*", destination: "/contacts", permanent: true },
       { source: "/moments/:path*", destination: "/events", permanent: true },
+      { source: "/collections/kid-energy-burners", destination: "/events?intent=family", permanent: true },
       { source: "/collections/:path*", destination: "/map", permanent: true },
       { source: "/beer", destination: "/search?q=brewery", permanent: true },
       { source: "/food-trucks/:path*", destination: "/search?q=food+truck", permanent: true },
       { source: "/brunch", destination: "/search?q=brunch", permanent: true },
-      { source: "/happy-hour", destination: "/search?q=happy+hour", permanent: true },
+      { source: "/happy-hour", destination: "/today#happy-hours", permanent: true },
       { source: "/deals", destination: "/search?q=food", permanent: true },
       { source: "/reserve", destination: "/search?q=restaurant", permanent: true },
-      { source: "/live-music", destination: "/events", permanent: true },
+      { source: "/live-music", destination: "/events?intent=music", permanent: true },
       { source: "/movies", destination: "/events", permanent: true },
       { source: "/sports", destination: "/events", permanent: true },
       { source: "/check-a-date", destination: "/events/calendar", permanent: true },

@@ -294,7 +294,7 @@ export default function LoginForm({
           </p>
 
           {error && (
-            <p id="auth-error" role="alert" className="text-[12px] leading-relaxed" style={{ color: "var(--app-danger)" }}>
+            <p id="auth-error" role="alert" className="text-[12px] leading-relaxed" style={{ color: "var(--app-danger-text)" }}>
               {error}
             </p>
           )}
@@ -424,7 +424,7 @@ export default function LoginForm({
       </div>
 
       {error && (
-        <p id="auth-error" role="alert" className="text-[12px] leading-relaxed" style={{ color: "var(--app-danger)" }}>
+        <p id="auth-error" role="alert" className="text-[12px] leading-relaxed" style={{ color: "var(--app-danger-text)" }}>
           {error}
         </p>
       )}

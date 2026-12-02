@@ -147,7 +147,8 @@ export default function SideRail() {
         top: "calc(env(safe-area-inset-top, 0px) + var(--app-topbar-h) + 1px)",
       }}
     >
-      <div className={`${styles.rail} pointer-events-auto relative flex h-full w-full flex-col overflow-y-auto overscroll-contain`}>
+      <div className={`${styles.rail} pointer-events-auto relative flex h-full w-full flex-col`}>
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
         {/* Desktop collapse header (visible >= 1200px) */}
         <div className={styles.railHeader}>
           <span className={styles.railSectionLabel}>Guide</span>
@@ -325,6 +326,10 @@ export default function SideRail() {
             ))}
           </div>
         </div>
+        </div>
+        {/* Dedicated clearance dock for the fixed desktop feedback trigger so
+            no scrolled rail utility item can ever render behind it. */}
+        <div aria-hidden className="hidden h-16 shrink-0 lg:block" />
       </div>
     </aside>
   );

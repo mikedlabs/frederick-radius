@@ -121,7 +121,7 @@
 .stopArrivalDestination { min-width: 0; color: var(--app-ink); font-size: .9375rem; line-height: 1.4; overflow-wrap: anywhere; }
 .stopArrivalTime { color: var(--app-ink); font-size: 1.375rem; font-weight: 750; line-height: 1.2; letter-spacing: -.04em; font-variant-numeric: tabular-nums; text-align: right; }
 .stopArrivalList li:first-child .stopArrivalTime { font-size: 1.75rem; }
-.stopArrivalDelayed { display: block; color: var(--app-warning); font-size: .8125rem; line-height: 1.4; }
+.stopArrivalDelayed { display: block; color: var(--app-warning-text); font-size: .8125rem; line-height: 1.4; }
 .stopArrivalState, .stopArrivalSource { color: var(--app-ink-2); font-size: .875rem; line-height: 1.55; }
 .stopArrivalSource { margin-top: .875rem; font-size: .8125rem; }
 .stopArrivalSchedule { display: inline-flex; min-height: 2.75rem; align-items: center; color: var(--app-link); font-weight: 650; }

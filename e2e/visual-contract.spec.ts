@@ -221,7 +221,7 @@ for (const viewport of VIEWPORTS) {
       await page.goto("/ask", { waitUntil: "domcontentloaded" });
       const ask = page.locator('[data-ask-interaction-ready="true"]');
       await expect(ask).toBeVisible({ timeout: 20_000 });
-      await expect(page.getByRole("heading", { name: "Ask Radius." })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Ask Radius" })).toBeVisible();
       await expect(page.getByRole("search", { name: "Ask Radius" })).toBeVisible();
 
       await visualContract({

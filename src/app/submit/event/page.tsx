@@ -26,7 +26,7 @@ export default function SubmitEventPage() {
       <Link
         href="/"
         className="inline-flex min-h-11 items-center text-xs"
-        style={{ color: "var(--app-cool)" }}
+        style={{ color: "var(--app-cool-text)" }}
       >
         ← Back to Frederick Radius
       </Link>

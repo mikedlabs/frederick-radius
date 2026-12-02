@@ -126,7 +126,7 @@ describe("Ask workspace follows the plain tool direction", () => {
     await mount();
 
     const heading = container.querySelector("h1#ask-radius-heading");
-    expect(heading?.textContent).toBe("Ask Radius.");
+    expect(heading?.textContent).toBe("Ask Radius");
     expect(heading?.className).not.toMatch(/font-(?:editorial|display|brand|serif)/);
     expect(heading?.className).toContain("font-semibold");
     expect(container.innerHTML).not.toMatch(/font-(?:editorial|display|brand)\b/);

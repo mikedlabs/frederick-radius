@@ -605,15 +605,74 @@ function etHm(iso: string): string {
 
 /**
  * How well-documented a row is, for picking the survivor of a cross-source
- * merge: a stated venue beats none, and a real clock time beats the bare
- * noon/midnight a feed stamps when it doesn't actually know the time (the
- * audit's "Rebekah Foster Acoustic LIVE · 12:00 PM" row).
+ * merge: a stated venue beats none, a real clock time beats default noon/midnight,
+ * first-party feeds beat downstream aggregators (DFP / Visit Frederick), and an
+ * explicitly confirmed free listing beats an unconfirmed copy.
  */
 function documentation(e: EventWithMeta): number {
   const venue = normLoose(e.venue_name ?? "") ? 2 : 0;
   const hm = etHm(e.starts_at);
   const realTime = !e.is_all_day && hm !== "12:00" && hm !== "00:00" ? 1 : 0;
-  return venue + realTime;
+  const primaryPublisher =
+    e.source && e.source !== "dfp" && e.source !== "visit-frederick" ? 1 : 0;
+  const explicitFree = e.is_free ? 0.5 : 0;
+  return venue + realTime + primaryPublisher + explicitFree;
+}
+
+function venuesCompatible(va: string, vb: string): boolean {
+  if (!va || !vb || va === vb) return true;
+  // A first-party feed often appends a room ("C. Burr Artz Public Library,
+  // STEM Lab") or park noun ("City Hall Park") where an aggregator sends the
+  // base building name ("C. Burr Artz Public Library", "City Hall").
+  return Math.min(va.length, vb.length) >= 8 && (va.startsWith(vb) || vb.startsWith(va));
+}
+
+function isEarlyMorningEastern(iso: string): boolean {
+  const hour = Number(etHm(iso).slice(0, 2));
+  return Number.isFinite(hour) && hour >= 0 && hour <= 5;
+}
+
+const UTC_EASTERN_OFFSET_MS = new Set([4 * 3_600_000, 5 * 3_600_000]);
+
+function collapseSameSourceTimezoneGhosts(events: EventWithMeta[]): EventWithMeta[] {
+  const kept: EventWithMeta[] = [];
+  const bySourceTitle = new Map<string, number[]>();
+  for (const e of events) {
+    const stem = normLoose(seriesStem(e.title));
+    if (e.is_recurring || e.is_all_day || stem.length < CROSS_SOURCE_MIN_STEM || !e.source) {
+      kept.push(e);
+      continue;
+    }
+    const key = `${e.source}|${stem}`;
+    const idxs = bySourceTitle.get(key) ?? [];
+    const eMs = Date.parse(e.starts_at);
+    const va = normLoose(e.venue_name ?? "");
+    let collapsed = false;
+    for (const i of idxs) {
+      const other = kept[i];
+      const otherMs = Date.parse(other.starts_at);
+      if (!Number.isFinite(eMs) || !Number.isFinite(otherMs)) continue;
+      const diff = Math.abs(eMs - otherMs);
+      if (!UTC_EASTERN_OFFSET_MS.has(diff)) continue;
+      const vb = normLoose(other.venue_name ?? "");
+      if (!venuesCompatible(va, vb)) continue;
+      const earlier = eMs < otherMs ? e : other;
+      const later = eMs < otherMs ? other : e;
+      // Only collapse when the +4h/+5h copy landed in the 00:00-05:59 ET
+      // midnight-spillover band (a classic pre-UTC-fix ghost row), never
+      // legitimate afternoon + evening performances like 2 PM & 7 PM.
+      if (!isEarlyMorningEastern(later.starts_at)) continue;
+      kept[i] = earlier;
+      collapsed = true;
+      break;
+    }
+    if (!collapsed) {
+      idxs.push(kept.length);
+      bySourceTitle.set(key, idxs);
+      kept.push(e);
+    }
+  }
+  return kept;
 }
 
 /**
@@ -633,9 +692,10 @@ function documentation(e: EventWithMeta): number {
  * on a tie the earlier row (the input arrives time-sorted) is kept.
  */
 export function dedupeCrossSourceShows(events: EventWithMeta[]): EventWithMeta[] {
+  const withoutGhosts = collapseSameSourceTimezoneGhosts(events);
   const kept: EventWithMeta[] = [];
   const byDay = new Map<string, number[]>();
-  for (const e of events) {
+  for (const e of withoutGhosts) {
     const stem = normLoose(seriesStem(e.title));
     const day = etYmd(e.starts_at);
     const idxs = byDay.get(day) ?? [];
@@ -648,7 +708,7 @@ export function dedupeCrossSourceShows(events: EventWithMeta[]): EventWithMeta[]
         if (otherStem.length < CROSS_SOURCE_MIN_STEM) continue;
         const va = normLoose(e.venue_name ?? "");
         const vb = normLoose(other.venue_name ?? "");
-        if (va && vb && va !== vb) continue;
+        if (!venuesCompatible(va, vb)) continue;
         const prefixMatch = stem.startsWith(otherStem) || otherStem.startsWith(stem);
         const titleWords = (title: string) =>
           seriesStem(title).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();

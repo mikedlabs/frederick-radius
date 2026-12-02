@@ -186,13 +186,60 @@ function routeName(value: unknown): string {
     .replace(/^MD-?(\d+)/, "MD $1");
 }
 
+const KEEP_UPPER_ROAD_TOKENS = new Set([
+  "US", "MD", "MM", "MP", "NW", "SW", "NE", "SE", "NB", "SB", "EB", "WB",
+  "N", "S", "E", "W", "DC", "PA", "VA", "WV",
+]);
+
+const LOWER_CONNECTOR_TOKENS = new Set([
+  "between", "and", "at", "of", "to", "from", "near", "on", "in", "by",
+  "for", "or", "the", "a", "an", "mile", "county", "past", "northbound", "southbound",
+  "eastbound", "westbound",
+]);
+
+/**
+ * Convert raw ALL-CAPS highway feed text ("MD 464 EAST BETWEEN NINTH AVE AND SECOND AVE")
+ * into readable prose ("MD 464 eastbound between Ninth Ave and Second Ave") while
+ * leaving mixed-case descriptions intact.
+ */
+export function humanizeAllCapsRoadText(text: string): string {
+  const upper = (text.match(/[A-Z]/g) ?? []).length;
+  const lower = (text.match(/[a-z]/g) ?? []).length;
+  if (upper < 6 || lower / (upper + lower) > 0.15) return text;
+
+  const withBound = text
+    .replace(
+      /\b((?:I-\d+|US\s+\d+|MD\s+\d+))\s+(NORTH|SOUTH|EAST|WEST)\b(?!\s+OF\b)/g,
+      (_m, route: string, dir: string) => `${route} ${dir.toLowerCase()}bound`,
+    )
+    .replace(
+      /\b(NORTH|SOUTH|EAST|WEST)\s+OF\b/g,
+      (_m, dir: string) => `${dir.toLowerCase()} of`,
+    );
+
+  let wordIndex = 0;
+  return withBound.replace(/[A-Za-z][A-Za-z0-9'-]*/g, (token) => {
+    const idx = wordIndex++;
+    if (/^I-\d+$/i.test(token)) return token.toUpperCase();
+    if (KEEP_UPPER_ROAD_TOKENS.has(token)) return token;
+    const low = token.toLowerCase();
+    if (idx > 0 && (LOWER_CONNECTOR_TOKENS.has(low) || token === low)) {
+      return low;
+    }
+    return low.charAt(0).toUpperCase() + low.slice(1);
+  });
+}
+
 function cleanDescription(value: unknown): string {
-  return cleanText(value)
+  const normalized = cleanText(value)
     .replace(/^Active Closure\s*@\s*/i, "")
-    .replace(/\bCTY MP\b/gi, "county mile ")
     // WZDx sometimes repeats a cardinal direction at the boundary between
     // the route and its location phrase: “US 15 SOUTH SOUTH OF MM 1.0”.
     .replace(/\b(NORTH|SOUTH|EAST|WEST)\s+\1\s+OF\b/gi, "$1 OF")
+    .replace(/\s+/g, " ")
+    .trim();
+  return humanizeAllCapsRoadText(normalized)
+    .replace(/\bCTY MP\b/gi, "county mile ")
     .replace(/\s+/g, " ")
     .trim();
 }

@@ -276,7 +276,7 @@ export default function WantAnswerPanel({
 
       {failed ? (
         <p className="px-4 pb-4 pt-2 text-[13px]" style={{ color: "var(--app-ink-2)" }}>
-          Couldn&rsquo;t load this one. <Link href={`/nearby?c=${cKey}`} className="underline underline-offset-2" style={{ color: "var(--app-cool)" }}>Open the full list</Link> instead.
+          Couldn&rsquo;t load this one. <Link href={`/nearby?c=${cKey}`} className="underline underline-offset-2" style={{ color: "var(--app-cool-text)" }}>Open the full list</Link> instead.
         </p>
       ) : !answer ? (
         <SkeletonRows />
@@ -324,7 +324,7 @@ export default function WantAnswerPanel({
                   {answer.hero.deal && (
                     <span
                       className="shrink-0 rounded-full px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.08em]"
-                      style={{ background: "var(--app-brand-tint-14)", color: "var(--app-brand-press)" }}
+                      style={{ background: "var(--app-brand-tint-14)", color: "var(--app-link)" }}
                     >
                       {answer.hero.deal}
                     </span>
@@ -365,7 +365,7 @@ export default function WantAnswerPanel({
                 )}
                 {answer.hero.tip && (
                   <span className="mt-1.5 flex gap-1.5 text-[12px] leading-snug" style={{ color: "var(--app-ink-2)" }}>
-                    <NotebookPen className="mt-[2px] h-3 w-3 shrink-0" strokeWidth={2.25} style={{ color: "var(--app-brand-press)" }} aria-hidden />
+                    <NotebookPen className="mt-[2px] h-3 w-3 shrink-0" strokeWidth={2.25} style={{ color: "var(--app-link)" }} aria-hidden />
                     <span className="line-clamp-2">{answer.hero.tip}</span>
                   </span>
                 )}
@@ -445,7 +445,7 @@ export default function WantAnswerPanel({
                           {r.deal && (
                             <span
                               className="shrink-0 rounded-full px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.08em]"
-                              style={{ background: "var(--app-brand-tint-14)", color: "var(--app-brand-press)" }}
+                              style={{ background: "var(--app-brand-tint-14)", color: "var(--app-link)" }}
                             >
                               {r.deal}
                             </span>

@@ -4,6 +4,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import catalog from "../src/data/places-client.json";
 import { CREDITED_LOCAL_PLACE_PHOTOS } from "../src/data/credited-local-place-photos";
 import { getOwnedPlacePhoto } from "../src/lib/owned-place-photos";
+import { downtownFeatureForToday } from "../src/lib/today/local-outing-guides";
 import { dismissReturnBridge, emptyReturnBridgeState, RETURN_BRIDGE_STORAGE_KEY } from "../src/lib/return-bridge";
 
 /** Real compiled Today/Map components, local reviewed photograph bytes, and
@@ -20,7 +21,7 @@ const creekPhoto = getOwnedPlacePhoto(creekSlug)!;
 const lockPhoto = CREDITED_LOCAL_PLACE_PHOTOS[lockSlug].image;
 const primarySlug = "joseph-dill-baker-memorial-carillon-bell-tower";
 const primaryPhoto = getOwnedPlacePhoto(primarySlug)!;
-const walkingPhoto = "/images/seasons/summer/SUMMER CARROL CREEK.jpg";
+const walkingPhoto = downtownFeatureForToday(new Date()).downtown;
 const secondDiscoveryPhoto = getOwnedPlacePhoto("sophie-madigans-playground-frederick")!;
 const failureSignal = Buffer.from("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", "base64");
 const returnTo = "/search?q=Creek&in=frederick&kind=place";

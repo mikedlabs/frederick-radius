@@ -78,7 +78,7 @@ export default function ManagePanel({
             setError(null);
           }}
           className="text-sm font-semibold"
-          style={{ color: "var(--app-cool)" }}
+          style={{ color: "var(--app-cool-text)" }}
         >
           Post another update
         </button>
@@ -134,7 +134,7 @@ export default function ManagePanel({
       {error ? (
         <p
           className="rounded-[var(--app-radius-md)] px-3 py-2 text-sm"
-          style={{ background: "color-mix(in srgb, var(--app-danger) 10%, transparent)", color: "var(--app-danger)" }}
+          style={{ background: "color-mix(in srgb, var(--app-danger) 10%, transparent)", color: "var(--app-danger-text)" }}
         >
           {error}
         </p>

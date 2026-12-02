@@ -340,7 +340,7 @@ export default function WelcomeFlow({
               className="tap-44 inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
               style={{ color: "var(--app-link)" }}
             >
-              Claim or add your listing <ArrowRight aria-hidden className="ml-1 inline h-3.5 w-3.5" strokeWidth={2.25} />
+              Add or fix your listing <ArrowRight aria-hidden className="ml-1 inline h-3.5 w-3.5" strokeWidth={2.25} />
             </Link>
           </p>
         </div>

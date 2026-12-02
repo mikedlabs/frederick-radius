@@ -196,7 +196,24 @@ export async function generateMetadata(
       robots: { index: false, follow: true },
     };
   }
-  const blurb = eventBlurb(event).slice(0, 160);
+  const rawBlurb = eventBlurb(event);
+  const when = formatEventWhen(event);
+  const venue = (event.venue_name ?? "").trim();
+  const contextLead = [when, venue ? `at ${venue}` : ""].filter(Boolean).join(" ");
+  const rawMeta =
+    rawBlurb.length >= 100 || !contextLead
+      ? rawBlurb
+      : rawBlurb.toLowerCase().includes(venue.toLowerCase()) && venue
+        ? `${when}. ${rawBlurb}`
+        : `${contextLead}. ${rawBlurb}`;
+  const blurb =
+    rawMeta.length <= 160
+      ? rawMeta
+      : (() => {
+          const cut = rawMeta.slice(0, 159);
+          const space = cut.lastIndexOf(" ");
+          return `${(space >= 90 ? cut.slice(0, space) : cut).trimEnd()}…`;
+        })();
   const canonicalSlug =
     resolution.kind === "seed" ? slug : event.slug;
   return {
@@ -374,7 +391,11 @@ export default async function EventPage({
           ? [physicalJsonLdLocation, virtualJsonLdLocation]
           : physicalJsonLdLocation,
     organizer: event.organizer ? { "@type": "Organization", name: event.organizer } : undefined,
-    isAccessibleForFree: event.is_free,
+    ...(event.is_free
+      ? { isAccessibleForFree: true }
+      : event.price_text || ticketUrl
+        ? { isAccessibleForFree: false }
+        : {}),
     offers: event.is_free
       ? { "@type": "Offer", price: "0", priceCurrency: "USD", availability: "https://schema.org/InStock" }
       : ticketUrl ? { "@type": "Offer", url: ticketUrl, availability: "https://schema.org/InStock" } : undefined,

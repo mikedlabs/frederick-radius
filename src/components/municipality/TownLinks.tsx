@@ -54,7 +54,7 @@ export default function TownLinks({
           target="_blank"
           rel="noopener noreferrer"
           className="tap-44-y inline-flex min-w-0 max-w-full items-center gap-1 text-[13px] font-semibold"
-          style={{ color: "var(--app-brand-press)" }}
+          style={{ color: "var(--app-link)" }}
         >
           <span className="min-w-0 [overflow-wrap:anywhere]">
             {town.homepage.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
@@ -92,7 +92,7 @@ export default function TownLinks({
             <a
               href={`tel:${town.contact.phone.replace(/[^0-9]/g, "")}`}
               className="tap-44-y inline-flex items-center gap-1 font-semibold"
-              style={{ color: "var(--app-cool)" }}
+              style={{ color: "var(--app-cool-text)" }}
             >
               <Phone className="h-3 w-3" strokeWidth={2} aria-hidden />
               {town.contact.phone}

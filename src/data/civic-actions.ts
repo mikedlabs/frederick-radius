@@ -55,7 +55,7 @@ export const CIVIC_ACTIONS: CivicAction[] = [
   { id: "pets-adoption", verb: "find", label: "Pets for adoption", url: "https://frederickcountymd.gov/114/Adopt", keywords: ["dog", "cat", "shelter", "animal"] },
   { id: "broadband", verb: "find", label: "Rural broadband program", url: "https://frederickcountymd.gov/8142/Broadband-Information", keywords: ["internet"] },
   { id: "events-meetings", verb: "find", label: "Upcoming events & meetings", url: "https://www.frederickcountymd.gov/calendar.aspx", keywords: ["calendar"] },
-  { id: "volunteer", verb: "find", label: "Volunteering & donations", url: "https://www.frederickcountymd.gov/5932/DonateVolunteer", keywords: ["donate", "give"] },
+  { id: "volunteer", verb: "find", label: "Volunteering & donations", url: "https://www.frederickcountymd.gov/8890/How-Do-I", keywords: ["donate", "give"] },
   { id: "boards-commissions", verb: "find", label: "Boards & commissions", url: "https://www.frederickcountymd.gov/1518/Boards-Commissions" },
 
   // ── Pay ──

@@ -3,6 +3,7 @@ import Link from "next/link";
 import AnalyticsOptOut from "@/components/privacy/AnalyticsOptOut";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacy" },
   title: "Privacy policy",
   description:
     "How Frederick Radius collects, uses, shares, retains, and protects information.",

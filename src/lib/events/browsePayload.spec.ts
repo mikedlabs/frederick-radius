@@ -66,6 +66,16 @@ describe("events browse payload", () => {
 
     expect(slim.description).toHaveLength(160);
     expect(slim.ticket_url).toBe("https://example.com/ticket");
+
+    const prose = slimEventForBrowse(
+      event("prose", "2026-07-14T14:00:00.000Z", {
+        description:
+          "Join Frederick County musicians and visual artists along Carroll Creek Linear Park for an evening of live performances, family art tables, and seasonal local food trucks near Market Street.",
+      }),
+    );
+    expect(prose.description.endsWith("…")).toBe(true);
+    expect(prose.description.length).toBeLessThanOrEqual(160);
+    expect(prose.description).not.toMatch(/\b[a-z]{1,2}…$/);
     expect(slim.address).toBe("1 Test St");
     expect(slim.source_url).toBe("https://example.com/source");
     expect(slim.source).toBe("seed");

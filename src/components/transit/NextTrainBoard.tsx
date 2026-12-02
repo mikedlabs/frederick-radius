@@ -116,7 +116,7 @@ export default async function NextTrainBoard({
                 color: "var(--app-ink-2)",
               }}
             >
-              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={2.25} style={{ color: "var(--app-warning)" }} aria-hidden />
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={2.25} style={{ color: "var(--app-warning-text)" }} aria-hidden />
               <span>
                 {a.header && <strong style={{ color: "var(--app-ink)" }}>{a.header}. </strong>}
                 {a.description}

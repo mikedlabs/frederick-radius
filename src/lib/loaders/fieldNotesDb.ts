@@ -9,6 +9,7 @@
  */
 import "server-only";
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { getSql } from "@/lib/db/client";
 import { clientPlaceBySlug } from "@/lib/loaders/places-client";
 import { MUNICIPALITY_BY_SLUG } from "@/data/municipalities";
@@ -42,21 +43,42 @@ export type DbFieldNote = {
   updated_at: string;
 };
 
-/** Every DB field note, newest first. Cached per request. */
-export const getDbFieldNotes = cache(async (): Promise<DbFieldNote[]> => {
+async function queryDbFieldNotes(): Promise<DbFieldNote[]> {
   const sql = getSql();
   if (!sql) return [];
+  const rows = (await sql`
+    select id, place_slug, kind, text, day_of_week, hours, source_url, confidence,
+           to_char(last_verified, 'YYYY-MM-DD') as last_verified,
+           to_char(expires_at, 'YYYY-MM-DD')   as expires_at,
+           updated_at
+    from field_notes
+    order by updated_at desc
+  `) as DbFieldNote[];
+  return rows;
+}
+
+const getCachedDbFieldNotes = unstable_cache(
+  queryDbFieldNotes,
+  ["db-field-notes-v1"],
+  { revalidate: 300, tags: ["field-notes"] },
+);
+
+/** Every DB field note, newest first. Cached per request and across requests for 5 min. */
+export const getDbFieldNotes = cache(async (): Promise<DbFieldNote[]> => {
+  if (!getSql()) return [];
   try {
-    const rows = (await sql`
-      select id, place_slug, kind, text, day_of_week, hours, source_url, confidence,
-             to_char(last_verified, 'YYYY-MM-DD') as last_verified,
-             to_char(expires_at, 'YYYY-MM-DD')   as expires_at,
-             updated_at
-      from field_notes
-      order by updated_at desc
-    `) as DbFieldNote[];
-    return rows;
-  } catch {
+    return await getCachedDbFieldNotes();
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message.includes("incrementalCache missing")
+    ) {
+      try {
+        return await queryDbFieldNotes();
+      } catch {
+        return [];
+      }
+    }
     return [];
   }
 });

@@ -139,7 +139,7 @@ export default function ListingConfirmationPanel({
             setChangedFields([]);
           }}
           className="tap-44 mt-3 text-[13px] font-semibold"
-          style={{ color: "var(--app-cool)" }}
+          style={{ color: "var(--app-cool-text)" }}
         >
           Check the listing again
         </button>
@@ -160,7 +160,7 @@ export default function ListingConfirmationPanel({
         <Link
           href={listingHref}
           className="tap-44 shrink-0 text-[12px] font-semibold"
-          style={{ color: "var(--app-cool)" }}
+          style={{ color: "var(--app-cool-text)" }}
         >
           View public page
         </Link>
@@ -312,7 +312,7 @@ export default function ListingConfirmationPanel({
             className="rounded-[var(--app-radius-md)] px-3 py-2 text-[13px]"
             style={{
               background: "color-mix(in srgb, var(--app-danger) 10%, transparent)",
-              color: "var(--app-danger)",
+              color: "var(--app-danger-text)",
             }}
           >
             {error}
@@ -394,7 +394,7 @@ function CurrentFacts({ facts }: { facts: OwnerListingFacts }) {
               <a
                 href={`tel:${facts.phone.replace(/[^+\d]/g, "")}`}
                 className="font-medium"
-                style={{ color: "var(--app-cool)" }}
+                style={{ color: "var(--app-cool-text)" }}
               >
                 {facts.phone}
               </a>
@@ -520,7 +520,7 @@ function WebsiteFact({ value }: { value: string }) {
       target="_blank"
       rel="noopener noreferrer"
       className="break-all font-medium"
-      style={{ color: "var(--app-cool)" }}
+      style={{ color: "var(--app-cool-text)" }}
     >
       {websiteLabel(href)}
     </a>

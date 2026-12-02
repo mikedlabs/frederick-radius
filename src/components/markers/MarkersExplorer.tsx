@@ -178,7 +178,7 @@ export default function MarkersExplorer({ markers }: { markers: readonly Histori
             type="button"
             onClick={() => setExpanded(true)}
             className="tap-44-y inline-flex items-center text-[13px] font-semibold"
-            style={{ color: "var(--app-brand-press)" }}
+            style={{ color: "var(--app-link)" }}
           >
             Show {hiddenCount} more markers
           </button>

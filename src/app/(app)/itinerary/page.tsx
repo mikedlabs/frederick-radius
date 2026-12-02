@@ -1,7 +1,8 @@
 import ItineraryClient from "./ItineraryClient";
 
 export const metadata = {
-  title: "Day Plan | Frederick Radius",
+  alternates: { canonical: "/itinerary" },
+  title: "Day Plan",
   description: "Events kept in your Day Plan on this device.",
 };
 

@@ -84,6 +84,12 @@ export async function proxy(request: NextRequest) {
     return adminBasicAuth(request) ?? NextResponse.next();
   }
 
+  if (pathname === "/today/county") {
+    const canonical = new URL("/today", request.url);
+    canonical.search = request.nextUrl.search;
+    return NextResponse.redirect(canonical, 308);
+  }
+
   const session = await updateSession(request);
   if (isProtectedPath(pathname) && session.authState !== "authenticated") {
     return protectedRouteRedirect(request, session);
