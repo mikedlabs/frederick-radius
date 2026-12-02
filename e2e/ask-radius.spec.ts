@@ -89,7 +89,7 @@ test.describe("Ask Radius deterministic workspace", () => {
     await page.goto("/ask", { waitUntil: "domcontentloaded" });
     await expect(page.locator('[data-ask-interaction-ready="true"]')).toBeVisible();
 
-    const heading = page.getByRole("heading", { level: 1, name: "Ask Radius." });
+    const heading = page.getByRole("heading", { level: 1, name: "Ask Radius" });
     await expect(heading).toBeVisible();
     const headingFont = await heading.evaluate((node) => {
       const style = getComputedStyle(node);
