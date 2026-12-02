@@ -340,6 +340,15 @@ Conflicting copies, hidden hours, other closure notices or an unreviewed
 admission cutoff require review. This source uses the ordinary 512000-byte
 native limit and seven-day evidence window; no holiday hours are inferred.
 
+Matsutake Sushi & Steak identifies its Frederick restaurant in its introduction,
+two telephone links and one embedded map marker. The native parser decodes the
+marker address from the retained HTML and matches 5225 Buckeystown Pike,
+Frederick, MD 21704 and 301-631-5060. It makes no map request. The restaurant's
+Opening hours section gives the ordinary restaurant week used by Open now.
+Weekdays have separate lunch and dinner periods with a closed interval between
+them. Saturday and Sunday each have one continuous period. A second location, an incomplete week,
+competing hours or changed reservation conditions require fresh review.
+
 ### Qualified venue, dinner and taproom schedules
 
 The National Museum of Civil War Medicine, The Tasting Room, Hootch & Banter and Monocacy Brewing Company
@@ -367,14 +376,6 @@ explicitly reviewed word ranges. Both new owners require exact street, town,
 postal code and telephone identity, visible complete weeks, outside-notice
 checks and authoritative replay. Enrollment does not accept hours, contacts
 or photographs, change a capture date, or grant page/image reuse rights.
-
-Matsutake Sushi & Steak identifies its Frederick restaurant in its introduction,
-two telephone links and one embedded map marker. The native parser decodes the
-marker address from the retained HTML and matches 5225 Buckeystown Pike,
-Frederick, MD 21704 and 301-631-5060. It makes no map request. The restaurant's
-Opening hours section gives separate weekday lunch and dinner periods and one
-continuous period on each weekend day. A second location, an incomplete week,
-competing hours or changed reservation conditions require fresh review.
 
 Museum and Hootch source conditions name annual closures without observed
 calendar dates. A weekly evidence window spanning one of those boundaries is
