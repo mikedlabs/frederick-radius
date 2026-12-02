@@ -225,21 +225,28 @@ function ScopedTodayGeographicDoorway({ guidePhotos, outingCatalog, initialScope
 }
 
 export default function TodayGeographicDoorway(props: {
-  guidePhotos?: TodayGuidePhotos; outingCatalog?: SwappableOutingCatalog; initialScope?: Scope;
+  guidePhotos?: TodayGuidePhotos;
+  outingCatalog?: SwappableOutingCatalog;
+  initialScope?: Scope;
+  staticRoute?: boolean;
 }) {
-  const initialScope = props.initialScope ?? "county";
+  const { staticRoute = false, ...rest } = props;
+  if (!staticRoute) {
+    return <ScopedTodayGeographicDoorway {...rest} />;
+  }
+  const initialScope = rest.initialScope ?? "county";
   return (
     <Suspense
       fallback={
         <TodayGeographicDoorwayView
           scope={initialScope}
           returnTo={`/today?in=${scopeToParam(initialScope)}`}
-          guidePhotos={props.guidePhotos}
-          outingCatalog={props.outingCatalog}
+          guidePhotos={rest.guidePhotos}
+          outingCatalog={rest.outingCatalog}
         />
       }
     >
-      <ScopedTodayGeographicDoorway {...props} />
+      <ScopedTodayGeographicDoorway {...rest} />
     </Suspense>
   );
 }

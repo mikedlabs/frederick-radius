@@ -145,6 +145,11 @@
 }
 .overview [data-rights-byline] { display: block; font-weight: 400; color: var(--app-ink-3); }
 .overview [data-overview-photo-rights][open] { padding-bottom: .5rem; }
+/* Keep scrolled and focused overview cards and controls clear of both the
+   sticky TopBar and the collapsed EventsBoardDock filter bar. */
+.overview :where(article, a, button, summary) {
+  scroll-margin-top: calc(var(--app-topbar-h, 56px) + env(safe-area-inset-top, 0px) + 8.5rem);
+}
 .empty { margin: 0; padding: 0 0 .75rem; color: var(--app-ink-2); font-size: .9375rem; line-height: 1.45; }
 
 /* A timed venue photograph shares a phone's first screen with the event

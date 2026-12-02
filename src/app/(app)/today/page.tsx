@@ -125,10 +125,15 @@ export async function generateMetadata(): Promise<Metadata> {
 // Bounded cached data can be reused; the HTML respects the request area.
 export const revalidate = 300;
 
+const STATIC_COUNTY_SYMBOL = Symbol.for("frederick-radius.today.static-county");
+
 export default async function HomePage({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const query = await searchParams;
+  const staticRoute = Boolean(
+    (query as Record<PropertyKey, unknown>)[STATIC_COUNTY_SYMBOL],
+  );
   const rawArea = Array.isArray(query.in) ? query.in[0] : query.in;
   const initialScope = parseScope(rawArea === undefined ? (await cookies()).get(SCOPE_COOKIE)?.value : rawArea) ?? "county";
   const now = new Date();
@@ -249,7 +254,7 @@ export default async function HomePage({ searchParams }: {
       {/* Reviewed local photographs lead to their actual places. Task links
           retain the selected area; imagery never promises current conditions.
           The URL or mirrored scope cookie identifies their initial area without a provider request. */}
-      <TodayGeographicDoorway guidePhotos={{ ...downtown, weekendLabel: weekendGuideDateLabel(now) }} outingCatalog={outingCatalog} initialScope={initialScope} />
+      <TodayGeographicDoorway guidePhotos={{ ...downtown, weekendLabel: weekendGuideDateLabel(now) }} outingCatalog={outingCatalog} initialScope={initialScope} staticRoute={staticRoute} />
       <div data-today-current-content className={styles.currentContent}>
         <div aria-label="Places for your area" className={styles.places}>
           {/* The selected-area recommendation and personal saves are one

@@ -1057,7 +1057,7 @@ function DaypartNeedsShelf({
                   className="tap-44 inline-flex min-h-11 shrink-0 items-center font-semibold underline decoration-1 underline-offset-4"
                   style={{ color: "var(--app-link)" }}
                 >
-                  Open now
+                  See all open places
                 </Link>
               </div>
             ) : null}

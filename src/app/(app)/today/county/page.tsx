@@ -9,6 +9,15 @@ export { generateMetadata };
 // src/proxy.ts redirects direct /today/county requests back to /today.
 export const revalidate = 300;
 
+const STATIC_COUNTY_SYMBOL = Symbol.for("frederick-radius.today.static-county");
+
 export default function CountyTodayPage() {
-  return <HomePage searchParams={Promise.resolve({ in: "county" })} />;
+  const staticSearchParams: Record<string, string | string[] | undefined> = {
+    in: "county",
+  };
+  Object.defineProperty(staticSearchParams, STATIC_COUNTY_SYMBOL, {
+    value: true,
+    enumerable: false,
+  });
+  return <HomePage searchParams={Promise.resolve(staticSearchParams)} />;
 }
