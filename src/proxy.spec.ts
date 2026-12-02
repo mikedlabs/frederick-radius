@@ -107,6 +107,7 @@ describe("proxy auth routing", () => {
       source: "/today",
       missing: [
         { type: "query", key: "in" },
+        { type: "query", key: "intent" },
         { type: "cookie", key: "fr_scope" },
       ],
       destination: "/today/county",
