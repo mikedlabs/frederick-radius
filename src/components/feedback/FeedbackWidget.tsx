@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { canonicalRoutePathname } from "@/lib/canonical-pathname";
 import { MessageSquare } from "lucide-react";
 import Sheet from "@/components/ui/Sheet";
 import { track } from "@/lib/track";
@@ -80,7 +81,7 @@ export function feedbackSendErrorMessage(error?: string): string {
 }
 
 export default function FeedbackWidget() {
-  const pathname = usePathname();
+  const pathname = canonicalRoutePathname(usePathname());
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");

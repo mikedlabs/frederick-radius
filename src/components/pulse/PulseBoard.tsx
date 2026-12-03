@@ -632,6 +632,15 @@ function pulseTileReading(tile: PulseTile): string {
   return [tile.countLabel, tile.peek].filter(Boolean).join(". ");
 }
 
+/** Map decorative border/fill accent tokens to AA-legible text tokens in dark and daylight modes. */
+function textSafeAccent(accent: string): string {
+  if (accent === "var(--app-warning)") return "var(--app-warning-text)";
+  if (accent === "var(--app-danger)") return "var(--app-danger-text)";
+  if (accent === "var(--app-cool)") return "var(--app-cool-text)";
+  if (accent === "var(--app-positive)") return "var(--app-positive-text)";
+  return accent;
+}
+
 /** A seated instrument key: the information changes shape by data kind, but
  * the entire surface remains one predictable button into the existing drawer. */
 function PulseSmartBlock({
@@ -648,7 +657,7 @@ function PulseSmartBlock({
   const interactionReady = useContext(PulseInteractionReady);
   const state = pulseTileState(tile);
   const unavailable = state === "Feed unavailable";
-  const keyColor = unavailable ? "var(--app-warning)" : tile.accent;
+  const keyColor = textSafeAccent(unavailable ? "var(--app-warning)" : tile.accent);
   const accessibleReading = unavailable
     ? "Latest reading unavailable"
     : pulseTileReading(tile);
@@ -789,7 +798,7 @@ function SecondarySignalRow({
     state === "Partial data" ||
     state === "Feed unavailable" ||
     state === "Not connected";
-  const color = needsContext ? "var(--app-warning)" : "var(--app-ink-3)";
+  const color = needsContext ? "var(--app-warning-text)" : "var(--app-ink-3)";
   const description = needsContext
     ? (tile.countLabel === state ? tile.peek : tile.countLabel)
     : `${tile.countLabel} · ${tile.sourceLabel}`;
@@ -1002,7 +1011,7 @@ function AttentionTile({ tile, onOpen }: { tile: PulseTile; onOpen: (opener: HTM
           Source · {tile.sourceLabel}
         </span>
       </span>
-      {tile.peek && <span className={styles.rowCount} style={{ color: tile.accent }}>{tile.countLabel}</span>}
+      {tile.peek && <span className={styles.rowCount} style={{ color: textSafeAccent(tile.accent) }}>{tile.countLabel}</span>}
       <ArrowRight aria-hidden className={styles.rowArrow} />
     </button>
   );

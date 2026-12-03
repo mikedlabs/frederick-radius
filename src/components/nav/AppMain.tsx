@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { canonicalRoutePathname } from "@/lib/canonical-pathname";
 import ErrorBoundary from "@/components/ui/ErrorBoundary";
 import AppFooter from "@/components/nav/AppFooter";
 import WideOutingRail from "@/components/nav/WideOutingRail";
@@ -27,7 +28,7 @@ export function appMainModeForPath(pathname: string): AppMainMode {
 }
 
 export default function AppMain({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  const pathname = canonicalRoutePathname(usePathname());
   const mode = appMainModeForPath(pathname);
   const fullBleed = mode !== "reading";
   const bottomNavVisible = shouldShowBottomNav(pathname);

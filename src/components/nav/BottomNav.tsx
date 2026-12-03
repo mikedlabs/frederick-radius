@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { canonicalRoutePathname } from "@/lib/canonical-pathname";
 import { useEffect, useState } from "react";
 import { haptic } from "@/lib/haptics";
 import { warmEventsBrowse } from "@/lib/events/fetchBrowse";
@@ -44,7 +45,7 @@ export function shouldShowBottomNav(
  * while search keeps its single doorway in the page or top bar.
  */
 export default function BottomNav() {
-  const pathname = usePathname();
+  const pathname = canonicalRoutePathname(usePathname());
   const router = useRouter();
   const realIdx = tabIndexForPath(pathname);
   const allowPrefetch = shouldPrefetchGlobalNavigation(pathname);

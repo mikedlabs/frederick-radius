@@ -58,15 +58,21 @@ export const metadata: Metadata = {
   },
 };
 
+const STATIC_COUNTY_OPEN_NOW_SYMBOL = Symbol.for("frederick-radius.open-now.static-county");
+const EMPTY_COOKIE_STORE = {
+  get: (): { value: string } | undefined => undefined,
+};
+
 export default async function OpenNowPage({
   searchParams,
 }: {
   searchParams?: Promise<{ in?: string | string[] }>;
 } = {}) {
-  const [store, params] = await Promise.all([
-    cookies(),
-    searchParams ?? Promise.resolve(undefined),
-  ]);
+  const params = await (searchParams ?? Promise.resolve(undefined));
+  const staticRoute = Boolean(
+    params && (params as Record<PropertyKey, unknown>)[STATIC_COUNTY_OPEN_NOW_SYMBOL],
+  );
+  const store = staticRoute ? EMPTY_COOKIE_STORE : await cookies();
   const rawIn = Array.isArray(params?.in) ? params.in[0] : params?.in;
   // Rank from an explicit ?in= URL scope first, then the browsing SCOPE cookie
   // (UX-02), then the long-term home town. A selected town is also a hard

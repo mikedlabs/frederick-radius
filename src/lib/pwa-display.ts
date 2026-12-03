@@ -1,3 +1,5 @@
+import { canonicalRoutePathname } from "@/lib/canonical-pathname";
+
 /**
  * PWA display-mode + platform helpers, shared by the install prompt, the
  * update flow, and the Saved controls that adapt to an installed app.
@@ -41,7 +43,8 @@ export function isIosSafari(): boolean {
 }
 
 /** Keep acquisition UI away from focused work and persistent mobile action docks. */
-export function isInstallPromptSuppressedPath(pathname: string): boolean {
+export function isInstallPromptSuppressedPath(rawPathname: string): boolean {
+  const pathname = canonicalRoutePathname(rawPathname);
   // Automatic offers stay out of focused journeys. Deliberate actions in
   // Saved, Compass and Settings bypass this policy and keep installation open.
   return pathname === "/map"

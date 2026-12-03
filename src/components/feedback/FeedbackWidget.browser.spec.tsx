@@ -177,7 +177,9 @@ describe("FeedbackWidget focus return", () => {
     // An event-driven open must forget the floating trigger it remembered.
     inPage.focus();
     await act(async () => inPage.click());
-    expect(dialog()?.getAttribute("aria-label")).toBe("Send feedback");
+    await vi.waitFor(() => {
+      expect(dialog()?.getAttribute("aria-label")).toBe("Send feedback");
+    }, { timeout: 2000 });
     await closeWithEscape();
     await vi.waitFor(() => expect(document.activeElement).toBe(inPage), { timeout: 2000 });
     expect(floatingTrigger()).not.toBeNull();

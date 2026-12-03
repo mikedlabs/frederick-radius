@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { ArrowRight, Bookmark, CalendarDays, Clock, MapPin, Route } from "lucide-react";
 import { usePathname } from "next/navigation";
+import { canonicalRoutePathname } from "@/lib/canonical-pathname";
 import { useSavedList } from "@/hooks/useSaved";
 import { MUNICIPALITY_BY_SLUG } from "@/data/municipalities";
 import { townOutingForScope } from "@/data/town-outings";
@@ -41,7 +42,7 @@ type StoredOutingMeta = {
  * (Left navigation rail | Center guide index | Right Saved Outing rail).
  */
 export default function WideOutingRail() {
-  const pathname = usePathname();
+  const pathname = canonicalRoutePathname(usePathname());
   const saved = useSavedList();
   const scope = useSyncExternalStore(subscribeScopeChange, getScope, () => null);
   const townSlug = scopeTownSlug(scope);

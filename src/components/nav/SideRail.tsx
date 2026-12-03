@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { canonicalRoutePathname } from "@/lib/canonical-pathname";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import {
   BusFront,
@@ -72,7 +73,7 @@ function warmPrimaryTabDestination(href: string) {
  *   primary chapters, one-click town scope switches, and utility links.
  */
 export default function SideRail() {
-  const pathname = usePathname();
+  const pathname = canonicalRoutePathname(usePathname());
   const router = useRouter();
   const realIdx = tabIndexForPath(pathname);
   const allowPrefetch = shouldPrefetchGlobalNavigation(pathname);

@@ -90,6 +90,12 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(canonical, 308);
   }
 
+  if (pathname === "/open-now/county") {
+    const canonical = new URL("/open-now", request.url);
+    canonical.search = request.nextUrl.search;
+    return NextResponse.redirect(canonical, 308);
+  }
+
   const session = await updateSession(request);
   if (isProtectedPath(pathname) && session.authState !== "authenticated") {
     return protectedRouteRedirect(request, session);

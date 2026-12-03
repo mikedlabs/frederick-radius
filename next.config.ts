@@ -356,6 +356,15 @@ const nextConfig: NextConfig = {
           destination: "/today/county",
         },
         {
+          source: "/open-now",
+          missing: [
+            { type: "query", key: "in" },
+            { type: "cookie", key: "fr_scope" },
+            { type: "cookie", key: "fr_home_muni" },
+          ],
+          destination: "/open-now/county",
+        },
+        {
           source: "/apple-touch-icon.png",
           destination: "/apple-icon.png",
         },

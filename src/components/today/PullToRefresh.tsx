@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { canonicalRoutePathname } from "@/lib/canonical-pathname";
 import { Loader2 } from "lucide-react";
 import { haptic } from "@/lib/haptics";
 
@@ -17,7 +18,7 @@ const MAX_PULL = 110;        // px cap on visual stretch
  */
 export default function PullToRefresh() {
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = canonicalRoutePathname(usePathname());
   const [pull, setPull] = useState(0);
   const [isPending, startTransition] = useTransition();
   const [refreshRequested, setRefreshRequested] = useState(false);

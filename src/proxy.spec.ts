@@ -120,4 +120,25 @@ describe("proxy auth routing", () => {
     expect(response.status).toBe(308);
     expect(response.headers.get("location")).toBe("https://frederickradius.app/today");
   });
+
+  it("rewrites unscoped /open-now to the static county ISR shell via beforeFiles", async () => {
+    const configured = await nextConfig.rewrites?.();
+    const beforeFiles = Array.isArray(configured) ? configured : (configured?.beforeFiles ?? []);
+    expect(beforeFiles).toContainEqual({
+      source: "/open-now",
+      missing: [
+        { type: "query", key: "in" },
+        { type: "cookie", key: "fr_scope" },
+        { type: "cookie", key: "fr_home_muni" },
+      ],
+      destination: "/open-now/county",
+    });
+  });
+
+  it("redirects direct visits to /open-now/county back to canonical /open-now", async () => {
+    const response = await proxy(request("/open-now/county"));
+
+    expect(response.status).toBe(308);
+    expect(response.headers.get("location")).toBe("https://frederickradius.app/open-now");
+  });
 });

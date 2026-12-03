@@ -1,7 +1,7 @@
 import ItineraryClient from "./ItineraryClient";
 
 export const metadata = {
-  alternates: { canonical: "/itinerary" },
+  robots: { index: false },
   title: "Day Plan",
   description: "Events kept in your Day Plan on this device.",
 };

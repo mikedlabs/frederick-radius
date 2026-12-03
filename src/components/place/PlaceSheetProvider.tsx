@@ -1,5 +1,6 @@
 "use client";
 
+import { canonicalRoutePathname } from "@/lib/canonical-pathname";
 import {
   createContext,
   lazy,
@@ -70,7 +71,8 @@ function browserSavesData(): boolean {
   return Boolean(connection?.saveData);
 }
 
-function isPlaceSheetWarmRoute(pathname: string): boolean {
+function isPlaceSheetWarmRoute(rawPathname: string): boolean {
+  const pathname = canonicalRoutePathname(rawPathname);
   return pathname === "/map"
     || pathname === "/today"
     || pathname === "/nearby"
