@@ -7,6 +7,11 @@ export const metadata: Metadata = {
   title: "This Weekend in Frederick County",
   description: "Find a few things worth doing this weekend in Frederick County, with times, places, and official event details.",
   alternates: { canonical: "/today/weekend" },
+  openGraph: {
+    title: "This Weekend in Frederick County",
+    description: "Find a few things worth doing this weekend in Frederick County, with times, places, and official event details.",
+    images: [{ url: "/api/og", width: 1200, height: 630 }],
+  },
 };
 
 export const revalidate = 300;

@@ -188,10 +188,14 @@ export default function SwappableTodayOuting({
     ? defaultGuide.downtown
     : activeOuting.photoSrc ?? defaultGuide.downtown;
   const heroPhotoAlt = isDefaultDowntown
-    ? "Summer light reflects off Carroll Creek between the bridges and brick buildings in downtown Frederick."
+    ? defaultGuide.downtownPhotoAlt ??
+      activeOuting.photoAlt ??
+      "Carroll Creek between the bridges and brick buildings in downtown Frederick."
     : activeOuting.photoAlt ?? `${activeOuting.townName} local outing scene`;
   const heroPhotoCredit = isDefaultDowntown
-    ? "Carroll Creek · Frederick Radius summer archive"
+    ? defaultGuide.downtownPhotoCredit ??
+      activeOuting.photoCredit ??
+      "Carroll Creek · Frederick Radius"
     : activeOuting.photoCredit ?? `${activeOuting.townName} · Frederick Radius`;
   const showPhoto = Boolean(heroPhotoSrc) && failedPhoto !== heroPhotoSrc;
 

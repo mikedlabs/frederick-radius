@@ -98,7 +98,7 @@ export default function HoursBlock({
             className="mb-2 flex items-start gap-1.5 text-[11px] leading-relaxed"
             style={{ color: "var(--app-ink-2)" }}
           >
-            <AlertCircle className="mt-0.5 h-3 w-3 shrink-0" strokeWidth={2} aria-hidden style={{ color: "var(--app-warning)" }} />
+            <AlertCircle className="mt-0.5 h-3 w-3 shrink-0" strokeWidth={2} aria-hidden style={{ color: "var(--app-warning-text)" }} />
             <span>
               {todayFacts.holidayUnconfirmed ? "Thanksgiving hours haven’t been confirmed. Check with the venue before going." : qualification
                 ? "This posted schedule needs a new source check. Check the official source before going."

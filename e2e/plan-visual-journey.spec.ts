@@ -220,7 +220,14 @@ for (const [width, appearance, audience] of [[320, "light", "family"], [320, "da
     await expect(stops.getByRole("heading").first()).toBeVisible();
     await expect(page.getByText(forecast.note, { exact: true })).toBeVisible();
     expect(forecast.injected()).toBe(1);
-    await expect(page.getByText("Draft outing. These times are suggestions. Confirm each venue’s hours before setting out.", { exact: true })).toBeVisible();
+    const stopCards = stops.locator("> li");
+    const confirmedOpenStops = stops.getByText("Open for this stop", { exact: true });
+    const draftNotice = page.getByText("Draft outing. These times are suggestions. Confirm each venue’s hours before setting out.", { exact: true });
+    if ((await confirmedOpenStops.count()) < (await stopCards.count())) {
+      await expect(draftNotice).toBeVisible();
+    } else {
+      await expect(draftNotice).toHaveCount(0);
+    }
     const geometry = await expectFirstStopFitsAtDocumentTop(page);
     const save = page.getByRole("button", { name: "Save outing", exact: true });
     const route = page.getByRole("link", { name: "Open full route", exact: true });

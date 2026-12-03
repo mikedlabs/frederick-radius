@@ -44,8 +44,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/places" },
   title: "All places",
   description: "Browse Frederick County places by need, category, town, or map.",
-  openGraph: { title: "All places", description:
-    "Browse Frederick County places by need, category, town, or map." },
+  openGraph: {
+    title: "All places",
+    description: "Browse Frederick County places by need, category, town, or map.",
+    images: [{ url: "/api/og", width: 1200, height: 630 }],
+  },
 };
 
 export default function PlacesIndexPage() {

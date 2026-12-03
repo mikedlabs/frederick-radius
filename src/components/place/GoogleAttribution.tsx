@@ -39,7 +39,7 @@ export function GoogleContentReportLink({
       href={safeHref}
       target="_blank"
       rel="noopener noreferrer"
-      className={`${touchTarget ? "tap-44-y inline-flex items-center" : ""} underline underline-offset-2`}
+      className={`${touchTarget ? "tap-44-y inline-flex min-h-11 items-center" : ""} underline underline-offset-2`}
     >
       {label}
     </a>
@@ -67,7 +67,7 @@ function AuthorLink({
     </>
   );
   return href ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={`${touchTarget ? "tap-44-y" : ""} inline-flex items-center gap-1 underline underline-offset-2`}>
+    <a href={href} target="_blank" rel="noopener noreferrer" className={`${touchTarget ? "tap-44-y min-h-11" : ""} inline-flex items-center gap-1 underline underline-offset-2`}>
       {content}
     </a>
   ) : <span className="inline-flex items-center gap-1">{content}</span>;
@@ -124,7 +124,7 @@ export function GooglePhotoAttributionLine({
         </>
       )}
       {sourceHref ? (
-        <a href={sourceHref} target="_blank" rel="noopener noreferrer" className={`${touchTarget ? "tap-44-y inline-flex items-center" : ""} underline underline-offset-2`}>
+        <a href={sourceHref} target="_blank" rel="noopener noreferrer" className={`${touchTarget ? "tap-44-y inline-flex min-h-11 items-center" : ""} underline underline-offset-2`}>
           <span translate="no">Google Maps</span>
         </a>
       ) : (

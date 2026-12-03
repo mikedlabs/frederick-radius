@@ -911,8 +911,9 @@ describe("DaypartNeeds", () => {
     expect(html).toContain('aria-label="Places confirmed open right now"');
     expect(html).not.toContain("open now and soon");
     expect(html).toContain("Lead");
-    expect(html).not.toContain("Second");
-    expect(html).not.toContain("Third");
+    expect(html).toContain("data-today-brief-also-open");
+    expect(html).toContain("Second");
+    expect(html).toContain("Third");
     expect(html).not.toContain("Opening Next");
     expect(html).not.toContain('role="tablist"');
     expect(html).toContain('href="/open-now?in=county"');

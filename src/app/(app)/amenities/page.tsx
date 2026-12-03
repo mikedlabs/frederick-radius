@@ -182,7 +182,7 @@ export default async function AmenitiesPage({
               className="grid h-9 w-9 shrink-0 place-items-center rounded-full"
               style={{
                 background: "var(--app-cool-tint-10)",
-                color: "var(--app-cool)",
+                color: "var(--app-cool-text)",
               }}
             >
               <MapIcon className="h-[18px] w-[18px]" strokeWidth={2} />
@@ -208,7 +208,7 @@ export default async function AmenitiesPage({
           <Link
             href={ALL_ESSENTIALS_MAP}
             className="tap-44-y flex items-center justify-between gap-3 rounded-[var(--app-radius-sm)] px-2 py-2 text-[13px] font-semibold"
-            style={{ color: "var(--app-brand-press)" }}
+            style={{ color: "var(--app-link)" }}
           >
             Show all essentials on the map
             <ChevronRight className="h-4 w-4" strokeWidth={2.25} aria-hidden />
@@ -267,7 +267,7 @@ export default async function AmenitiesPage({
             className="grid h-10 w-10 shrink-0 place-items-center rounded-full"
             style={{
               background: "var(--app-brand-tint-6)",
-              color: "var(--app-brand-press)",
+              color: "var(--app-link)",
             }}
             aria-hidden
           >
@@ -297,7 +297,7 @@ export default async function AmenitiesPage({
         <Link
           href="/submit/place"
           className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center text-[12px] font-semibold"
-          style={{ color: "var(--app-brand-press)" }}
+          style={{ color: "var(--app-link)" }}
         >
           Add it
         </Link>

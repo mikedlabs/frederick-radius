@@ -4,6 +4,7 @@ import { TOWN_OUTINGS, type TownOuting } from "@/data/town-outings";
 import { categoryFamilyIdForSlug, type CategoryFamilyId } from "@/lib/category-visuals";
 import { getTownPhoto } from "@/lib/integrations/wikimedia";
 import { clientPlaceBySlug, clientPlaces } from "@/lib/loaders/places-client";
+import { seasonalDowntownHero } from "@/lib/today/local-outing-guides";
 
 export type OutingStopOption = {
   slug: string;
@@ -37,6 +38,8 @@ export type SwappableOutingCatalog = {
 };
 
 const MAX_ALTERNATIVES_PER_BUCKET = 6;
+const CATALOG_BUCKET_MS = 5 * 60_000;
+let cachedCatalog: { bucket: number; value: SwappableOutingCatalog } | null = null;
 
 function toStopOption(slug: string, now: Date): OutingStopOption | null {
   const place = clientPlaceBySlug(slug, now);
@@ -63,7 +66,12 @@ function toStopOption(slug: string, now: Date): OutingStopOption | null {
  * places-client.json out of /today's client bundle.
  */
 export function buildSwappableOutingCatalog(now: Date = new Date()): SwappableOutingCatalog {
+  const bucket = Math.floor(now.getTime() / CATALOG_BUCKET_MS);
+  if (cachedCatalog && cachedCatalog.bucket === bucket) {
+    return cachedCatalog.value;
+  }
   const allPlaces = clientPlaces(now);
+  const downtownHero = seasonalDowntownHero(now);
   const bucketMap = new Map<string, OutingStopOption[]>();
 
   // Rank candidates so confirmed-open and higher-featured local places appear first
@@ -99,15 +107,15 @@ export function buildSwappableOutingCatalog(now: Date = new Date()): SwappableOu
       guideHref: outing.guideHref,
       photoSrc:
         outing.id === "downtown-frederick-2h"
-          ? "/images/seasons/summer/SUMMER CARROL CREEK.jpg"
+          ? downtownHero.src
           : townPhoto?.localSrc,
       photoAlt:
         outing.id === "downtown-frederick-2h"
-          ? "Summer light reflects off Carroll Creek between the bridges and brick buildings in downtown Frederick."
+          ? downtownHero.alt
           : townPhoto?.alt,
       photoCredit:
         outing.id === "downtown-frederick-2h"
-          ? "Carroll Creek · Frederick Radius summer archive"
+          ? downtownHero.credit
           : townPhoto
             ? `${townPhoto.author} · ${townPhoto.license}`
             : undefined,
@@ -138,8 +146,10 @@ export function buildSwappableOutingCatalog(now: Date = new Date()): SwappableOu
     }
   }
 
-  return {
+  const catalog: SwappableOutingCatalog = {
     outings,
     alternativesByKey: Object.fromEntries(bucketMap.entries()),
   };
+  cachedCatalog = { bucket, value: catalog };
+  return catalog;
 }

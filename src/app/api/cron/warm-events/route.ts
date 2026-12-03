@@ -11,6 +11,7 @@
  * unchanged. A failed required warm remains visible through the existing
  * failure summary. Source freshness is reported separately from usable rows.
  */
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 import { verifyCronAuth } from "../../ingest/_auth";
@@ -61,6 +62,15 @@ export async function GET(request: Request) {
             ? "browse archive warm exceeded its budget"
             : "browse archive read unavailable",
         ) };
+  if (browseArchive.status === "fulfilled") {
+    // Revalidate the ISR shell so any build-time curated fallback is replaced
+    // as soon as the durable archive cache warms cleanly.
+    try {
+      revalidatePath("/events");
+    } catch {
+      // Outside Next static-generation context (for example unit tests).
+    }
+  }
   // Retain the existing publisher/assembly products for their consumers:
   //  - assembleUnifiedEvents → unified discovery/collection product
   //  - getCachedLiveEvents(90) → durable event-archive writer's source horizon

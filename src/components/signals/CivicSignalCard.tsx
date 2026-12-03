@@ -96,7 +96,7 @@ export default function CivicSignalCard({
           <span
             className="rounded-full px-2 py-1 font-mono text-[9.5px] font-semibold uppercase tracking-[0.12em]"
             style={{
-              color: "var(--app-cool)",
+              color: "var(--app-cool-text)",
               background:
                 "color-mix(in srgb, var(--app-cool) 10%, transparent)",
             }}

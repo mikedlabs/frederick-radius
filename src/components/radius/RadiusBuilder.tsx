@@ -762,7 +762,7 @@ export default function RadiusBuilder({
                 className="mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-semibold transition active:scale-[0.96]"
                 style={{
                   background: "var(--app-bg-elevated)",
-                  color: "var(--app-brand-press)",
+                  color: "var(--app-link)",
                   border: "1px solid color-mix(in srgb, var(--app-brand) 50%, var(--app-border))",
                 }}
               >
@@ -1128,7 +1128,7 @@ export default function RadiusBuilder({
                     >
                       <span
                         className="text-[10px] font-bold uppercase tracking-wide"
-                        style={{ color: "var(--app-brand-press)" }}
+                        style={{ color: "var(--app-link)" }}
                       >
                         {parts.monthShort}
                       </span>
@@ -1163,7 +1163,7 @@ export default function RadiusBuilder({
             <Link
               href="/events"
               className="inline-flex items-center gap-1 text-[12px] font-semibold"
-              style={{ color: "var(--app-brand-press)" }}
+              style={{ color: "var(--app-link)" }}
             >
               All {eventsInReach.length} within reach on the events page <ArrowRight aria-hidden className="ml-1 inline h-3.5 w-3.5 -translate-y-px" strokeWidth={2.25} />
             </Link>
@@ -1365,7 +1365,7 @@ export default function RadiusBuilder({
                 type="button"
                 onClick={() => toggleExpand(g.key)}
                 className="inline-flex items-center gap-1.5 text-[13px] font-semibold transition active:opacity-70"
-                style={{ color: "var(--app-brand-press)" }}
+                style={{ color: "var(--app-link)" }}
               >
                 <ChevronDown
                   className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`}

@@ -537,6 +537,8 @@ type DaypartNeedsProps = {
   rows: DaypartRow[];
   note?: string | null;
   variant?: DaypartNeedsVariant;
+  /** Countywide count of places confirmed open right now (matches /open-now). */
+  countyConfirmedOpenCount?: number;
 };
 
 /** Only this resolver reads request-specific URL state. The local boundary
@@ -559,6 +561,7 @@ function DaypartNeedsShelf({
   rows,
   note,
   variant = "full",
+  countyConfirmedOpenCount,
   requestedScope,
   enhance,
 }: DaypartNeedsProps & { requestedScope: Scope; enhance: boolean }) {
@@ -810,6 +813,10 @@ function DaypartNeedsShelf({
         ? 2
         : 3,
   );
+  const briefAlsoOpen =
+    variant === "brief" && !briefUsesOpeningSoon && visiblePicks.length > 0
+      ? decisionPicks.slice(1).filter((pick) => pick.confidence === "confirmed").slice(0, 3)
+      : [];
   const showCategoryTabs = variant === "full" && rows.length > 1;
   // Brief mode hides category tabs and prints a generic open-now heading
   // ("Confirmed open now" / "Places likely open"), so its action should open
@@ -995,6 +1002,64 @@ function DaypartNeedsShelf({
                   </li>
                 ))}
               </ul>
+            ) : null}
+            {briefAlsoOpen.length > 0 ? (
+              <ul
+                data-today-brief-also-open
+                aria-label="More places confirmed open now"
+                className="mt-2 divide-y border-y"
+                style={{ borderColor: "var(--app-border)" }}
+              >
+                {briefAlsoOpen.map((place) => {
+                  const detail = [place.where, place.fact].filter(Boolean).join(" · ");
+                  return (
+                    <li key={place.slug}>
+                      <Link
+                        href={`/places/${place.slug}`}
+                        prefetch={false}
+                        data-decision-impression="true"
+                        data-decision-surface="today"
+                        data-decision-entity="place"
+                        data-decision-id={place.slug}
+                        data-decision-position="brief-more"
+                        data-decision-action="open"
+                        className="tap-44 flex min-h-11 items-center justify-between gap-3 py-2 text-[13.5px] transition hover:opacity-85"
+                      >
+                        <span className="min-w-0 truncate font-semibold" style={{ color: "var(--app-ink)" }}>
+                          {place.name}
+                        </span>
+                        {detail ? (
+                          <span
+                            className="shrink-0 truncate text-[12px] tabular-nums"
+                            style={{ color: "var(--app-ink-2)" }}
+                          >
+                            {detail}
+                          </span>
+                        ) : null}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+            {variant === "brief" &&
+            !briefUsesOpeningSoon &&
+            briefOpenScope === "county" &&
+            typeof countyConfirmedOpenCount === "number" &&
+            countyConfirmedOpenCount > 0 ? (
+              <div className="mt-2 flex items-center justify-between gap-2 px-0.5 text-[12.5px]">
+                <span className="tabular-nums" style={{ color: "var(--app-ink-2)" }}>
+                  <strong style={{ color: "var(--app-ink)" }}>{countyConfirmedOpenCount}</strong> confirmed open now across Frederick County
+                </span>
+                <Link
+                  href="/open-now?in=county"
+                  prefetch={false}
+                  className="tap-44 inline-flex min-h-11 shrink-0 items-center font-semibold underline decoration-1 underline-offset-4"
+                  style={{ color: "var(--app-link)" }}
+                >
+                  See all open places
+                </Link>
+              </div>
             ) : null}
             {!openingSoonFirst &&
             active.openingSoon &&

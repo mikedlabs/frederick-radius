@@ -104,7 +104,7 @@ export default function CivicCard({
             <Landmark
               className="mt-0.5 h-4 w-4 shrink-0"
               strokeWidth={2}
-              style={{ color: "var(--app-cool)" }}
+              style={{ color: "var(--app-cool-text)" }}
               aria-hidden
             />
             <div className="min-w-0">
@@ -116,7 +116,7 @@ export default function CivicCard({
                   <a
                     href={`tel:${sharedPhone.replace(/[^0-9+]/g, "")}`}
                     className="inline-flex items-center gap-1 text-[13px] font-semibold"
-                    style={{ color: "var(--app-brand-press)" }}
+                    style={{ color: "var(--app-link)" }}
                   >
                     <Phone className="h-3 w-3" strokeWidth={2.25} aria-hidden />
                     {sharedPhone}
@@ -236,7 +236,7 @@ function ContactRow({
             <Recycle
               className="mt-0.5 h-3.5 w-3.5 shrink-0"
               strokeWidth={2}
-              style={{ color: "var(--app-brand-2)" }}
+              style={{ color: "var(--app-forest-text)" }}
               aria-hidden
             />
           )}
@@ -256,7 +256,7 @@ function ContactRow({
             <a
               href={`tel:${c.phone!.replace(/[^0-9+]/g, "")}`}
               className="inline-flex items-center gap-1 text-[12px] font-semibold"
-              style={{ color: "var(--app-brand-press)" }}
+              style={{ color: "var(--app-link)" }}
             >
               <Phone className="h-3 w-3" strokeWidth={2.25} aria-hidden />
               {c.phone}

@@ -92,7 +92,7 @@ function CameraFrame({
           <div className="min-w-0">
             <p
               className="font-mono text-[9.5px] font-bold uppercase tracking-[0.08em]"
-              style={{ color: "var(--app-cool)" }}
+              style={{ color: "var(--app-cool-text)" }}
             >
               {routeLabel(camera)}
             </p>
@@ -321,7 +321,7 @@ export default function TrafficCameraWall({
                 >
                   <span
                     className="flex items-center gap-1 text-[9.5px] font-bold uppercase tracking-[0.06em]"
-                    style={{ color: "var(--app-cool)" }}
+                    style={{ color: "var(--app-cool-text)" }}
                   >
                     <Play className="h-3 w-3" fill="currentColor" aria-hidden />
                     {routeLabel(camera)}

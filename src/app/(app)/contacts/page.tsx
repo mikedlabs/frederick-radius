@@ -73,7 +73,7 @@ export default function ContactsPage() {
         <a
           href="mailto:hello@frederickradius.app?subject=Frederick%20Radius%20contacts%20fix"
           className="inline-flex min-h-11 items-center align-middle underline"
-          style={{ color: "var(--app-cool)" }}
+          style={{ color: "var(--app-cool-text)" }}
         >
           Send a correction.
         </a>

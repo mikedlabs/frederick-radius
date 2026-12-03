@@ -94,7 +94,7 @@ function LinkRow({
         aria-hidden
         className="grid h-10 w-10 shrink-0 place-items-center rounded-[var(--app-radius-sm)]"
         style={{
-          color: "var(--app-civic)",
+          color: "var(--app-cool-text)",
           background: "color-mix(in srgb, var(--app-civic) 10%, var(--app-bg-elevated))",
         }}
       >
@@ -128,7 +128,7 @@ export default function CommunicationAccessPage() {
     <div className="relative mx-auto max-w-2xl space-y-6 py-5 sm:py-7">
 
       <header className="max-w-xl">
-        <p className="eyebrow" style={{ color: "var(--app-civic)" }}>
+        <p className="eyebrow" style={{ color: "var(--app-cool-text)" }}>
           Accessibility
         </p>
         <h1
@@ -219,7 +219,7 @@ export default function CommunicationAccessPage() {
               target="_blank"
               rel="noopener noreferrer"
               className="tap-44-y flex min-h-11 items-center justify-between gap-3 py-2 text-[13px] font-semibold"
-              style={{ color: "var(--app-civic)" }}
+              style={{ color: "var(--app-cool-text)" }}
             >
               {item.title}
               <ExternalLink className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} aria-hidden />

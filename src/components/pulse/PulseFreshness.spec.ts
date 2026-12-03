@@ -51,7 +51,7 @@ describe("Pulse snapshot freshness", () => {
     const html = renderToStaticMarkup(
       createElement(PulseFreshness, { renderedAt: now }),
     );
-    expect(html).toContain("Page assembled Aug 1, 10:00 AM");
+    expect(html).toContain("Updated Aug 1, 10:00 AM");
     expect(html).toContain('dateTime="2026-08-01T14:00:00.000Z"');
   });
 
@@ -63,11 +63,11 @@ describe("Pulse snapshot freshness", () => {
     expect(label).not.toContain(" at ");
   });
 
-  it("labels assembly time without implying every source was checked then", () => {
+  it("labels update time without implying every source was checked then", () => {
     const html = renderToStaticMarkup(
       createElement(PulseFreshness, { renderedAt: now }),
     );
-    expect(html).toContain("Page assembled Aug 1, 10:00 AM");
+    expect(html).toContain("Updated Aug 1, 10:00 AM");
     expect(html).not.toContain("Checked");
   });
 

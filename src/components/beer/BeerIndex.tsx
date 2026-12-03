@@ -119,7 +119,7 @@ export default function BeerIndex({ photos = {} }: { photos?: BreweryPhotoMap })
           className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-full border px-4"
           style={{ borderColor: "var(--app-border-strong)", background: "var(--app-bg-elevated-solid)" }}
         >
-          <Search className="h-4 w-4 shrink-0" style={{ color: "var(--app-brand-press)" }} strokeWidth={2.2} aria-hidden />
+          <Search className="h-4 w-4 shrink-0" style={{ color: "var(--app-link)" }} strokeWidth={2.2} aria-hidden />
           <input
             type="search"
             value={filter.q}
@@ -151,7 +151,7 @@ export default function BeerIndex({ photos = {} }: { photos?: BreweryPhotoMap })
       <div className="mt-2 flex min-h-6 items-center justify-between gap-3 px-1 font-mono text-[10px] tabular-nums" style={{ color: "var(--app-ink-3)" }}>
         <span>Sorted: {sortLabel}</span>
         {active ? (
-          <button type="button" onClick={clearAll} className="tap-44-y inline-flex items-center gap-1 font-sans text-[11px] font-semibold" style={{ color: "var(--app-brand-press)" }}>
+          <button type="button" onClick={clearAll} className="tap-44-y inline-flex items-center gap-1 font-sans text-[11px] font-semibold" style={{ color: "var(--app-link)" }}>
             <X className="h-3.5 w-3.5" strokeWidth={2.4} aria-hidden />
             Clear filters
           </button>

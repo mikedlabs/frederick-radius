@@ -15,6 +15,8 @@
  * care — better to under-claim than pretend.
  */
 
+import { publicDataSnapshot } from "@/lib/public-data-snapshot";
+
 export type BuildLine = {
   /** Short label. e.g. "Design + engineering". */
   label: string;
@@ -53,7 +55,7 @@ export const BUILD_LINES: ReadonlyArray<BuildLine> = [
   {
     label: "Data verification + curation",
     description:
-      "The 1,700+ Frederick County places, vetted by hand. Address corrections, photo sourcing, blurb editing, and duplicate review are the work that does not show up in commits, but they are what make the information useful and dependable.",
+      `The ${publicDataSnapshot().counts.activePublicPlaces.value.toLocaleString("en-US")} Frederick County places, vetted by hand. Address corrections, photo sourcing, blurb editing, and duplicate review are the work that does not show up in commits, but they are what make the information useful and dependable.`,
     hours: 80,
     rate_low_usd: 75,
     rate_high_usd: 125,

@@ -75,7 +75,7 @@ export default function LivingHere({
           <Link
             href="/contacts"
             className="tap-44-y font-semibold underline underline-offset-2"
-            style={{ color: "var(--app-cool)" }}
+            style={{ color: "var(--app-cool-text)" }}
           >
             county services
           </Link>{" "}

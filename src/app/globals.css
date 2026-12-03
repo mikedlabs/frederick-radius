@@ -332,6 +332,7 @@
     --state-live: #F59E0B;
     --app-danger-text: color-mix(in srgb, var(--app-danger) 55%, var(--app-paper));
     --app-warning-text: color-mix(in srgb, var(--app-warning) 50%, var(--app-paper));
+    --app-amber-text: #FCD34D;
     --app-live-text: #F59E0B;
     --cat-food-fill: #FF6B42;
     --cat-food-text: #FF9470;
@@ -3321,7 +3322,7 @@ input[type="range"]:active::-moz-range-thumb { transform: scale(1.18); }
 }
 .sw-cell dd small { font-size: 10px; font-weight: 500; color: var(--app-ink-3); }
 .sw-cell-wide { grid-column: 1 / -1; }
-.sw-star { color: var(--app-accent-press); }
+.sw-star { color: var(--app-accent-text); }
 .sw-dollar-off { color: var(--app-border); }
 /* Stub actions — ONE primary (Open page), a quiet Directions link, and the
    disabled Notify bell (a promise with a mono tag, not a broken button). */
@@ -3351,7 +3352,7 @@ input[type="range"]:active::-moz-range-thumb { transform: scale(1.18); }
 .sw-notify i {
   font-style: normal; font-family: var(--font-mono, monospace); font-size: 8.5px;
   font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
-  color: var(--app-accent-press);
+  color: var(--app-accent-text);
   border: 1px solid color-mix(in srgb, var(--app-accent) 45%, transparent);
   border-radius: 4px; padding: 1px 4px;
 }
@@ -3429,7 +3430,7 @@ input[type="range"]:active::-moz-range-thumb { transform: scale(1.18); }
 }
 .sv-planline .txt { min-width: 0; flex: 1; font-size: 12.5px; color: var(--app-ink-2); line-height: 1.35; }
 .sv-planline .txt b { color: var(--app-ink); font-weight: 600; }
-.sv-planline .go { flex: none; font-size: 12.5px; font-weight: 700; color: var(--app-brand-2); white-space: nowrap; }
+.sv-planline .go { flex: none; font-size: 12.5px; font-weight: 700; color: var(--app-forest-text); white-space: nowrap; }
 
 /* Compact saved-event rows: date plate + sans title + tabular where/when. */
 .sv-evrow {
@@ -3467,7 +3468,7 @@ input[type="range"]:active::-moz-range-thumb { transform: scale(1.18); }
   flex: none; font-family: var(--font-mono, monospace); font-size: 10px;
   letter-spacing: .08em; text-transform: uppercase; color: var(--app-ink-3); white-space: nowrap;
 }
-.sv-colophon-row .v.link { color: var(--app-brand-2); font-weight: 700; }
+.sv-colophon-row .v.link { color: var(--app-forest-text); font-weight: 700; }
 .sv-colophon-fin {
   padding: 13px 2px 0; text-align: center; font-family: var(--font-mono, monospace);
   font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--app-ink-3);
@@ -4085,7 +4086,7 @@ input[type="range"]:active::-moz-range-thumb { transform: scale(1.18); }
 .map-context-rail-detail {
   display: -webkit-box;
   overflow: hidden;
-  color: var(--app-warning);
+  color: var(--app-warning-text);
   font-size: 10px;
   font-weight: 650;
   line-height: 1.25;

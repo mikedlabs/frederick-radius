@@ -17,22 +17,22 @@ const STAGE_COPY: Record<
   connected_pending: {
     label: "Connected, publication held",
     short: "pending",
-    color: "var(--app-accent-press)",
+    color: "var(--app-accent-text)",
   },
   ready_to_join: {
     label: "Ready to join",
     short: "next",
-    color: "var(--app-cool)",
+    color: "var(--app-cool-text)",
   },
   source_found: {
     label: "Source found",
     short: "reviewing",
-    color: "var(--app-accent-press)",
+    color: "var(--app-accent-text)",
   },
   review_required: {
     label: "Permission or safety review",
     short: "held",
-    color: "var(--app-brand-press)",
+    color: "var(--app-link)",
   },
 };
 

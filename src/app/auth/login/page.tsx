@@ -157,7 +157,7 @@ export default async function LoginPage({
               <div className="flex gap-3 p-4">
                 <Bookmark
                   className="mt-0.5 h-4 w-4 shrink-0"
-                  style={{ color: "var(--app-cool)" }}
+                  style={{ color: "var(--app-cool-text)" }}
                   aria-hidden
                 />
                 <div>

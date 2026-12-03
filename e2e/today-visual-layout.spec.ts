@@ -1,6 +1,7 @@
 import { chooseTodayArea, todayArea } from "./today-controls";
 import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
 import { getOwnedPlacePhoto } from "../src/lib/owned-place-photos";
+import { downtownFeatureForToday } from "../src/lib/today/local-outing-guides";
 import { CREDITED_LOCAL_PLACE_PHOTOS } from "../src/data/credited-local-place-photos";
 import {
   dismissReturnBridge,
@@ -23,7 +24,11 @@ const townSubjects = {
   thurmont: ["historic-utica-covered-bridge-thurmont", "catoctin-mountain-park"],
 } as const;
 const geographicPhotoPaths = new Set<string>([
-  "/images/seasons/summer/SUMMER CARROL CREEK.jpg", ...diningSubjects.map(subject => subject.src), ...businessPhotoPaths,
+  "/images/seasons/summer/SUMMER CARROL CREEK.jpg",
+  "/images/seasons/fall/FALL COLORS.jpg",
+  "/images/seasons/winter/WINTER BOATS.jpg",
+  "/images/seasons/spring/SPRING NEW 1.jpg",
+  ...diningSubjects.map(subject => subject.src), ...businessPhotoPaths,
   ...Object.values(townSubjects).flat().map(slug => CREDITED_LOCAL_PLACE_PHOTOS[slug].image.src),
 ]);
 
@@ -271,7 +276,7 @@ for (const width of [320, 375, 390, 430, 1366]) {
     const cover = outings.locator("[data-today-feature-photo] img");
     await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
     await expect(cover).toHaveAttribute("alt", /Carroll Creek/);
-    await expect(outings).toContainText("Frederick Radius summer archive");
+    await expect(outings).toContainText(downtownFeatureForToday(new Date()).downtownPhotoCredit);
     await expect(diningGrid.locator("img")).toHaveCount(3);
     await expect(outings.getByRole("img", { name: /Suggested time, (60|120) minutes total/ })).toBeVisible();
     for (const subject of diningSubjects) {
@@ -755,7 +760,7 @@ test.describe("Today without client scripts", () => {
     test.setTimeout(90_000);
     await page.goto("/today", { waitUntil: "commit" });
     const hero = page.locator("[data-today-feature-photo]");
-    await expect(hero).toContainText("Frederick Radius summer archive");
+    await expect(hero).toContainText(downtownFeatureForToday(new Date()).downtownPhotoCredit);
     await expect(hero.locator("img")).toBeVisible();
 
     await expect.poll(() => hero.locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(1);

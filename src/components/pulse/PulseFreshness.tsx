@@ -123,7 +123,7 @@ function PulseStatusLabelSnapshot({
       suppressHydrationWarning
       aria-live="polite"
       className="mt-0.5 block text-[12px] font-semibold"
-      style={{ color: updating ? "var(--app-warning)" : color }}
+      style={{ color: updating ? "var(--app-warning-text)" : color }}
     >
       {label}
     </span>
@@ -188,14 +188,14 @@ export default function PulseFreshness({ renderedAt }: { renderedAt: number }) {
         }
         className="shrink-0 whitespace-nowrap text-[10px] font-medium normal-case tracking-normal tabular-nums"
       >
-        Page assembled {formatPulseSnapshotTime(renderedAt)}
+        Updated {formatPulseSnapshotTime(renderedAt)}
       </time>
     );
   }
 
   const label =
     sec < 60
-      ? "now"
+      ? "just now"
       : sec < 3600
         ? `${Math.floor(sec / 60)}m ago`
         : `${Math.floor(sec / 3600)}h ago`;
@@ -205,7 +205,7 @@ export default function PulseFreshness({ renderedAt }: { renderedAt: number }) {
   // line proving the page is live nearly invisible.
   return (
     <span className="shrink-0 whitespace-nowrap text-[10px] font-medium normal-case tracking-normal tabular-nums">
-      Page assembled {label}
+      Updated {label}
     </span>
   );
 }

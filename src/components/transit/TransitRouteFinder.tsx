@@ -121,7 +121,7 @@ export default function TransitRouteFinder({ routes }: { routes: readonly RouteR
               >
                 <div aria-hidden className="absolute inset-y-0 left-0 w-[3px]" style={{ background: "var(--app-cool)" }} />
                 <div className="ml-2 flex items-start gap-2.5">
-                  <span aria-hidden className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full" style={{ background: "color-mix(in srgb, var(--app-cool) 14%, transparent)", color: "var(--app-cool)" }}>
+                  <span aria-hidden className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full" style={{ background: "color-mix(in srgb, var(--app-cool) 14%, transparent)", color: "var(--app-cool-text)" }}>
                     <Bus className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
                   </span>
                   <div className="min-w-0 flex-1 space-y-1">
@@ -149,7 +149,7 @@ export default function TransitRouteFinder({ routes }: { routes: readonly RouteR
           type="button"
           onClick={() => setExpanded(true)}
           className="tap-44-y mx-auto flex items-center gap-1.5 text-[13px] font-semibold"
-          style={{ color: "var(--app-cool)" }}
+          style={{ color: "var(--app-cool-text)" }}
         >
           Show {hiddenCount} more routes
           <ChevronDown className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden />
@@ -160,7 +160,7 @@ export default function TransitRouteFinder({ routes }: { routes: readonly RouteR
           type="button"
           onClick={() => setExpanded(false)}
           className="tap-44-y mx-auto flex items-center gap-1.5 text-[13px] font-semibold"
-          style={{ color: "var(--app-cool)" }}
+          style={{ color: "var(--app-cool-text)" }}
         >
           Show fewer routes
           <ChevronDown className="h-3.5 w-3.5 rotate-180" strokeWidth={2.25} aria-hidden />

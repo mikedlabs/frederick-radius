@@ -25,7 +25,9 @@ const DOORWAYS: Array<{ label: string; href: string }> = [
  */
 export default function NotFoundContent() {
   return (
-    <div
+    <>
+      <title>Page not found · Frederick Radius</title>
+      <div
       // Plain tool: the page ground is the plain surface token. No wash.
       // No full-screen height: inside the app shell a 100vh box centered
       // the content under the top bar and left large blank bands above it
@@ -83,5 +85,6 @@ export default function NotFoundContent() {
         </nav>
       </div>
     </div>
+    </>
   );
 }

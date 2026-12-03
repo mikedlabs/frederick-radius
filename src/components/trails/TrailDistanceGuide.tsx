@@ -26,12 +26,13 @@ export default function TrailDistanceGuide({ trails }: { trails: DistanceEntry[]
       <ul className={styles.trails}>
         {choices.map((trail) => (
           <li key={trail.id}>
-            <Link href={`/map?at=${trail.lat},${trail.lng}`} aria-label={`View ${trail.name} on the map`}>
+            <Link href={`/map?at=${trail.lat},${trail.lng}`}>
               <span className={styles.row}><strong>{trail.name}</strong><span>{trail.lengthMi != null ? `${trail.lengthMi} mi` : "Length unlisted"}</span></span>
               {trail.lengthMi != null && max > 0 && <span aria-hidden="true" className={styles.track}>
                 <span style={{ width: `${trail.lengthMi / max * 100}%` }} />
               </span>}
               <span className={styles.meta}>{[trail.skill, trail.surface].filter(Boolean).join(" · ")}</span>
+              <span className="sr-only"> View on map</span>
             </Link>
           </li>
         ))}

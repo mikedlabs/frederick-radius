@@ -336,7 +336,7 @@ export default function TransitNow({
           <span className="eyebrow" style={{ color: "var(--app-ink-3)" }}>
             {userPos && nearbyVehicles.length > 0 ? "Nearby bus network" : "Bus network"}
           </span>
-          <Bus className="h-4 w-4" strokeWidth={2} style={{ color: "var(--app-cool)" }} aria-hidden />
+          <Bus className="h-4 w-4" strokeWidth={2} style={{ color: "var(--app-cool-text)" }} aria-hidden />
         </div>
 
         <p className="mt-2 text-[13px] leading-snug" style={{ color: "var(--app-ink-3)" }}>

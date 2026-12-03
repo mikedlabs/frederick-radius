@@ -8,10 +8,8 @@ import { OPEN_FEEDBACK_EVENT } from "@/lib/feedback-ui";
 
 import FeedbackWidget, { FEEDBACK_TRIGGER_DISPLAY_CLASS } from "./FeedbackWidget";
 
-let pathname = "/food-trucks";
-
 vi.mock("next/navigation", () => ({
-  usePathname: () => pathname,
+  usePathname: () => window.location.pathname,
 }));
 
 vi.mock("@/lib/track", () => ({
@@ -21,12 +19,19 @@ vi.mock("@/lib/track", () => ({
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean })
   .IS_REACT_ACT_ENVIRONMENT = true;
 
+// The sheet checks the browser URL against the router when it opens.
+beforeEach(() => {
+  const previousHref = window.location.href;
+  const previousState = window.history.state;
+  window.history.replaceState(previousState, "", "/food-trucks");
+  return () => window.history.replaceState(previousState, "", previousHref);
+});
+
 describe("FeedbackWidget public reporting", () => {
   let container: HTMLDivElement;
   let root: Root;
 
   beforeEach(async () => {
-    pathname = "/food-trucks";
     window.sessionStorage.clear();
     container = document.createElement("div");
     document.body.append(container);
@@ -47,7 +52,7 @@ describe("FeedbackWidget public reporting", () => {
     expect(document.cookie).not.toContain("fr_who");
     const rendered: Array<string | null> = [];
     for (const page of ["/today", "/parking", "/map", "/events", "/my-radius", "/food-trucks", "/places/baker-park-frederick"]) {
-      pathname = page;
+      window.history.replaceState(window.history.state, "", page);
       await act(async () => {
         root.render(createElement(FeedbackWidget));
       });
@@ -122,7 +127,6 @@ describe("FeedbackWidget focus return", () => {
   }
 
   beforeEach(async () => {
-    pathname = "/food-trucks";
     window.sessionStorage.clear();
     // jsdom lays nothing out; the sheet only returns focus to a visible control.
     vi.spyOn(HTMLElement.prototype, "getClientRects")

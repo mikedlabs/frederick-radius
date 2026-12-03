@@ -94,7 +94,7 @@ export default function NearbyEssentials({
           <div>
             <p
               className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em]"
-              style={{ color: "var(--app-brand-press)" }}
+              style={{ color: "var(--app-link)" }}
             >
               Need it now
             </p>
@@ -110,7 +110,7 @@ export default function NearbyEssentials({
             className="mt-0.5 h-5 w-5 shrink-0"
             strokeWidth={2}
             aria-hidden
-            style={{ color: "var(--app-brand-press)" }}
+            style={{ color: "var(--app-link)" }}
           />
         </div>
 
@@ -180,7 +180,7 @@ export default function NearbyEssentials({
           <div className="flex items-center gap-3">
             <span
               className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-current border-r-transparent"
-              style={{ color: "var(--app-brand-press)" }}
+              style={{ color: "var(--app-link)" }}
               aria-hidden
             />
             <p className="text-[13px] font-semibold" style={{ color: "var(--app-ink)" }}>

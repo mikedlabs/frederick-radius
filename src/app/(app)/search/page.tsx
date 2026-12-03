@@ -125,7 +125,7 @@ function displayFor(hit: SearchHit, showBranchAddress = false): Display {
         href: `/category/${hit.category.slug}`,
         title: hit.category.name,
         subtitle: hit.category.blurb,
-        badge: { label: "Category", color: "var(--app-accent-press)" },
+        badge: { label: "Category", color: "var(--app-accent-text)" },
         Icon: Tag,
       };
     case "page":

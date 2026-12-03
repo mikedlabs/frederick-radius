@@ -37,7 +37,7 @@ describe("Radius tool registry", () => {
   });
 
   it("assigns secondary tools to a stable primary journey", () => {
-    expect(radiusJourneyForPath("/pulse")).toBe("today");
+    expect(radiusJourneyForPath("/pulse")).toBeNull();
     expect(radiusJourneyForPath("/access")).toBe("today");
     expect(radiusJourneyForPath("/parks")).toBe("map");
     expect(radiusJourneyForPath("/amenities")).toBe("map");

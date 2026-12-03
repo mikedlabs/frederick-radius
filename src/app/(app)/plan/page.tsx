@@ -19,6 +19,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Plan an outing in Frederick County",
     description: "Build a route from real Frederick County places.",
+    images: [{ url: "/api/og", width: 1200, height: 630 }],
   },
 };
 

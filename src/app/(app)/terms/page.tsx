@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/terms" },
   title: "Terms of use",
   description:
     "Terms for using Frederick Radius, including accuracy, submissions, acceptable use, and important disclaimers.",

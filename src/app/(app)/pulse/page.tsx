@@ -914,7 +914,7 @@ export default async function PulsePage() {
       )}
       {breakingPolice && (
         <div className="space-y-1.5">
-          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em]" style={{ color: "var(--app-brand-press)" }}>
+          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em]" style={{ color: "var(--app-link)" }}>
             Featured safety release
           </p>
           <PoliceBlotter items={[breakingPolice]} now={nowMs} />
@@ -1164,7 +1164,7 @@ export default async function PulsePage() {
               <a href="https://forecast.weather.gov/MapClick.php?lat=39.4143&lon=-77.4105"
                 target="_blank" rel="noopener noreferrer"
                 className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-[12px] font-semibold"
-                style={{ color: "var(--app-brand-press)" }}>
+                style={{ color: "var(--app-link)" }}>
                 Check Frederick’s NWS forecast<ExternalLink className="h-3.5 w-3.5" aria-hidden />
               </a>
             </>
@@ -1225,7 +1225,7 @@ export default async function PulsePage() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-[12px] font-semibold"
-                style={{ color: "var(--app-brand-press)" }}
+                style={{ color: "var(--app-link)" }}
               >
                 Check Frederick on AirNow
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden />
@@ -1289,7 +1289,7 @@ export default async function PulsePage() {
             target="_blank"
             rel="noopener noreferrer"
             className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-[12px] font-semibold"
-            style={{ color: "var(--app-brand-press)" }}
+            style={{ color: "var(--app-link)" }}
           >
             Open the official outage map
             <ExternalLink className="h-3.5 w-3.5" aria-hidden />
@@ -1766,7 +1766,7 @@ export default async function PulsePage() {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex min-h-11 items-center gap-1 px-1 text-[11px] font-semibold"
-                      style={{ color: "var(--app-cool)" }}
+                      style={{ color: "var(--app-cool-text)" }}
                     >
                       Read the NWS alert
                       <ExternalLink aria-hidden className="h-3 w-3" />
@@ -1817,7 +1817,7 @@ export default async function PulsePage() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex min-h-11 items-center gap-1 px-1 text-[11px] font-semibold"
-                    style={{ color: "var(--app-cool)" }}
+                    style={{ color: "var(--app-cool-text)" }}
                   >
                     Read the official notice
                     <ExternalLink aria-hidden className="h-3 w-3" />
@@ -1874,7 +1874,7 @@ export default async function PulsePage() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex min-h-11 items-center gap-1 px-1 text-[11px] font-semibold"
-                    style={{ color: "var(--app-cool)" }}
+                    style={{ color: "var(--app-cool-text)" }}
                   >
                     Open the NWS report
                     <ExternalLink aria-hidden className="h-3 w-3" />
@@ -2456,7 +2456,7 @@ function SourceLine({
         {label}
       </span>
       <span>·</span>
-      <span className="min-w-0 truncate" style={{ color: "var(--app-cool)" }}>
+      <span className="min-w-0 truncate" style={{ color: "var(--app-cool-text)" }}>
         {source}
       </span>
       <ExternalLink className="ml-auto h-3 w-3 shrink-0" strokeWidth={2} aria-hidden />

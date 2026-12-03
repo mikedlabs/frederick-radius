@@ -49,7 +49,7 @@ type Ac = {
 function band(alt: number | null): { color: string; label: string } {
   if (alt == null || alt < 5_000) return { color: "var(--app-brand)", label: "Low · under 5k ft" };
   if (alt < 18_000) return { color: "var(--app-accent)", label: "Mid · 5–18k ft" };
-  return { color: "var(--app-cool)", label: "High · 18k ft+" };
+  return { color: "var(--app-cool-text)", label: "High · 18k ft+" };
 }
 
 const COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
@@ -139,11 +139,11 @@ export default function PlanesOverhead() {
 
       <p className="px-1 text-[11px] leading-relaxed" style={{ color: "var(--app-ink-3)" }}>
         Live ADS-B via{" "}
-        <a href="https://airplanes.live" target="_blank" rel="noopener noreferrer" className="underline" style={{ color: "var(--app-cool)" }}>airplanes.live</a>,
+        <a href="https://airplanes.live" target="_blank" rel="noopener noreferrer" className="underline" style={{ color: "var(--app-cool-text)" }}>airplanes.live</a>,
         routes via{" "}
-        <a href="https://hexdb.io" target="_blank" rel="noopener noreferrer" className="underline" style={{ color: "var(--app-cool)" }}>hexdb.io</a>,
+        <a href="https://hexdb.io" target="_blank" rel="noopener noreferrer" className="underline" style={{ color: "var(--app-cool-text)" }}>hexdb.io</a>,
         photos via{" "}
-        <a href="https://www.planespotters.net" target="_blank" rel="noopener noreferrer" className="underline" style={{ color: "var(--app-cool)" }}>planespotters.net</a>.
+        <a href="https://www.planespotters.net" target="_blank" rel="noopener noreferrer" className="underline" style={{ color: "var(--app-cool-text)" }}>planespotters.net</a>.
         Only aircraft that transmit appear, so small planes may be missing, and most private flights carry no published route. Frederick sits at the edge of the
         Washington Special Flight Rules Area, so some traffic holds or reroutes overhead, and the county is the
         home ground of aviation pioneer Glenn L. Martin.
@@ -186,7 +186,7 @@ function Specimen({ p, active, onSelect }: { p: Ac; active: boolean; onSelect: (
             {p.desc && <span className="font-sans text-[12px] font-normal" style={{ color: "var(--app-ink-3)" }}>{`  ·  ${p.desc}`}</span>}
           </h3>
           {p.emergency && (
-            <span className="shrink-0 font-mono text-[9px] font-bold uppercase tracking-[0.08em]" style={{ color: "var(--app-danger)" }}>{p.emergency}</span>
+            <span className="shrink-0 font-mono text-[9px] font-bold uppercase tracking-[0.08em]" style={{ color: "var(--app-danger-text)" }}>{p.emergency}</span>
           )}
         </div>
         {/* Where it's from and going — resolved from the callsign; only when

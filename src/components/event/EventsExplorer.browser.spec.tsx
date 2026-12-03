@@ -186,6 +186,25 @@ describe("Events passive empty-snapshot recovery", () => {
     expect(eventLinks()).toContain("/events/recovered-concert");
     expect(host.textContent).toContain("Why these results are partial"); expect(request).not.toHaveBeenCalled();
   });
+  it.each(["event_archive_unavailable", "event_archive_timeout"] as const)(
+    "passively recovers once when SSR served curated fallback rows after %s",
+    async (code) => {
+      const archiveFallback = {
+        degraded: true,
+        unavailable: ["The event schedule is temporarily unavailable."],
+        issues: [{ code, message: "The event schedule is temporarily unavailable." }],
+      };
+      const seed = listedEvent("seed-curated-event", "frederick", "Curated seed");
+      await render(props([seed], archiveFallback, 1));
+      expect(request).toHaveBeenCalledTimes(1);
+      expect(request).toHaveBeenCalledWith(
+        "/api/events/browse",
+        expect.objectContaining({ headers: { Accept: "application/json" } }),
+      );
+      expect(eventLinks()).toContain("/events/recovered-concert");
+      expect(host.querySelector('[data-events-complete="true"]')).not.toBeNull();
+    },
+  );
   it("keeps a degraded runtime response qualified and makes no automatic retry", async () => {
     request.mockResolvedValue(payload([listedEvent()], degraded)); await render();
     expect(eventLinks()).toContain("/events/recovered-concert");
