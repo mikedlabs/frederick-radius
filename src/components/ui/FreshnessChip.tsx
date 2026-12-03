@@ -23,19 +23,19 @@ import { recordedDayTimeZone } from "@/lib/trust";
  */
 export type FreshnessSubject = "Listing" | "Hours" | "Event";
 
-function formatAge(
-  ms: number,
-  subject: FreshnessSubject,
-): { tier: "fresh" | "recent" | "stale"; label: string } {
+type DisplayAge = `${number}h ago` | `${number}d ago` | "recent" | "stale";
+
+function displayAge(iso: string | undefined, now: number): DisplayAge | null {
+  const timestamp = iso ? Date.parse(iso) : NaN;
+  if (Number.isNaN(timestamp) || timestamp > now) return null;
+  const ms = now - timestamp;
   const days = ms / 86_400_000;
   if (days < 1) {
     const hrs = Math.max(1, Math.round(ms / 3_600_000));
-    return { tier: "fresh", label: `${subject} checked at source · ${hrs}h ago` };
+    return `${hrs}h ago`;
   }
-  if (days < 14) {
-    return { tier: "fresh", label: `${subject} checked at source · ${Math.round(days)}d ago` };
-  }
-  return { tier: days < 90 ? "recent" : "stale", label: "" };
+  if (days < 14) return `${Math.round(days)}d ago`;
+  return days < 90 ? "recent" : "stale";
 }
 
 function formatAbsolute(
@@ -75,23 +75,20 @@ export function freshnessLabel({
   now: number;
   subject: FreshnessSubject;
 }): { tier: "fresh" | "recent" | "stale"; label: string } | null {
-  const timestamp = Date.parse(iso);
-  if (Number.isNaN(timestamp) || timestamp > now) return null;
-  const age = formatAge(now - timestamp, subject);
-  return {
-    tier: age.tier,
-    label:
-      age.label ||
-      formatAbsolute(new Date(timestamp), age.tier === "stale", subject, iso),
-  };
+  const age = displayAge(iso, now);
+  return age === null ? null : labelForAge(iso, subject, age);
 }
 
-// No-op subscription: we just want a server/client split for `now`
-// without polling. The chip's age is rendered once per mount; the
-// label is stable enough that we don't need to tick.
+function labelForAge(iso: string, subject: FreshnessSubject, age: DisplayAge) {
+  if (age === "recent" || age === "stale") {
+    return { tier: age, label: formatAbsolute(new Date(iso), age === "stale", subject, iso) };
+  }
+  return { tier: "fresh" as const, label: `${subject} checked at source · ${age}` };
+}
+
+// Re-evaluate the displayed age on a client render, without polling.
 const subscribeNoop = () => () => {};
-const getClientNow = () => Date.now();
-const getServerNow = () => null;
+const getServerAge = () => null;
 
 export default function FreshnessChip({
   iso,
@@ -102,16 +99,11 @@ export default function FreshnessChip({
   subject?: FreshnessSubject;
   className?: string;
 }) {
-  // `now` is null on the server and the real clock on the client.
-  // Using useSyncExternalStore keeps the SSR HTML free of any
-  // time-dependent content — the chip materializes after hydration.
-  const now = useSyncExternalStore(subscribeNoop, getClientNow, getServerNow);
-
-  if (!iso) return null;
-  if (now === null) return null; // SSR + pre-hydration: render nothing
-  const freshness = freshnessLabel({ iso, now, subject });
-  if (!freshness) return null;
-  const { tier, label: finalLabel } = freshness;
+  // A millisecond clock changes between React's render and commit reads.
+  // The primitive displayed age stays equal until a real label boundary.
+  const age = useSyncExternalStore(subscribeNoop, () => displayAge(iso, Date.now()), getServerAge);
+  if (!iso || age === null) return null;
+  const { tier, label: finalLabel } = labelForAge(iso, subject, age);
 
   // Hue lives on the ICON (graphical, 3:1 is enough); the readable label
   // uses a text token that clears AA on the page ground in both

@@ -115,11 +115,11 @@
       "slug": "beans-in-the-belfry-brunswick",
       "source_url": "https://beansinthebelfry.com/",
       "source_name": "Beans in the Belfry",
-      "source_sha256": "0bea37ba48b5b458fe12116fce950e14eb5276cee3d265e0c99101678ccfe09f",
-      "observed_at": "2026-11-30T14:53:10.394Z",
-      "expires_at": "2026-12-07T14:53:10.394Z",
-      "coverage_from": "2026-11-30",
-      "coverage_through": "2026-12-07",
+      "source_sha256": "03d44611225113e07729d27b2665809d10bfa550d4e05baa0799ceaff8a3c671",
+      "observed_at": "2026-12-02T09:29:56.115Z",
+      "expires_at": "2026-12-09T09:29:56.115Z",
+      "coverage_from": "2026-12-02",
+      "coverage_through": "2026-12-09",
       "kind": "weekly",
       "hours": {
         "mon": [
@@ -155,13 +155,13 @@
         "sat": [
           {
             "open": "08:00",
-            "close": "17:00"
+            "close": "16:00"
           }
         ],
         "sun": [
           {
             "open": "08:00",
-            "close": "17:00"
+            "close": "16:00"
           }
         ]
       }
@@ -1962,6 +1962,81 @@
           {
             "open": "11:00",
             "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "matsutake-sushi-and-steak-frederick",
+      "source_url": "https://www.matsutakerestaurant.com/",
+      "source_name": "Matsutake Sushi & Steak",
+      "source_sha256": "ee1ee640c9d5ffd40e05a4aa14a2d297cb453991808904a0707dac2a01a5dedd",
+      "observed_at": "2026-12-02T12:53:32.247Z",
+      "expires_at": "2026-12-09T12:53:32.247Z",
+      "coverage_from": "2026-12-02",
+      "coverage_through": "2026-12-09",
+      "kind": "weekly",
+      "hours": {
+        "mon": [
+          {
+            "open": "11:30",
+            "close": "14:00"
+          },
+          {
+            "open": "16:30",
+            "close": "21:30"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:30",
+            "close": "14:00"
+          },
+          {
+            "open": "16:30",
+            "close": "21:30"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:30",
+            "close": "14:00"
+          },
+          {
+            "open": "16:30",
+            "close": "21:30"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:30",
+            "close": "14:00"
+          },
+          {
+            "open": "16:30",
+            "close": "21:30"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:30",
+            "close": "14:00"
+          },
+          {
+            "open": "16:30",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "12:00",
+            "close": "22:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "12:00",
+            "close": "21:30"
           }
         ]
       }
