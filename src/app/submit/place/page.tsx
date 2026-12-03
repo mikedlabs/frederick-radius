@@ -46,6 +46,18 @@ export default async function SubmitPlacePage({
             ? "Send the basics once. We will verify the truck and contact you before it joins the board."
             : "Know a Frederick County business, park, or venue we’re missing? Tell us. We’ll verify it before publishing."}
         </p>
+        {!isFoodTruck && (
+          <p className="text-[13px] leading-relaxed" style={{ color: "var(--app-ink-2)" }}>
+            Already listed?{" "}
+            <Link
+              href="/business/claim"
+              className="tap-44-y inline-flex min-h-11 items-center font-semibold underline decoration-1 underline-offset-4"
+              style={{ color: "var(--app-link)" }}
+            >
+              See how listing claims and corrections work
+            </Link>
+          </p>
+        )}
       </header>
       <SubmitPlaceForm variant={isFoodTruck ? "food-truck" : "place"} />
     </main>

@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { canonicalRoutePathname } from "@/lib/canonical-pathname";
 import type { CSSProperties, ReactNode } from "react";
 import { CATEGORY_BY_SLUG } from "@/data/categories";
 
@@ -57,7 +58,7 @@ function categorySlugFromPath(path: string): string | null {
 }
 
 export default function RouteAccent({ children }: { children: ReactNode }) {
-  const path = usePathname() ?? "/today";
+  const path = canonicalRoutePathname(usePathname() ?? "/today");
 
   // /category/[slug]: use the category's own color when known. A
   // recognized child wins over the generic /category fallback.

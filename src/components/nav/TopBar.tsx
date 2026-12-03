@@ -25,6 +25,7 @@ import AppearanceControl from "./AppearanceControl";
 import PulseIndicator from "./PulseIndicator";
 import AppTransitionLink from "./AppTransitionLink";
 import { usePathname, useRouter } from "next/navigation";
+import { canonicalRoutePathname } from "@/lib/canonical-pathname";
 import { tabIndexForPath } from "./tabs";
 import {
   consumeFindRequest,
@@ -166,7 +167,7 @@ export default function TopBar() {
   const searchReturnScrollYRef = useRef<number | null>(null);
   const pointerScrollYRef = useRef<number | null>(null);
   const scrollTrailRef = useRef({ previous: 0, current: 0, changedAt: 0 });
-  const pathname = usePathname();
+  const pathname = canonicalRoutePathname(usePathname());
   const router = useRouter();
   const toolsOpenerRef = useRef<HTMLAnchorElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);

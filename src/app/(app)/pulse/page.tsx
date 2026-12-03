@@ -1262,7 +1262,7 @@ export default async function PulsePage() {
               background: `color-mix(in srgb, ${outageTone === "danger" ? "var(--app-danger)" : "var(--app-warning)"} 6%, var(--app-bg-elevated))`,
             }}
           >
-            <span className="font-mono text-[28px] font-semibold leading-none tabular-nums" style={{ color: outageTone === "danger" ? "var(--app-danger)" : "var(--app-warning)" }}>
+            <span className="font-mono text-[28px] font-semibold leading-none tabular-nums" style={{ color: outageTone === "danger" ? "var(--app-danger-text)" : "var(--app-warning-text)" }}>
               {outages.total_out.toLocaleString()}
             </span>
             <span className="text-[12px] leading-snug" style={{ color: "var(--app-ink-3)" }}>

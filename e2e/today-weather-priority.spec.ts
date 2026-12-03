@@ -191,13 +191,24 @@ for (const appearance of ["light", "dark"] as const) {
           expect(entryBox.width).toBeGreaterThanOrEqual(44);
           await expect.poll(() => fivePointForecastProbe(entryControl)).toEqual([true, true, true, true, true]);
           const dailyFacts = renderedWeather.locator('[data-weather-stats] [data-weather-fact]:not([data-weather-fact="air-quality"])');
-          if (weatherState === "available") await expect(dailyFacts).toHaveCount(4);
-          const readings = [
-            /^(?:(?:Earlier high|High)\s+[−-]?\d+°|High\s+–\s*unavailable)$/i,
-            /^Low\s+(?:[−-]?\d+°|–\s*unavailable)$/i,
-            /^Sunrise\s+(?:\d{1,2}:\d{2}\s*[AP]M|–\s*unavailable)$/i,
-            /^Sunset\s+(?:\d{1,2}:\d{2}\s*[AP]M|–\s*unavailable)$/i,
-          ];
+          const factCount = await dailyFacts.count();
+          if (weatherState === "available") {
+            // TodayWeatherView intentionally omits today's High after sunset once
+            // NWS stops publishing a daytime high, leaving Low, Sunrise, and Sunset.
+            expect([3, 4]).toContain(factCount);
+          }
+          const readings = factCount === 3
+            ? [
+                /^Low\s+(?:[−-]?\d+°|–\s*unavailable)$/i,
+                /^Sunrise\s+(?:\d{1,2}:\d{2}\s*[AP]M|–\s*unavailable)$/i,
+                /^Sunset\s+(?:\d{1,2}:\d{2}\s*[AP]M|–\s*unavailable)$/i,
+              ]
+            : [
+                /^(?:(?:Earlier high|High)\s+[−-]?\d+°|High\s+–\s*unavailable)$/i,
+                /^Low\s+(?:[−-]?\d+°|–\s*unavailable)$/i,
+                /^Sunrise\s+(?:\d{1,2}:\d{2}\s*[AP]M|–\s*unavailable)$/i,
+                /^Sunset\s+(?:\d{1,2}:\d{2}\s*[AP]M|–\s*unavailable)$/i,
+              ];
           for (const [index, fact] of (await dailyFacts.all()).entries()) {
             await expect(fact).toBeVisible();
             if (weatherState === "available") await expect(fact).toHaveText(readings[index]);
