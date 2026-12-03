@@ -82,6 +82,14 @@ describe("events browse payload", () => {
     expect(slim.geo_confidence).toBe("venue_match");
     expect(slim.municipality_name).toBe("Frederick");
     expect(slim.hero_image_attribution).toEqual(heroImageAttribution);
+
+    const mixedDates = slimEventForBrowse(
+      event("mixed-dates", "2026-12-03 21:00:00+00", {
+        ends_at: "2026-12-03T18:30:00-05:00",
+      }),
+    );
+    expect(mixedDates.starts_at).toBe("2026-12-03T21:00:00.000Z");
+    expect(mixedDates.ends_at).toBe("2026-12-03T23:30:00.000Z");
   });
 
   it("preserves a supplied presenter without rewriting the canonical event title", () => {

@@ -2,6 +2,7 @@ import { expect, test, type BrowserContext, type Locator, type Page, type TestIn
 import { writeFile } from "node:fs/promises";
 import type { EventWithMeta } from "../src/lib/loaders/events";
 import { dismissReturnBridge, emptyReturnBridgeState, RETURN_BRIDGE_STORAGE_KEY } from "../src/lib/return-bridge";
+import { sentinelSafeEndISO } from "./sentinelSafeEventEnd";
 
 test.use({
   viewport: { width: 390, height: 844 },
@@ -281,10 +282,11 @@ const SHEET_EVENT_TRIGGER = 'article a[href^="/events/interaction-contract-event
  * Only its HTTP record is controlled; the shell under test is the shipped one. */
 async function routeDeclaredSheetEvent(page: Page) {
   const instant = Date.now();
+  const startsAt = new Date(instant - 15 * 60_000).toISOString();
   const event: EventWithMeta = {
     slug: "interaction-contract-event", title: SHEET_EVENT_TITLE,
     description: "Declared fictional HTTP event used only to protect sheet behavior.",
-    starts_at: new Date(instant - 15 * 60_000).toISOString(), ends_at: new Date(instant + 2 * 3_600_000).toISOString(),
+    starts_at: startsAt, ends_at: sentinelSafeEndISO(startsAt, instant + 2 * 3_600_000),
     timezone: "America/New_York", venue_name: "Carroll Creek", address: "Fictional fixture at a real venue",
     geom: { lng: -77.4105, lat: 39.4142 }, municipality: "frederick", category: "music", audience: [], is_free: true,
     source: "manual", source_url: "https://example.test/native-sheet-fixture", is_verified: true,
@@ -575,10 +577,11 @@ test.describe("stable native press surfaces", () => {
       localStorage.setItem(key, JSON.stringify(bridge));
     }, { key: RETURN_BRIDGE_STORAGE_KEY, bridge: dismissReturnBridge(emptyReturnBridgeState()) });
     const instant = Date.now();
+    const startsAt = new Date(instant - 15 * 60_000).toISOString();
     const event: EventWithMeta = {
       slug: eventSlug, title: eventTitle,
       description: "Fictional HTTP fixture for native interaction acceptance. This is not a public event listing.",
-      starts_at: new Date(instant - 15 * 60_000).toISOString(), ends_at: new Date(instant + 2 * 3_600_000).toISOString(),
+      starts_at: startsAt, ends_at: sentinelSafeEndISO(startsAt, instant + 2 * 3_600_000),
       timezone: "America/New_York", venue_name: "Schifferstadt Architectural Museum",
       venue_place_slug: "schifferstadt-architectural-museum-frederick", address: "Fictional event at a real venue for component acceptance only",
       geom: { lat: 39.4142, lng: -77.4105 }, municipality: "frederick", municipality_name: "Frederick",

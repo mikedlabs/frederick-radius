@@ -144,7 +144,12 @@ async function processSeason(season: (typeof SEASONS)[number]): Promise<Manifest
 
     const optimized = await sharp(buf)
       .rotate() // honors EXIF orientation (pixels rotated, so no tag needed)
-      .resize({ width: TARGET_WIDTH, withoutEnlargement: true })
+      .resize({
+        width: TARGET_WIDTH,
+        height: TARGET_WIDTH,
+        fit: "inside",
+        withoutEnlargement: true,
+      })
       .jpeg({
         quality: JPEG_QUALITY,
         progressive: true,

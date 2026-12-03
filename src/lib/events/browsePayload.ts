@@ -49,14 +49,36 @@ export function clampBrowseDescription(raw: string, maxLen = 160): string {
   return `${head}…`;
 }
 
+/**
+ * Normalize any parseable event timestamp (PostgreSQL space-separated UTC,
+ * local offset, or ISO-8601) into canonical UTC ISO-8601 (`...Z`) so browse
+ * responses and client identities never mix timestamp formats.
+ */
+export function canonicalEventIso(raw: string | undefined): string | undefined {
+  if (!raw) return raw;
+  const trimmed = raw.trim();
+  if (!trimmed) return undefined;
+  let normalizedInput = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(trimmed)
+    ? trimmed.replace(" ", "T")
+    : trimmed;
+  if (/[+-]\d{2}$/.test(normalizedInput)) {
+    normalizedInput += ":00";
+  }
+  const parsed = Date.parse(normalizedInput);
+  if (!Number.isFinite(parsed)) return raw;
+  return new Date(parsed).toISOString();
+}
+
 export function slimEventForBrowse(e: EventWithMeta): EventWithMeta {
+  const startsAt = canonicalEventIso(e.starts_at) ?? e.starts_at;
+  const endsAt = canonicalEventIso(e.ends_at);
   return {
     slug: e.slug,
     title: e.title,
     ...(typeof e.presenter === "string" && e.presenter.trim() ? { presenter: e.presenter } : {}),
     description: clampBrowseDescription(e.description, 160),
-    starts_at: e.starts_at,
-    ends_at: e.ends_at,
+    starts_at: startsAt,
+    ...(endsAt !== undefined ? { ends_at: endsAt } : {}),
     is_all_day: e.is_all_day,
     is_recurring: e.is_recurring,
     recurrence_text: e.recurrence_text,

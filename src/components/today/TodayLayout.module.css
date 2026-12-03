@@ -311,7 +311,11 @@
   .featuredCopy[data-time-preview] .featuredTitle { margin-top: .1rem; }
   .walkTimes { margin-top: .4rem; }
 }
+.walkTimes { container: walk-times / inline-size; }
 .walkTimes ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container walk-times (max-width: 19rem) {
+  .walkTimes ol { grid-template-columns: 1fr; }
+}
 @container today-discovery (max-width: 17rem) {
   /* Where the stop labels stack, give the lead archive photo its taller
      frame so it stays prominent beside the enlarged place captions. */

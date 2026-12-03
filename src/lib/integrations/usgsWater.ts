@@ -1,6 +1,6 @@
 /** USGS Water Data OGC API. Recent height and discharge observations may
  * be provisional. Flood thresholds come only from NWS. */
-import { resolveMunicipality } from "@/lib/connect";
+import { resolveMunicipality } from "@/lib/location";
 import { FLOOD_STAGES, type FloodStages } from "@/lib/integrations/floodStage";
 
 import { GAUGE_HOURS, type GaugeHistory, type GaugePeriod } from "@/lib/rivers/gaugeHistory";

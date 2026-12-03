@@ -82,54 +82,6 @@
       "regenerationCommand": "npm run build:brand"
     },
     {
-      "path": "public/images/seasons/fall/001.jpg",
-      "category": "deployment-required-snapshot",
-      "maxBytes": 1450000,
-      "deploymentRequired": true,
-      "provenance": "Optimized deployment copy of owned seasonal photography listed in the runtime manifest.",
-      "regenerationCommand": "npm run optimize:seasons -- --force"
-    },
-    {
-      "path": "public/images/seasons/fall/029.jpg",
-      "category": "deployment-required-snapshot",
-      "maxBytes": 1160000,
-      "deploymentRequired": true,
-      "provenance": "Optimized deployment copy of owned seasonal photography listed in the runtime manifest.",
-      "regenerationCommand": "npm run optimize:seasons -- --force"
-    },
-    {
-      "path": "public/images/seasons/fall/FALL NEW 6.jpg",
-      "category": "deployment-required-snapshot",
-      "maxBytes": 1400000,
-      "deploymentRequired": true,
-      "provenance": "Optimized deployment copy of owned seasonal photography listed in the runtime manifest.",
-      "regenerationCommand": "npm run optimize:seasons -- --force"
-    },
-    {
-      "path": "public/images/seasons/spring/017.jpg",
-      "category": "deployment-required-snapshot",
-      "maxBytes": 1120000,
-      "deploymentRequired": true,
-      "provenance": "Optimized deployment copy of owned seasonal photography listed in the runtime manifest.",
-      "regenerationCommand": "npm run optimize:seasons -- --force"
-    },
-    {
-      "path": "public/images/seasons/spring/circular-park-layout.jpg",
-      "category": "deployment-required-snapshot",
-      "maxBytes": 1260000,
-      "deploymentRequired": true,
-      "provenance": "Optimized deployment copy of owned seasonal photography listed in the runtime manifest.",
-      "regenerationCommand": "npm run optimize:seasons -- --force"
-    },
-    {
-      "path": "public/images/seasons/summer/074.jpg",
-      "category": "deployment-required-snapshot",
-      "maxBytes": 1320000,
-      "deploymentRequired": true,
-      "provenance": "Optimized deployment copy of owned seasonal photography listed in the runtime manifest.",
-      "regenerationCommand": "npm run optimize:seasons -- --force"
-    },
-    {
       "path": "src/data/discovered-enriched.json",
       "category": "generated-artifact",
       "maxBytes": 5000000,

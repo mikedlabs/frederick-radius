@@ -65,6 +65,7 @@ export type PublicSourceHealth = {
     requiredEmpty: number;
     running: number;
     reachableUnvalidated: number;
+    runtimeValidationMissing: number;
     neverObserved: number;
   } | null;
   lastPublishedAt: string | null;
@@ -212,6 +213,7 @@ export function summarizePublicSourceHealth(
       reachableUnvalidated: countReason(
         "upstream_reachable_validation_missing",
       ),
+      runtimeValidationMissing: countReason("runtime_validation_missing"),
       neverObserved: countReason("source_not_observed"),
     },
     lastPublishedAt: latestIso(

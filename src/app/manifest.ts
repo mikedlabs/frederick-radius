@@ -10,13 +10,11 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     id: "/",
     display: "standalone",
-    // Launch on the paper-cream ground so the OS splash (Android shows the
-    // maskable icon centered on background_color; iOS falls back to it when a
-    // matched startup image is absent) reads as the same light app you land in
-    // — no dark-to-cream flash. Both colors are the canonical UI ground
-    // (--app-bg = #F4EEE2) so the installed toolbar tint blends seamlessly.
-    background_color: PLATFORM_BRAND.themeColor,
-    theme_color: PLATFORM_BRAND.themeColor,
+    // Match the default Obsidian Studio Dark canvas (#090A0C) and layout
+    // theme-color so Android and iOS home-screen launches open without a white
+    // splash flash.
+    background_color: PLATFORM_BRAND.darkThemeColor,
+    theme_color: PLATFORM_BRAND.darkThemeColor,
     lang: "en-US",
     dir: "ltr",
     categories: ["lifestyle", "navigation", "travel", "utilities"],

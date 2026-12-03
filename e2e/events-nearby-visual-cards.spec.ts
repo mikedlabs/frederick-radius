@@ -12,6 +12,7 @@ import { MUNICIPALITY_BY_SLUG } from "../src/data/municipalities";
 import { getPlaceBySlug } from "../src/lib/loaders/places";
 import { BROWSE_FOCUS_RETURN_KEY } from "../src/lib/browse-focus-return";
 import { TABS } from "../src/components/nav/tabs";
+import { sentinelSafeEndISO } from "./sentinelSafeEventEnd";
 
 /** Declared event DTOs travel through the existing browse/summary APIs and real
  * production components. Their photographs are the actual licensed local bytes.
@@ -59,11 +60,13 @@ test.afterEach(async ({ page }, info) => {
 
 function declaredEvents(): EventWithMeta[] {
   const now = Date.now();
-  return VENUES.map((venue, index) => ({
+  return VENUES.map((venue, index) => {
+    const startsAt = new Date(now - 15 * 60_000 + index * 60_000).toISOString();
+    return {
     slug: `declared-visual-card-${index}`, title: `Declared community performance and artist conversation at ${venue.name}`,
     description: "Fictional acceptance event at a real named venue; not a public event listing.",
-    starts_at: new Date(now - 15 * 60_000 + index * 60_000).toISOString(),
-    ends_at: new Date(now + 2 * 3_600_000).toISOString(), timezone: "America/New_York",
+    starts_at: startsAt,
+    ends_at: sentinelSafeEndISO(startsAt, now + 2 * 3_600_000), timezone: "America/New_York",
     venue_name: venue.name, venue_place_slug: venue.slug, address: "Declared fictional event facts at the named real venue",
     geom: { lat: 39.414, lng: -77.41 }, municipality: "frederick", municipality_name: "Frederick",
     category: "arts", category_name: "Arts & culture", audience: [], is_free: true,
@@ -72,7 +75,8 @@ function declaredEvents(): EventWithMeta[] {
     license: "Fictional event facts only; venue photographs retain their actual source and license.",
     first_seen_at: new Date(now - 86_400_000).toISOString(), last_verified_at: new Date(now).toISOString(),
     is_verified: true, status: "scheduled",
-  }));
+  };
+  });
 }
 
 async function prepare(context: BrowserContext, page: Page, baseURL: string | undefined,

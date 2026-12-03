@@ -28,7 +28,7 @@ import { getAppearance, subscribeAppearance, type Appearance } from "@/lib/appea
 import {
   computeFrederickGoldenHour,
   getMunicipalRadarNotices,
-} from "@/lib/civic/municipalRadar";
+} from "@/lib/civic/municipalRadarClient";
 import { getLandmarkPhoto } from "@/lib/integrations/wikimedia";
 import { buildRadiusLoop, parseLoopParam, serializeLoopParam } from "@/lib/loops/radiusLoops";
 import { resolveTemporalWindow, sequencePlacesForNow } from "@/lib/now/temporalNowEngine";
@@ -43,6 +43,28 @@ import {
 import { resolveWithElasticRadiusFallback } from "@/lib/spatial/elasticRadiusFallback";
 import { MapAdapter, type UnderlyingGLMap } from "@/lib/spatial/MapAdapter";
 import { buildSemanticLayerSpecs } from "@/lib/spatial/semanticZoomLayers";
+
+const DESKTOP_DECK_MEDIA = "(min-width: 1024px)";
+
+function subscribeDesktopDeck(onChange: () => void): () => void {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return () => {};
+  }
+  const mq = window.matchMedia(DESKTOP_DECK_MEDIA);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
+function getDesktopDeckSnapshot(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return false;
+  }
+  return window.matchMedia(DESKTOP_DECK_MEDIA).matches;
+}
+
+function getDesktopDeckServerSnapshot(): boolean {
+  return false;
+}
 
 function parseSnapParam(raw: string | null): SheetSnapPoint {
   if (raw === "half" || raw === "expanded" || raw === "peek") return raw;
@@ -168,6 +190,11 @@ export default function SpatialInstrumentOverlay({
   const returnToLabel = useMemo(
     () => browseReturnLabel(returnToHref),
     [returnToHref],
+  );
+  const isDesktopDeck = useSyncExternalStore(
+    subscribeDesktopDeck,
+    getDesktopDeckSnapshot,
+    getDesktopDeckServerSnapshot,
   );
   const [loopSlugs, setLoopSlugs] = useState<string[]>(() =>
     parseLoopParam(sp.get("loop")),
@@ -884,7 +911,7 @@ export default function SpatialInstrumentOverlay({
       </div>
 
       {/* Desktop (>= lg) 420px Left Editorial Command Deck */}
-      <SpatialCommandDeck {...sharedProps} />
+      {isDesktopDeck ? <SpatialCommandDeck {...sharedProps} /> : null}
 
       {/* Mobile (< lg) 3-Snap Tactile Physics Bottom Sheet */}
       <SpatialBottomSheet

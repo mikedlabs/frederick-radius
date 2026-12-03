@@ -84,6 +84,25 @@ describe("Today durable event snapshot", () => {
     expect(result.publicEvents.filter((row) => row.slug.startsWith("comedy-"))).toHaveLength(1);
     expect(result.sourceHealth.degraded).toBe(false);
   });
+
+  it("backfills verified branch street addresses for room-suffixed FCPL library events", () => {
+    const result = hydrateTodayEventSnapshot(envelope({
+      candidates: [{
+        canonical_slug: "middletown-storytime",
+        snapshot: event({
+          slug: "middletown-storytime",
+          title: "Storytime",
+          venue_name: "Middletown Public Library, Community Room (MID)",
+          venue_place_slug: undefined,
+          address: "",
+        }),
+      }],
+    }), NOW);
+    const hydrated = result.publicEvents.find((row) => row.slug === "middletown-storytime");
+    expect(hydrated?.venue_place_slug).toBe("middletown-public-library-middletown");
+    expect(hydrated?.address).toContain("31 E Green St");
+    expect(hydrated?.address).not.toMatch(/21769.*21769/);
+  });
   beforeEach(() => {
     vi.clearAllMocks();
   });

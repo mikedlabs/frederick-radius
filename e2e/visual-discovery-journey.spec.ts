@@ -4,6 +4,7 @@ import { expect, test, type BrowserContext, type Locator, type Page, type TestIn
 import type { EventWithMeta } from "../src/lib/loaders/events";
 import { buildHorizonBounds } from "../src/lib/eventHorizon";
 import { isEventLiveNow } from "../src/lib/eventWhenLabel";
+import { sentinelSafeEndISO } from "./sentinelSafeEventEnd";
 import { eventCardVisual } from "../src/components/event/eventVisuals";
 import { dismissReturnBridge, emptyReturnBridgeState, RETURN_BRIDGE_STORAGE_KEY } from "../src/lib/return-bridge";
 
@@ -42,9 +43,11 @@ function offlineEvents(): EventWithMeta[] {
   const instant = Date.now();
   const firstSeen = new Date(instant - 86_400_000).toISOString();
   const verified = new Date(instant).toISOString();
-  const event = (slug: string, title: string, venue: string, place: string, category: string, offset: number): EventWithMeta => ({
+  const event = (slug: string, title: string, venue: string, place: string, category: string, offset: number): EventWithMeta => {
+    const startsAt = new Date(instant - 15 * 60_000 + offset).toISOString();
+    return {
     slug, title, description: "Declared fictional mobile acceptance fixture. This is not a public event listing.",
-    starts_at: new Date(instant - 15 * 60_000 + offset).toISOString(), ends_at: new Date(instant + 3 * 3_600_000 + offset).toISOString(),
+    starts_at: startsAt, ends_at: sentinelSafeEndISO(startsAt, instant + 3 * 3_600_000),
     timezone: "America/New_York", venue_name: venue, venue_place_slug: place, address: "Fictional event at a real venue for component acceptance only",
     geom: { lat: 39.407, lng: -77.4 }, municipality: "frederick", municipality_name: "Frederick",
     category, category_name: category === "arts" ? "Arts & culture" : "Sports & recreation", audience: [], is_free: false,
@@ -52,7 +55,8 @@ function offlineEvents(): EventWithMeta[] {
     source_id: slug, source_url: `https://example.test/declared-offline-fixtures/${slug}`, confidence: "curated",
     license: "Fictional test facts only; existing owned photographs identify their real venues.", first_seen_at: firstSeen, last_verified_at: verified,
     is_verified: true, status: "scheduled",
-  });
+  };
+  };
   return [
     event("offline-discovery-fairgrounds", "Offline layout fixture at the Fairgrounds", "Frederick Fairgrounds", FAIR_VENUE, "arts", 0),
     event("offline-discovery-mccurdy", "Offline layout fixture at McCurdy Field", "McCurdy Field", "mccurdy-field", "sports", 60_000),

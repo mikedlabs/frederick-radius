@@ -2310,7 +2310,7 @@ export default async function PulsePage() {
               inventing one. */}
           <div className="grid min-w-0 grid-cols-1 gap-x-4 pb-1 pt-1 sm:grid-cols-2">
             {pulseTiles
-              .filter((tile) => tile.sourceLabel)
+              .filter((tile) => tile.sourceLabel && tile.availability !== "not-connected")
               .map((tile) => (
                 <SourceLine
                   key={tile.key}

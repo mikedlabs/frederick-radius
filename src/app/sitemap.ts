@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { JOJOS_WINE_SPECIAL } from "@/data/jojos-wine-special";
 import { publicPlaces } from "@/lib/loaders/places";
+import { clientPlaceBySlug } from "@/lib/loaders/places-client";
 import { allUpcoming } from "@/lib/loaders/events";
 import { venueEventsAsCards } from "@/lib/loaders/venueEvents";
 import { upcomingArchivedEventRoutes } from "@/lib/events/event-identity";
@@ -44,7 +45,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // /my-radius is user-state; /submit, /settings, /business carry robots:{index:false}.
   ];
   const places = publicPlaces().map((p) => {
-    const timestamps = [p.updated_at, p.hours_updated_at, p.last_verified_at]
+    const enriched = clientPlaceBySlug(p.slug, now);
+    const commerceTimestamps = (enriched?.commerce_links ?? []).map(
+      (link) => link.last_verified_at,
+    );
+    const timestamps = [
+      p.updated_at,
+      p.hours_updated_at,
+      p.last_verified_at,
+      enriched?.updated_at,
+      enriched?.hours_updated_at,
+      enriched?.last_verified_at,
+      enriched?.description_verified_at,
+      ...commerceTimestamps,
+    ]
       .filter((value): value is string => Boolean(value))
       .map((value) => Date.parse(value))
       .filter(Number.isFinite);

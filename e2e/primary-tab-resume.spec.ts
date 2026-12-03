@@ -3,6 +3,7 @@ import { registerWebkitLoopbackDocumentSeam } from "./webkit-loopback-document";
 import { dismissReturnBridge, emptyReturnBridgeState, RETURN_BRIDGE_STORAGE_KEY } from "../src/lib/return-bridge";
 import catalog from "../src/data/places-client.json";
 import type { EventWithMeta } from "../src/lib/loaders/events";
+import { sentinelSafeEndISO } from "./sentinelSafeEventEnd";
 
 test.use({ isMobile: true, hasTouch: true, serviceWorkers: "block" });
 
@@ -12,12 +13,14 @@ const fixtures = catalog.filter(place => ["carroll-creek-linear-park-frederick",
 const eventQuery = "continuity rehearsal";
 function declaredEvents(): EventWithMeta[] {
   const now = Date.now();
-  return Array.from({ length: 32 }, (_, index) => ({
+  return Array.from({ length: 32 }, (_, index) => {
+    const startsAt = new Date(now + 3_600_000 + index * 60_000).toISOString();
+    return {
     slug: `declared-tab-continuity-${index}`,
     title: `Continuity rehearsal ${String(index + 1).padStart(2, "0")}`,
     description: "Fictional event used only to test the local tab journey; not a public listing.",
-    starts_at: new Date(now + 3_600_000 + index * 60_000).toISOString(),
-    ends_at: new Date(now + 3 * 3_600_000).toISOString(), timezone: "America/New_York",
+    starts_at: startsAt,
+    ends_at: sentinelSafeEndISO(startsAt, now + 3 * 3_600_000), timezone: "America/New_York",
     venue_name: "Declared local fixture venue", address: "Fictional acceptance address",
     geom: { lat: 39.414, lng: -77.41 }, municipality: "frederick", municipality_name: "Frederick",
     category: "arts", category_name: "Arts & culture", audience: [], is_free: true,
@@ -26,7 +29,8 @@ function declaredEvents(): EventWithMeta[] {
     confidence: "curated", license: "Fictional local acceptance facts only.",
     first_seen_at: new Date(now).toISOString(), last_verified_at: new Date(now).toISOString(),
     is_verified: true, status: "scheduled",
-  }));
+  };
+  });
 }
 async function boundary(page: Page, baseURL: string | undefined) {
   if (!baseURL || !["localhost", "127.0.0.1"].includes(new URL(baseURL).hostname)) throw Error("Tab continuity fixtures require loopback.");

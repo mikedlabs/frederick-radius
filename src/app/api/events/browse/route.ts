@@ -45,7 +45,13 @@ function refreshError(error: string, status: number) {
  * share the page's five-minute cache horizon.
  */
 export async function GET(request: Request) {
-  const bypassCache = new URL(request.url).searchParams.get("refresh") === "1";
+  const url = new URL(request.url);
+  const bypassCache = url.searchParams.get("refresh") === "1";
+  const rawDays = url.searchParams.get("days");
+  const windowDays =
+    rawDays && /^\d+$/.test(rawDays)
+      ? Math.min(365, Math.max(1, Number(rawDays)))
+      : null;
   if (bypassCache) {
     // The normal endpoint is public and edge-cached. Only the explicit
     // recovery read bypasses that protection, so guard that button-shaped
@@ -79,7 +85,15 @@ export async function GET(request: Request) {
     .filter((event) => isEventLiveNow(event, now))
     .map((event) => event.slug);
   const bounds = buildHorizonBounds(now, new Set(liveSlugs));
-  const events = prepareEventsForBrowse(publicEvents, bounds);
+  const prepared = prepareEventsForBrowse(publicEvents, bounds);
+  const cutoffMs = windowDays !== null ? now.getTime() + windowDays * 86_400_000 : null;
+  const events =
+    cutoffMs !== null
+      ? prepared.filter((event) => {
+          const startMs = Date.parse(event.starts_at);
+          return !Number.isFinite(startMs) || startMs <= cutoffMs;
+        })
+      : prepared;
 
   return NextResponse.json(
     { events, liveSlugs, generatedAt: now.toISOString(), sourceHealth },

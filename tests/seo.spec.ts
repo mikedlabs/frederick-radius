@@ -34,6 +34,18 @@ describe("sitemap (T2) — only canonical, indexable, non-redirecting URLs", () 
     // events are windowed (open + next 60d) — at least present as a section
     expect(urls.filter((u) => u.includes("/m/")).length).toBeGreaterThan(5);
   });
+
+  it("uses enriched place verification timestamps instead of leaving most places on May 2026", () => {
+    const placeEntries = entries.filter((entry) => String(entry.url).includes("/places/"));
+    const may2026Count = placeEntries.filter((entry) => {
+      const lm = entry.lastModified instanceof Date
+        ? entry.lastModified.toISOString()
+        : String(entry.lastModified ?? "");
+      return lm.startsWith("2026-05-");
+    }).length;
+    expect(placeEntries.length).toBeGreaterThan(1000);
+    expect(may2026Count).toBeLessThan(500);
+  });
 });
 
 describe("canonical (T1) — indexable routes self-canonicalize", () => {

@@ -1,0 +1,175 @@
+import { FREDERICK_CENTER, type LngLat } from "@/lib/geo";
+import { sunTimes } from "@/lib/sun";
+
+export interface MunicipalRadarNotice {
+  id: string;
+  municipality: string;
+  municipalityName: string;
+  category: "planning" | "streetscape" | "parks" | "transit";
+  headline: string;
+  twoSentenceSummary: string;
+  coords: LngLat;
+  sourceLabel: string;
+  sourceUrl: string;
+  updatedAt: string;
+}
+
+export interface GoldenHourTelemetry {
+  phase: "daylight" | "golden_hour" | "twilight" | "night";
+  sunsetLabel: string;
+  minutesToSunset: number | null;
+  badge: string;
+}
+
+/**
+ * Geo-Pinned Municipal Radar: verified 2-sentence plain-English summaries of
+ * Frederick County & municipal planning, streetscape, transit, and park notices.
+ * Zero bureaucratic jargon and zero em dashes.
+ */
+export const MUNICIPAL_RADAR_NOTICES: ReadonlyArray<MunicipalRadarNotice> = [
+  {
+    id: "radar-frederick-east-street-rails",
+    municipality: "frederick",
+    municipalityName: "Frederick City",
+    category: "streetscape",
+    headline: "East Street Rails with Trails Phase 2",
+    twoSentenceSummary:
+      "Protected shared-use path construction continues along North East Street connecting Carroll Creek toward Monocacy Boulevard. Expect brief daytime shoulder shifts near East Patrick and East Church intersections.",
+    coords: { lng: -77.4052, lat: 39.4162 },
+    sourceLabel: "City of Frederick Engineering",
+    sourceUrl: "https://www.cityoffrederickmd.gov",
+    updatedAt: "2026-11-29T12:00:00.000Z",
+  },
+  {
+    id: "radar-downtown-holiday-parking",
+    municipality: "frederick",
+    municipalityName: "Frederick City",
+    category: "transit",
+    headline: "Downtown Weekend Holiday Garage Access",
+    twoSentenceSummary:
+      "All five City of Frederick public parking garages offer free weekend holiday parking from Saturday morning through Sunday morning between Thanksgiving and New Year's Day. Carroll Creek and Church Street decks sit within a five-minute walk of Market Street.",
+    coords: { lng: -77.4092, lat: 39.4139 },
+    sourceLabel: "City of Frederick Parking",
+    sourceUrl: "https://www.cityoffrederickmd.gov/219/Parking",
+    updatedAt: "2026-11-29T12:00:00.000Z",
+  },
+  {
+    id: "radar-brunswick-potomac-crossing",
+    municipality: "brunswick",
+    municipalityName: "Brunswick",
+    category: "transit",
+    headline: "Brunswick MARC & Towpath Trailhead Access",
+    twoSentenceSummary:
+      "Weekday MARC Brunswick Line commuter trains board from the downtown station steps from the C&O Canal Towpath trailhead. Station surface lots remain open for trail visitors on weekends.",
+    coords: { lng: -77.6269, lat: 39.3122 },
+    sourceLabel: "MDOT MTA & City of Brunswick",
+    sourceUrl: "https://www.mta.maryland.gov/schedule/marc-brunswick",
+    updatedAt: "2026-11-29T12:00:00.000Z",
+  },
+  {
+    id: "radar-thurmont-catoctin-loop",
+    municipality: "thurmont",
+    municipalityName: "Thurmont",
+    category: "parks",
+    headline: "Catoctin Park Loop Winter Schedule",
+    twoSentenceSummary:
+      "NPS Catoctin Mountain Park scenic overlooks including Chimney Rock and Hog Rock remain open from dawn until dusk along MD 77 west of Thurmont. Check high-elevation park road gates during freezing rain or snow advisories.",
+    coords: { lng: -77.4628, lat: 39.6334 },
+    sourceLabel: "NPS Catoctin Mountain Park",
+    sourceUrl: "https://www.nps.gov/cato",
+    updatedAt: "2026-11-29T12:00:00.000Z",
+  },
+  {
+    id: "radar-middletown-main-street",
+    municipality: "middletown",
+    municipalityName: "Middletown",
+    category: "planning",
+    headline: "US 40A Main Street Pedestrian Crossings",
+    twoSentenceSummary:
+      "High-visibility crosswalk and curb-bulb upgrades are active along West Main Street in the Middletown historic core. Sidewalk access to local cafes and shops remains open throughout the corridor.",
+    coords: { lng: -77.5447, lat: 39.4434 },
+    sourceLabel: "Town of Middletown Planning",
+    sourceUrl: "https://www.middletown.md.us",
+    updatedAt: "2026-11-29T12:00:00.000Z",
+  },
+  {
+    id: "radar-walkersville-heritage-park",
+    municipality: "walkersville",
+    municipalityName: "Walkersville",
+    category: "parks",
+    headline: "Walkersville Heritage Farm Park Trails",
+    twoSentenceSummary:
+      "Paved perimeter walking loops and natural meadow trails at Walkersville Heritage Farm Park are open daily from sunrise to sunset. Trailhead parking is available off Devilbiss Bridge Road.",
+    coords: { lng: -77.3625, lat: 39.4892 },
+    sourceLabel: "Town of Walkersville Parks",
+    sourceUrl: "https://www.walkersvillemd.gov",
+    updatedAt: "2026-11-29T12:00:00.000Z",
+  },
+];
+
+export function getMunicipalRadarNotices(municipalitySlug?: string | null): MunicipalRadarNotice[] {
+  if (!municipalitySlug) return [...MUNICIPAL_RADAR_NOTICES];
+  const exact = MUNICIPAL_RADAR_NOTICES.filter((n) => n.municipality === municipalitySlug);
+  return exact.length > 0 ? exact : MUNICIPAL_RADAR_NOTICES.slice(0, 3);
+}
+
+const EASTERN_TIME_LABEL_FMT = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York",
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+});
+
+/**
+ * Computes astronomical sunset & Golden Hour countdown for Frederick County
+ * using the shared NOAA solar calculator (`src/lib/sun.ts`) so `/map` and
+ * `/today` always agree to the exact minute in Eastern time.
+ */
+export function computeFrederickGoldenHour(now: Date = new Date()): GoldenHourTelemetry {
+  const { sunrise, sunset, dusk } = sunTimes(now, FREDERICK_CENTER.lat, FREDERICK_CENTER.lng);
+  if (!sunset) {
+    return {
+      phase: "night",
+      sunsetLabel: "Unavailable",
+      minutesToSunset: null,
+      badge: "After sunset",
+    };
+  }
+
+  const sunsetLabel = EASTERN_TIME_LABEL_FMT.format(sunset);
+  const nowMs = now.getTime();
+  const delta = Math.round((sunset.getTime() - nowMs) / 60_000);
+  const sunriseMs = sunrise ? sunrise.getTime() : sunset.getTime() - 10 * 3_600_000;
+  const duskMs = dusk ? dusk.getTime() : sunset.getTime() + 30 * 60_000;
+
+  if (delta > 60 && nowMs >= sunriseMs) {
+    return {
+      phase: "daylight",
+      sunsetLabel,
+      minutesToSunset: delta,
+      badge: `Sunset ${sunsetLabel}`,
+    };
+  }
+  if (delta > 0 && delta <= 60) {
+    return {
+      phase: "golden_hour",
+      sunsetLabel,
+      minutesToSunset: delta,
+      badge: `Golden Hr · ${delta}m`,
+    };
+  }
+  if (delta <= 0 && nowMs <= duskMs) {
+    return {
+      phase: "twilight",
+      sunsetLabel,
+      minutesToSunset: 0,
+      badge: `Dusk · Set ${sunsetLabel}`,
+    };
+  }
+  return {
+    phase: "night",
+    sunsetLabel,
+    minutesToSunset: null,
+    badge: "After sunset",
+  };
+}

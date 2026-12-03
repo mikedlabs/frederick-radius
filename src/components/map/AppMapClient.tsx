@@ -452,8 +452,10 @@ export default function AppMapClient({
     handleMapVisualReady();
   }, [handleMapVisualReady]);
 
+  const usesSovereignCanvas = fullBleed && (Boolean(children) || !hasMapboxToken);
+
   useEffect(() => {
-    if ((fullBleed && !hasMapboxToken) || mapChunkLoaded || mapChunkFailed) return;
+    if (usesSovereignCanvas || mapChunkLoaded || mapChunkFailed) return;
     const unsubscribe = subscribeToAppMapChunkReady(() => {
       setMapChunkLoaded(true);
     });
@@ -465,7 +467,7 @@ export default function AppMapClient({
       unsubscribe();
       window.clearTimeout(timeout);
     };
-  }, [fullBleed, handleMapChunkFailure, hasMapboxToken, mapChunkFailed, mapChunkLoaded]);
+  }, [handleMapChunkFailure, mapChunkFailed, mapChunkLoaded, usesSovereignCanvas]);
 
   const trailLineOnlyFailure =
     trailsLayerDefault &&
@@ -480,7 +482,7 @@ export default function AppMapClient({
   if (fullBleed) {
     // Standardize /map on the single SovereignCountyCanvas + SpatialInstrumentOverlay shell
     // (no MapDock dual-mount regardless of whether NEXT_PUBLIC_MAPBOX_TOKEN is set).
-    if (Boolean(children) || !hasMapboxToken) {
+    if (usesSovereignCanvas) {
       if (sovereignWebglUnavailable && initialAmenityGroups?.length) {
         return (
           <div className="h-full w-full overflow-y-auto bg-[var(--app-bg)] pb-24">

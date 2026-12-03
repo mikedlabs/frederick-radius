@@ -72,7 +72,7 @@ function isEventSheetWarmRoute(rawPathname: string): boolean {
     || pathname === "/today"
     || pathname === "/my-radius"
     || pathname === "/live-music"
-    || pathname === "/weekend";
+    || pathname === "/today/weekend";
 }
 
 function RenderedEventSheet(props: ComponentProps<EventSheetComponent>) {
