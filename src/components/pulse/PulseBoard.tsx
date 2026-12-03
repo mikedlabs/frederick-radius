@@ -637,7 +637,7 @@ function textSafeAccent(accent: string): string {
   if (accent === "var(--app-warning)") return "var(--app-warning-text)";
   if (accent === "var(--app-danger)") return "var(--app-danger-text)";
   if (accent === "var(--app-cool)") return "var(--app-cool-text)";
-  if (accent === "var(--app-positive)") return "var(--app-positive-text)";
+  if (accent === "var(--app-positive)") return "var(--app-forest-text)";
   return accent;
 }
 
