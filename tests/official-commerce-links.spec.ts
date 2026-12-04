@@ -223,6 +223,8 @@ describe("official-site commerce-link extraction", () => {
         <a href="/GiftCardPolicy">Gift Cards</a>
         <a href="/terms-of-service">Order online</a>
         <a href="/info/document.pdf">Gift Card Policy</a>
+        <a href="/gift-certificate-policy">Gift certificates</a>
+        <a href="/information.pdf">Gift Certificate Terms &amp; Conditions</a>
         <a href="/en-us/gift-cards.html">Buy gift cards</a>
         <a href="/en-us/menu.html">Our Menu</a>
       `,
