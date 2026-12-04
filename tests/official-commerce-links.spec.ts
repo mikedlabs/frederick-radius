@@ -215,6 +215,29 @@ describe("official-site commerce-link extraction", () => {
     ]);
   });
 
+  it("keeps gift card purchases and menus while excluding policy links", () => {
+    const source = "https://www.panerabread.com/";
+    const anchors = extractPageAnchors(
+      `
+        <a href="/en-us/legal/terms-of-use.html">Gift Card Terms &amp; Conditions</a>
+        <a href="/GiftCardPolicy">Gift Cards</a>
+        <a href="/terms-of-service">Order online</a>
+        <a href="/info/document.pdf">Gift Card Policy</a>
+        <a href="/gift-certificate-policy">Gift certificates</a>
+        <a href="/information.pdf">Gift Certificate Terms &amp; Conditions</a>
+        <a href="/en-us/gift-cards.html">Buy gift cards</a>
+        <a href="/en-us/menu.html">Our Menu</a>
+      `,
+      source,
+    );
+    expect(
+      classifyOfficialCommerceLinks(anchors, source).map(({ type, url }) => [type, url]),
+    ).toEqual([
+      ["gift_card", "https://www.panerabread.com/en-us/gift-cards.html"],
+      ["menu", "https://www.panerabread.com/en-us/menu.html"],
+    ]);
+  });
+
   it("does not turn Wheel Base's pickup product category into an order action", () => {
     expect(
       classifyOfficialCommerceLinks(
