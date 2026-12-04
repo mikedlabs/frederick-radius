@@ -553,11 +553,14 @@ function classifyAnchor(
     (anchor.text.length > 100 && /[$€£]\s*\d/.test(anchor.text));
   const isNonActionPath =
     /[\[\]{}]/.test(path) ||
+    /(?:^|\/)(?:legal|terms|policies|policy|(?:gift[-_]?cards?|privacy)[-_]?policy)(?:[./]|$)/.test(path) ||
+    /(?:^|\/)terms[-_]?(?:of[-_]?(?:use|service)|and[-_]?conditions)(?:[./]|$)/.test(path) ||
     /(?:^|\/)(?:account|admin|archive|author|blog|blogs|cart|categories|category|checkout|login|search|tag|tags)(?:\/|$)/i.test(
       path,
     ) ||
     /(?:^|\/)(?:locations?|restaurants?|stores?)\/?$/i.test(path);
-  if (isItemDeepLink || isNonActionPath) return null;
+  const isPolicyLabel = /\bgift[- ]?cards?\s+(?:terms|polic(?:y|ies))\b/.test(text);
+  if (isItemDeepLink || isNonActionPath || isPolicyLabel) return null;
 
   const signal = `${text} ${host} ${path.replace(/[-_/]+/g, " ")}`;
   const fromText = (pattern: RegExp) => pattern.test(text);

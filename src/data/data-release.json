@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "data_version": "sha256:d66e46232f0914ea0b7b92b49f05afb11518bc93a4ef75a072378c8b76515fee",
+  "data_version": "sha256:e42c90fd46432b788b2780d4dcd117c7d782086cab7bafbed62667ec36738fad",
   "streams": {
     "basemap": {
       "promoted_at": "2026-12-03T21:08:32.561Z",
@@ -14,7 +14,7 @@
       ]
     },
     "places": {
-      "promoted_at": "2026-12-03T21:08:32.561Z",
+      "promoted_at": "2026-12-04T15:43:21.267Z",
       "artifacts": [
         {
           "path": "src/data/places.ts",
@@ -588,9 +588,9 @@
         },
         {
           "path": "src/data/business-info.json",
-          "sha256": "ef5e9b6059d9fe384e6424454f93ba90b075df078a9c77e01dd23f2c32911751",
-          "records": 163,
-          "bytes": 129787
+          "sha256": "c46212d790fb81f50782f2a70797009b8199940ed0cda4d15cc01fb4a0826a82",
+          "records": 162,
+          "bytes": 128610
         },
         {
           "path": "src/data/field-notes.json",
@@ -630,9 +630,9 @@
         },
         {
           "path": "src/data/places-client.json",
-          "sha256": "d7b6b28522146ac597504e8f19758ec168609d5fcdd9d5d0bb55afca576fb327",
+          "sha256": "7364859535e5a49c5cd6589556bf05cc4f64d5c9883b0aae86746f3a15e042bd",
           "records": 1571,
-          "bytes": 2498192
+          "bytes": 2498018
         },
         {
           "path": "src/data/copy-scores.json",

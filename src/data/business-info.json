@@ -3276,37 +3276,18 @@
       }
     ]
   },
-  "pennys-diner-brunswick": {
-    "name": "Penny’s Diner",
+  "simple-theory-wine-co-frederick": {
+    "name": "Simple Theory Wine Co",
     "commerce_source": {
-      "url": "https://pennysdiner.com/",
-      "checkedAt": "2026-12-03T12:54:36.804Z"
-    }
-  },
-  "panera-bread-urbana": {
-    "name": "Panera Bread",
-    "commerce_source": {
-      "url": "https://www.panerabread.com/en-us/cafe/locations/md/urbana/3266-bennett-creek-ave?utm_medium=local&utm_source=google&utm_campaign=dpm-dist&utm_term=203844&utm_content=main",
-      "checkedAt": "2026-12-03T12:54:36.941Z"
+      "url": "https://simpletheorywines.com/",
+      "checkedAt": "2026-12-04T12:44:29.889Z"
     },
     "commerce_links": [
       {
         "type": "menu",
-        "url": "https://www.panerabread.com/en-us/menu.html",
-        "anchor_text": "Our Menu",
-        "source_url": "https://www.panerabread.com/en-us/cafe/locations/md/urbana/3266-bennett-creek-ave?utm_medium=local&utm_source=google&utm_campaign=dpm-dist&utm_term=203844&utm_content=main"
-      },
-      {
-        "type": "gift_card",
-        "url": "https://www.panerabread.com/en-us/gift-cards.html",
-        "anchor_text": "Gift Cards",
-        "source_url": "https://www.panerabread.com/en-us/cafe/locations/md/urbana/3266-bennett-creek-ave?utm_medium=local&utm_source=google&utm_campaign=dpm-dist&utm_term=203844&utm_content=main"
-      },
-      {
-        "type": "gift_card",
-        "url": "https://www.panerabread.com/en-us/legal/terms-of-use.html",
-        "anchor_text": "Gift Card Terms & Conditions",
-        "source_url": "https://www.panerabread.com/en-us/cafe/locations/md/urbana/3266-bennett-creek-ave?utm_medium=local&utm_source=google&utm_campaign=dpm-dist&utm_term=203844&utm_content=main"
+        "url": "https://simpletheorywines.com/menu/",
+        "anchor_text": "Menu",
+        "source_url": "https://simpletheorywines.com/"
       }
     ]
   }
