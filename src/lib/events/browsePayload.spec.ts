@@ -90,6 +90,11 @@ describe("events browse payload", () => {
     );
     expect(mixedDates.starts_at).toBe("2026-12-03T21:00:00.000Z");
     expect(mixedDates.ends_at).toBe("2026-12-03T23:30:00.000Z");
+
+    const offsetlessUtc = slimEventForBrowse(
+      event("offsetless-utc", "2026-12-03 21:00:00"),
+    );
+    expect(offsetlessUtc.starts_at).toBe("2026-12-03T21:00:00.000Z");
   });
 
   it("preserves a supplied presenter without rewriting the canonical event title", () => {

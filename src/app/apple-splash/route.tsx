@@ -20,10 +20,10 @@ const SPLASH_FONT = readFile(
  * are a follow-up. Android needs none of this — it composits its own splash
  * from the manifest `background_color` + maskable icon.
  *
- * The art is the app mark — the Ripple (concentric half-arcs rising from a
- * point, brick tile, paper strokes; brand handoff 2026-07-21, mark 4A) — the
- * same icon you tap, centered on the paper-cream ground with the wordmark
- * below, so the launch reads as the light field guide, not a blank flash.
+ * The art is the app mark (the Ripple: concentric half-arcs rising from a
+ * point, brick tile, paper strokes; brand handoff 2026-07-21, mark 4A)
+ * centered on the Obsidian Studio Dark ground (#090A0C) with the light
+ * wordmark below, matching the default dark app and manifest.
  */
 export async function GET(request: Request) {
   const displayFont = await SPLASH_FONT;
@@ -45,7 +45,7 @@ export async function GET(request: Request) {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          background: BRAND.colors.cream,
+          background: BRAND.colors.darkCanvas,
           gap: Math.round(short * 0.06),
         }}
       >
@@ -80,7 +80,7 @@ export async function GET(request: Request) {
             fontFamily: BRAND.type.display,
             fontWeight: 400,
             letterSpacing: -0.5,
-            color: BRAND.colors.ink,
+            color: BRAND.colors.cream,
           }}
         >
           Frederick Radius

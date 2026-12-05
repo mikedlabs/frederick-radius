@@ -22,7 +22,7 @@ export interface GoldenHourTelemetry {
 }
 
 /**
- * Geo-Pinned Municipal Radar: verified 2-sentence plain-English summaries of
+ * Geo-Pinned Municipal Radar: curated 2-sentence plain-English summaries of
  * Frederick County & municipal planning, streetscape, transit, and park notices.
  * Zero bureaucratic jargon and zero em dashes.
  */

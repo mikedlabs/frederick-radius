@@ -51,8 +51,12 @@ function subscribeDesktopDeck(onChange: () => void): () => void {
     return () => {};
   }
   const mq = window.matchMedia(DESKTOP_DECK_MEDIA);
-  mq.addEventListener("change", onChange);
-  return () => mq.removeEventListener("change", onChange);
+  if (typeof mq.addEventListener === "function") {
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }
+  mq.addListener(onChange);
+  return () => mq.removeListener(onChange);
 }
 
 function getDesktopDeckSnapshot(): boolean {

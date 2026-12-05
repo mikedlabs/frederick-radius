@@ -320,25 +320,24 @@ function candidateRows(value: unknown): ArchiveCandidate[] {
 }
 
 const VENUE_NAME_PREFIX_TO_SLUG: ReadonlyArray<readonly [RegExp, string]> = [
-  [/^middletown\s+(?:public|branch)\s+library\b/i, "middletown-public-library-middletown"],
-  [/^walkersville\s+(?:public|branch)\s+library\b/i, "walkersville-public-library-walkersville"],
-  [/^brunswick\s+(?:public|branch)\s+library\b/i, "brunswick-branch-library-brunswick"],
-  [/^emmitsburg\s+(?:public|branch)\s+library\b/i, "emmitsburg-branch-library-emmitsburg"],
-  [/^myersville\s+(?:public|community|branch)\s+library\b/i, "myersville-community-library-myersville"],
-  [/^thurmont\s+(?:public|regional|branch)\s+library\b/i, "thurmont-regional-library-thurmont"],
-  [/^urbana\s+(?:public|regional|branch)\s+library\b/i, "urbana-regional-library-new-market"],
-  [/^c\.?\s*burr\s+artz\s+(?:public\s+)?library\b/i, "c-burr-artz-public-library-frederick"],
-  [/^(?:edward\s+f\.?\s*fry\s+memorial|point\s+of\s+rocks)\s+.*library\b/i, "edward-f-fry-memorial-library-at-point-of-rocks-brunswick"],
-  [/^knott\s+arena\b/i, "knott-athletic-recreation-convocation-complex-emmitsburg"],
+  [/^middletown\s+(?:public|branch)\s+library(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "middletown-public-library-middletown"],
+  [/^walkersville\s+(?:public|branch)\s+library(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "walkersville-public-library-walkersville"],
+  [/^brunswick\s+(?:public|branch)\s+library(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "brunswick-branch-library-brunswick"],
+  [/^emmitsburg\s+(?:public|branch)\s+library(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "emmitsburg-branch-library-emmitsburg"],
+  [/^myersville\s+(?:public|community|branch)\s+library(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "myersville-community-library-myersville"],
+  [/^thurmont\s+(?:public|regional|branch)\s+library(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "thurmont-regional-library-thurmont"],
+  [/^urbana\s+(?:public|regional|branch)\s+library(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "urbana-regional-library-new-market"],
+  [/^c\.?\s*burr\s+artz\s+(?:public\s+)?library(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "c-burr-artz-public-library-frederick"],
+  [/^(?:edward\s+f\.?\s*fry\s+memorial|point\s+of\s+rocks)\s+.*library(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "edward-f-fry-memorial-library-at-point-of-rocks-brunswick"],
+  [/^knott\s+arena(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "knott-athletic-recreation-convocation-complex-emmitsburg"],
 ];
 
-function resolveVenuePlaceSlug(event: EventWithMeta): string | undefined {
-  if (event.venue_place_slug) return event.venue_place_slug;
-  const venueName = event.venue_name?.trim();
-  if (!venueName) return undefined;
-  const primary = venueName.split(",")[0]?.trim() ?? venueName;
+function resolveVenuePlaceSlugByName(venueName: string | undefined): string | undefined {
+  const clean = venueName?.trim();
+  if (!clean) return undefined;
+  const primary = clean.split(",")[0]?.trim() ?? clean;
   for (const [pattern, slug] of VENUE_NAME_PREFIX_TO_SLUG) {
-    if (pattern.test(primary) || pattern.test(venueName)) return slug;
+    if (pattern.test(primary) || pattern.test(clean)) return slug;
   }
   return undefined;
 }
@@ -362,17 +361,22 @@ function hydrateArchiveEvent(
   event: EventWithMeta,
   now: Date,
 ): EventWithMeta {
-  const venueSlug = resolveVenuePlaceSlug(event);
-  if (!venueSlug) return event;
-  const needsAddress = !event.address?.trim();
-  const needsSlug = !event.venue_place_slug;
-  if (!needsAddress && !needsSlug) return event;
-  const place = clientPlaceBySlug(venueSlug, now);
+  const storedPlace = event.venue_place_slug
+    ? clientPlaceBySlug(event.venue_place_slug, now)
+    : undefined;
+  const matchedSlug = storedPlace
+    ? event.venue_place_slug
+    : resolveVenuePlaceSlugByName(event.venue_name);
+  if (!matchedSlug) return event;
+  const place = storedPlace ?? clientPlaceBySlug(matchedSlug, now);
   if (!place) return event;
+  const needsAddress = !event.address?.trim();
+  const needsSlug = event.venue_place_slug !== matchedSlug;
+  if (!needsAddress && !needsSlug) return event;
   const address = needsAddress ? formatPlaceStreetAddress(place) : event.address;
   return {
     ...event,
-    ...(needsSlug ? { venue_place_slug: venueSlug } : {}),
+    ...(needsSlug ? { venue_place_slug: matchedSlug } : {}),
     ...(address ? { address } : {}),
   };
 }

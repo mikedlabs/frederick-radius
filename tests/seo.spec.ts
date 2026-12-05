@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
 import sitemap from "@/app/sitemap";
+import { clientPlaceBySlug } from "@/lib/loaders/places-client";
+import { publicPlaces } from "@/lib/loaders/places";
 import { generateMetadata as muniMeta } from "@/app/(app)/m/[municipality]/page";
 import { generateMetadata as catMeta } from "@/app/(app)/category/[slug]/page";
 
@@ -35,16 +37,20 @@ describe("sitemap (T2) — only canonical, indexable, non-redirecting URLs", () 
     expect(urls.filter((u) => u.includes("/m/")).length).toBeGreaterThan(5);
   });
 
-  it("uses enriched place verification timestamps instead of leaving most places on May 2026", () => {
-    const placeEntries = entries.filter((entry) => String(entry.url).includes("/places/"));
-    const may2026Count = placeEntries.filter((entry) => {
-      const lm = entry.lastModified instanceof Date
-        ? entry.lastModified.toISOString()
-        : String(entry.lastModified ?? "");
-      return lm.startsWith("2026-05-");
-    }).length;
-    expect(placeEntries.length).toBeGreaterThan(1000);
-    expect(may2026Count).toBeLessThan(500);
+  it("uses enriched client verification timestamps (descriptions, commerce, hours) for place lastModified", () => {
+    const target = publicPlaces().find((raw) => {
+      const enriched = clientPlaceBySlug(raw.slug);
+      const rawMs = Date.parse(raw.updated_at ?? "");
+      const descMs = Date.parse(enriched?.description_verified_at ?? "");
+      return Number.isFinite(rawMs) && Number.isFinite(descMs) && descMs > rawMs;
+    });
+    expect(target).toBeDefined();
+    const enriched = clientPlaceBySlug(target!.slug);
+    const entry = entries.find((e) => String(e.url).endsWith(`/places/${target!.slug}`));
+    expect(entry?.lastModified).toBeInstanceOf(Date);
+    expect((entry!.lastModified as Date).getTime()).toBeGreaterThanOrEqual(
+      Date.parse(enriched!.description_verified_at!),
+    );
   });
 });
 

@@ -147,4 +147,47 @@ describe("GET /api/events/browse", () => {
     expect(await response.json()).toEqual({ error: "rate-limited" });
     expect(mocks.loadEventArchiveSnapshot).not.toHaveBeenCalled();
   });
+
+  it("supports optional ?days=N windowing with 1-365 clamping and invalid fallback", async () => {
+    const now = Date.now();
+    const mk = (slug: string, offsetDays: number) => ({
+      slug,
+      title: slug,
+      description: "Fixture",
+      starts_at: new Date(now + offsetDays * 86_400_000).toISOString(),
+      ends_at: new Date(now + (offsetDays + 0.1) * 86_400_000).toISOString(),
+      timezone: "America/New_York",
+      venue_name: "Baker Park",
+      address: "121 N Bentz St",
+      geom: { lng: -77.42, lat: 39.41 },
+      municipality: "frederick",
+      category: "music",
+      audience: [],
+      is_free: true,
+      source: "manual",
+      is_verified: true,
+      source_id: slug,
+      source_url: "https://example.test/" + slug,
+      license: "test",
+      first_seen_at: new Date(now).toISOString(),
+      last_verified_at: new Date(now).toISOString(),
+      confidence: "curated",
+      geo_confidence: "exact_address",
+      category_name: "Music",
+      municipality_name: "Frederick",
+    });
+    mocks.loadEventArchiveSnapshot.mockResolvedValue({
+      publicEvents: [mk("soon", 0.5), mk("week", 5), mk("far", 45)],
+      sourceHealth: { degraded: false, unavailable: [] },
+    });
+
+    const seven = await GET(new Request("https://frederickradius.app/api/events/browse?days=7"));
+    expect((await seven.json()).events.map((e: { slug: string }) => e.slug)).toEqual(["soon", "week"]);
+
+    const clampedLow = await GET(new Request("https://frederickradius.app/api/events/browse?days=0"));
+    expect((await clampedLow.json()).events.map((e: { slug: string }) => e.slug)).toEqual(["soon"]);
+
+    const invalid = await GET(new Request("https://frederickradius.app/api/events/browse?days=abc"));
+    expect((await invalid.json()).events.map((e: { slug: string }) => e.slug)).toEqual(["soon", "week", "far"]);
+  });
 });

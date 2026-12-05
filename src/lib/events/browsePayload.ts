@@ -59,7 +59,7 @@ export function canonicalEventIso(raw: string | undefined): string | undefined {
   const trimmed = raw.trim();
   if (!trimmed) return undefined;
   let normalizedInput = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(trimmed)
-    ? trimmed.replace(" ", "T")
+    ? `${trimmed.replace(" ", "T")}${/[zZ]$|[+-]\d{2}(?::?\d{2})?$/.test(trimmed) ? "" : "Z"}`
     : trimmed;
   if (/[+-]\d{2}$/.test(normalizedInput)) {
     normalizedInput += ":00";

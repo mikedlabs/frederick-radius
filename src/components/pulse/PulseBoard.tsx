@@ -201,7 +201,7 @@ function PulseSourceChecks({ summary }: { summary: CountyStatusSummary }) {
   return (
     <section className={styles.coverage} aria-label="Sources in this update">
       <h2 className={styles.coverageTitle}>
-        <span className="sr-only">{counts.current} of {activeTotal} active sources verified in this update</span>
+        <span className="sr-only">{counts.current} of {activeTotal} sources verified in this update</span>
         <span aria-hidden className={styles.coverageFigure}><strong>{counts.current}</strong><span>/{activeTotal}</span></span>
         <span aria-hidden>sources verified<br />in this update</span>
       </h2>
