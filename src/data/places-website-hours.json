@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-03T09:33:15.945Z",
+  "generated_at": "2026-12-05T23:40:52.058Z",
   "places": [
     {
       "slug": "10tavern-thurmont",
@@ -9750,10 +9750,10 @@
       "source_url": "https://southmarketsandwiches.com/",
       "source_name": "South Market Sandwich Co",
       "source_sha256": "dba26e6f5b4c7d648636f03518bfa2566d28f18353732bf2d38b663f00dc41b5",
-      "observed_at": "2026-12-03T09:31:47.095Z",
-      "expires_at": "2026-12-10T09:31:47.095Z",
-      "coverage_from": "2026-12-03",
-      "coverage_through": "2026-12-10",
+      "observed_at": "2026-12-05T12:41:27.361Z",
+      "expires_at": "2026-12-12T12:41:27.361Z",
+      "coverage_from": "2026-12-05",
+      "coverage_through": "2026-12-12",
       "identity_proof": {
         "hostname": "southmarketsandwiches.com",
         "matched_fields": [
@@ -9867,11 +9867,11 @@
       "slug": "spacie-gracie-frederick",
       "source_url": "https://spacie-gracie.com/",
       "source_name": "Spacie Gracie",
-      "source_sha256": "5df2ac94a8d2a882fa8522c8e7998fcad22574c3f7e40a883074306a67257ce9",
-      "observed_at": "2026-12-03T09:32:16.146Z",
-      "expires_at": "2026-12-10T09:32:16.146Z",
-      "coverage_from": "2026-12-03",
-      "coverage_through": "2026-12-10",
+      "source_sha256": "fec338621e330d327cab17721e1f932e746c9ed4f26f1f65355c62b61f1c7f4b",
+      "observed_at": "2026-12-05T12:41:28.493Z",
+      "expires_at": "2026-12-12T12:41:28.493Z",
+      "coverage_from": "2026-12-05",
+      "coverage_through": "2026-12-12",
       "identity_proof": {
         "hostname": "spacie-gracie.com",
         "matched_fields": [
@@ -10264,11 +10264,11 @@
       "slug": "subway-196",
       "source_url": "https://restaurants.subway.com/united-states/md/frederick/913-w-7th-street",
       "source_name": "Subway",
-      "source_sha256": "2affde971f4bb064413039d13f18cabbe06606ce2dba949d5ee177a703ef3229",
-      "observed_at": "2026-12-03T09:31:40.509Z",
-      "expires_at": "2026-12-10T09:31:40.509Z",
-      "coverage_from": "2026-12-03",
-      "coverage_through": "2026-12-10",
+      "source_sha256": "1a8cf3dfd48d9b8690cc0025db2b6eb0040da8be9cffe193e33a36f1f7588253",
+      "observed_at": "2026-12-05T12:41:28.895Z",
+      "expires_at": "2026-12-12T12:41:28.895Z",
+      "coverage_from": "2026-12-05",
+      "coverage_through": "2026-12-12",
       "identity_proof": {
         "hostname": "restaurants.subway.com",
         "matched_fields": [
@@ -10326,11 +10326,11 @@
       "slug": "subway-middletown",
       "source_url": "https://restaurants.subway.com/united-states/md/middletown/5-e-main-st?utm_source=yxt-goog&utm_medium=local&utm_term=acq&utm_content=12388&utm_campaign=evergreen-2020&y_source=1_MTQ4OTY4ODQtNzE1LWxvY2F0aW9uLndlYnNpdGU%3D",
       "source_name": "Subway",
-      "source_sha256": "dd73bb73296782e183c10842670c259bcb0804523c737676dc9392c259756075",
-      "observed_at": "2026-12-03T09:32:11.127Z",
-      "expires_at": "2026-12-10T09:32:11.127Z",
-      "coverage_from": "2026-12-03",
-      "coverage_through": "2026-12-10",
+      "source_sha256": "9324896877aba27878c44cf51f6ab4dc98c8a4dd05fd8900678c9cb83318eada",
+      "observed_at": "2026-12-05T12:41:29.051Z",
+      "expires_at": "2026-12-12T12:41:29.051Z",
+      "coverage_from": "2026-12-05",
+      "coverage_through": "2026-12-12",
       "identity_proof": {
         "hostname": "restaurants.subway.com",
         "matched_fields": [

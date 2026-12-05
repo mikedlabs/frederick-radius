@@ -3290,5 +3290,50 @@
         "source_url": "https://simpletheorywines.com/"
       }
     ]
+  },
+  "subway-196": {
+    "name": "Subway",
+    "commerce_source": {
+      "url": "https://restaurants.subway.com/united-states/md/frederick/913-w-7th-street",
+      "checkedAt": "2026-12-05T12:41:28.895Z"
+    },
+    "commerce_links": [
+      {
+        "type": "menu",
+        "url": "https://www.subway.com/en-us/menunutrition/menu",
+        "anchor_text": "View Full Menu",
+        "source_url": "https://restaurants.subway.com/united-states/md/frederick/913-w-7th-street"
+      }
+    ]
+  },
+  "subway-middletown": {
+    "name": "Subway",
+    "commerce_source": {
+      "url": "https://restaurants.subway.com/united-states/md/middletown/5-e-main-st?utm_source=yxt-goog&utm_medium=local&utm_term=acq&utm_content=12388&utm_campaign=evergreen-2020&y_source=1_MTQ4OTY4ODQtNzE1LWxvY2F0aW9uLndlYnNpdGU%3D",
+      "checkedAt": "2026-12-05T12:41:29.051Z"
+    },
+    "commerce_links": [
+      {
+        "type": "menu",
+        "url": "https://www.subway.com/en-us/menunutrition/menu",
+        "anchor_text": "View Full Menu",
+        "source_url": "https://restaurants.subway.com/united-states/md/middletown/5-e-main-st?utm_source=yxt-goog&utm_medium=local&utm_term=acq&utm_content=12388&utm_campaign=evergreen-2020&y_source=1_MTQ4OTY4ODQtNzE1LWxvY2F0aW9uLndlYnNpdGU%3D"
+      }
+    ]
+  },
+  "superfoods-cafe-market-mount-airy": {
+    "name": "Superfoods Cafe & Market",
+    "commerce_source": {
+      "url": "https://www.superfoodscafeandmarket.com/",
+      "checkedAt": "2026-12-05T12:41:29.297Z"
+    },
+    "commerce_links": [
+      {
+        "type": "menu",
+        "url": "https://www.superfoodscafeandmarket.com/menu/",
+        "anchor_text": "View Our Full Menu —",
+        "source_url": "https://www.superfoodscafeandmarket.com/"
+      }
+    ]
   }
 }

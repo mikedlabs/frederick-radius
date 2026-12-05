@@ -9,13 +9,13 @@ currently allowed to support an open-now claim. Regenerate with
 
 _Generated 2026-12-05 — 1571 places._
 
-Current checked schedules: 353. Current qualified schedules: 4.
+Current checked schedules: 348. Current qualified schedules: 4.
 Qualified venue or service tables retain their conditions and expiry. They
 are counted separately and cannot support generic Open now claims.
 
 | Municipality | Places | Stored schedule | Published fresh hours | With rating | Publishable photo | Field-notes | Local favorites |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Frederick | 855 | 680 (80%) | 207 (24%) | 711 (83%) | 714 (84%) | 50 | 297 |
+| Frederick | 855 | 680 (80%) | 202 (24%) | 711 (83%) | 714 (84%) | 50 | 297 |
 | Thurmont | 110 | 75 (68%) | 20 (18%) | 100 (91%) | 99 (90%) | 3 | 30 |
 | Brunswick | 97 | 65 (67%) | 15 (15%) | 84 (87%) | 78 (80%) | 2 | 24 |
 | Walkersville | 86 | 66 (77%) | 29 (34%) | 81 (94%) | 78 (91%) | 2 | 29 |
@@ -28,7 +28,7 @@ are counted separately and cannot support generic Open now claims.
 | Urbana | 30 | 21 (70%) | 8 (27%) | 24 (80%) | 25 (83%) | 2 | 10 |
 | Burkittsville | 30 | 15 (50%) | 3 (10%) | 28 (93%) | 30 (100%) | 2 | 8 |
 | Rosemont | 2 | 0 (0%) | 0 (0%) | 1 (50%) | 1 (50%) | 0 | 1 |
-| **Total** | **1571** | 1164 (74%) | 349 (22%) | 1342 (85%) | 1333 (85%) | **79** | **502** |
+| **Total** | **1571** | 1164 (74%) | 344 (22%) | 1342 (85%) | 1333 (85%) | **79** | **502** |
 
 ## Coverage by category
 
@@ -58,7 +58,7 @@ successful image loading is a separate browser check.
 | Wellness | 137 | 14 (10.2%) | 109 (79.6%) | 7 (5.1%) | 135 (98.5%) |
 | Galleries | 27 | 3 (11.1%) | 23 (85.2%) | 2 (7.4%) | 26 (96.3%) |
 | Theaters | 11 | 1 (9.1%) | 10 (90.9%) | 3 (27.3%) | 9 (81.8%) |
-| Book stores | 12 | 3 (25%) | 11 (91.7%) | 1 (8.3%) | 12 (100%) |
+| Book stores | 12 | 2 (16.7%) | 11 (91.7%) | 1 (8.3%) | 12 (100%) |
 | Spas | 12 | 3 (25%) | 11 (91.7%) | 1 (8.3%) | 11 (91.7%) |
 | Farms & pick-your-own | 23 | 5 (21.7%) | 20 (87%) | 2 (8.7%) | 22 (95.7%) |
 | Services | 59 | 16 (27.1%) | 38 (64.4%) | 6 (10.2%) | 55 (93.2%) |
@@ -69,11 +69,11 @@ successful image loading is a separate browser check.
 | Family | 39 | 7 (17.9%) | 32 (82.1%) | 13 (33.3%) | 39 (100%) |
 | Government | 10 | 2 (20%) | 5 (50%) | 2 (20%) | 10 (100%) |
 | Bakeries | 36 | 9 (25%) | 33 (91.7%) | 6 (16.7%) | 33 (91.7%) |
-| Ice cream & treats | 28 | 17 (60.7%) | 25 (89.3%) | 5 (17.9%) | 26 (92.9%) |
+| Ice cream & treats | 28 | 16 (57.1%) | 25 (89.3%) | 5 (17.9%) | 26 (92.9%) |
 | Libraries | 15 | 10 (66.7%) | 12 (80%) | 3 (20%) | 14 (93.3%) |
 | Distilleries | 8 | 3 (37.5%) | 7 (87.5%) | 2 (25%) | 8 (100%) |
 | Breweries | 16 | 5 (31.3%) | 12 (75%) | 5 (31.3%) | 16 (100%) |
-| Restaurants | 178 | 88 (49.4%) | 162 (91%) | 49 (27.5%) | 171 (96.1%) |
+| Restaurants | 178 | 85 (47.8%) | 162 (91%) | 49 (27.5%) | 171 (96.1%) |
 | Community | 3 | 1 (33.3%) | 1 (33.3%) | 3 (100%) | 3 (100%) |
 | Pharmacies | 3 | 1 (33.3%) | 3 (100%) | 1 (33.3%) | 3 (100%) |
 | Wineries | 14 | 5 (35.7%) | 14 (100%) | 12 (85.7%) | 14 (100%) |
