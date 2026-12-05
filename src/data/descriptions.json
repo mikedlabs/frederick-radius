@@ -1219,5 +1219,500 @@
     },
     "reviewed_at": "2026-10-02T17:34:09.000Z",
     "reviewer_note": "Reviewed the official FCPL branch page and linked wireless/print service pages on 2026-10-02. Listed services and Trolley 150 support this description and matching amenities/aliases. Wi-Fi is listed, but noise level and wheelchair routes are unconfirmed. No room availability, current hours, free printing or ability to enter the trolley is inferred."
+  },
+  "travelodge-by-wyndham-brunswick-near-frederick-brunswick": {
+    "blurb": "Travelodge by Wyndham Brunswick is a roadside hotel in Brunswick with guest rooms, Wi-Fi, and daily breakfast.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://www.wyndhamhotels.com/travelodge/brunswick-maryland/travelodge-brunswick-near-frederick/overview",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official Wyndham property overview page on 2026-12-04 for Brunswick location, Wi-Fi, and daily breakfast."
+  },
+  "beans-dreams-nektarios-place-middletown": {
+    "blurb": "Beans & Dreams at Nektario's Place is a coffee shop and cafe on East Main Street in Middletown that employs and supports young adults with disabilities.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://www.beansanddreamscafe.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage on 2026-12-04 for 203 East Main Street address, coffee shop/cafe format, and disability employment mission."
+  },
+  "verilife-dispensary-new-market": {
+    "blurb": "Verilife Dispensary in New Market is a licensed medical and adult-use cannabis dispensary serving eastern Frederick County.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://www.verilife.com/md/locations/new-market",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official Verilife New Market page on 2026-12-04 confirming medical and recreational cannabis dispensary operations."
+  },
+  "mount-airy-bowling-lanes-mount-airy": {
+    "blurb": "Mount Airy Lanes is a duckpin bowling alley on Center Street in Mount Airy with online lane reservations, leagues, party bookings, and a full bar.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://www.mtairylanes.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage on 2026-12-04 for 304 Center St location, duckpin lanes, leagues, parties, and Lane 13 bar."
+  },
+  "super-8-by-wyndham-thurmont-thurmont": {
+    "blurb": "Super 8 by Wyndham Thurmont is a budget hotel in Thurmont offering guest rooms, complimentary Wi-Fi, and breakfast.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://www.wyndhamhotels.com/super-8/thurmont-maryland/super-8-thurmont/overview",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official Wyndham property overview page on 2026-12-04 for Thurmont hotel rooms, Wi-Fi, and breakfast."
+  },
+  "ggs-pastry-shop-mount-airy": {
+    "blurb": "GG's Pastry Shop is a French-inspired bakery in Mount Airy making croissants, sourdough bread, tarts, cakes, gluten-free pastries, and coffee from scratch.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://ggspastryshop.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage and JSON-LD Bakery description on 2026-12-04 for croissants, sourdough, tarts, cakes, gluten-free options, and coffee."
+  },
+  "gateway-liquors-thurmont": {
+    "blurb": "Gateway Liquors is a family-owned beer, wine, and spirits store in Thurmont that also hosts tastings and handles wedding and event orders.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://www.gatewayliquors.org/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage on 2026-12-04 confirming family-owned retail store, tastings, and wedding/event service."
+  },
+  "mount-st-marys-university-emmitsburg": {
+    "blurb": "Mount St. Mary's University is a private Catholic liberal arts university in Emmitsburg offering undergraduate, adult, and graduate degree programs.",
+    "status": "approved",
+    "source": {
+      "kind": "official_source",
+      "url": "https://msmary.edu/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official university homepage on 2026-12-04 for Emmitsburg campus and degree offerings."
+  },
+  "strawberry-inn-new-market": {
+    "blurb": "Strawberry Inn offers guest accommodations in a historic Main Street house in New Market within walking distance of local restaurants and cafes.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://www.airbnb.com/rooms/20771959",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified listing description on 2026-12-04 confirming historic Main Street inn in New Market."
+  },
+  "barnstone-studios-llc-thurmont": {
+    "blurb": "Barnstone Studios is a classical art education studio and gallery associated with artist Myron Barnstone, offering drawing and painting instruction.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://www.barnstonestudios.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage on 2026-12-04 for classical art atelier, classes, and Barnstone Gallery; promotional coupon copy excluded."
+  },
+  "fingerboard-country-inn-new-market": {
+    "blurb": "Fingerboard Country Inn is a countryside inn near New Market and Ijamsville hosting overnight stays, weddings, corporate meetings, and golf retreats.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://fingerboardcountryinn.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage on 2026-12-04 for inn rooms, weddings, corporate events, and golf retreats."
+  },
+  "emporium-antiques": {
+    "blurb": "Emporium Antiques occupies the historic Ideal Garage building on East Patrick Street in downtown Frederick with antiques and vintage goods from more than 100 dealers.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://emporiumantiques.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage and JSON-LD on 2026-12-04 confirming 112 E Patrick St Ideal Garage site and 100+ antique dealers."
+  },
+  "crybaby-cafe-middletown": {
+    "blurb": "Crybaby Cafe is a family-oriented cafe, toy library, and indoor play space offering coffee, memberships, private rentals, and weekly kids events.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://crybabycafefrederick.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage on 2026-12-04 for cafe, toy library, space rental, and weekly events."
+  },
+  "cowgirl-clay-studio-llc-walkersville": {
+    "blurb": "Cowgirl Clay Studio on East Frederick Street in Walkersville teaches wheel-throwing and hand-building pottery classes and sells finished ceramics.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://cowgirlclaypottery.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage on 2026-12-04 for 36 E Frederick St Walkersville studio, wheel/hand-building classes, parties, and pottery sales."
+  },
+  "peace-and-plenty-new-market": {
+    "blurb": "Peace and Plenty Farm is a rural vacation rental property on more than 40 acres about two miles outside historic New Market.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://www.airbnb.com/rooms/45968654",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified property overview on 2026-12-04 for 40+ acre farm stay near Historic New Market."
+  },
+  "druidcraft-coffee-roasting-office-only-middletown": {
+    "blurb": "Druidcraft Coffee Roasting is a small-batch coffee roaster serving Middletown and Frederick.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://www.druidcraftcoffee.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage on 2026-12-04 for small-batch coffee roasting in Middletown and Frederick."
+  },
+  "leslie-home-gallery-mount-airy": {
+    "blurb": "Leslie Home Gallery on West Ridgeville Boulevard in Mount Airy sells custom wood furniture, cabinets, tables, and chairs.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://www.lesliehomegallery.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage and JSON-LD on 2026-12-04 for 108 W Ridgeville Blvd furniture showroom."
+  },
+  "delaplaine-fine-arts-center-emmitsburg": {
+    "blurb": "Delaplaine Fine Arts Center at Mount St. Mary's University houses visual arts, music, and theater spaces on the Emmitsburg campus.",
+    "status": "approved",
+    "source": {
+      "kind": "official_source",
+      "url": "https://msmary.edu/academics/majors-minors/visual-and-performing-arts.html",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official MSMU Visual and Performing Arts page on 2026-12-04 for art, music, and theater campus center."
+  },
+  "italia-new-york-pizza-walkersville": {
+    "blurb": "Italia New York Pizza is an Italian pizzeria on East Frederick Street in Walkersville serving New York-style pizza and Italian menu items.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://italianewyorkpizza.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage and JSON-LD on 2026-12-04 confirming 30 E Frederick St Walkersville pizzeria."
+  },
+  "boxcar-burgers-brunswick": {
+    "blurb": "Boxcar Burgers in Brunswick serves burgers made with beef sourced from regional Maryland, Virginia, and Pennsylvania farms.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://www.boxcarburgers.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage on 2026-12-04 confirming Brunswick burger counter and regional MD/VA/PA farm-sourced beef."
+  },
+  "maple-rye-bakery-brunswick": {
+    "blurb": "Maple & Rye Bakery in Brunswick bakes sweet and savory pastries using whole regional grains and locally sourced ingredients.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://www.mapleandryebakery.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage on 2026-12-04 for Brunswick bakery using whole local grains for sweet and savory pastries."
+  },
+  "gateway-candyland-thurmont": {
+    "blurb": "Gateway Candyland on North Franklinville Road in Thurmont sells more than 500 varieties of candy, house-made fudge, and soft-serve and hand-dipped ice cream.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://gatewaycandy.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage on 2026-12-04 for 14802 N Franklinville Rd address, 500+ candies, homemade fudge, and ice cream."
+  },
+  "musket-ridge-golf-club-myersville": {
+    "blurb": "Musket Ridge Golf Club in Myersville is a public 18-hole golf course designed by Joe Lee, with online tee times and a banquet venue for weddings and events.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://www.musketridge.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage on 2026-12-04 for Joe Lee public course, tee times, and wedding/event facilities in Myersville."
+  },
+  "new-spire-arts": {
+    "blurb": "New Spire Arts is an intimate black-box venue in downtown Frederick managed by the Weinberg Center for the Arts for live theater, music, dance, and classes.",
+    "status": "approved",
+    "source": {
+      "kind": "official_source",
+      "url": "https://weinbergcenter.org/our-venues/new-spire-arts/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official Weinberg Center venue page on 2026-12-04 confirming theater, music, dance, and educational programming."
+  },
+  "bill-moran-museum-middletown": {
+    "blurb": "The William F. Moran Jr. Museum and Foundation in Middletown preserves the legacy of master bladesmith Bill Moran with a museum shop, library, and forging classes.",
+    "status": "approved",
+    "source": {
+      "kind": "official_source",
+      "url": "https://www.williammoranmuseum.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official foundation homepage on 2026-12-04 for museum, bladesmithing/forging classes, open forge, and library."
+  },
+  "lockhouse-gallery-brunswick": {
+    "blurb": "Lockhouse Gallery is an art gallery in downtown Brunswick displaying paintings, jewelry, and regional crafts alongside classes and workshops.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://www.lockhousegallery.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage on 2026-12-04 for Brunswick gallery featuring paintings, jewelry, crafts, and workshops."
+  },
+  "trouts-market-woodsboro": {
+    "blurb": "Trout's Market in Woodsboro is a neighborhood grocery, seafood counter, and deli selling prepared meals and everyday staples.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://troutsmarket.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage on 2026-12-04 for Woodsboro grocery, seafood, and deli market; temporary October repair notice omitted."
+  },
+  "willow-oaks-craft-cider-and-wine-burkittsville": {
+    "blurb": "Willow Oaks Craft Cider and Wine produces dry barrel-aged hard ciders and dessert wines on a certified organic farm on Harley Road near Burkittsville.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://willowoakscraftcider.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage and JSON-LD on 2026-12-04 for 6219 Harley Rd certified organic farm, craft cider, and dessert wines."
+  },
+  "walkersville-public-library-walkersville": {
+    "blurb": "Walkersville Public Library is a Frederick County Public Libraries branch with curbside pickup, notary services, study rooms, and the 50-seat Darrell L. Batson Community Room.",
+    "status": "approved",
+    "source": {
+      "kind": "official_source",
+      "url": "https://www.fcpl.org/branches-hours/walkersville-branch-library",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official FCPL branch page on 2026-12-04 for curbside pickup, notary service, study rooms, and community room."
+  },
+  "lodging-at-first-stop-brunswick-brunswick": {
+    "blurb": "First Stop Brunswick offers locally owned short-term vacation rentals in Brunswick geared toward families, rail travelers, and C&O Canal cyclists and hikers.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://firststopbrunswick.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage on 2026-12-04 confirming locally owned Brunswick vacation rentals."
+  },
+  "village-tavern-walkersville": {
+    "blurb": "The Village Tavern is a family-owned neighborhood restaurant and pub in Walkersville serving sandwiches, burgers, seafood, entrees, and daily lunch and dinner specials.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://villagetavern-walkersville.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage on 2026-12-04 for Walkersville restaurant and pub menu offerings."
+  },
+  "catoctin-mountain-orchard-thurmont": {
+    "blurb": "Catoctin Mountain Orchard on North Franklinville Road in Thurmont runs a farm market, bakery, and u-pick fruit orchard.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://www.catoctinmountainorchard.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage on 2026-12-04 for 15036 N Franklinville Rd farm market, bakery, and u-pick orchard; hours omitted from blurb."
+  },
+  "emmitsburg-tattoo-company-emmitsburg": {
+    "blurb": "Emmitsburg Tattoo Company is a custom tattoo shop located on the center square in Emmitsburg.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://www.emmitsburgtattoocompany.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage on 2026-12-04 confirming tattoo studio on Emmitsburg center square."
+  },
+  "knott-athletic-recreation-convocation-complex-emmitsburg": {
+    "blurb": "The Knott Athletic Recreation Convocation Complex at Mount St. Mary's University is a 105,000-square-foot arena and recreation facility hosting collegiate sports, fitness memberships, and campus events.",
+    "status": "approved",
+    "source": {
+      "kind": "official_source",
+      "url": "https://msmary.edu/athletics-and-recreation/arcc-facilities-and-memberships.html",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official MSMU ARCC page on 2026-12-04 for 105,000 sq ft athletics, recreation, and event venue."
+  },
+  "woodsboro-american-legion-woodsboro": {
+    "blurb": "Glen W. Eyler American Legion Post 282 in Woodsboro is a local veterans organization supporting community outreach and a student scholarship program.",
+    "status": "approved",
+    "source": {
+      "kind": "official_source",
+      "url": "https://www.alpost282.org/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official Post 282 homepage on 2026-12-04 for Woodsboro American Legion post and scholarship program."
+  },
+  "massage-by-loretta-emmitsburg": {
+    "blurb": "Massage by Loretta is a licensed massage practice in Emmitsburg offering deep tissue, hot stone, sports, chair, and trigger point therapy.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://www.massagebook.com/me/LorettaStrine",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official MassageBook practitioner page on 2026-12-04 for Emmitsburg licensed massage services."
+  },
+  "woodsboro-volunteer-fire-company-woodsboro": {
+    "blurb": "Woodsboro Volunteer Fire Company provides volunteer fire and rescue service for Woodsboro and surrounding northern Frederick County communities and hosts community fundraisers.",
+    "status": "approved",
+    "source": {
+      "kind": "official_source",
+      "url": "https://www.woodsborovfc.org/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official Woodsboro VFC homepage on 2026-12-04 for community fire service and public events."
+  },
+  "walkers-overlook-walkersville": {
+    "blurb": "Walker's Overlook is a private estate wedding and special-event venue in Walkersville managed by The Overlooks.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://www.theoverlooks.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official Overlooks homepage on 2026-12-04 confirming Walkersville wedding and event venue."
+  },
+  "ceresville-mansion-walkersville": {
+    "blurb": "Ceresville Mansion is a historic mansion venue near Walkersville and Frederick with indoor and outdoor event spaces, in-house catering, and floral design.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://www.ceresville.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage on 2026-12-04 for historic event venue, catering, and floral service."
+  },
+  "puerto-rico-distillery-brunswick": {
+    "blurb": "Puerto Rico Distillery is a family-run craft rum distillery in Brunswick producing small-batch Puerto Rican-style moonshine and rum.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://puertoricodistillery.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage on 2026-12-04 for father-daughter craft rum distillery in Brunswick."
+  },
+  "frederick-antiques-online-frederick": {
+    "blurb": "Frederick Antiques Online is a Frederick antiques dealer specializing in period American furniture, Asian decorative arts, fine art, and historical collectibles.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://frederickantiques.online/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage on 2026-12-04 confirming American furniture, Asian decorative arts, and selective consignment."
+  },
+  "whitesell-pharmacy": {
+    "blurb": "Whitesell Pharmacy is an independently owned Frederick pharmacy serving the county since 1954 with prescriptions, online refills, home medical supplies, and mastectomy care.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://whitesells.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage on 2026-12-04 for independent pharmacy founded in 1954 and medical supply services."
+  },
+  "clearview-car-care": {
+    "blurb": "Clearview Car Care is an independent auto repair shop with two downtown Frederick locations handling maintenance, oil changes, wheel alignments, and diagnostics for cars and light trucks.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://autorepairfrederickmd.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage and JSON-LD on 2026-12-04 for two downtown Frederick repair locations and auto service offerings."
+  },
+  "wing-n-pizza-shack-brunswick": {
+    "blurb": "Wing N Pizza Shack on Souder Road in Brunswick is a carryout and delivery pizzeria serving pizza, wings, catering trays, and fundraiser nights.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://wingnpizzashack.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage on 2026-12-04 for 100 Souder Rd Brunswick address, carryout/delivery, and catering; hours omitted from blurb."
+  },
+  "maison-brunswick": {
+    "blurb": "Maison Brunswick is a European-style patisserie in Brunswick offering in-store pastries, specialty menus, custom cakes, and catering.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://www.maisonbrunswick.com/",
+      "fetched_at": "2026-12-05T00:17:47.657Z"
+    },
+    "reviewed_at": "2026-12-05T00:17:47.657Z",
+    "reviewer_note": "Verified official homepage on 2026-12-04 confirming European patisserie, custom cakes, and catering in Brunswick."
   }
 }

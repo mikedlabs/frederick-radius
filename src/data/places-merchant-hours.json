@@ -5,8 +5,8 @@
       "slug": "brewers-alley-frederick",
       "source_url": "https://brewers-alley.com/",
       "source_name": "Brewer's Alley",
-      "source_sha256": "dafe1fb40d19c4f8bfd92ae8588c5e9c7720f8c69f94b88fe52d8d4dbb915256",
-      "observed_at": "2026-11-30T14:53:10.048Z",
+      "source_sha256": "d3682d8025741b6fbc19f070f795fe1046f4f89115ee7a5079871dd231bd2b4e",
+      "observed_at": "2026-12-05T00:16:25.873Z",
       "expires_at": "2026-12-07T05:00:00.000Z",
       "coverage_from": "2026-11-30",
       "coverage_through": "2026-12-06",
@@ -576,11 +576,11 @@
       "slug": "sumittra-thai-cuisine",
       "source_url": "https://www.sumittra.com/",
       "source_name": "Sumittra Thai Cuisine",
-      "source_sha256": "789b592ac25eb35993b3e6dfb25d437375f68fbc51d7872682aa6cf632517874",
-      "observed_at": "2026-11-05T15:31:43.350Z",
-      "expires_at": "2026-11-12T15:31:43.350Z",
-      "coverage_from": "2026-11-05",
-      "coverage_through": "2026-11-12",
+      "source_sha256": "8f32edbc4745a2e13fa96b0f83e9f91151876d2cd70622225a54db202afecd21",
+      "observed_at": "2026-12-05T00:16:25.873Z",
+      "expires_at": "2026-12-12T00:16:25.873Z",
+      "coverage_from": "2026-12-04",
+      "coverage_through": "2026-12-11",
       "kind": "weekly",
       "hours": {
         "mon": [
@@ -651,35 +651,29 @@
       "slug": "the-curious-iguana-frederick",
       "source_url": "https://curiousiguana.com/",
       "source_name": "Curious Iguana",
-      "source_sha256": "5f3920b8ec5e1e09d474ab75ae02a307b22ec662c2c2cb9a6843af30f9e8880a",
-      "observed_at": "2026-10-31T15:29:24.927Z",
-      "expires_at": "2026-11-07T05:00:00.000Z",
-      "coverage_from": "2026-10-31",
-      "coverage_through": "2026-11-06",
+      "source_sha256": "ef50ca9037bf57b429ab21aac40d5009a2a9df09ddde50186436eb7fa2e4b203",
+      "observed_at": "2026-12-05T00:16:25.873Z",
+      "expires_at": "2026-12-05T05:00:00.000Z",
+      "coverage_from": "2026-12-04",
+      "coverage_through": "2026-12-04",
       "kind": "weekly",
       "hours": {
-        "sun": [
-          {
-            "open": "10:00",
-            "close": "19:00"
-          }
-        ],
         "mon": [
           {
             "open": "10:00",
-            "close": "19:00"
+            "close": "20:00"
           }
         ],
         "tue": [
           {
             "open": "10:00",
-            "close": "19:00"
+            "close": "20:00"
           }
         ],
         "wed": [
           {
             "open": "10:00",
-            "close": "19:00"
+            "close": "20:00"
           }
         ],
         "thu": [
@@ -697,6 +691,12 @@
         "sat": [
           {
             "open": "10:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "10:00",
             "close": "20:00"
           }
         ]
@@ -707,10 +707,10 @@
       "source_url": "https://kulfi-icecream.com/",
       "source_name": "Kulfi Ice Creams",
       "source_sha256": "24160486d9770882affdf3b4ab865ac4bf59678a2d26e0e74ac34fa139b55c60",
-      "observed_at": "2026-11-30T14:53:12.773Z",
-      "expires_at": "2026-12-07T14:53:12.773Z",
-      "coverage_from": "2026-11-30",
-      "coverage_through": "2026-12-07",
+      "observed_at": "2026-12-05T00:16:25.873Z",
+      "expires_at": "2026-12-12T00:16:25.873Z",
+      "coverage_from": "2026-12-04",
+      "coverage_through": "2026-12-11",
       "kind": "weekly",
       "hours": {
         "mon": [
@@ -1595,11 +1595,11 @@
       "slug": "hinzis-kitchen",
       "source_url": "https://hinzis.com/",
       "source_name": "Hinzi's Kitchen",
-      "source_sha256": "9b652cc2132a6baac6169f82809f4639af1a68859a24bb426559d2ba2232e4c1",
-      "observed_at": "2026-11-30T14:53:19.487Z",
-      "expires_at": "2026-12-07T14:53:19.487Z",
-      "coverage_from": "2026-11-30",
-      "coverage_through": "2026-12-07",
+      "source_sha256": "a21a726b498c04e4f9eaf15bae483ef38f89fc4c9af75d2cf917df324b956c07",
+      "observed_at": "2026-12-05T00:16:25.873Z",
+      "expires_at": "2026-12-12T00:16:25.873Z",
+      "coverage_from": "2026-12-04",
+      "coverage_through": "2026-12-11",
       "kind": "weekly",
       "hours": {
         "mon": [
@@ -2042,21 +2042,5 @@
       }
     }
   ],
-  "review": [
-    {
-      "slug": "kulfi-ice-creams-frederick",
-      "checked_at": "2026-12-03T09:31:04.191Z",
-      "reason": "unparseable_or_conflicted"
-    },
-    {
-      "slug": "brewers-alley-frederick",
-      "checked_at": "2026-12-03T09:31:04.191Z",
-      "reason": "source_unavailable"
-    },
-    {
-      "slug": "hinzis-kitchen",
-      "checked_at": "2026-12-03T09:31:04.191Z",
-      "reason": "unparseable_or_conflicted"
-    }
-  ]
+  "review": []
 }
