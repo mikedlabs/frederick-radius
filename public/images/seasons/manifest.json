@@ -66,8 +66,8 @@
     {
       "slug": "017",
       "src": "/images/seasons/spring/017.jpg",
-      "width": 1920,
-      "height": 3417,
+      "width": 1079,
+      "height": 1920,
       "blur": "#a7806b"
     },
     {
@@ -136,8 +136,8 @@
     {
       "slug": "circular-park-layout",
       "src": "/images/seasons/spring/circular-park-layout.jpg",
-      "width": 1920,
-      "height": 3417,
+      "width": 1079,
+      "height": 1920,
       "blur": "#514b4d"
     },
     {
@@ -250,8 +250,8 @@
     {
       "slug": "074",
       "src": "/images/seasons/summer/074.jpg",
-      "width": 1920,
-      "height": 3418,
+      "width": 1079,
+      "height": 1920,
       "blur": "#979ea6"
     },
     {
@@ -476,8 +476,8 @@
     {
       "slug": "029",
       "src": "/images/seasons/fall/029.jpg",
-      "width": 1920,
-      "height": 2786,
+      "width": 1323,
+      "height": 1920,
       "blur": "#ab6e20"
     },
     {
@@ -560,8 +560,8 @@
     {
       "slug": "FALL NEW 6",
       "src": "/images/seasons/fall/FALL NEW 6.jpg",
-      "width": 1920,
-      "height": 3417,
+      "width": 1079,
+      "height": 1920,
       "blur": "#7c7054"
     }
   ],

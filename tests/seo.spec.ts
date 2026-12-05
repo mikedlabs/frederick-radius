@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
 import sitemap from "@/app/sitemap";
+import { clientPlaceBySlug } from "@/lib/loaders/places-client";
+import { publicPlaces } from "@/lib/loaders/places";
 import { generateMetadata as muniMeta } from "@/app/(app)/m/[municipality]/page";
 import { generateMetadata as catMeta } from "@/app/(app)/category/[slug]/page";
 
@@ -33,6 +35,22 @@ describe("sitemap (T2) — only canonical, indexable, non-redirecting URLs", () 
     expect(urls.some((u) => u.includes("/category/"))).toBe(true);
     // events are windowed (open + next 60d) — at least present as a section
     expect(urls.filter((u) => u.includes("/m/")).length).toBeGreaterThan(5);
+  });
+
+  it("uses enriched client verification timestamps (descriptions, commerce, hours) for place lastModified", () => {
+    const target = publicPlaces().find((raw) => {
+      const enriched = clientPlaceBySlug(raw.slug);
+      const rawMs = Date.parse(raw.updated_at ?? "");
+      const descMs = Date.parse(enriched?.description_verified_at ?? "");
+      return Number.isFinite(rawMs) && Number.isFinite(descMs) && descMs > rawMs;
+    });
+    expect(target).toBeDefined();
+    const enriched = clientPlaceBySlug(target!.slug);
+    const entry = entries.find((e) => String(e.url).endsWith(`/places/${target!.slug}`));
+    expect(entry?.lastModified).toBeInstanceOf(Date);
+    expect((entry!.lastModified as Date).getTime()).toBeGreaterThanOrEqual(
+      Date.parse(enriched!.description_verified_at!),
+    );
   });
 });
 

@@ -5,6 +5,7 @@ import { expect, test, type BrowserContext, type Locator, type Page } from "@pla
 import { EVENTS } from "../src/data/events";
 import type { EventWithMeta } from "../src/lib/loaders/events";
 import { dismissReturnBridge, emptyReturnBridgeState, RETURN_BRIDGE_STORAGE_KEY } from "../src/lib/return-bridge";
+import { sentinelSafeEndISO } from "./sentinelSafeEventEnd";
 
 /** Loopback-only presentation proxies make a real bundled historical detail
  * reachable from a scrolled Events view. Its actual summary/SSR/dates stay real.
@@ -27,10 +28,12 @@ test.afterEach(async ({ page }, info) => {
 
 function browseProxies(): EventWithMeta[] {
   const now = Date.now();
+  const startsAt = new Date(now - 15 * 60_000).toISOString();
+  const endsAt = sentinelSafeEndISO(startsAt, now + 2 * 3_600_000);
   return [...Array.from({ length: 8 }, (_, i) => ({ ...seed, slug: `declared-back-control-${i}`,
     title: `Acceptance control ${i}`, description: "Declared local continuity fixture; not a public event." })), seed]
-    .map(event => ({ ...event, starts_at: new Date(now - 15 * 60_000).toISOString(),
-      ends_at: new Date(now + 2 * 3_600_000).toISOString(), municipality_name: "Frederick",
+    .map(event => ({ ...event, starts_at: startsAt,
+      ends_at: endsAt, municipality_name: "Frederick",
       category_name: "Live music", is_verified: false } as EventWithMeta));
 }
 

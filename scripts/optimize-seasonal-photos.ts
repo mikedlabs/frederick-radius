@@ -7,11 +7,12 @@
  *   ~/Library/CloudStorage/Dropbox/Seasons/Photos/{SPRING,SUMMER,FALL,WINTER}/NNN SEASON.jpg
  *
  * Writes web-friendly versions to:
- *   public/images/seasons/{spring,summer,fall,winter}/NNN.jpg  (1920w, quality 78, stripped EXIF)
+ *   public/images/seasons/{spring,summer,fall,winter}/NNN.jpg  (max 1920px long edge via 1920x1920 fit: "inside", quality 78, stripped EXIF)
  *   public/images/seasons/manifest.json  (per-image dimensions + dominant color for blur)
  *
- * The 5464×3070 raws are too big to ship as-is. We commit a single
- * 1920-wide JPG per photo and let Vercel's next/image optimization
+ * The 5464x3070 raws are too big to ship as-is. We commit a single
+ * 1920px-max-edge JPG per photo (keeping both landscape and portrait shots
+ * compact under the 1 MiB repo budget) and let Vercel's next/image optimization
  * serve smaller variants on demand at request time. The manifest
  * gives us a stable, server-side index of what's available (plus a
  * dominant-color hex per image for blur placeholders before the
@@ -144,7 +145,12 @@ async function processSeason(season: (typeof SEASONS)[number]): Promise<Manifest
 
     const optimized = await sharp(buf)
       .rotate() // honors EXIF orientation (pixels rotated, so no tag needed)
-      .resize({ width: TARGET_WIDTH, withoutEnlargement: true })
+      .resize({
+        width: TARGET_WIDTH,
+        height: TARGET_WIDTH,
+        fit: "inside",
+        withoutEnlargement: true,
+      })
       .jpeg({
         quality: JPEG_QUALITY,
         progressive: true,

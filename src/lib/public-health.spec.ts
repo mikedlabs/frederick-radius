@@ -107,6 +107,7 @@ function snapshot(generatedAt: string): PublicHealthSnapshot {
         requiredEmpty: 0,
         running: 0,
         reachableUnvalidated: 0,
+        runtimeValidationMissing: 0,
         neverObserved: 0,
       },
       lastPublishedAt: generatedAt,
@@ -153,6 +154,7 @@ describe("public health summary", () => {
         requiredEmpty: 0,
         running: 0,
         reachableUnvalidated: 0,
+        runtimeValidationMissing: 0,
         neverObserved: 1,
       },
       lastPublishedAt: "2026-07-28T15:00:00.000Z",
@@ -170,17 +172,23 @@ describe("public health summary", () => {
     reachable.lastReachabilityAt = "2026-07-28T15:45:00.000Z";
     reachable.lastReachabilityOutcome = "success";
 
+    const runtimeMissing = source("address-points", "unknown", null);
+    runtimeMissing.reasonCode = "runtime_validation_missing";
+    runtimeMissing.recommendedAction = "record_validation_or_publication";
+
     const result = summarizePublicSourceHealth([
       reachable,
+      runtimeMissing,
       source("unobserved", "unknown", null),
       source("working", "running", null),
     ]);
 
     expect(result).toMatchObject({
-      unknown: 3,
+      unknown: 4,
       diagnostics: {
         running: 1,
         reachableUnvalidated: 1,
+        runtimeValidationMissing: 1,
         neverObserved: 1,
       },
     });

@@ -46,8 +46,8 @@ describe("platform brand surfaces", () => {
     expect(value.name).toBe(BRAND.name);
     expect(value.short_name).toBe(PLATFORM_BRAND.shortName);
     expect(value.description).toBe(PLATFORM_BRAND.description);
-    expect(value.background_color).toBe(BRAND.colors.cream);
-    expect(value.theme_color).toBe(BRAND.colors.cream);
+    expect(value.background_color).toBe(BRAND.colors.darkCanvas);
+    expect(value.theme_color).toBe(BRAND.colors.darkCanvas);
     expect(value.icons?.map((icon) => icon.src)).toEqual([
       PLATFORM_BRAND.icons.anySvg,
       PLATFORM_BRAND.icons.maskableSvg,

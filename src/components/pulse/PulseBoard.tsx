@@ -190,28 +190,28 @@ function PulseSourceChecks({ summary }: { summary: CountyStatusSummary }) {
   if (!checks?.length) return null;
   const stateLabel = { current: "Verified for this snapshot", stale: "Earlier source data", unavailable: "Unable to verify", disabled: "Not connected" };
   const timeLabel = { retrieval: "Last source check", provider: "Published", observation: "Observed" };
-  const states = [
+  const activeStates = [
     { state: "current", label: "verified" },
     { state: "stale", label: "earlier" },
     { state: "unavailable", label: "unavailable" },
-    { state: "disabled", label: "not connected" },
   ] as const;
   const counts = { current: 0, stale: 0, unavailable: 0, disabled: 0 };
   for (const check of checks) counts[check.state] += 1;
+  const activeTotal = checks.length - counts.disabled || checks.length;
   return (
     <section className={styles.coverage} aria-label="Sources in this update">
       <h2 className={styles.coverageTitle}>
-        <span className="sr-only">{counts.current} of {checks.length} sources verified in this update</span>
-        <span aria-hidden className={styles.coverageFigure}><strong>{counts.current}</strong><span>/{checks.length}</span></span>
+        <span className="sr-only">{counts.current} of {activeTotal} sources verified in this update</span>
+        <span aria-hidden className={styles.coverageFigure}><strong>{counts.current}</strong><span>/{activeTotal}</span></span>
         <span aria-hidden>sources verified<br />in this update</span>
       </h2>
       <div aria-hidden className={styles.coverageStrip}>
-        {states.map(({ state }) => Array.from({ length: counts[state] }, (_, index) => (
+        {activeStates.map(({ state }) => Array.from({ length: counts[state] }, (_, index) => (
           <span key={`${state}-${index}`} data-state={state} />
         )))}
       </div>
       <ul className={styles.coverageLegend}>
-        {states.filter(({ state }) => state !== "current" && counts[state] > 0).map(({ state, label }) => (
+        {activeStates.filter(({ state }) => state !== "current" && counts[state] > 0).map(({ state, label }) => (
           <li key={state}><i aria-hidden data-state={state} /><span><strong>{counts[state]}</strong> {label}</span></li>
         ))}
       </ul>

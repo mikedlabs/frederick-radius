@@ -319,6 +319,68 @@ function candidateRows(value: unknown): ArchiveCandidate[] {
   });
 }
 
+const VENUE_NAME_PREFIX_TO_SLUG: ReadonlyArray<readonly [RegExp, string]> = [
+  [/^middletown\s+(?:public|branch)\s+library(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "middletown-public-library-middletown"],
+  [/^walkersville\s+(?:public|branch)\s+library(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "walkersville-public-library-walkersville"],
+  [/^brunswick\s+(?:public|branch)\s+library(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "brunswick-branch-library-brunswick"],
+  [/^emmitsburg\s+(?:public|branch)\s+library(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "emmitsburg-branch-library-emmitsburg"],
+  [/^myersville\s+(?:public|community|branch)\s+library(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "myersville-community-library-myersville"],
+  [/^thurmont\s+(?:public|regional|branch)\s+library(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "thurmont-regional-library-thurmont"],
+  [/^urbana\s+(?:public|regional|branch)\s+library(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "urbana-regional-library-new-market"],
+  [/^c\.?\s*burr\s+artz\s+(?:public\s+)?library(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "c-burr-artz-public-library-frederick"],
+  [/^(?:edward\s+f\.?\s*fry\s+memorial|point\s+of\s+rocks)\s+.*library(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "edward-f-fry-memorial-library-at-point-of-rocks-brunswick"],
+  [/^knott\s+arena(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "knott-athletic-recreation-convocation-complex-emmitsburg"],
+];
+
+function resolveVenuePlaceSlugByName(venueName: string | undefined): string | undefined {
+  const clean = venueName?.trim();
+  if (!clean) return undefined;
+  const primary = clean.split(",")[0]?.trim() ?? clean;
+  for (const [pattern, slug] of VENUE_NAME_PREFIX_TO_SLUG) {
+    if (pattern.test(primary) || pattern.test(clean)) return slug;
+  }
+  return undefined;
+}
+
+function formatPlaceStreetAddress(place: {
+  address?: string;
+  city?: string;
+  state?: string;
+  postal_code?: string;
+}): string | undefined {
+  const street = place.address?.trim();
+  if (!street) return undefined;
+  if (/\bMD\b/i.test(street) || (place.postal_code && street.includes(place.postal_code))) {
+    return street;
+  }
+  const cityStateZip = [place.city, place.state, place.postal_code].filter(Boolean).join(" ");
+  return cityStateZip ? `${street}, ${cityStateZip}` : street;
+}
+
+function hydrateArchiveEvent(
+  event: EventWithMeta,
+  now: Date,
+): EventWithMeta {
+  const storedPlace = event.venue_place_slug
+    ? clientPlaceBySlug(event.venue_place_slug, now)
+    : undefined;
+  const matchedSlug = storedPlace
+    ? event.venue_place_slug
+    : resolveVenuePlaceSlugByName(event.venue_name);
+  if (!matchedSlug) return event;
+  const place = storedPlace ?? clientPlaceBySlug(matchedSlug, now);
+  if (!place) return event;
+  const needsAddress = !event.address?.trim();
+  const needsSlug = event.venue_place_slug !== matchedSlug;
+  if (!needsAddress && !needsSlug) return event;
+  const address = needsAddress ? formatPlaceStreetAddress(place) : event.address;
+  return {
+    ...event,
+    ...(needsSlug ? { venue_place_slug: matchedSlug } : {}),
+    ...(address ? { address } : {}),
+  };
+}
+
 export function hydrateTodayEventSnapshot(
   envelope: ArchiveEnvelope,
   now: Date,
@@ -342,18 +404,9 @@ export function hydrateTodayEventSnapshot(
       const startHour = easternParts(new Date(event.starts_at)).hour;
       if (startHour >= 1 && startHour <= 4) continue;
     }
-    // Backfill missing street address from the matched venue place record.
-    let hydrated = event;
-    if (!hydrated.address?.trim() && hydrated.venue_place_slug) {
-      const place = clientPlaceBySlug(hydrated.venue_place_slug, now);
-      if (place?.address?.trim()) {
-        const cityStateZip = [place.city, place.state, place.postal_code].filter(Boolean).join(" ");
-        hydrated = {
-          ...hydrated,
-          address: cityStateZip ? `${place.address.trim()}, ${cityStateZip}` : place.address.trim(),
-        };
-      }
-    }
+    // Backfill missing street address (and room-suffixed county venue slugs)
+    // from the matched place record.
+    const hydrated = hydrateArchiveEvent(event, now);
     if (!bySlug.has(hydrated.slug)) bySlug.set(hydrated.slug, hydrated);
   }
 
