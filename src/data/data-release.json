@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "data_version": "sha256:863ff3be8d3fc87a50a3f879c26ee707da143b261986f3fc2258755dd912d500",
+  "data_version": "sha256:1b2edbe35f7086a53a5129c9942a67d1bae3b6822ad3aa63f56fcd61516b5c19",
   "streams": {
     "basemap": {
-      "promoted_at": "2026-12-05T00:20:34.653Z",
+      "promoted_at": "2026-12-03T21:08:32.561Z",
       "artifacts": [
         {
           "path": "src/data/basemap-release.json",
@@ -14,7 +14,7 @@
       ]
     },
     "places": {
-      "promoted_at": "2026-12-05T00:20:34.653Z",
+      "promoted_at": "2026-12-05T00:34:32.414Z",
       "artifacts": [
         {
           "path": "src/data/places.ts",
@@ -132,9 +132,9 @@
         },
         {
           "path": "src/data/descriptions.json",
-          "sha256": "5fde8ca92258b9c69eb9e1071b5f62d36e01fd701acca6e048ad4863cd72adb3",
+          "sha256": "9925a6228a849a1ab2166b857d73feaae19a47b13f52b27306e2d82237ae81ab",
           "records": 148,
-          "bytes": 93608
+          "bytes": 93697
         },
         {
           "path": "src/data/categories.ts",
@@ -630,15 +630,15 @@
         },
         {
           "path": "src/data/places-client.json",
-          "sha256": "dfab425c4bb3121afed12a75d629644733a7939be74ebcf77a480ee3f418c706",
+          "sha256": "9e3109985c101977b66826a149c26f6d89b9b9aea108a49224aafdf5192212ee",
           "records": 1571,
-          "bytes": 2513710
+          "bytes": 2515144
         },
         {
           "path": "src/data/copy-scores.json",
-          "sha256": "2e76ce9e15103f24ef066352e9d294cf5ad36a1351b015166b70ce3132694001",
+          "sha256": "e936cd19e16eb917cf8362302e6cd7148be04f5b2f5ed60efa6fcb96bc4c6099",
           "records": 3,
-          "bytes": 63203
+          "bytes": 63243
         },
         {
           "path": "src/data/places-client-hours.json",
@@ -655,7 +655,7 @@
       ]
     },
     "sources": {
-      "promoted_at": "2026-12-05T00:20:34.653Z",
+      "promoted_at": "2026-12-03T21:08:32.561Z",
       "artifacts": [
         {
           "path": "src/data/source-registry.generated.json",
@@ -666,7 +666,7 @@
       ]
     },
     "transit": {
-      "promoted_at": "2026-12-05T00:20:34.653Z",
+      "promoted_at": "2026-12-03T21:08:32.561Z",
       "artifacts": [
         {
           "path": "src/data/transit.json",
@@ -689,7 +689,7 @@
       ]
     },
     "venue-events": {
-      "promoted_at": "2026-12-05T00:20:34.653Z",
+      "promoted_at": "2026-12-03T21:08:32.561Z",
       "artifacts": [
         {
           "path": "src/data/venue-event-source-inventory.json",
@@ -712,7 +712,7 @@
       ]
     },
     "amenities": {
-      "promoted_at": "2026-12-05T00:20:34.653Z",
+      "promoted_at": "2026-12-03T21:08:32.561Z",
       "artifacts": [
         {
           "path": "src/data/amenities.json",
