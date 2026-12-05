@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "data_version": "sha256:1b2edbe35f7086a53a5129c9942a67d1bae3b6822ad3aa63f56fcd61516b5c19",
+  "data_version": "sha256:e7b27e85816225dba14b099c62674fb27d68c6ba7c5af237c6ac3746641f8bd6",
   "streams": {
     "basemap": {
       "promoted_at": "2026-12-03T21:08:32.561Z",
@@ -14,7 +14,7 @@
       ]
     },
     "places": {
-      "promoted_at": "2026-12-05T00:34:32.414Z",
+      "promoted_at": "2026-12-05T09:25:04.363Z",
       "artifacts": [
         {
           "path": "src/data/places.ts",
@@ -72,19 +72,19 @@
         },
         {
           "path": "src/data/places-merchant-hours.json",
-          "sha256": "d48680a276ec5e70c95ac1b3865b49ebb44488c54f0301a22be0c46edbee5528",
+          "sha256": "320fa2ef71440d7b3bed6086e4397119a5b4d87a49c60ad3660694b4d0b80b60",
           "records": 36,
-          "bytes": 46867
+          "bytes": 47294
         },
         {
           "path": "src/data/places-website-hours.json",
-          "sha256": "bcdd8d4488ee3271fbf6d631df402a6c7eb640a321e93b627b0d04efd6ea827d",
+          "sha256": "906758988f67a23d5827af1d3f72364b8540f4770dd0b760889d0882993d5dd8",
           "records": 229,
           "bytes": 303157
         },
         {
           "path": "src/data/places-osm-hours.json",
-          "sha256": "6a6f3d6a5cbc0248fbada3c82c21553dae87c39226949210092619b06cb01fa6",
+          "sha256": "9f20fc2ff44172480c26750b2bfb28595b76ccd930c4982d45a53b5fb9c83853",
           "records": 122,
           "bytes": 128653
         },
@@ -630,9 +630,9 @@
         },
         {
           "path": "src/data/places-client.json",
-          "sha256": "9e3109985c101977b66826a149c26f6d89b9b9aea108a49224aafdf5192212ee",
+          "sha256": "71ae738980d67e9da6fe31d88f8d49894343e7d7589ec67db4c793eb42800e0f",
           "records": 1571,
-          "bytes": 2515144
+          "bytes": 2512492
         },
         {
           "path": "src/data/copy-scores.json",
@@ -642,9 +642,9 @@
         },
         {
           "path": "src/data/places-client-hours.json",
-          "sha256": "d5b93cd77d40ff0ab01c8b98921221ce27986b1865d5f6e6728878f92ac9bfe3",
-          "records": 353,
-          "bytes": 255284
+          "sha256": "72f86607167c1a18f9056099d599dd25cf99a467459a674833adca9e72df02a0",
+          "records": 349,
+          "bytes": 252293
         },
         {
           "path": "src/data/event-venue-photo-credits.json",
