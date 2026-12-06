@@ -405,7 +405,11 @@ async function WeatherAwareOpenPlaceLead({
         ? leanLeads
           ? "It is a hot one, so cool-down picks lead."
           : "It is a hot one out there."
-        : null;
+        : lean === "cold"
+          ? leanLeads
+            ? "It is cold out, so warm indoor picks lead."
+            : "Bundle up, it is cold out there."
+          : null;
   return <OpenPlaceLead rows={rows} note={note} countyConfirmedOpenCount={countyConfirmedOpenCount} />;
 }
 

@@ -444,4 +444,16 @@ describe("explicit confirmed-hours planning preference", () => {
     await openFineTune();
     expect(hoursCheckbox().checked).toBe(confirmedOnly);
   });
+
+  it("builds a grounded outing in one tap from a Quick starts preset", async () => {
+    render(ordinaryInputs());
+    mocks.generate.mockImplementationOnce(async (inputs: PlanInputs) => ordinaryPlan(inputs));
+    await act(async () => button("Walkable date night").click());
+    expect(mocks.generate).toHaveBeenCalledWith(expect.objectContaining({
+      audience: "date",
+      vibe: "food",
+      duration_hours: 3,
+      municipality: "frederick",
+    }));
+  });
 });

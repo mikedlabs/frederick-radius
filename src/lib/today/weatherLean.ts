@@ -4,15 +4,16 @@ import type { NwsForecast } from "@/lib/integrations/nws";
  * Weather-conditional composition for /today: the page already KNOWS the
  * forecast — this turns it into a one-word lean the layout can answer.
  *
- *   "wet" — storms/rain own the sky: indoor picks lead, and the golden-hour
- *           beat sits down (there is no golden hour in a thunderstorm).
- *   "hot" — 92°F and up: cool-down picks (ice cream) join the shelf.
- *   null  — an ordinary day; the page composes as usual.
+ *   "wet"  — storms/rain own the sky: indoor picks lead, and the golden-hour
+ *            beat sits down (there is no golden hour in a thunderstorm).
+ *   "hot"  — 92°F and up: cool-down picks (ice cream) join the shelf.
+ *   "cold" — 38°F and below: warm coffee and indoor picks lead the shelf.
+ *   null   — an ordinary day; the page composes as usual.
  *
  * Pure + unit-tested; the page derives it from the cached NWS forecast.
  */
 
-export type WeatherLean = "wet" | "hot" | null;
+export type WeatherLean = "wet" | "hot" | "cold" | null;
 
 const WET_RE = /thunder|storm|rain|shower|drizzle|snow|sleet|ice\b/i;
 
@@ -24,6 +25,7 @@ export function weatherLean(
   if (shortForecast && WET_RE.test(shortForecast)) return "wet";
   if (typeof precipChance === "number" && precipChance >= 60) return "wet";
   if (typeof tempF === "number" && tempF >= 92) return "hot";
+  if (typeof tempF === "number" && tempF <= 38) return "cold";
   return null;
 }
 
