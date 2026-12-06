@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "data_version": "sha256:c89f7b3c52c8a55653b7710a061bfe6184897d98f565f65c478bede34ca18716",
+  "data_version": "sha256:8ed6a411ff4f21d06f2b94af0b003106e1202edad083e7af49e8cf051ca4f2a6",
   "streams": {
     "basemap": {
       "promoted_at": "2026-12-03T21:08:32.561Z",
@@ -666,11 +666,11 @@
       ]
     },
     "transit": {
-      "promoted_at": "2026-12-03T21:08:32.561Z",
+      "promoted_at": "2026-12-06T07:26:03.952Z",
       "artifacts": [
         {
           "path": "src/data/transit.json",
-          "sha256": "9ae4fb4cf10354b630ebada3b85f644ccc07bd480db9157a4b99d7129d83ee85",
+          "sha256": "19294cbea071c40392030d63bad173f0674a26de0aeb7e5b2871aef7f2f1aa2a",
           "records": 8,
           "bytes": 81533
         },
