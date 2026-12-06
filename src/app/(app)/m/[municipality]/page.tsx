@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { MUNICIPALITY_BY_SLUG } from "@/data/municipalities";
+import { MUNICIPALITIES, MUNICIPALITY_BY_SLUG } from "@/data/municipalities";
 import { BY_TOWN_ENABLED } from "@/lib/loaders/events";
 import { getTownEventPreview } from "@/lib/loaders/townEventPreview";
 import { decoratePlace, publicPlaces, publicPlacesByMunicipality, slimForList } from "@/lib/loaders/places";
@@ -46,6 +46,10 @@ import { breadcrumbJsonLd, jsonLdScript } from "@/lib/seo/jsonld";
  */
 
 export const revalidate = 120;
+
+export function generateStaticParams() {
+  return MUNICIPALITIES.map((town) => ({ municipality: town.slug }));
+}
 
 export async function generateMetadata(
   { params }: { params: Promise<{ municipality: string }> }

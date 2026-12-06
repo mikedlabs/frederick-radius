@@ -15,10 +15,15 @@ describe("weatherLean", () => {
     expect(weatherLean("Mostly Cloudy", 80, 30)).toBe(null);
   });
 
-  it("reads 92 and up as hot, with wet taking precedence", () => {
+  it("reads 92 and up as hot, 38 and below as cold, with wet taking precedence", () => {
     expect(weatherLean("Sunny", 95)).toBe("hot");
     expect(weatherLean("Sunny", 91)).toBe(null);
+    expect(weatherLean("Sunny", 38)).toBe("cold");
+    expect(weatherLean("Sunny", 35)).toBe("cold");
+    expect(weatherLean("Sunny", 39)).toBe(null);
     expect(weatherLean("Thunderstorms", 95)).toBe("wet");
+    expect(weatherLean("Light Snow", 28)).toBe("wet");
+    expect(daypartNeeds(13, "cold").map((n) => n.category)).toContain("book-store");
   });
 
   it("a missing forecast is an ordinary day, never a guessed one", () => {

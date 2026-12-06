@@ -16,6 +16,12 @@ import EmbedThemeFrame from "./EmbedThemeFrame";
 
 export const revalidate = 300;
 
+export function generateStaticParams() {
+  return ["county", ...MUNICIPALITIES.map((town) => town.slug)].map((scope) => ({
+    scope,
+  }));
+}
+
 export const metadata: Metadata = {
   title: "Live Radius Embed",
   robots: { index: false, follow: true },

@@ -28,6 +28,7 @@ import NearbyArchiveContext from "@/components/archive/NearbyArchiveContext";
 import CourseInfoStrip from "@/components/place/CourseInfoStrip";
 import PlaceAudienceTags from "@/components/place/PlaceAudienceTags";
 import BusinessExtrasCard from "@/components/place/BusinessExtrasCard";
+import DowntownGarageLine from "@/components/place/DowntownGarageLine";
 import FieldNotesCard from "@/components/place/FieldNotesCard";
 import PlaceMarginTools from "@/components/place/PlaceMarginTools";
 import { hasFieldNotes } from "@/lib/loaders/fieldNotes";
@@ -576,6 +577,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
           place is visitable and what the user can do next. Each one is its
           own ruled section; one that has nothing to say renders nothing. */}
       <PlaceVisitDetailsCard details={visitDetails} />
+      <DowntownGarageLine place={place} now={new Date()} />
       <PlaceCommunicationAccess place={place} />
       <KnownForCard
         knownFor={place.known_for}
@@ -770,6 +772,21 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
           >
             Report incorrect info
           </a>
+          {!cityGarage &&
+            cat?.slug !== "civic" &&
+            cat?.parent !== "civic" &&
+            cat?.slug !== "amenities" &&
+            cat?.parent !== "amenities" &&
+            !["park", "trail", "playground", "library", "public-art", "transit", "parking"].includes(place.category) && (
+            <Link
+              prefetch={false}
+              href={`/business/claim?place=${encodeURIComponent(place.slug)}`}
+              className="tap-44 inline-flex min-h-11 items-center underline underline-offset-2"
+              style={{ color: "var(--app-ink-2)" }}
+            >
+              Own this business? Update listing
+            </Link>
+          )}
           <ShareButton
             title={place.name}
             text={safeBlurb(place)}

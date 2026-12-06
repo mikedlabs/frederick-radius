@@ -105,8 +105,13 @@ const WET_NEEDS: DaypartNeed[] = [
   need("Bookstores & cozy corners", "book-store"),
 ];
 const HOT_NEEDS: DaypartNeed[] = [need("Ice cream & cool treats", "ice-cream")];
+const COLD_NEEDS: DaypartNeed[] = [
+  need("Coffee & warm stops", "coffee"),
+  need("Bookstores & cozy corners", "book-store"),
+  need("Museums & indoors", "museum"),
+];
 
-export type WeatherLean = "wet" | "hot" | null;
+export type WeatherLean = "wet" | "hot" | "cold" | null;
 
 export function daypartNeeds(
   easternHour: number,
@@ -115,7 +120,9 @@ export function daypartNeeds(
 ): DaypartNeed[] {
   const base = baseDaypartNeeds(easternHour, easternDayOfWeek ?? 1);
   if (!lean) return base;
-  const extras = (lean === "wet" ? WET_NEEDS : HOT_NEEDS).filter(
+  const leanList =
+    lean === "wet" ? WET_NEEDS : lean === "hot" ? HOT_NEEDS : COLD_NEEDS;
+  const extras = leanList.filter(
     (extra) => !base.some((b) => b.category === extra.category),
   );
   return [...extras, ...base];

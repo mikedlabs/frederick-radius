@@ -16,6 +16,7 @@ import { PAPER_CREAM_BLUR } from "@/lib/blur-placeholder";
 import { CATEGORY_BY_SLUG } from "@/data/categories";
 import { MUNICIPALITY_BY_SLUG } from "@/data/municipalities";
 import { isCityGarage } from "@/data/parking-garages";
+import DowntownGarageLine from "./DowntownGarageLine";
 import CityGarageStatus from "./CityGarageStatus";
 import LiveOpenStatus from "./LiveOpenStatus";
 import GoogleHours from "./GoogleHours";
@@ -467,6 +468,8 @@ function PlaceSheetContent({
             <FieldNotesCard slug={place.slug} />
           </div>
         )}
+
+        <DowntownGarageLine place={place} compact />
 
         {/* City of Frederick parcel context (zoning / land use / schools /
             election district) was removed from the discovery sheet — it read

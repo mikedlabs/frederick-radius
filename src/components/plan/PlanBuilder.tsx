@@ -46,6 +46,7 @@ import PlanStopPhoto from "./PlanStopPhoto";
 import PlanStopsMap from "./PlanStopsMap";
 import { revealPlan } from "./plan-motion";
 import { rebuildPlanInputs, planConstraintLabels, planDistanceForArea } from "./plan-inputs";
+import { OUTING_STARTERS, type OutingStarter } from "@/lib/plan/outing-starters";
 import { checkPlanBeforeVisit } from "./visit-check-action";
 import type { PlanVisitCheck } from "@/lib/plan/visit-check";
 import styles from "./PlanBuilder.module.css";
@@ -255,11 +256,19 @@ export default function PlanBuilder({
     setDrawerOpen(true);
   };
 
-  const onBuild = (includeUnconfirmed = false) => {
-    const inputs = includeUnconfirmed && currentSpec
-      ? { ...currentSpec.i, require_verified_hours: false, ...(planArea === "near" && near ? { start_near: near } : {}) }
-      : buildInputs();
+  const onBuild = (
+    includeUnconfirmed = false,
+    override?: { inputs: PlanInputs; area: string; areaLabel: string; areaPhrase: string },
+  ) => {
+    const inputs = override
+      ? override.inputs
+      : includeUnconfirmed && currentSpec
+        ? { ...currentSpec.i, require_verified_hours: false, ...(planArea === "near" && near ? { start_near: near } : {}) }
+        : buildInputs();
     if (!inputs) return;
+    const nextArea = override?.area ?? area;
+    const nextAreaLabel = override?.areaLabel ?? areaLabel;
+    const nextAreaPhrase = override?.areaPhrase ?? areaPhrase;
     setErrorMsg(null);
     setStatusMsg("Building a route that fits those choices…");
     startTransition(async () => {
@@ -279,13 +288,13 @@ export default function PlanBuilder({
             if (resolved) { setHours(resolved.duration_hours); setCustomStart(toLocalInput(resolved.start_at)); setStartMode("custom"); }
           }
           if (!includeUnconfirmed) {
-            setPlanArea(area);
+            setPlanArea(nextArea);
             setPlanMunicipality(inputs.municipality);
-            setPlanAreaLabel(areaLabel);
+            setPlanAreaLabel(nextAreaLabel);
           }
           setDrawerOpen(false);
           setStatusMsg(result.stops.length > 0
-            ? `Built a ${result.stops.length}-stop plan ${includeUnconfirmed ? `for ${planAreaLabel}` : areaPhrase}.`
+            ? `Built a ${result.stops.length}-stop plan ${includeUnconfirmed ? `for ${planAreaLabel}` : nextAreaPhrase}.`
             : inputs.require_verified_hours
               ? "Radius could not confirm venue hours for this outing."
               : "No stops fit those choices yet.");
@@ -301,6 +310,39 @@ export default function PlanBuilder({
         setErrorMsg("Radius could not build this plan. Please try again.");
         setStatusMsg(null);
       }
+    });
+  };
+
+  const applyStarter = (starter: OutingStarter) => {
+    if (pending || !controlsReady) return;
+    const startAt = startAtFor(starter.startMode, "");
+    if (!startAt) return;
+    const town = starter.area === "county"
+      ? null
+      : MUNICIPALITIES.find((m) => m.slug === starter.area) ?? null;
+    setAudience(starter.audience);
+    setVibe(starter.vibe);
+    setHours(starter.duration_hours);
+    setStartMode(starter.startMode);
+    handleAreaChange(starter.area);
+    const starterInputs: PlanInputs = {
+      ...rebuildPlanInputs({
+        audience: starter.audience,
+        vibe: starter.vibe,
+        duration_hours: starter.duration_hours,
+        start_at: startAt,
+        ...(town ? { municipality: town.slug, start_near: town.centroid } : {}),
+        max_distance_m: starter.max_distance_m ?? planDistanceForArea(starter.area, planArea, inputContext),
+      }, inputContext),
+      require_verified_hours: verifiedHoursOnly,
+    };
+    const starterLabel = town ? town.name : scopeLabel("county");
+    const starterPhrase = town ? `in ${town.name}` : `across ${scopeInSentence(scopeLabel("county"))}`;
+    onBuild(false, {
+      inputs: starterInputs,
+      area: starter.area,
+      areaLabel: starterLabel,
+      areaPhrase: starterPhrase,
     });
   };
 
@@ -500,6 +542,29 @@ export default function PlanBuilder({
             {pending ? "Building your route…" : "Build my plan"}
           </button>
           <Message status={statusMsg} error={errorMsg} />
+          <div className="mt-4 space-y-2 border-t pt-4" style={{ borderColor: "var(--app-border)" }} role="group" aria-label="Quick outing starts">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.06em]" style={{ color: "var(--app-ink-3)" }}>
+              Or try a quick start
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {OUTING_STARTERS.map((starter) => (
+                <button
+                  key={starter.id}
+                  type="button"
+                  disabled={pending || !controlsReady}
+                  onClick={() => applyStarter(starter)}
+                  className="tap-44 inline-flex min-h-11 items-center rounded-[var(--app-radius-md)] border px-3 text-[13.5px] font-semibold transition active:scale-[0.98] disabled:opacity-60"
+                  style={{
+                    borderColor: "var(--app-control-border)",
+                    background: "var(--app-surface-interactive)",
+                    color: "var(--app-ink)",
+                  }}
+                >
+                  {starter.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </section>
         </div>
       )}
