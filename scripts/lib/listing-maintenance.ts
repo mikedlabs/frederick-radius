@@ -6,6 +6,7 @@ import { isDisplayOnlyHours, isScheduleEvidenceCurrent } from "@/lib/hours";
 import { mayPublishVisitabilityHours } from "@/lib/hours-visitability";
 import { officialHoursForPlace, validateOfficialHoursArtifact } from "@/lib/official-hours";
 import { merchantHoursForPlace, validateMerchantHoursArtifact } from "@/lib/merchant-hours";
+import { reviewedWebsiteHoursConflict, type WebsiteHoursIndex } from "@/lib/website-hours";
 import { publishablePlaceWebsite } from "@/lib/place-website-policy";
 import { businessInfoSourceKind } from "./business-info-source-policy";
 
@@ -92,6 +93,7 @@ export type MaintenanceInput = {
   dataVersion: string;
   officialHours?: unknown;
   merchantHours?: unknown;
+  websiteHours?: WebsiteHoursIndex | null;
   hoursInventory?: Readonly<Record<string, HoursInventory>>;
   /** Explicit reviewed exceptions only; never inferred from a place category. */
   hoursNotApplicable?: Readonly<Record<string, { reason: string }>>;
@@ -130,6 +132,15 @@ function hoursMaintenance(place: MaintenancePlace, input: MaintenanceInput): Hou
       source_url: sourceUrl ?? null, source_kind: sourceKind ?? null,
       expiring_within_48h: ["current", "qualified_current"].includes(state) && expiresAt !== null && Date.parse(expiresAt) > now.getTime() && Date.parse(expiresAt) - now.getTime() <= 2 * DAY_MS };
   };
+  const conflict = reviewedWebsiteHoursConflict(place.slug);
+  if (conflict) {
+    const retained = input.websiteHours?.get(place.slug);
+    observed = retained?.observed_at;
+    expiry = retained?.expires_at;
+    sourceUrl = conflict.source_url;
+    sourceKind = "first_party";
+    return result("needs_review", "website_hours_conflict");
+  }
   const library = officialHoursForPlace(place, input.officialHours, now);
   const merchant = library.enrolled ? null : merchantHoursForPlace(place, input.merchantHours, now);
   const enrolled = library.enrolled || merchant?.enrolled;

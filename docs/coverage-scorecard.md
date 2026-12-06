@@ -7,15 +7,15 @@ currently allowed to support an open-now claim. Regenerate with
 `npm run coverage:scorecard`. The Downtown-Frederick centre of gravity
 (BACKLOG Cluster A) is the share of the dataset in the first row.
 
-_Generated 2026-12-05 — 1571 places._
+_Generated 2026-12-06 — 1571 places._
 
-Current checked schedules: 348. Current qualified schedules: 4.
+Current checked schedules: 346. Current qualified schedules: 3.
 Qualified venue or service tables retain their conditions and expiry. They
 are counted separately and cannot support generic Open now claims.
 
 | Municipality | Places | Stored schedule | Published fresh hours | With rating | Publishable photo | Field-notes | Local favorites |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Frederick | 855 | 680 (80%) | 202 (24%) | 711 (83%) | 714 (84%) | 50 | 297 |
+| Frederick | 855 | 680 (80%) | 201 (24%) | 711 (83%) | 714 (84%) | 50 | 297 |
 | Thurmont | 110 | 75 (68%) | 20 (18%) | 100 (91%) | 99 (90%) | 3 | 30 |
 | Brunswick | 97 | 65 (67%) | 15 (15%) | 84 (87%) | 78 (80%) | 2 | 24 |
 | Walkersville | 86 | 66 (77%) | 29 (34%) | 81 (94%) | 78 (91%) | 2 | 29 |
@@ -28,7 +28,7 @@ are counted separately and cannot support generic Open now claims.
 | Urbana | 30 | 21 (70%) | 8 (27%) | 24 (80%) | 25 (83%) | 2 | 10 |
 | Burkittsville | 30 | 15 (50%) | 3 (10%) | 28 (93%) | 30 (100%) | 2 | 8 |
 | Rosemont | 2 | 0 (0%) | 0 (0%) | 1 (50%) | 1 (50%) | 0 | 1 |
-| **Total** | **1571** | 1164 (74%) | 344 (22%) | 1342 (85%) | 1333 (85%) | **79** | **502** |
+| **Total** | **1571** | 1164 (74%) | 343 (22%) | 1342 (85%) | 1333 (85%) | **79** | **502** |
 
 ## Coverage by category
 
@@ -76,8 +76,8 @@ successful image loading is a separate browser check.
 | Restaurants | 178 | 85 (47.8%) | 162 (91%) | 49 (27.5%) | 171 (96.1%) |
 | Community | 3 | 1 (33.3%) | 1 (33.3%) | 3 (100%) | 3 (100%) |
 | Pharmacies | 3 | 1 (33.3%) | 3 (100%) | 1 (33.3%) | 3 (100%) |
+| Coffee | 37 | 13 (35.1%) | 33 (89.2%) | 12 (32.4%) | 31 (83.8%) |
 | Wineries | 14 | 5 (35.7%) | 14 (100%) | 12 (85.7%) | 14 (100%) |
-| Coffee | 37 | 14 (37.8%) | 33 (89.2%) | 12 (32.4%) | 31 (83.8%) |
 | Markets | 57 | 24 (42.1%) | 53 (93%) | 23 (40.4%) | 56 (98.2%) |
 | Pizza | 18 | 8 (44.4%) | 18 (100%) | 7 (38.9%) | 16 (88.9%) |
 | Auto care | 16 | 14 (87.5%) | 9 (56.3%) | 11 (68.8%) | 16 (100%) |

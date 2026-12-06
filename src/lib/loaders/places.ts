@@ -11,7 +11,7 @@ import { merchantHoursForPlace } from "@/lib/merchant-hours";
 import OFFICIAL_HOURS_RAW from "@/data/places-official-hours.json" with { type: "json" };
 import { officialHoursForPlace } from "@/lib/official-hours";
 import WEBSITE_HOURS_RAW from "@/data/places-website-hours.json" with { type: "json" };
-import { indexWebsiteHoursArtifact, websiteHoursForPlace } from "@/lib/website-hours";
+import { indexWebsiteHoursArtifact, reviewedWebsiteHoursConflict, websiteHoursForPlace } from "@/lib/website-hours";
 const WEBSITE_HOURS_INDEX = indexWebsiteHoursArtifact(WEBSITE_HOURS_RAW);
 import OSM_HOURS_RAW from "@/data/places-osm-hours.json" with { type: "json" };
 import { indexOsmHoursArtifact, osmHoursForPlace } from "@/lib/osm-hours";
@@ -1146,7 +1146,7 @@ export function decoratePlace(p: Place, origin?: LngLat, now: Date = new Date())
   const merchant = library.enrolled ? library : merchantHoursForPlace(enriched, MERCHANT_HOURS_RAW, now);
   const official = merchant.enrolled
     ? merchant
-    : hasHoursPatch
+    : hasHoursPatch && !reviewedWebsiteHoursConflict(p.slug)
       ? { enrolled: false as const }
       : websiteHoursForPlace(enriched, WEBSITE_HOURS_INDEX, now);
   const osm = official.enrolled || hasHoursPatch ? null : osmHoursForPlace(enriched, OSM_HOURS_INDEX, now);
@@ -1267,7 +1267,7 @@ export function storedStaleGoogleHoursForPlace(
   const merchant = library.enrolled
     ? library
     : merchantHoursForPlace(enriched, MERCHANT_HOURS_RAW, now);
-  if (merchant.enrolled) return null;
+  if (merchant.enrolled || reviewedWebsiteHoursConflict(slug)) return null;
 
   const accepted = acceptedEnrichmentIdentity(p);
   const refresh = acceptedHoursRefresh(p.slug, accepted.googlePlaceId);

@@ -6,6 +6,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import CLIENT from "@/data/places-client.json" with { type: "json" };
 import REFRESH from "@/data/places-hours-refresh.json" with { type: "json" };
 import MERCHANT from "@/data/places-merchant-hours.json" with { type: "json" };
+import WEBSITE from "@/data/places-website-hours.json" with { type: "json" };
+import { indexWebsiteHoursArtifact } from "@/lib/website-hours";
 import OFFICIAL from "@/data/places-official-hours.json" with { type: "json" };
 import { publicPlaces, decoratePlace, hoursRefreshForAcceptedIdentity } from "@/lib/loaders/places";
 import { parseGoogleHours } from "@/lib/googleHours";
@@ -55,7 +57,7 @@ export function runListingMaintenanceReport(args: string[] = process.argv.slice(
   });
   if (source.size !== places.length) throw new Error("Promoted client/canonical public catalog counts differ.");
   const report = { ...buildListingMaintenanceReport({ places, asOf: now, gitSha, dataVersion: manifest.data_version,
-    officialHours: OFFICIAL, merchantHours: MERCHANT, hoursInventory: inventory,
+    officialHours: OFFICIAL, merchantHours: MERCHANT, websiteHours: indexWebsiteHoursArtifact(WEBSITE), hoursInventory: inventory,
     candidateLimit: options.candidateLimit,
     localAssetExists: (src) => { const file = resolve(ROOT, "public", `.${src}`); return file.startsWith(`${resolve(ROOT, "public")}/`) && existsSync(file); } }), read_model_state: readModelState };
   if (options.outputDir) {

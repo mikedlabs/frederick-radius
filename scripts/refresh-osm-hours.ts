@@ -3,9 +3,16 @@
  * Matches OSM features conservatively by proximity + exact phone/website/house+name
  * verification, then writes src/data/places-osm-hours.json.
  */
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  createNativeSourceReviewEvidence,
+  NativeEvidenceError,
+  readNativeResponseBytes,
+  type NativeResponseEvidence,
+} from "./lib/native-source-review-evidence";
 import { publicPlaces } from "../src/lib/loaders/places";
 import { haversineMeters } from "../src/lib/geo";
 import { mayPublishVisitabilityHours } from "../src/lib/hours-visitability";
@@ -120,28 +127,77 @@ type OverpassElement = {
   tags?: Record<string, string>;
 };
 
-async function fetchFrederickOsmHours(): Promise<{ elements: OverpassElement[]; observedAt: string }> {
-  const query = `[out:json][timeout:45];nwr["opening_hours"](39.20,-77.70,39.75,-77.10);out center tags;`;
-  for (const endpoint of OVERPASS_ENDPOINTS) {
+const QUERY = '[out:json][timeout:45];nwr["opening_hours"](39.20,-77.70,39.75,-77.10);out center tags;';
+const REQUEST_BODY = `data=${encodeURIComponent(QUERY)}`;
+const OUTPUT_FILE = "src/data/places-osm-hours.json";
+const SOURCE_ID = "frederick-opening-hours";
+const MAX_RESPONSE_BYTES = 16_000_000;
+
+type Evidence = ReturnType<typeof createNativeSourceReviewEvidence>;
+class HeldOverpassResponse extends Error {}
+
+type MatchPlace = Pick<ReturnType<typeof publicPlaces>[number], "slug" | "name" | "geom" | "address" | "phone" | "website" | "is_operational">;
+type FetchedHours = { elements: OverpassElement[]; observedAt: string; original: NativeResponseEvidence };
+
+async function fetchFrederickOsmHours(evidence?: Evidence): Promise<FetchedHours> {
+  for (const [index, endpoint] of OVERPASS_ENDPOINTS.entries()) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 45_000);
     try {
       const response = await fetch(endpoint, {
         method: "POST",
+        redirect: "manual",
         headers: {
           "content-type": "application/x-www-form-urlencoded",
           "user-agent": "FrederickRadiusHoursBot/1.0 (+https://frederickradius.app/trust)",
         },
-        body: `data=${encodeURIComponent(query)}`,
+        body: REQUEST_BODY,
         signal: controller.signal,
       });
-      if (!response.ok) continue;
-      const body = (await response.json()) as { elements?: OverpassElement[] };
-      if (Array.isArray(body.elements)) {
-        return { elements: body.elements, observedAt: new Date().toISOString() };
+      if (response.url !== endpoint || response.redirected) {
+        throw new HeldOverpassResponse("The Overpass response did not identify the exact requested endpoint.");
       }
-    } catch {
-      // Try secondary endpoint.
+      const original = (bytes: Buffer | null, outcome: string, observedAt: string, bodyState?: "read_failed"): NativeResponseEvidence => ({
+        requestedUrl: endpoint, finalUrl: response.url, method: "POST", status: response.status,
+        body: bytes, bodyState, observedAt,
+        context: { endpoint_number: index + 1, query: QUERY, request_body: REQUEST_BODY, outcome },
+      });
+      if (!response.ok) {
+        evidence?.capture(SOURCE_ID, original(null, "http_failure", new Date().toISOString()));
+        if (response.status >= 300 && response.status < 400) {
+          throw new HeldOverpassResponse("The Overpass endpoint redirected. The response cannot renew schedules.");
+        }
+        continue;
+      }
+      let bytes: Buffer;
+      try {
+        bytes = await readNativeResponseBytes(response, MAX_RESPONSE_BYTES, 45_000);
+      } catch (error) {
+        evidence?.capture(SOURCE_ID, original(null, "read_failed", new Date().toISOString(), "read_failed"));
+        // A new retention limit must never cause a request to another mirror.
+        if (error instanceof Error && error.message.includes("byte limit")) throw new HeldOverpassResponse(error.message);
+        throw error;
+      }
+      const observedAt = new Date().toISOString();
+      let body: { elements?: OverpassElement[]; remark?: unknown } | null;
+      try {
+        body = JSON.parse(new TextDecoder().decode(bytes));
+      } catch {
+        evidence?.capture(SOURCE_ID, original(bytes, "invalid_json", observedAt));
+        continue;
+      }
+      if (!Array.isArray(body?.elements)) {
+        evidence?.capture(SOURCE_ID, original(bytes, "missing_elements", observedAt));
+        continue;
+      }
+      if (response.status !== 200 || body.remark || body.elements.length === 0) {
+        evidence?.capture(SOURCE_ID, original(bytes, "incomplete_result", observedAt));
+        throw new HeldOverpassResponse("The Overpass result was incomplete. The response cannot renew schedules.");
+      }
+      return { elements: body.elements, observedAt, original: original(bytes, "complete_response", observedAt) };
+    } catch (error) {
+      if (error instanceof NativeEvidenceError || error instanceof HeldOverpassResponse) throw error;
+      // The existing collector tries the next endpoint on transfer or parse failure.
     } finally {
       clearTimeout(timer);
     }
@@ -149,32 +205,8 @@ async function fetchFrederickOsmHours(): Promise<{ elements: OverpassElement[]; 
   throw new Error("Overpass API unavailable across all endpoints.");
 }
 
-export async function refreshOsmHours(args = process.argv.slice(2)) {
-  const strict = args.includes("--strict");
-  const outputPath = resolve("src/data/places-osm-hours.json");
-
-  let fetched: { elements: OverpassElement[]; observedAt: string };
-  try {
-    fetched = await fetchFrederickOsmHours();
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
-    if (!strict && existsSync(outputPath)) {
-      const existing = JSON.parse(readFileSync(outputPath, "utf8")) as unknown;
-      validateOsmHoursArtifact(existing);
-      console.log(
-        JSON.stringify({
-          status: "retained-previous",
-          reason,
-          retainedPlaces: existing.places.length,
-          generatedAt: existing.generated_at,
-        }),
-      );
-      return;
-    }
-    throw error;
-  }
-
-  const { elements, observedAt } = fetched;
+/** Replay the retained elements with their original clock and captured place identities/geometry. */
+export function buildOsmHoursArtifact(elements: OverpassElement[], observedAt: string, places: readonly MatchPlace[]) {
   const expiresAt = osmHoursExpiry(observedAt);
   const candidates = elements
     .map((el) => {
@@ -208,7 +240,6 @@ export async function refreshOsmHours(args = process.argv.slice(2)) {
     .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
 
   const records: OsmHoursRecord[] = [];
-  const places = publicPlaces();
   for (const place of places) {
     if (place.is_operational && place.is_operational !== "operational") continue;
     const placeHouse = houseNumber(place.address);
@@ -276,16 +307,63 @@ export async function refreshOsmHours(args = process.argv.slice(2)) {
   };
   validateOsmHoursArtifact(artifact);
 
+  return { artifact, parsedOsmFeatures: candidates.length };
+}
+
+export async function refreshOsmHours(args = process.argv.slice(2), checkout = process.cwd()) {
+  const outputPath = resolve(checkout, OUTPUT_FILE);
+  const directory = process.env.OSM_HOURS_REVIEW_EVIDENCE_DIR;
+  if (directory && (!process.env.GITHUB_RUN_ID || !process.env.GITHUB_RUN_ATTEMPT)) {
+    throw new Error("OSM review evidence requires the scheduled producer run and attempt.");
+  }
+  const evidence = directory ? createNativeSourceReviewEvidence(directory, {
+    publisher: "osm-hours", checkout, sourceRevision: process.env.GITHUB_SHA ?? "",
+    sourceRun: process.env.GITHUB_RUN_ID, sourceAttempt: process.env.GITHUB_RUN_ATTEMPT,
+    sources: [{ id: SOURCE_ID, urls: [...OVERPASS_ENDPOINTS], selected: true }],
+    maxResponses: OVERPASS_ENDPOINTS.length, maxResponseBytes: MAX_RESPONSE_BYTES,
+    maxTotalBytes: OVERPASS_ENDPOINTS.length * MAX_RESPONSE_BYTES,
+  }) : undefined;
+  let fetched: FetchedHours;
+  try {
+    fetched = await fetchFrederickOsmHours(evidence);
+  } catch (error) {
+    if (error instanceof NativeEvidenceError) throw error;
+    evidence?.finish([{ sourceId: SOURCE_ID, status: "failed", observedAt: new Date().toISOString() }]);
+    if (args.includes("--strict") || !existsSync(outputPath)) throw error;
+    const existing: unknown = JSON.parse(readFileSync(outputPath, "utf8"));
+    validateOsmHoursArtifact(existing);
+    console.log(JSON.stringify({ status: "retained-previous", reason: error instanceof Error ? error.message : String(error),
+      retainedPlaces: existing.places.length, generatedAt: existing.generated_at }));
+    return;
+  }
+
+  const { elements, observedAt, original } = fetched;
+  // The public catalog also applies time-sensitive visibility. Pin the actual
+  // identity and geometry inputs, so later replay can use the same listing set.
+  const places = publicPlaces().map(({ slug, name, geom, address, phone, website, is_operational }) => ({
+    slug, name, geom, address, phone, website, is_operational,
+  }));
+  if (directory && evidence) {
+    const file = "match-inputs.json";
+    const bytes = Buffer.from(JSON.stringify(places) + "\n");
+    if (bytes.length > 4_000_000) throw new NativeEvidenceError("OSM match inputs exceed the review artifact size limit.");
+    writeFileSync(resolve(directory, file), bytes, { flag: "wx", mode: 0o600 });
+    evidence.capture(SOURCE_ID, { ...original, context: { ...original.context, match_inputs_file: file,
+      match_inputs_sha256: createHash("sha256").update(bytes).digest("hex"), match_inputs_count: places.length } });
+  }
+  const { artifact, parsedOsmFeatures } = buildOsmHoursArtifact(elements, observedAt, places);
+  evidence?.finish([{ sourceId: SOURCE_ID, status: "complete", observedAt }]);
   const tempPath = `${outputPath}.tmp`;
   writeFileSync(tempPath, `${JSON.stringify(artifact, null, 2)}\n`);
   renameSync(tempPath, outputPath);
+  evidence?.bindOutputs([OUTPUT_FILE]);
 
   console.log(
     JSON.stringify({
       status: "complete",
       osmFeaturesWithHours: elements.length,
-      parsedOsmFeatures: candidates.length,
-      matchedPlaces: records.length,
+      parsedOsmFeatures,
+      matchedPlaces: artifact.places.length,
     }),
   );
 }
