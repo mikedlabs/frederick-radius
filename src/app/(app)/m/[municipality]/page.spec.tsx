@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { MUNICIPALITIES } from "@/data/municipalities";
 import { getTownPhoto } from "@/lib/integrations/wikimedia";
-import MunicipalityPage, { revalidate } from "./page";
+import MunicipalityPage, { generateStaticParams, revalidate } from "./page";
 
 vi.mock("@/lib/loaders/townEventPreview", () => ({
   getTownEventPreview: async () => ({ local: [], nearby: null, degraded: false }),
@@ -18,8 +18,11 @@ vi.mock("@/lib/loaders/places", async (importOriginal) => {
 });
 
 describe("town detail photography and caching", () => {
-  it("uses short ISR caching rather than forcing dynamic rendering", () => {
+  it("uses short ISR caching with static params for all municipalities", () => {
     expect(revalidate).toBe(120);
+    expect(generateStaticParams()).toEqual(
+      MUNICIPALITIES.map((town) => ({ municipality: town.slug })),
+    );
   });
 
   it.each(MUNICIPALITIES)("shows a photograph only when the source identifies $name", async (town) => {

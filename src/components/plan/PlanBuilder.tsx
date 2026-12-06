@@ -529,10 +529,22 @@ export default function PlanBuilder({
           className="tactile rounded-[var(--app-radius-lg)] border bg-[var(--app-bg-elevated)] p-4 sm:p-5"
           style={{ borderColor: "var(--app-border)" }}
         >
-          <p className="mb-3 text-[15px] leading-relaxed" style={{ color: "var(--app-ink-2)" }}>Choose an area and a start time. Your outing can include places you have saved.</p>
-          <div className="mb-4 space-y-2" role="group" aria-label="Quick outing starts">
+          <p className="mb-4 text-[15px] leading-relaxed" style={{ color: "var(--app-ink-2)" }}>Choose an area and a start time. Your outing can include places you have saved.</p>
+          {controls}
+          <button
+            type="button"
+            onClick={() => onBuild()}
+            disabled={pending || !controlsReady}
+            className={`${styles.buildAction} mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[var(--app-radius-md)] px-4 text-[15px] font-semibold text-white transition sm:mt-6 active:scale-[0.99] disabled:opacity-65`}
+            style={{ background: "var(--app-brand-press)", boxShadow: "var(--app-brand-glow)" }}
+          >
+            <Route className={`h-4 w-4 ${pending ? styles.routeWorking : ""}`} strokeWidth={2.25} aria-hidden />
+            {pending ? "Building your route…" : "Build my plan"}
+          </button>
+          <Message status={statusMsg} error={errorMsg} />
+          <div className="mt-4 space-y-2 border-t pt-4" style={{ borderColor: "var(--app-border)" }} role="group" aria-label="Quick outing starts">
             <p className="text-[12px] font-semibold uppercase tracking-[0.06em]" style={{ color: "var(--app-ink-3)" }}>
-              Quick starts
+              Or try a quick start
             </p>
             <div className="flex flex-wrap gap-2">
               {OUTING_STARTERS.map((starter) => (
@@ -553,18 +565,6 @@ export default function PlanBuilder({
               ))}
             </div>
           </div>
-          {controls}
-          <button
-            type="button"
-            onClick={() => onBuild()}
-            disabled={pending || !controlsReady}
-            className={`${styles.buildAction} mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[var(--app-radius-md)] px-4 text-[15px] font-semibold text-white transition sm:mt-6 active:scale-[0.99] disabled:opacity-65`}
-            style={{ background: "var(--app-brand-press)", boxShadow: "var(--app-brand-glow)" }}
-          >
-            <Route className={`h-4 w-4 ${pending ? styles.routeWorking : ""}`} strokeWidth={2.25} aria-hidden />
-            {pending ? "Building your route…" : "Build my plan"}
-          </button>
-          <Message status={statusMsg} error={errorMsg} />
         </section>
         </div>
       )}
