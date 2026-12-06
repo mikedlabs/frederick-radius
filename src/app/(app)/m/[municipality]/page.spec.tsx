@@ -3,15 +3,25 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { MUNICIPALITIES } from "@/data/municipalities";
 import { getTownPhoto } from "@/lib/integrations/wikimedia";
-import MunicipalityPage from "./page";
+import MunicipalityPage, { revalidate } from "./page";
 
-vi.mock("next/server", () => ({ connection: async () => {} }));
 vi.mock("@/lib/loaders/townEventPreview", () => ({
   getTownEventPreview: async () => ({ local: [], nearby: null, degraded: false }),
 }));
-vi.mock("@/lib/loaders/places", () => ({ publicPlacesByMunicipality: () => [] }));
+vi.mock("@/lib/loaders/places", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/loaders/places")>();
+  return {
+    ...actual,
+    publicPlacesByMunicipality: () => [],
+    publicPlaces: () => [],
+  };
+});
 
-describe("town detail photography", () => {
+describe("town detail photography and caching", () => {
+  it("uses short ISR caching rather than forcing dynamic rendering", () => {
+    expect(revalidate).toBe(120);
+  });
+
   it.each(MUNICIPALITIES)("shows a photograph only when the source identifies $name", async (town) => {
     const page = await MunicipalityPage({ params: Promise.resolve({ municipality: town.slug }) });
     const header = Children.toArray(page.props.children).find(

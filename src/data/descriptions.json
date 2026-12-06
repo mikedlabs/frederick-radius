@@ -1714,5 +1714,38 @@
     },
     "reviewed_at": "2026-12-05T00:17:47.657Z",
     "reviewer_note": "Verified official homepage on 2026-12-04 confirming European patisserie, custom cakes, and catering in Brunswick."
+  },
+  "carroll-creek-parking-garage-frederick": {
+    "blurb": "Carroll Creek Parking Deck is a City of Frederick public parking garage on East Patrick Street beside Carroll Creek Park and downtown Market Street.",
+    "status": "approved",
+    "source": {
+      "kind": "official_source",
+      "url": "https://www.cityoffrederickmd.gov/207/Parking",
+      "fetched_at": "2026-12-06T20:49:15.000Z"
+    },
+    "reviewed_at": "2026-12-06T20:49:15.000Z",
+    "reviewer_note": "Verified City of Frederick public parking garage listing on 2026-12-06 confirming Carroll Creek Parking Deck on East Patrick Street beside Carroll Creek and Market Street; rates and live space availability omitted."
+  },
+  "i-made-this-pottery-frederick": {
+    "blurb": "I Made This! Pottery Studio is a walk-in ceramic painting studio on North East Street in downtown Frederick for drop-in painting and private parties.",
+    "status": "approved",
+    "source": {
+      "kind": "business_website",
+      "url": "https://www.imadethispottery.com/",
+      "fetched_at": "2026-12-06T20:49:15.000Z"
+    },
+    "reviewed_at": "2026-12-06T20:49:15.000Z",
+    "reviewer_note": "Verified official homepage on 2026-12-06 confirming ceramic pottery painting studio and party hosting on North East Street in downtown Frederick; hours omitted from blurb."
+  },
+  "urbana-regional-library-new-market": {
+    "blurb": "Urbana Regional Library is a Frederick County Public Libraries branch on Amelung Street offering meeting and study rooms, wireless internet, printing, scanning, and curbside pickup.",
+    "status": "approved",
+    "source": {
+      "kind": "official_source",
+      "url": "https://www.fcpl.org/branches-hours/urbana-regional-library",
+      "fetched_at": "2026-12-06T20:49:15.000Z"
+    },
+    "reviewed_at": "2026-12-06T20:49:15.000Z",
+    "reviewer_note": "Verified official FCPL branch page on 2026-12-06 confirming Urbana Regional Library services (meeting and study rooms, wireless internet, printing, scanning, and curbside pickup) on Amelung Street; branch hours omitted from blurb."
   }
 }
