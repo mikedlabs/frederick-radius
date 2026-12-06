@@ -54,22 +54,22 @@ const civicReaders = new Map(OFFICIAL_CIVIC_ALERT_FEEDS.map((feed) => {
   return [
     feed.id,
     async (): Promise<CivicFeedReadResult> => {
-      const nowMs = Date.now();
       const retained = lastCurrentCivicRead.get(feed.id);
       let cached: CivicFeedReadResult;
       try {
         cached = await cachedRead();
       } catch (error) {
-        if (isCivicReadCurrent(retained, nowMs)) return retained;
+        if (isCivicReadCurrent(retained)) return retained;
         throw error;
       }
-      if (isCivicReadCurrent(cached, nowMs)) {
-        if (!isCivicReadCurrent(retained, nowMs) || Date.parse(cached.checkedAt) >= Date.parse(retained.checkedAt)) {
+      const afterMs = Date.now();
+      if (isCivicReadCurrent(cached, afterMs)) {
+        if (!isCivicReadCurrent(retained, afterMs) || Date.parse(cached.checkedAt) >= Date.parse(retained.checkedAt)) {
           lastCurrentCivicRead.set(feed.id, cached);
         }
         return lastCurrentCivicRead.get(feed.id)!;
       }
-      if (isCivicReadCurrent(retained, nowMs)) {
+      if (isCivicReadCurrent(retained, afterMs)) {
         return retained;
       }
       // Bypass expired stale-while-revalidate entries after a quiet stretch

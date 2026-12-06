@@ -50,10 +50,16 @@ export function createVerifiedSourceReader<T extends { available: boolean }>(
         }
         // Next.js unstable_cache uses stale-while-revalidate: after a traffic
         // lull longer than maxAgeMs, the first request receives the expired
-        // entry while background revalidation runs. Fetch live so a healthy
-        // upstream does not briefly flip county status to Unknown.
+        // entry while background revalidation runs. Fetch live within a bounded
+        // sub-deadline so healthy upstreams stay current while slow outages
+        // preserve the explanatory stale timestamp instead of timing out blank.
         if (!isCurrent(value)) {
-          const fresh = await load().catch(() => null);
+          const liveBudgetMs = Math.max(250, Math.min(deadlineMs - 100, 1_500));
+          const fresh = await withDeadlineFallback(
+            load().catch(() => null),
+            liveBudgetMs,
+            null,
+          );
           if (fresh && isCurrent(fresh)) {
             value = fresh;
           }

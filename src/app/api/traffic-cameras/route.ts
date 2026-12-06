@@ -23,7 +23,8 @@ export async function GET() {
       { cameras },
       { headers: { "Cache-Control": HEALTHY_CACHE } },
     );
-  } catch {
+  } catch (error) {
+    console.warn("[traffic-cameras] CHART unavailable", error);
     return NextResponse.json(
       { cameras: [], error: "unavailable" },
       { status: 503, headers: { "Cache-Control": UNAVAILABLE_CACHE } },

@@ -94,9 +94,9 @@ export async function GET(request: Request) {
           return !Number.isFinite(startMs) || startMs <= cutoffMs;
         })
       : prepared;
-  // Multi-month classes and seasonal exhibits that started days or months ago
-  // remain in the response, but sort after near-term scheduled events so
-  // tonight's and this week's listings lead the browse feed.
+  // Keep multi-month ongoing classes and seasonal exhibits after near-term
+  // scheduled events in the API response payload (EventsExplorer applies its
+  // own board sort on the client, while direct API/window callers read this order).
   const LONG_RUNNING_MS = 14 * 86_400_000;
   const startedBeforeTodayCutoff = bounds.now - 86_400_000;
   const isLongRunningOngoing = (event: (typeof windowed)[number]) => {

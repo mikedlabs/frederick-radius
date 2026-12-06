@@ -144,11 +144,13 @@ export default async function MunicipalityPage(
           publicPlaces()
             .filter((p) => p.municipality !== m.slug && isRecommendable(p) && isDestinationCategory(p.category))
             .map((p) => slimForList(decoratePlace(p, m.centroid, now)))
-            .filter(hasEvidence)
-            .sort((a, b) => b.feature_score - a.feature_score),
+            .filter(hasEvidence),
           m.slug,
-          { limit: 4, maxCorridorDriveMinutes: 12 },
-        ).results
+          { limit: 24, maxCorridorDriveMinutes: 10 },
+        )
+          .results.filter((entry) => entry.driveMinutes <= 10)
+          .sort((a, b) => b.item.feature_score - a.item.feature_score || a.driveMinutes - b.driveMinutes)
+          .slice(0, 4)
       : [];
 
   const { local: upcomingEvents, nearby, degraded } = await townEvents;

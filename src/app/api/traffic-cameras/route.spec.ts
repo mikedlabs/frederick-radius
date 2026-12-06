@@ -33,6 +33,7 @@ describe("GET /api/traffic-cameras", () => {
   });
 
   it("returns 503 with no-store when CHART is unreachable instead of caching empty", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     mocks.getChartCameras.mockRejectedValueOnce(new Error("upstream timeout"));
 
     const res = await GET();
@@ -42,5 +43,7 @@ describe("GET /api/traffic-cameras", () => {
       cameras: [],
       error: "unavailable",
     });
+    expect(warn).toHaveBeenCalledOnce();
+    warn.mockRestore();
   });
 });

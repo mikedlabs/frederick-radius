@@ -126,19 +126,30 @@ const getCachedRoadIntelligence = unstable_cache(
   { revalidate: 60, tags: ["road-intelligence"] },
 );
 
+function isRetainableRoadSnapshot(
+  snapshot: RoadIntelligenceSnapshot | undefined,
+  nowMs = Date.now(),
+): snapshot is RoadIntelligenceSnapshot {
+  return isRoadSnapshotCurrent(snapshot, nowMs) && snapshot.summary.coverage === "complete";
+}
+
 async function readFreshRoadIntelligence(): Promise<RoadIntelligenceSnapshot> {
   const cached = await getCachedRoadIntelligence();
   const nowMs = Date.now();
   if (isRoadSnapshotCurrent(cached, nowMs)) {
     if (
-      !isRoadSnapshotCurrent(lastCurrentRoadSnapshot, nowMs) ||
-      Date.parse(cached.generatedAt) >= Date.parse(lastCurrentRoadSnapshot.generatedAt)
+      isRetainableRoadSnapshot(cached, nowMs) &&
+      (!isRetainableRoadSnapshot(lastCurrentRoadSnapshot, nowMs) ||
+        Date.parse(cached.generatedAt) >= Date.parse(lastCurrentRoadSnapshot.generatedAt))
     ) {
       lastCurrentRoadSnapshot = cached;
     }
-    return lastCurrentRoadSnapshot;
+    if (isRetainableRoadSnapshot(lastCurrentRoadSnapshot, nowMs) && cached.summary.coverage !== "complete") {
+      return lastCurrentRoadSnapshot;
+    }
+    return cached;
   }
-  if (isRoadSnapshotCurrent(lastCurrentRoadSnapshot, nowMs)) {
+  if (isRetainableRoadSnapshot(lastCurrentRoadSnapshot, nowMs)) {
     return lastCurrentRoadSnapshot;
   }
   // unstable_cache serves stale-while-revalidate hits after a traffic lull
@@ -147,7 +158,9 @@ async function readFreshRoadIntelligence(): Promise<RoadIntelligenceSnapshot> {
   return roadRefreshFlight("road", async () => {
     const fresh = await loadRoadIntelligence().catch(() => null);
     if (fresh && isRoadSnapshotCurrent(fresh)) {
-      lastCurrentRoadSnapshot = fresh;
+      if (fresh.summary.coverage === "complete") {
+        lastCurrentRoadSnapshot = fresh;
+      }
       return fresh;
     }
     return cached;
