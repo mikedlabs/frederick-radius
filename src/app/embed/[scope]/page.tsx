@@ -12,6 +12,7 @@ import {
 import { curatedPhotoUrl, getLandmarkPhoto } from "@/lib/integrations/wikimedia";
 import { sequencePlacesForNow } from "@/lib/now/temporalNowEngine";
 import { resolveWithElasticRadiusFallback } from "@/lib/spatial/elasticRadiusFallback";
+import EmbedThemeFrame from "./EmbedThemeFrame";
 
 export const revalidate = 300;
 
@@ -22,15 +23,11 @@ export const metadata: Metadata = {
 
 export default async function EmbedScopePage({
   params,
-  searchParams,
 }: {
   params: Promise<{ scope: string }>;
-  searchParams: Promise<{ theme?: string }>;
 }) {
   const { scope } = await params;
-  const sp = await searchParams;
   const normalizedScope = scope.trim().toLowerCase();
-  const isLight = sp.theme === "light";
 
   const town =
     normalizedScope === "county" || normalizedScope === "all"
@@ -71,15 +68,7 @@ export default async function EmbedScopePage({
   const townCount = MUNICIPALITIES.filter((m) => m.type !== "unincorporated").length;
 
   return (
-    <div
-      data-appearance={isLight ? "light" : "dark"}
-      data-embed-widget={normalizedScope}
-      className="min-h-dvh p-3 sm:p-5"
-      style={{
-        background: "var(--app-bg)",
-        color: "var(--app-ink)",
-      }}
-    >
+    <EmbedThemeFrame scope={normalizedScope}>
       <div
         className="mx-auto max-w-xl rounded-[var(--app-radius-xl)] border p-4 sm:p-5"
         style={{
@@ -238,6 +227,6 @@ export default async function EmbedScopePage({
           </Link>
         </footer>
       </div>
-    </div>
+    </EmbedThemeFrame>
   );
 }

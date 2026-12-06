@@ -87,13 +87,32 @@ export async function GET(request: Request) {
   const bounds = buildHorizonBounds(now, new Set(liveSlugs));
   const prepared = prepareEventsForBrowse(publicEvents, bounds);
   const cutoffMs = windowDays !== null ? now.getTime() + windowDays * 86_400_000 : null;
-  const events =
+  const windowed =
     cutoffMs !== null
       ? prepared.filter((event) => {
           const startMs = Date.parse(event.starts_at);
           return !Number.isFinite(startMs) || startMs <= cutoffMs;
         })
       : prepared;
+  // Multi-month classes and seasonal exhibits that started days or months ago
+  // remain in the response, but sort after near-term scheduled events so
+  // tonight's and this week's listings lead the browse feed.
+  const LONG_RUNNING_MS = 14 * 86_400_000;
+  const startedBeforeTodayCutoff = bounds.now - 86_400_000;
+  const isLongRunningOngoing = (event: (typeof windowed)[number]) => {
+    const startMs = Date.parse(event.starts_at);
+    const endMs = event.ends_at ? Date.parse(event.ends_at) : NaN;
+    return (
+      Number.isFinite(startMs) &&
+      Number.isFinite(endMs) &&
+      startMs < startedBeforeTodayCutoff &&
+      endMs - startMs > LONG_RUNNING_MS
+    );
+  };
+  const events = [
+    ...windowed.filter((event) => !isLongRunningOngoing(event)),
+    ...windowed.filter(isLongRunningOngoing),
+  ];
 
   return NextResponse.json(
     { events, liveSlugs, generatedAt: now.toISOString(), sourceHealth },

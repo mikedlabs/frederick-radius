@@ -330,6 +330,9 @@ const VENUE_NAME_PREFIX_TO_SLUG: ReadonlyArray<readonly [RegExp, string]> = [
   [/^c\.?\s*burr\s+artz\s+(?:public\s+)?library(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "c-burr-artz-public-library-frederick"],
   [/^(?:edward\s+f\.?\s*fry\s+memorial|point\s+of\s+rocks)\s+.*library(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "edward-f-fry-memorial-library-at-point-of-rocks-brunswick"],
   [/^knott\s+arena(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "knott-athletic-recreation-convocation-complex-emmitsburg"],
+  [/^(?:knott\s+)?arcc\b/iu, "knott-athletic-recreation-convocation-complex-emmitsburg"],
+  [/^(?:patriot\s+dining\s+hall|phillips\s+library|john\s+paul\s+plaza)(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "mount-st-marys-university-emmitsburg"],
+  [/^(?:key\s+stage\s*@\s*)?maryland\s+ensemble\s+theatre(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "maryland-ensemble-theatre"],
 ];
 
 function resolveVenuePlaceSlugByName(venueName: string | undefined): string | undefined {

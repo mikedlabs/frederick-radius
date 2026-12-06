@@ -42,11 +42,21 @@ export function createVerifiedSourceReader<T extends { available: boolean }>(
     const retained = isCurrent(lastGood) ? lastGood : undefined;
     const work = singleFlight("read", async () => {
       try {
-        const value = await cachedRead();
+        let value = await cachedRead();
         // A refresh may return an older cached response. Prefer the newer
         // successful check while it remains inside this source's original TTL.
         if (isCurrent(lastGood) && (!isCurrent(value) || Date.parse(asOf(lastGood)!) > Date.parse(asOf(value)!))) {
           return lastGood;
+        }
+        // Next.js unstable_cache uses stale-while-revalidate: after a traffic
+        // lull longer than maxAgeMs, the first request receives the expired
+        // entry while background revalidation runs. Fetch live so a healthy
+        // upstream does not briefly flip county status to Unknown.
+        if (!isCurrent(value)) {
+          const fresh = await load().catch(() => null);
+          if (fresh && isCurrent(fresh)) {
+            value = fresh;
+          }
         }
         if (isCurrent(value)) lastGood = value;
         return value;
