@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "data_version": "sha256:c89f7b3c52c8a55653b7710a061bfe6184897d98f565f65c478bede34ca18716",
+  "data_version": "sha256:78e74e3176a8e8df725cf5cba087b1505ee61004177bb970ce3b440215a3ad87",
   "streams": {
     "basemap": {
       "promoted_at": "2026-12-03T21:08:32.561Z",
@@ -689,13 +689,13 @@
       ]
     },
     "venue-events": {
-      "promoted_at": "2026-12-03T21:08:32.561Z",
+      "promoted_at": "2026-12-06T11:14:18.874Z",
       "artifacts": [
         {
           "path": "src/data/venue-event-source-inventory.json",
-          "sha256": "4a2130e8ceb858e1732066364e2dd8f346188f23f40b0c8de49209d421a30c1a",
-          "records": 139,
-          "bytes": 82438
+          "sha256": "7b6d3755d19f0b7e7a10aacdf485af4dad32eef7ba514b0c5c483377593ff170",
+          "records": 138,
+          "bytes": 81893
         },
         {
           "path": "src/data/venue-event-source-state.json",
@@ -705,9 +705,9 @@
         },
         {
           "path": "src/data/venue-events.json",
-          "sha256": "4a2130e8ceb858e1732066364e2dd8f346188f23f40b0c8de49209d421a30c1a",
-          "records": 139,
-          "bytes": 82438
+          "sha256": "7b6d3755d19f0b7e7a10aacdf485af4dad32eef7ba514b0c5c483377593ff170",
+          "records": 138,
+          "bytes": 81893
         }
       ]
     },
