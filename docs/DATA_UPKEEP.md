@@ -465,8 +465,10 @@ pinned revision pass the retained JSON's `elements`, original clock and these
 inputs to `buildOsmHoursArtifact` in `scripts/refresh-osm-hours.ts`.
 Check the serialized result against the bound `src/data/places-osm-hours.json`
 hash. Review each listing's OSM type, ID, coordinates, identity tags and
-schedule before accepting it. Failed, redirected, partial or unbound captures
-cannot renew any listing. Earlier runs without originals remain unavailable.
+schedule before accepting it. If a mirror fails and a later mirror returns a
+complete response, use the bound response for review and retain the earlier
+attempt for diagnosis. If the run finishes without a complete, bound response,
+keep the previous clocks. Earlier runs without originals remain unavailable.
 
 ### Reuse captured official pages before requesting more
 

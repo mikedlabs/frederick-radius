@@ -132,8 +132,11 @@ function hoursMaintenance(place: MaintenancePlace, input: MaintenanceInput): Hou
       source_url: sourceUrl ?? null, source_kind: sourceKind ?? null,
       expiring_within_48h: ["current", "qualified_current"].includes(state) && expiresAt !== null && Date.parse(expiresAt) > now.getTime() && Date.parse(expiresAt) - now.getTime() <= 2 * DAY_MS };
   };
+  const library = officialHoursForPlace(place, input.officialHours, now);
+  const merchant = library.enrolled ? null : merchantHoursForPlace(place, input.merchantHours, now);
+  const enrolled = library.enrolled || merchant?.enrolled;
   const conflict = reviewedWebsiteHoursConflict(place.slug);
-  if (conflict) {
+  if (!enrolled && conflict) {
     const retained = input.websiteHours?.get(place.slug);
     observed = retained?.observed_at;
     expiry = retained?.expires_at;
@@ -141,9 +144,6 @@ function hoursMaintenance(place: MaintenancePlace, input: MaintenanceInput): Hou
     sourceKind = "first_party";
     return result("needs_review", "website_hours_conflict");
   }
-  const library = officialHoursForPlace(place, input.officialHours, now);
-  const merchant = library.enrolled ? null : merchantHoursForPlace(place, input.merchantHours, now);
-  const enrolled = library.enrolled || merchant?.enrolled;
   if (enrolled) {
     sourceKind = "first_party";
     try {
