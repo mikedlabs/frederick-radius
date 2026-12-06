@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { MUNICIPALITY_BY_SLUG } from "@/data/municipalities";
 import { BY_TOWN_ENABLED } from "@/lib/loaders/events";
 import { getTownEventPreview } from "@/lib/loaders/townEventPreview";
-import { decoratePlace, publicPlacesByMunicipality, slimForList } from "@/lib/loaders/places";
+import { decoratePlace, publicPlaces, publicPlacesByMunicipality, slimForList } from "@/lib/loaders/places";
 import { isRecommendable, isDestinationCategory } from "@/lib/relevance";
+import { resolveWithElasticRadiusFallback } from "@/lib/spatial/elasticRadiusFallback";
 import PlaceCard from "@/components/place/PlaceCard";
 import EventCard from "@/components/event/EventCard";
 import Image from "next/image";
@@ -45,6 +45,8 @@ import { breadcrumbJsonLd, jsonLdScript } from "@/lib/seo/jsonld";
  * only — the data loaders below are unchanged.
  */
 
+export const revalidate = 120;
+
 export async function generateMetadata(
   { params }: { params: Promise<{ municipality: string }> }
 ): Promise<Metadata> {
@@ -72,8 +74,6 @@ export default async function MunicipalityPage(
 
   const townPhoto = getTownPhoto(m.slug);
 
-  // Opening labels and rankings depend on the current Frederick time.
-  await connection();
   const now = new Date();
   const townEvents = getTownEventPreview(m, now);
   const places = publicPlacesByMunicipality(m.slug)
@@ -134,6 +134,24 @@ export default async function MunicipalityPage(
   // The lead pick heads the list; the next handful follow it as rows.
   const lead = worthYourTime[0];
   const grid = worthYourTime.slice(1, 5);
+
+  // Thin towns (such as Rosemont, with 2 listings inside village limits)
+  // expand cleanly to top destinations within a 10-minute drive so visitors
+  // never hit an almost-empty page.
+  const nearbyPlaces =
+    worthYourTime.length < 4 && typeof publicPlaces === "function"
+      ? resolveWithElasticRadiusFallback(
+          publicPlaces()
+            .filter((p) => p.municipality !== m.slug && isRecommendable(p) && isDestinationCategory(p.category))
+            .map((p) => slimForList(decoratePlace(p, m.centroid, now)))
+            .filter(hasEvidence),
+          m.slug,
+          { limit: 24, maxCorridorDriveMinutes: 10 },
+        )
+          .results.filter((entry) => entry.driveMinutes <= 10)
+          .sort((a, b) => b.item.feature_score - a.item.feature_score || a.driveMinutes - b.driveMinutes)
+          .slice(0, 4)
+      : [];
 
   const { local: upcomingEvents, nearby, degraded } = await townEvents;
   // Buried-civic answers for this town (trash/recycling, hall, permits…),
@@ -267,6 +285,29 @@ export default async function MunicipalityPage(
           </Link>
           .
         </p>
+      )}
+
+      {nearbyPlaces.length > 0 && (
+        <section className="space-y-3" aria-label={`Nearby ${m.name}`}>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <h2 className="text-[1.125rem] font-bold leading-tight tracking-[-0.01em]" style={{ color: "var(--app-ink)" }}>
+              Nearby within 10 minutes
+            </h2>
+            <span className="text-[0.8125rem]" style={{ color: "var(--app-ink-2)" }}>
+              Neighboring towns around {m.name}
+            </span>
+          </div>
+          <ul
+            className="border-t [&>li:last-child>*]:border-b-0!"
+            style={{ borderColor: "var(--app-border)" }}
+          >
+            {nearbyPlaces.map(({ item }) => (
+              <li key={item.slug}>
+                <PlaceCard place={item} variant="row" hoursInMeta />
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {/* Cliff notes: the verified almanac (one-liner + FAQ + fun facts +

@@ -87,13 +87,32 @@ export async function GET(request: Request) {
   const bounds = buildHorizonBounds(now, new Set(liveSlugs));
   const prepared = prepareEventsForBrowse(publicEvents, bounds);
   const cutoffMs = windowDays !== null ? now.getTime() + windowDays * 86_400_000 : null;
-  const events =
+  const windowed =
     cutoffMs !== null
       ? prepared.filter((event) => {
           const startMs = Date.parse(event.starts_at);
           return !Number.isFinite(startMs) || startMs <= cutoffMs;
         })
       : prepared;
+  // Keep multi-month ongoing classes and seasonal exhibits after near-term
+  // scheduled events in the API response payload (EventsExplorer applies its
+  // own board sort on the client, while direct API/window callers read this order).
+  const LONG_RUNNING_MS = 14 * 86_400_000;
+  const startedBeforeTodayCutoff = bounds.now - 86_400_000;
+  const isLongRunningOngoing = (event: (typeof windowed)[number]) => {
+    const startMs = Date.parse(event.starts_at);
+    const endMs = event.ends_at ? Date.parse(event.ends_at) : NaN;
+    return (
+      Number.isFinite(startMs) &&
+      Number.isFinite(endMs) &&
+      startMs < startedBeforeTodayCutoff &&
+      endMs - startMs > LONG_RUNNING_MS
+    );
+  };
+  const events = [
+    ...windowed.filter((event) => !isLongRunningOngoing(event)),
+    ...windowed.filter(isLongRunningOngoing),
+  ];
 
   return NextResponse.json(
     { events, liveSlugs, generatedAt: now.toISOString(), sourceHealth },

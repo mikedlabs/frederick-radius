@@ -1,7 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createVerifiedSourceReader } from "./verifiedSourceReader";
 
-vi.mock("next/cache", () => ({ unstable_cache: <T,>(read: () => Promise<T>) => read }));
+const cacheMock = vi.hoisted(() => ({
+  staleResult: undefined as unknown,
+}));
+
+vi.mock("next/cache", () => ({
+  unstable_cache: <T,>(read: () => Promise<T>) => async () => {
+    if (cacheMock.staleResult !== undefined) {
+      const value = cacheMock.staleResult as T;
+      cacheMock.staleResult = undefined;
+      return value;
+    }
+    return read();
+  },
+}));
 const NOW = Date.parse("2026-11-24T16:02:22Z");
 type Report = { available: boolean; asOf?: string; active: number };
 const unavailable: Report = { available: false, active: 0 };
@@ -62,5 +75,15 @@ describe("independent shared source checks", () => {
     await read(4_500);
     load.mockResolvedValueOnce(report(0, NOW - 60_000));
     expect(await read(4_500)).toEqual(report(1));
+  });
+
+  it("bypasses an expired stale-while-revalidate cache hit with a live refresh", async () => {
+    const { read, load } = setup();
+    cacheMock.staleResult = report(1, NOW - 16 * 60_000);
+    const live = report(0, NOW);
+    load.mockResolvedValueOnce(live);
+
+    expect(await read(4_500)).toEqual(live);
+    expect(load).toHaveBeenCalledTimes(1);
   });
 });

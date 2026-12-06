@@ -190,4 +190,56 @@ describe("GET /api/events/browse", () => {
     const invalid = await GET(new Request("https://frederickradius.app/api/events/browse?days=abc"));
     expect((await invalid.json()).events.map((e: { slug: string }) => e.slug)).toEqual(["soon", "week", "far"]);
   });
+
+  it("places multi-month ongoing classes after near-term scheduled events", async () => {
+    const now = Date.now();
+    const base = {
+      description: "Fixture",
+      timezone: "America/New_York",
+      venue_name: "Delaplaine Arts Center",
+      address: "40 S Carroll St",
+      geom: { lng: -77.41, lat: 39.41 },
+      municipality: "frederick",
+      category: "arts",
+      audience: [],
+      is_free: false,
+      source: "manual",
+      is_verified: true,
+      license: "test",
+      first_seen_at: new Date(now).toISOString(),
+      last_verified_at: new Date(now).toISOString(),
+      confidence: "curated",
+      geo_confidence: "exact_address",
+      category_name: "Arts",
+      municipality_name: "Frederick",
+    };
+    const multiMonth = {
+      ...base,
+      slug: "fall-class",
+      title: "Fall Studio Class",
+      source_id: "fall-class",
+      source_url: "https://example.test/fall-class",
+      starts_at: new Date(now - 60 * 86_400_000).toISOString(),
+      ends_at: new Date(now + 10 * 86_400_000).toISOString(),
+    };
+    const tonight = {
+      ...base,
+      slug: "tonight-concert",
+      title: "Tonight Concert",
+      source_id: "tonight-concert",
+      source_url: "https://example.test/tonight-concert",
+      starts_at: new Date(now + 2 * 3_600_000).toISOString(),
+      ends_at: new Date(now + 4 * 3_600_000).toISOString(),
+    };
+    mocks.loadEventArchiveSnapshot.mockResolvedValue({
+      publicEvents: [multiMonth, tonight],
+      sourceHealth: { degraded: false, unavailable: [] },
+    });
+
+    const response = await GET(new Request("https://frederickradius.app/api/events/browse?days=7"));
+    expect((await response.json()).events.map((e: { slug: string }) => e.slug)).toEqual([
+      "tonight-concert",
+      "fall-class",
+    ]);
+  });
 });

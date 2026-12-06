@@ -57,9 +57,9 @@ async function fetchChartCameras(): Promise<TrafficCamera[]> {
     headers: {
       "User-Agent":
         "Mozilla/5.0 (compatible; FrederickRadius/1.0; +https://frederickradius.app)",
+      Accept: "application/json",
     },
     signal: AbortSignal.timeout(8_000),
-    next: { revalidate: 3600 },
   });
   if (!res.ok) {
     throw new Error(`Maryland CHART cameras returned ${res.status}`);
