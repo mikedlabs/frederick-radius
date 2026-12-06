@@ -10,6 +10,8 @@ export type OutingStarter = {
   duration_hours: PlanInputs["duration_hours"];
   startMode: OutingStarterMode;
   area: string;
+  /** Optional tight distance cap (meters) for walkable presets. */
+  max_distance_m?: number;
 };
 
 /**
@@ -26,6 +28,7 @@ export const OUTING_STARTERS: readonly OutingStarter[] = [
     duration_hours: 3,
     startMode: "evening",
     area: "frederick",
+    max_distance_m: 1_200,
   },
   {
     id: "quiet-solo-coffee",

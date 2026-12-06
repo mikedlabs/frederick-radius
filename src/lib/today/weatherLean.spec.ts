@@ -18,6 +18,7 @@ describe("weatherLean", () => {
   it("reads 92 and up as hot, 38 and below as cold, with wet taking precedence", () => {
     expect(weatherLean("Sunny", 95)).toBe("hot");
     expect(weatherLean("Sunny", 91)).toBe(null);
+    expect(weatherLean("Sunny", 38)).toBe("cold");
     expect(weatherLean("Sunny", 35)).toBe("cold");
     expect(weatherLean("Sunny", 39)).toBe(null);
     expect(weatherLean("Thunderstorms", 95)).toBe("wet");

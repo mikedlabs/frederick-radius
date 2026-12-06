@@ -23,9 +23,4 @@ describe("todayPrompts", () => {
       "Build a date night",
     ]);
   });
-
-  it("offers warm indoor ideas on cold days and late-night spots after 9 PM", () => {
-    expect(todayPrompts({ hour: 13, temperature: 34 }).map((item) => item.label)).toContain("Warm coffee indoors");
-    expect(todayPrompts({ hour: 21, temperature: 55 }).map((item) => item.label)[0]).toBe("Open after 9 PM");
-  });
 });

@@ -332,7 +332,7 @@ export default function PlanBuilder({
         duration_hours: starter.duration_hours,
         start_at: startAt,
         ...(town ? { municipality: town.slug, start_near: town.centroid } : {}),
-        max_distance_m: planDistanceForArea(starter.area, planArea, inputContext),
+        max_distance_m: starter.max_distance_m ?? planDistanceForArea(starter.area, planArea, inputContext),
       }, inputContext),
       require_verified_hours: verifiedHoursOnly,
     };

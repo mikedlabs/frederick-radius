@@ -772,10 +772,15 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
           >
             Report incorrect info
           </a>
-          {!cityGarage && !["park", "trail", "playground", "government", "parking"].includes(place.category) && (
+          {!cityGarage &&
+            cat?.slug !== "civic" &&
+            cat?.parent !== "civic" &&
+            cat?.slug !== "amenities" &&
+            cat?.parent !== "amenities" &&
+            !["park", "trail", "playground", "library", "public-art", "transit", "parking"].includes(place.category) && (
             <Link
               prefetch={false}
-              href="/business/claim"
+              href={`/business/claim?place=${encodeURIComponent(place.slug)}`}
               className="tap-44 inline-flex min-h-11 items-center underline underline-offset-2"
               style={{ color: "var(--app-ink-2)" }}
             >

@@ -454,6 +454,7 @@ describe("explicit confirmed-hours planning preference", () => {
       vibe: "food",
       duration_hours: 3,
       municipality: "frederick",
+      max_distance_m: 1_200,
     }));
   });
 });
