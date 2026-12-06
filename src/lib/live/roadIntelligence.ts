@@ -144,7 +144,11 @@ async function readFreshRoadIntelligence(): Promise<RoadIntelligenceSnapshot> {
     ) {
       lastCurrentRoadSnapshot = cached;
     }
-    if (isRetainableRoadSnapshot(lastCurrentRoadSnapshot, nowMs) && cached.summary.coverage !== "complete") {
+    if (
+      isRetainableRoadSnapshot(lastCurrentRoadSnapshot, nowMs) &&
+      (cached.summary.coverage !== "complete" ||
+        Date.parse(lastCurrentRoadSnapshot.generatedAt) > Date.parse(cached.generatedAt))
+    ) {
       return lastCurrentRoadSnapshot;
     }
     return cached;
