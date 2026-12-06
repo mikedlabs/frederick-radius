@@ -943,11 +943,21 @@ describe("scheduled data workflow contracts", () => {
         });
         expect(artifactUploads.length).toBe(publishers.length + (name === "refresh-commerce-links.yml" ? 3 : 1));
         expect(text).not.toMatch(/artifact:\s+held-(?:commerce-)?business-info/);
+      } else if (name === "data-steward.yml") {
+        const privateHoursArtifacts = workflow.jobs?.["official-hours"]?.steps
+          ?.filter(step => step.uses === "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a" && step.if === "${{ always() }}")
+          .map(step => step.with?.name);
+        expect(privateHoursArtifacts?.sort()).toEqual([
+          "official-hours-review-evidence-${{ github.run_id }}-${{ github.run_attempt }}",
+          "osm-hours-review-evidence-${{ github.run_id }}-${{ github.run_attempt }}",
+        ]);
+        expect(artifactUploads).toHaveLength(publishers.length + 2);
+        expect(text).not.toMatch(/artifact:\s+(?:official|osm)-hours-review-evidence/);
       } else if (name !== "ingest-venues.yml") {
         expect(
           artifactUploads.length,
           `${name} must stage every producer through its exact artifact`,
-        ).toBe(name === "data-steward.yml" ? publishers.length + 1 : publishers.length);
+        ).toBe(publishers.length);
       } else {
         // Native and paid venue generation are mutually exclusive producers.
         // Their two exact publication artifacts must not be confused with

@@ -165,7 +165,11 @@ async function clippedRail(context: PillContext, reduced: boolean) {
     const focus = getComputedStyle(choice);
     expect(parseFloat(focus.outlineWidth)).toBeGreaterThanOrEqual(2);
     expect(parseFloat(focus.outlineOffset) + parseFloat(focus.outlineWidth)).toBeLessThanOrEqual(0);
-    expect(focus.outlineColor).toBe(focus.color);
+    // The selected foreground and outline may still be transitioning after the click.
+    await waitFor(() => {
+      const painted = getComputedStyle(choice);
+      expect(painted.outlineColor).toBe(painted.color);
+    });
     const face = choice.querySelector<HTMLElement>(":scope > [data-press-face]")!;
     const scale = () => new DOMMatrixReadOnly(getComputedStyle(face).transform === "none" ? undefined : getComputedStyle(face).transform).a;
     const shadow = getComputedStyle(choice).boxShadow;

@@ -15,6 +15,7 @@ import { FCPL_BRANCHES } from "../src/lib/official-hours";
 import { publishablePlaceWebsite } from "../src/lib/place-website-policy";
 import STATUS_OVERRIDES from "../src/data/place-status-overrides.json" with { type: "json" };
 import {
+  reviewedWebsiteHoursConflict,
   validateWebsiteHoursArtifact,
   type WebsiteHoursArtifact,
   type WebsiteHoursRecord,
@@ -126,8 +127,8 @@ export async function refreshWebsiteHours(args = process.argv.slice(2)) {
     const raw = JSON.parse(readFileSync(outputPath, "utf8")) as unknown;
     validateWebsiteHoursArtifact(raw);
     previousBySlug = new Map(raw.places.map((row) => [row.slug, row]));
-  } catch {
-    previousBySlug = new Map();
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   }
 
   const enrolledSlugs = new Set<string>([
@@ -138,17 +139,18 @@ export async function refreshWebsiteHours(args = process.argv.slice(2)) {
 
   const candidates = publicPlaces()
     .filter((place) => {
-      if (enrolledSlugs.has(place.slug)) return false;
+      if (enrolledSlugs.has(place.slug) || reviewedWebsiteHoursConflict(place.slug)) return false;
       if (place.is_operational && place.is_operational !== "operational") return false;
       return Boolean(publishablePlaceWebsite(place.website));
     })
     .slice(0, Number.isFinite(limit) && limit > 0 ? limit : undefined);
 
   const nowMs = Date.now();
-  const nextRecords: WebsiteHoursRecord[] = [];
+  // A reviewed conflict keeps the full previous row, even after its clock expires.
+  const nextRecords = [...previousBySlug.values()].filter((row) => reviewedWebsiteHoursConflict(row.slug));
   let fetched = 0;
   let matched = 0;
-  let preserved = 0;
+  let preserved = nextRecords.length;
   let failedFetch = 0;
 
   let cursor = 0;

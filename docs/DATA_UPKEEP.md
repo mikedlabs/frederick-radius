@@ -453,6 +453,23 @@ slugs, successes, failures and held candidates. It contains no secrets or raw
 page bodies. The public publisher accepts only its established allowlist;
 diagnostics never become a public fact by being uploaded.
 
+### Reviewing scheduled OpenStreetMap hours
+
+The official-hours job retains each Overpass response body it reads in
+`osm-hours-review-evidence-<run>-<attempt>` for seven days. Download the
+authenticated artifact and verify its digest, run, attempt and source revision.
+Use the complete response's endpoint, POST query, observation clock and SHA-256
+from `index.json`. Verify the recorded hash of `match-inputs.json`, which
+contains the actual place identities and geometry used at collection. At the
+pinned revision pass the retained JSON's `elements`, original clock and these
+inputs to `buildOsmHoursArtifact` in `scripts/refresh-osm-hours.ts`.
+Check the serialized result against the bound `src/data/places-osm-hours.json`
+hash. Review each listing's OSM type, ID, coordinates, identity tags and
+schedule before accepting it. If a mirror fails and a later mirror returns a
+complete response, use the bound response for review and retain the earlier
+attempt for diagnosis. If the run finishes without a complete, bound response,
+keep the previous clocks. Earlier runs without originals remain unavailable.
+
 ### Reuse captured official pages before requesting more
 
 The commerce owner preserves each complete original response before extracting

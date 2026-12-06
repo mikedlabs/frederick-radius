@@ -41,6 +41,14 @@ vi.mock("@/data/places", () => ({
       google_place_id: "ChIJoutside",
       geom: { lng: -77.6528, lat: 39.5062 },
     },
+    "the-perfect-blend-cafe": {
+      slug: "the-perfect-blend-cafe", google_place_id: "ChIJcafe",
+      geom: { lng: -77.41, lat: 39.414 },
+    },
+    "national-museum-civil-war-medicine-frederick": {
+      slug: "national-museum-civil-war-medicine-frederick", google_place_id: "ChIJmuseum",
+      geom: { lng: -77.41, lat: 39.414 },
+    },
   },
 }));
 vi.mock("@/data/places-overrides.json", () => ({ default: { patch: {} } }));
@@ -128,6 +136,18 @@ describe("GET /api/place/[slug]/enrich", () => {
     expect(mocks.getPlaceDetails).not.toHaveBeenCalled();
     expect(mocks.resolveAndEnrich).not.toHaveBeenCalled();
   });
+
+  it.each(["the-perfect-blend-cafe", "national-museum-civil-war-medicine-frederick"])(
+    "withholds provider hours for the conflicting or qualified schedule of %s", async (slug) => {
+      mocks.getPlaceDetails.mockResolvedValue({
+        weekday_hours: ["Monday: 7:00 AM – 4:00 PM"], has_hours: true,
+        photo_names: [], photo_attributions: [], phone: "301-555-0100",
+      });
+      const response = await GET(request(), { params: Promise.resolve({ slug }) });
+      expect(response.status).toBe(200);
+      expect(await response.json()).toMatchObject({ hours: [], phone: "301-555-0100" });
+    },
+  );
 
   it("never permits Google content to enter a shared cache", async () => {
     mocks.getPlaceDetails.mockResolvedValue({

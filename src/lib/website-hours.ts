@@ -115,6 +115,19 @@ export function validateWebsiteHoursArtifact(value: unknown): asserts value is W
 
 export type WebsiteHoursIndex = ReadonlyMap<string, WebsiteHoursRecord>;
 
+// The header and footer close at 3 p.m. on weekdays, but the Restaurant JSON-LD
+// says 4 p.m. Keep the accepted record until a reviewed original resolves this.
+const PERFECT_BLEND_CONFLICT = {
+  slug: "the-perfect-blend-cafe",
+  source_url: "https://theperfectblendfrederick.com/",
+  observed_at: "2026-12-06T12:41:42.866Z",
+  source_sha256: "aa947475782384c11b5f98a6da88a6c095ca85001fc9ca0bff9fd210f212a943",
+} as const;
+
+export function reviewedWebsiteHoursConflict(slug: string) {
+  return slug === PERFECT_BLEND_CONFLICT.slug ? PERFECT_BLEND_CONFLICT : undefined;
+}
+
 export function indexWebsiteHoursArtifact(artifact: unknown): WebsiteHoursIndex | null {
   try {
     validateWebsiteHoursArtifact(artifact);
@@ -129,6 +142,7 @@ export function websiteHoursForPlace(
   artifactOrIndex: unknown,
   now = new Date(),
 ): { enrolled: false } | { enrolled: true; hours?: Hours; observedAt?: string } {
+  if (reviewedWebsiteHoursConflict(place.slug)) return { enrolled: true };
   let record: WebsiteHoursRecord | undefined;
   if (artifactOrIndex instanceof Map) {
     record = (artifactOrIndex as WebsiteHoursIndex).get(place.slug);

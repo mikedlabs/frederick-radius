@@ -15,6 +15,8 @@
  * can always treat a response as best-effort and degrade gracefully.
  */
 import { NextResponse } from "next/server";
+import { hasQualifiedHoursOwner } from "@/lib/qualified-hours-sources";
+import { reviewedWebsiteHoursConflict } from "@/lib/website-hours";
 import { PLACE_BY_SLUG } from "@/data/places";
 import OVERRIDES_RAW from "@/data/places-overrides.json" with { type: "json" };
 import {
@@ -137,10 +139,8 @@ async function enrichSlug(
 
   if (!data) return EMPTY;
   const weekdayHours = data.weekday_hours ?? [];
-  const publishHours = mayPublishVisitabilityHours(
-    slug,
-    parseGoogleHours(weekdayHours),
-  );
+  const publishHours = !reviewedWebsiteHoursConflict(slug) && !hasQualifiedHoursOwner(slug)
+    && mayPublishVisitabilityHours(slug, parseGoogleHours(weekdayHours));
   const photoNames = publishableGooglePhotoNames(
     (data.photo_names ?? []).slice(0, 8),
     data.photo_attributions,
