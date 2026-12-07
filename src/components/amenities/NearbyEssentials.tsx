@@ -69,9 +69,26 @@ export default function NearbyEssentials({
   const nearby = nearest ? isEssentialNearby(nearest.distanceM) : false;
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setInteractive(true), 0);
-    return () => window.clearTimeout(timer);
-  }, []);
+    const syncFromUrl = () => {
+      if (initialNeed !== undefined) return;
+      const needParam = new URLSearchParams(window.location.search).get("need");
+      const parsed = essentialNeed(needParam)?.id as EssentialNeedId | undefined;
+      setActiveId(parsed ?? null);
+    };
+    const timer = window.setTimeout(() => {
+      setInteractive(true);
+      if (initialNeed === undefined) {
+        const needParam = new URLSearchParams(window.location.search).get("need");
+        const parsed = essentialNeed(needParam)?.id as EssentialNeedId | undefined;
+        if (parsed) setActiveId(parsed);
+      }
+    }, 0);
+    window.addEventListener("popstate", syncFromUrl);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("popstate", syncFromUrl);
+    };
+  }, [initialNeed]);
 
   const chooseNeed = (id: EssentialNeedId) => {
     setActiveId(id);

@@ -26,9 +26,14 @@ export default function TownPicker({ stats, town }: { stats: TownStat[]; town?: 
   const [selectedSlug, setSelectedSlug] = useState(town);
   useEffect(() => {
     const restore = () => setSelectedSlug(new URL(window.location.href).searchParams.get("town") ?? undefined);
+    const initialTown = town === undefined ? new URL(window.location.href).searchParams.get("town") ?? undefined : undefined;
+    const initialSync = initialTown !== undefined ? window.setTimeout(() => setSelectedSlug(initialTown), 0) : undefined;
     window.addEventListener("popstate", restore);
-    return () => window.removeEventListener("popstate", restore);
-  }, []);
+    return () => {
+      if (initialSync !== undefined) window.clearTimeout(initialSync);
+      window.removeEventListener("popstate", restore);
+    };
+  }, [town]);
   const selected = stats.find((stat) => stat.slug === selectedSlug) ?? stats.find((stat) => stat.slug === "frederick") ?? stats[0];
   if (!selected) return <p>No town guides are available.</p>;
   const alphabetical = [...stats].sort((a, b) => a.name.localeCompare(b.name, "en"));

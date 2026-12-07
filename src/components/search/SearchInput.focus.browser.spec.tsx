@@ -19,7 +19,7 @@ afterEach(() => {
 });
 
 function start() {
-  const page = <main><SearchInput /><Link href="/collections/kid-energy-burners">Out with kids</Link></main>;
+  const page = <main><SearchInput /><Link href="/events?intent=family">Out with kids</Link></main>;
   const rendered = document.createElement("div");
   document.body.append(rendered);
   rendered.innerHTML = renderToString(page);

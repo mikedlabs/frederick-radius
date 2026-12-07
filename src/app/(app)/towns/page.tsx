@@ -9,15 +9,15 @@ export const metadata: Metadata = {
   alternates: { canonical: "/towns" },
 };
 
-export default async function TownsPage({ searchParams }: {
-  searchParams: Promise<{ town?: string | string[] }>;
-}) {
+export const revalidate = 300;
+
+export default async function TownsPage() {
   // Rolling seven-day PUBLIC event counts per town (curated + live county/
   // municipal feeds + venue lineups), cached. Passed into the pure townStats
   // so a feed-fed town no longer reads as though Radius has no listings.
-  const [query, eventCounts] = await Promise.all([searchParams, getNextSevenDayPublicEventCountsByMunicipality()]);
+  // TownPicker reads ?town= on the client so this index route stays ISR-cached.
+  const eventCounts = await getNextSevenDayPublicEventCountsByMunicipality();
   const stats = townStats(eventCounts);
-  const town = typeof query.town === "string" ? query.town : undefined;
   return (
     <div className="relative space-y-6">
 
@@ -33,7 +33,7 @@ export default async function TownsPage({ searchParams }: {
         </p>
       </header>
 
-      <TownPicker key={town} stats={stats} town={town} />
+      <TownPicker stats={stats} />
     </div>
   );
 }

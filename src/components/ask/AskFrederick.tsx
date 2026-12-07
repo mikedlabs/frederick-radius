@@ -58,7 +58,7 @@ import {
   subscribeScopeChange,
   type Scope,
 } from "@/lib/scope";
-import type { TodayPrompt } from "@/lib/today-prompts";
+type TodayPrompt = { label: string; query: string };
 import { track } from "@/lib/track";
 import { PAPER_CREAM_BLUR } from "@/lib/blur-placeholder";
 import { APP_UPDATE_ACCEPTED_EVENT } from "@/lib/pwa-display";
