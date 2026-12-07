@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "data_version": "sha256:f83b64dd6008ecb6ae2c09604e725cd5f1c49c71a34523bccd8cf27ba7565483",
+  "data_version": "sha256:5f0d440c3fcfa12436583688e7d0eee377f00e492e44f51c655b8367ca7d19cf",
   "streams": {
     "basemap": {
       "promoted_at": "2026-12-03T21:08:32.561Z",
@@ -14,7 +14,7 @@
       ]
     },
     "places": {
-      "promoted_at": "2026-12-07T15:43:17.118Z",
+      "promoted_at": "2026-12-07T16:32:15.652Z",
       "artifacts": [
         {
           "path": "src/data/places.ts",
@@ -132,9 +132,9 @@
         },
         {
           "path": "src/data/descriptions.json",
-          "sha256": "f7b2648c87372475d05a8c89ea88e7f8c034936ffc445d41c79d9fc0a05b7d4c",
+          "sha256": "2f63f385c32ae88405b49e5e0d5c7eff91d570f31dc99747d2cffd2da7bbec45",
           "records": 151,
-          "bytes": 95770
+          "bytes": 95886
         },
         {
           "path": "src/data/categories.ts",
