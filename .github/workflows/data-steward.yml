@@ -373,9 +373,9 @@ jobs:
           retention-days: 7
       - name: Rebuild the public place snapshot
         run: npm run build:client-places
-      - name: Check catalog status changes
+      - name: Check catalog status and generic source records against the pinned checkout
         id: catalog-review
-        run: npm run review:hours-refresh
+        run: npm run review:hours-refresh -- --include-generic-hours
       - name: Validate the reviewed read models
         run: |
           npm run coverage:scorecard
@@ -475,8 +475,8 @@ jobs:
         original hash and observation before applying a group. Approve an exact candidate in a separate reviewed change to
         restore only that source. No new or changed public hours auto-promote.
         Semantic source changes require review: ${{ needs.official-hours.outputs.review_required }}.
-        Only unchanged approved facts, fresh observations and restrictive
-        source-specific holds may auto-merge after normal required checks.
+        Generic website and OpenStreetMap changes, including per-listing
+        observation and expiry dates, require review before publication.
         Removing a hold or changing an accepted schedule still needs review. Collection success
         alone is not production freshness: merge and verify the published
         artifact and exact production deployment before reporting coverage.

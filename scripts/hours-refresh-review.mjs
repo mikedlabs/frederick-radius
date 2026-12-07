@@ -11,6 +11,7 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import { isIsoCalendarDate } from "./lib/iso-calendar-date.mjs";
 
 export { isIsoCalendarDate } from "./lib/iso-calendar-date.mjs";
@@ -162,6 +163,17 @@ function markdownTable(headers, rows, emptyMessage) {
   ].join("\n");
 }
 
+// Both generic collectors set generated_at even when every retained source row
+// is unchanged. Every per-listing field, including its observation clock, matters.
+function sourceFacts(artifact) {
+  if (artifact?.schema_version !== 1 || !Array.isArray(artifact.places)) {
+    throw new Error("Cannot compare an unsupported generic hours artifact.");
+  }
+  const facts = { ...artifact };
+  delete facts.generated_at;
+  return facts;
+}
+
 /**
  * @param {{
  *   beforeArtifact: Record<string, any>;
@@ -169,6 +181,7 @@ function markdownTable(headers, rows, emptyMessage) {
  *   beforePlaces: Array<Record<string, any>>;
  *   afterPlaces: Array<Record<string, any>>;
  *   statusOverrides?: Record<string, any>;
+ *   genericSources?: Array<{path: string, before: object, after: object}>;
  * }} input
  */
 export function analyzeHoursRefreshChange({
@@ -177,6 +190,7 @@ export function analyzeHoursRefreshChange({
   beforePlaces,
   afterPlaces,
   statusOverrides = {},
+  genericSources = [],
 }) {
   const before = placeIndex(beforePlaces);
   const after = placeIndex(afterPlaces);
@@ -257,6 +271,11 @@ export function analyzeHoursRefreshChange({
       !reviewedStatuses.has(entry.slug),
   );
   const reviewReasons = [];
+  for (const source of genericSources) {
+    if (!isDeepStrictEqual(sourceFacts(source.before), sourceFacts(source.after))) {
+      reviewReasons.push(`${source.path} contains changed schedule evidence`);
+    }
+  }
   if (unreviewedPublicAdditions.length > 0) {
     reviewReasons.push(
       `${unreviewedPublicAdditions.length} unreviewed public listing addition(s)`,
@@ -498,6 +517,11 @@ export function main() {
   const clientPath = "src/data/places-client.json";
   const outputPath = path.join(root, "docs", "hours-refresh-review.md");
   const analysis = analyzeHoursRefreshChange({
+    genericSources: process.argv.includes("--include-generic-hours")
+      ? ["src/data/places-website-hours.json", "src/data/places-osm-hours.json"].map((path) => ({
+          path, before: jsonAtHead(root, path), after: jsonAtWorktree(root, path),
+        }))
+      : [],
     beforeArtifact: jsonAtHead(root, artifactPath),
     afterArtifact: jsonAtWorktree(root, artifactPath),
     beforePlaces: jsonAtHead(root, clientPath),
