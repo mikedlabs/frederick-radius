@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T15:35:21.834Z",
+  "generated_at": "2026-12-07T15:40:04.869Z",
   "places": [
     {
       "slug": "10tavern-thurmont",
@@ -64,11 +64,11 @@
       "slug": "7th-street-cafe",
       "source_url": "https://www.7thstreetsandwich.com/",
       "source_name": "7th Street Cafe",
-      "source_sha256": "1cfe99da060d0934bdfb6194f3a145b84063f7034ec64b73aafe7fa9030e78f2",
-      "observed_at": "2026-12-03T09:31:41.808Z",
-      "expires_at": "2026-12-10T09:31:41.808Z",
-      "coverage_from": "2026-12-03",
-      "coverage_through": "2026-12-10",
+      "source_sha256": "deaab62a4d4e815c4f216075e661eb406b9368935aeb6c7a5faf763042bc2591",
+      "observed_at": "2026-12-07T12:44:06.497Z",
+      "expires_at": "2026-12-14T12:44:06.497Z",
+      "coverage_from": "2026-12-07",
+      "coverage_through": "2026-12-14",
       "identity_proof": {
         "hostname": "7thstreetsandwich.com",
         "matched_fields": [
@@ -78,43 +78,43 @@
       "hours": {
         "mon": [
           {
-            "open": "07:00",
+            "open": "10:00",
             "close": "20:00"
           }
         ],
         "tue": [
           {
-            "open": "07:00",
+            "open": "10:00",
             "close": "20:00"
           }
         ],
         "wed": [
           {
-            "open": "07:00",
+            "open": "10:00",
             "close": "20:00"
           }
         ],
         "thu": [
           {
-            "open": "07:00",
+            "open": "10:00",
             "close": "20:00"
           }
         ],
         "fri": [
           {
-            "open": "07:00",
+            "open": "10:00",
             "close": "20:00"
           }
         ],
         "sat": [
           {
-            "open": "08:00",
+            "open": "10:00",
             "close": "20:00"
           }
         ],
         "sun": [
           {
-            "open": "08:00",
+            "open": "10:00",
             "close": "16:00"
           }
         ]
@@ -12734,10 +12734,10 @@
       "source_url": "https://walkersonmain.com/",
       "source_name": "Walker’s on Main",
       "source_sha256": "f75566a5438ea085a6da68e5c3470eacc47de231d85de1a8c9adcb3ef24a229f",
-      "observed_at": "2026-12-03T09:32:09.610Z",
-      "expires_at": "2026-12-10T09:32:09.610Z",
-      "coverage_from": "2026-12-03",
-      "coverage_through": "2026-12-10",
+      "observed_at": "2026-12-07T12:44:05.323Z",
+      "expires_at": "2026-12-14T12:44:05.323Z",
+      "coverage_from": "2026-12-07",
+      "coverage_through": "2026-12-14",
       "identity_proof": {
         "hostname": "walkersonmain.com",
         "matched_fields": [

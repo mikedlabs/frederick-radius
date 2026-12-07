@@ -3356,5 +3356,95 @@
         "source_url": "https://locations.tropicalsmoothiecafe.com/md/mount-airy/307-e.-ridgeville-blvd?y_source=1_MzYyMTAxMzAtNzE1LWxvY2F0aW9uLndlYnNpdGU%3D"
       }
     ]
+  },
+  "walkers-on-main-mount-airy": {
+    "name": "Walker’s on Main",
+    "commerce_source": {
+      "url": "https://walkersonmain.com/",
+      "checkedAt": "2026-12-07T12:44:05.323Z"
+    },
+    "commerce_links": [
+      {
+        "type": "menu",
+        "url": "https://walkersonmain.com/menu",
+        "anchor_text": "The menu",
+        "source_url": "https://walkersonmain.com/"
+      },
+      {
+        "type": "order",
+        "url": "https://order.toasttab.com/online/walkers-on-main",
+        "anchor_text": "Order online",
+        "source_url": "https://walkersonmain.com/"
+      },
+      {
+        "type": "gift_card",
+        "url": "https://order.toasttab.com/egiftcards/walkers-on-main",
+        "anchor_text": "Buy a Gift Card",
+        "source_url": "https://walkersonmain.com/"
+      },
+      {
+        "type": "catering",
+        "url": "https://walkersonmain.com/catering",
+        "anchor_text": "Catering",
+        "source_url": "https://walkersonmain.com/"
+      }
+    ]
+  },
+  "wye-oak-tavern-frederick": {
+    "name": "Wye Oak Tavern",
+    "commerce_source": {
+      "url": "https://www.wyeoaktavern.com/",
+      "checkedAt": "2026-12-07T12:44:06.026Z"
+    },
+    "commerce_links": [
+      {
+        "type": "menu",
+        "url": "https://www.wyeoaktavern.com/menu",
+        "anchor_text": "MENU",
+        "source_url": "https://www.wyeoaktavern.com/"
+      },
+      {
+        "type": "reservation",
+        "url": "https://www.wyeoaktavern.com/reserve",
+        "anchor_text": "RESERVE",
+        "source_url": "https://www.wyeoaktavern.com/"
+      }
+    ]
+  },
+  "wing-n-pizza-shack-brunswick": {
+    "name": "Wing N Pizza Shack",
+    "commerce_source": {
+      "url": "https://wingnpizzashack.com/",
+      "checkedAt": "2026-12-07T12:44:06.167Z"
+    },
+    "commerce_links": [
+      {
+        "type": "order",
+        "url": "https://order.toasttab.com/online/wingnpizzashack",
+        "anchor_text": "ORDER NOW",
+        "source_url": "https://wingnpizzashack.com/"
+      },
+      {
+        "type": "catering",
+        "url": "https://wingnpizzashack.com/catering/",
+        "anchor_text": "Catering",
+        "source_url": "https://wingnpizzashack.com/"
+      }
+    ]
+  },
+  "beans-in-the-belfry-brunswick": {
+    "name": "Beans in the Belfry",
+    "commerce_source": {
+      "url": "https://beansinthebelfry.com/",
+      "checkedAt": "2026-12-07T12:44:08.043Z"
+    },
+    "commerce_links": [
+      {
+        "type": "gift_card",
+        "url": "https://app.squareup.com/gift/ML4E4YSP8R2SZ/order",
+        "anchor_text": "Gift Cards",
+        "source_url": "https://beansinthebelfry.com/"
+      }
+    ]
   }
 }
