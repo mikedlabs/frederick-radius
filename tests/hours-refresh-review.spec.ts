@@ -52,7 +52,7 @@ describe("hours refresh review manifest", () => {
     const row = { slug: "seventh-street", observed_at: "2026-12-06T09:30:00Z", hours: OPEN_HOURS, source_name: "Frederick" };
     const before = { schema_version: 1, generated_at: "2026-12-06T09:30:00Z", places: [row] };
     const catalog = [place(row.slug)];
-    function review(after: unknown) {
+    function review(after: object) {
       return analyzeHoursRefreshChange({
         beforeArtifact: artifact({}), afterArtifact: artifact({}), beforePlaces: catalog, afterPlaces: catalog,
         genericSources: [{ path: "generic-hours.json", before, after }],
