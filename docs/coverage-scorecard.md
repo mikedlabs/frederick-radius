@@ -7,28 +7,28 @@ currently allowed to support an open-now claim. Regenerate with
 `npm run coverage:scorecard`. The Downtown-Frederick centre of gravity
 (BACKLOG Cluster A) is the share of the dataset in the first row.
 
-_Generated 2026-12-06 — 1571 places._
+_Generated 2026-12-07 — 1570 places._
 
-Current checked schedules: 346. Current qualified schedules: 3.
+Current checked schedules: 331. Current qualified schedules: 3.
 Qualified venue or service tables retain their conditions and expiry. They
 are counted separately and cannot support generic Open now claims.
 
 | Municipality | Places | Stored schedule | Published fresh hours | With rating | Publishable photo | Field-notes | Local favorites |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Frederick | 855 | 680 (80%) | 201 (24%) | 711 (83%) | 714 (84%) | 50 | 297 |
-| Thurmont | 110 | 75 (68%) | 20 (18%) | 100 (91%) | 99 (90%) | 3 | 30 |
-| Brunswick | 97 | 65 (67%) | 15 (15%) | 84 (87%) | 78 (80%) | 2 | 24 |
-| Walkersville | 86 | 66 (77%) | 29 (34%) | 81 (94%) | 78 (91%) | 2 | 29 |
-| Middletown | 85 | 52 (61%) | 15 (18%) | 72 (85%) | 74 (87%) | 4 | 27 |
+| Frederick | 854 | 679 (80%) | 197 (23%) | 711 (83%) | 714 (84%) | 49 | 297 |
+| Thurmont | 110 | 75 (68%) | 19 (17%) | 100 (91%) | 99 (90%) | 3 | 30 |
+| Brunswick | 97 | 65 (67%) | 12 (12%) | 84 (87%) | 78 (80%) | 2 | 24 |
+| Walkersville | 86 | 66 (77%) | 28 (33%) | 81 (94%) | 78 (91%) | 2 | 29 |
+| Middletown | 85 | 52 (61%) | 14 (16%) | 72 (85%) | 74 (87%) | 4 | 27 |
 | New Market | 75 | 51 (68%) | 9 (12%) | 62 (83%) | 60 (80%) | 4 | 13 |
 | Mount Airy | 62 | 47 (76%) | 22 (35%) | 57 (92%) | 57 (92%) | 5 | 26 |
-| Emmitsburg | 57 | 39 (68%) | 8 (14%) | 52 (91%) | 51 (89%) | 2 | 18 |
-| Myersville | 46 | 33 (72%) | 4 (9%) | 40 (87%) | 40 (87%) | 2 | 9 |
+| Emmitsburg | 57 | 39 (68%) | 5 (9%) | 52 (91%) | 51 (89%) | 2 | 18 |
+| Myersville | 46 | 33 (72%) | 3 (7%) | 40 (87%) | 40 (87%) | 2 | 9 |
 | Woodsboro | 36 | 20 (56%) | 9 (25%) | 30 (83%) | 26 (72%) | 1 | 10 |
-| Urbana | 30 | 21 (70%) | 8 (27%) | 24 (80%) | 25 (83%) | 2 | 10 |
+| Urbana | 30 | 21 (70%) | 7 (23%) | 24 (80%) | 25 (83%) | 2 | 10 |
 | Burkittsville | 30 | 15 (50%) | 3 (10%) | 28 (93%) | 30 (100%) | 2 | 8 |
 | Rosemont | 2 | 0 (0%) | 0 (0%) | 1 (50%) | 1 (50%) | 0 | 1 |
-| **Total** | **1571** | 1164 (74%) | 343 (22%) | 1342 (85%) | 1333 (85%) | **79** | **502** |
+| **Total** | **1570** | 1163 (74%) | 328 (21%) | 1342 (85%) | 1333 (85%) | **78** | **502** |
 
 ## Coverage by category
 
@@ -53,9 +53,10 @@ successful image loading is a separate browser check.
 | Churches & worship | 162 | 7 (4.3%) | 130 (80.2%) | 1 (0.6%) | 149 (92%) |
 | Yoga & fitness | 42 | 12 (28.6%) | 40 (95.2%) | 1 (2.4%) | 40 (95.2%) |
 | Parks | 138 | 4 (2.9%) | 120 (87%) | 16 (11.6%) | 100 (72.5%) |
-| Civic & public | 75 | 5 (6.7%) | 62 (82.7%) | 3 (4%) | 67 (89.3%) |
+| Civic & public | 75 | 4 (5.3%) | 62 (82.7%) | 3 (4%) | 67 (89.3%) |
 | Museums | 18 | 1 (5.6%) | 15 (83.3%) | 5 (27.8%) | 16 (88.9%) |
-| Wellness | 137 | 14 (10.2%) | 109 (79.6%) | 7 (5.1%) | 135 (98.5%) |
+| Wellness | 137 | 13 (9.5%) | 109 (79.6%) | 7 (5.1%) | 135 (98.5%) |
+| Libraries | 15 | 1 (6.7%) | 12 (80%) | 3 (20%) | 14 (93.3%) |
 | Galleries | 27 | 3 (11.1%) | 23 (85.2%) | 2 (7.4%) | 26 (96.3%) |
 | Theaters | 11 | 1 (9.1%) | 10 (90.9%) | 3 (27.3%) | 9 (81.8%) |
 | Book stores | 12 | 2 (16.7%) | 11 (91.7%) | 1 (8.3%) | 12 (100%) |
@@ -68,18 +69,17 @@ successful image loading is a separate browser check.
 | Bars | 23 | 9 (39.1%) | 22 (95.7%) | 3 (13%) | 22 (95.7%) |
 | Family | 39 | 7 (17.9%) | 32 (82.1%) | 13 (33.3%) | 39 (100%) |
 | Government | 10 | 2 (20%) | 5 (50%) | 2 (20%) | 10 (100%) |
-| Bakeries | 36 | 9 (25%) | 33 (91.7%) | 6 (16.7%) | 33 (91.7%) |
-| Ice cream & treats | 28 | 16 (57.1%) | 25 (89.3%) | 5 (17.9%) | 26 (92.9%) |
-| Libraries | 15 | 10 (66.7%) | 12 (80%) | 3 (20%) | 14 (93.3%) |
+| Bakeries | 36 | 8 (22.2%) | 33 (91.7%) | 6 (16.7%) | 33 (91.7%) |
+| Ice cream & treats | 28 | 15 (53.6%) | 25 (89.3%) | 5 (17.9%) | 26 (92.9%) |
+| Breweries | 16 | 4 (25%) | 12 (75%) | 5 (31.3%) | 16 (100%) |
 | Distilleries | 8 | 3 (37.5%) | 7 (87.5%) | 2 (25%) | 8 (100%) |
-| Breweries | 16 | 5 (31.3%) | 12 (75%) | 5 (31.3%) | 16 (100%) |
-| Restaurants | 178 | 85 (47.8%) | 162 (91%) | 49 (27.5%) | 171 (96.1%) |
+| Restaurants | 177 | 85 (48%) | 162 (91.5%) | 48 (27.1%) | 170 (96%) |
 | Community | 3 | 1 (33.3%) | 1 (33.3%) | 3 (100%) | 3 (100%) |
 | Pharmacies | 3 | 1 (33.3%) | 3 (100%) | 1 (33.3%) | 3 (100%) |
 | Coffee | 37 | 13 (35.1%) | 33 (89.2%) | 12 (32.4%) | 31 (83.8%) |
 | Wineries | 14 | 5 (35.7%) | 14 (100%) | 12 (85.7%) | 14 (100%) |
+| Pizza | 18 | 7 (38.9%) | 18 (100%) | 7 (38.9%) | 16 (88.9%) |
 | Markets | 57 | 24 (42.1%) | 53 (93%) | 23 (40.4%) | 56 (98.2%) |
-| Pizza | 18 | 8 (44.4%) | 18 (100%) | 7 (38.9%) | 16 (88.9%) |
 | Auto care | 16 | 14 (87.5%) | 9 (56.3%) | 11 (68.8%) | 16 (100%) |
 
 ## Hours refresh artifact
