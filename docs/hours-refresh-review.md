@@ -3,7 +3,7 @@
 Compared committed baseline with the current artifacts. Provider snapshot timestamp: 2026-08-22T17:16:36.471Z; this does not redate retained observations or first-party evidence.
 This report is a review aid. It does not approve, reject, or change a place status.
 
-**Manual review required:** src/data/places-website-hours.json contains changed schedule evidence; 1 unreviewed public listing removal(s).
+**Manual review required:** src/data/places-website-hours.json contains changed schedule evidence.
 
 ## Coverage delta
 
@@ -24,7 +24,7 @@ Qualified schedules retain their service or admission conditions and do not esta
 
 | Slug | Place | Category | Town | New status | Checked at | Status evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| `7th-sister` | 7th Sister | restaurant | frederick | No new provider closure | — | Review required |
+| `7th-sister` | 7th Sister | restaurant | frederick | No new provider closure | — | [Recorded](https://www.7thsister.com/) |
 
 An unreviewed removal must be checked before merge. Confirm a closure against the business or another current official source; inspect any removal without a new closed status as a loader or catalog regression.
 

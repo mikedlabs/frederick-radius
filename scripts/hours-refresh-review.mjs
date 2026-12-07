@@ -181,6 +181,7 @@ function sourceFacts(artifact) {
  *   beforePlaces: Array<Record<string, any>>;
  *   afterPlaces: Array<Record<string, any>>;
  *   statusOverrides?: Record<string, any>;
+ *   catalogReviewDate?: string;
  *   genericSources?: Array<{path: string, before: object, after: object}>;
  * }} input
  */
@@ -191,6 +192,7 @@ export function analyzeHoursRefreshChange({
   afterPlaces,
   statusOverrides = {},
   genericSources = [],
+  catalogReviewDate,
 }) {
   const before = placeIndex(beforePlaces);
   const after = placeIndex(afterPlaces);
@@ -247,9 +249,11 @@ export function analyzeHoursRefreshChange({
       return evidence ? [[entry.slug, evidence]] : [];
     }),
   );
+  const catalogDate = catalogReviewDate ?? asOf;
+  if (!isIsoCalendarDate(catalogDate)) throw new Error("Invalid catalog review date.");
   const reviewedRemovalStatuses = new Map(
     publicRemovals.flatMap((slug) => {
-      const evidence = reviewedRemovalEvidence(statusOverrides, slug, asOf);
+      const evidence = reviewedRemovalEvidence(statusOverrides, slug, catalogDate);
       return evidence ? [[slug, evidence]] : [];
     }),
   );
@@ -258,7 +262,7 @@ export function analyzeHoursRefreshChange({
   );
   const reviewedAdditionStatuses = new Map(
     publicAdditions.flatMap((slug) => {
-      const evidence = reviewedAdditionEvidence(statusOverrides, slug, asOf);
+      const evidence = reviewedAdditionEvidence(statusOverrides, slug, catalogDate);
       return evidence ? [[slug, evidence]] : [];
     }),
   );
@@ -517,6 +521,7 @@ export function main() {
   const clientPath = "src/data/places-client.json";
   const outputPath = path.join(root, "docs", "hours-refresh-review.md");
   const analysis = analyzeHoursRefreshChange({
+    catalogReviewDate: new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date()),
     genericSources: process.argv.includes("--include-generic-hours")
       ? ["src/data/places-website-hours.json", "src/data/places-osm-hours.json"].map((path) => ({
           path, before: jsonAtHead(root, path), after: jsonAtWorktree(root, path),

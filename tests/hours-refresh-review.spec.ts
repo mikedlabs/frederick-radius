@@ -71,6 +71,19 @@ describe("hours refresh review manifest", () => {
     expect(() => review({ schema_version: 1 })).toThrow("Cannot compare");
   });
 
+  it("checks a new public removal on its review date while preserving the provider snapshot clock", () => {
+    const args = {
+      beforeArtifact: artifact({}), afterArtifact: artifact({}), beforePlaces: [place("cafe")], afterPlaces: [],
+      statusOverrides: { cafe: { status: "closed_permanently", effective_at: "2026-12-07",
+        review_after: "2027-03-07", source: "https://example.com/closing", note: "Final service December 6." } },
+    };
+    expect(analyzeHoursRefreshChange({ ...args, catalogReviewDate: "2026-12-06" }).unreviewedPublicRemovals).toEqual(["cafe"]);
+    const analysis = analyzeHoursRefreshChange({ ...args, catalogReviewDate: "2026-12-07" });
+    expect(analysis.reviewedRemovalStatuses.has("cafe")).toBe(true);
+    expect(analysis.unreviewedPublicRemovals).toEqual([]);
+    expect(renderHoursRefreshReview(analysis)).toContain(args.afterArtifact._meta.generated_at);
+  });
+
   it("validates real calendar dates instead of accepting shape alone", () => {
     expect(isIsoCalendarDate("2026-02-28")).toBe(true);
     expect(isIsoCalendarDate("2026-02-30")).toBe(false);
