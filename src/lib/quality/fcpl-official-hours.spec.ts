@@ -41,6 +41,11 @@ describe("bounded first-party source adapter", () => {
     expect(artifact.places.find((p) => p.slug === "walkersville-public-library-walkersville")?.source_url).toBe(
       "https://www.fcpl.org/branches-hours/walkersville-public-library",
     );
+    const ambiguousRow = weekly.html.replace(
+      '<a href="/branches-hours/brunswick-branch-library"',
+      '<a href="/branches-hours/brunswick-public-library">Brunswick</a><a href="/branches-hours/brunswick-branch-library"',
+    );
+    expect(() => parseFcplOfficialHours({ ...weekly, html: ambiguousRow }, closures, now)).toThrow(/Ambiguous branch links/);
   });
   it("rejects a missing branch/day, duplicate branch, and contradictory weekly hours", () => {
     for (const html of [weekly.html.replaceAll('/branches-hours/walkersville-branch-library', '/branches-hours/unrecognized'), weekly.html.replace('Monday - Thursday:', 'Maybe Monday:'), weekly.html + weekly.html, weekly.html.replace('10:00 am-8:00 pm', '10:00 pm-8:00 am')]) {

@@ -31,7 +31,8 @@ export function parseFcplOfficialHours(weekly: OfficialPageReceipt, closures: Of
       const matchedPaths = allowedPaths.filter((path) =>
         row.querySelector(`.views-field-title a[href="/branches-hours/${path}"]`),
       );
-      if (matchedPaths.length !== 1) return [];
+      if (matchedPaths.length > 1) throw new Error(`Ambiguous branch links: ${branch}`);
+      if (matchedPaths.length === 0) return [];
       return [{ row, matchedPath: matchedPaths[0] }];
     });
     if (matches.length !== 1) throw new Error(`Missing or duplicate branch: ${branch}`);
