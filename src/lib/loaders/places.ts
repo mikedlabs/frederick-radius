@@ -1368,34 +1368,22 @@ export function slimForNearby(p: PlaceCardData): PlaceCardData {
     review_google_maps_uri: _reviewMaps,
     hours: _hours,
     amenities: _amenities,
-    // Internal provenance, catalog audit, and detail-sheet-only fields are not
-    // read by /nearby cards or ranking; PlaceSheet fetches /api/places/<slug>
-    // when a visitor opens a card.
+    // Catalog-internal provenance and search-index fields that neither /nearby
+    // nor PlaceSheet/PlaceSourceLine read. Keep PlaceSheet fields (website,
+    // is_operational, hours_source, description_*, last_verified_at,
+    // updated_at, source, google_verified, commerce_links) intact so opening
+    // a card directly via openSheet(place) stays complete.
     source_url: _sourceUrl,
     source_id: _sourceId,
-    source: _source,
     license: _license,
     confidence: _confidence,
     first_seen_at: _firstSeenAt,
-    last_verified_at: _lastVerifiedAt,
-    updated_at: _updatedAt,
     google_place_id: _googlePlaceId,
-    google_verified: _googleVerified,
     google_maps_uri: _googleMapsUri,
-    is_operational: _isOperational,
-    hours_source: _hoursSource,
-    hours_note: _hoursNote,
-    hours_qualified: _hoursQualified,
-    description_reviewed: _descriptionReviewed,
-    description_source: _descriptionSource,
-    description_source_url: _descriptionSourceUrl,
-    description_verified_at: _descriptionVerifiedAt,
     postal_code: _postalCode,
     state: _state,
     search_aliases: _searchAliases,
     hidden_gem: _hiddenGem,
-    website: _website,
-    commerce_links: _commerceLinks,
     commerce_source: _commerceSource,
     photo_url: _photoUrl,
     ...rest
@@ -1412,29 +1400,15 @@ export function slimForNearby(p: PlaceCardData): PlaceCardData {
   void _amenities;
   void _sourceUrl;
   void _sourceId;
-  void _source;
   void _license;
   void _confidence;
   void _firstSeenAt;
-  void _lastVerifiedAt;
-  void _updatedAt;
   void _googlePlaceId;
-  void _googleVerified;
   void _googleMapsUri;
-  void _isOperational;
-  void _hoursSource;
-  void _hoursNote;
-  void _hoursQualified;
-  void _descriptionReviewed;
-  void _descriptionSource;
-  void _descriptionSourceUrl;
-  void _descriptionVerifiedAt;
   void _postalCode;
   void _state;
   void _searchAliases;
   void _hiddenGem;
-  void _website;
-  void _commerceLinks;
   void _commerceSource;
   void _photoUrl;
   return rest as PlaceCardData;

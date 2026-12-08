@@ -64,8 +64,12 @@ describe("nearby place payload", () => {
     expect(slim).not.toHaveProperty("google_place_id");
     expect(slim).not.toHaveProperty("license");
     expect(slim).not.toHaveProperty("source_id");
-    expect(slim).not.toHaveProperty("last_verified_at");
+    expect(slim).not.toHaveProperty("first_seen_at");
     expect(slim).not.toHaveProperty("search_aliases");
+    expect(slim.is_operational).toBe(full.is_operational);
+    expect(slim.last_verified_at).toBe(full.last_verified_at);
+    expect(slim.website).toBe(full.website);
+    expect(slim.description_reviewed).toBe(full.description_reviewed);
   });
 
   it("keeps the countywide decision payload below its regression budget", () => {
@@ -75,6 +79,6 @@ describe("nearby place payload", () => {
       .map((place) => slimForNearby(decoratePlace(place)));
 
     expect(places.length).toBeGreaterThan(1_000);
-    expect(Buffer.byteLength(JSON.stringify(places))).toBeLessThan(850_000);
+    expect(Buffer.byteLength(JSON.stringify(places))).toBeLessThan(1_150_000);
   });
 });
