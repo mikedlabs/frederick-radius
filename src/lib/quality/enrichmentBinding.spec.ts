@@ -242,6 +242,7 @@ describe("Google identity promotion", () => {
   });
 
   it.each([
+    "frederick-city-market",
     "roosters-wing-box",
   ])(
     "does not let a rejected temporary-closure status hide %s",
