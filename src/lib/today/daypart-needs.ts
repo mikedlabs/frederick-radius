@@ -11,6 +11,7 @@
  */
 
 import { scopeToParam, type Scope } from "@/lib/scope";
+import type { WeatherLean } from "./weatherLean";
 
 export type DaypartNeed = {
   /** Human label for what people want ("Coffee", "Dinner"). */
@@ -65,7 +66,9 @@ export function daypartBrowseHref(
                 ? { craving: "art", facet: "museum" }
                 : category === "book-store"
                   ? { craving: "shops", facet: "book-store" }
-                  : null;
+                  : category === "park"
+                    ? { craving: "outside", facet: "park" }
+                    : null;
   if (!target) return null;
 
   const params = new URLSearchParams({ c: target.craving });
@@ -110,8 +113,9 @@ const COLD_NEEDS: DaypartNeed[] = [
   need("Bookstores & cozy corners", "book-store"),
   need("Museums & indoors", "museum"),
 ];
+const MILD_NEEDS: DaypartNeed[] = [need("Parks & creek walks", "park")];
 
-export type WeatherLean = "wet" | "hot" | "cold" | null;
+export type { WeatherLean };
 
 export function daypartNeeds(
   easternHour: number,
@@ -121,7 +125,13 @@ export function daypartNeeds(
   const base = baseDaypartNeeds(easternHour, easternDayOfWeek ?? 1);
   if (!lean) return base;
   const leanList =
-    lean === "wet" ? WET_NEEDS : lean === "hot" ? HOT_NEEDS : COLD_NEEDS;
+    lean === "wet"
+      ? WET_NEEDS
+      : lean === "hot"
+        ? HOT_NEEDS
+        : lean === "cold"
+          ? COLD_NEEDS
+          : MILD_NEEDS;
   const extras = leanList.filter(
     (extra) => !base.some((b) => b.category === extra.category),
   );

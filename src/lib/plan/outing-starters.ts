@@ -12,6 +12,10 @@ export type OutingStarter = {
   area: string;
   /** Optional tight distance cap (meters) for walkable presets. */
   max_distance_m?: number;
+  /** Optional budget preference grounded in PlanInputs. */
+  budget?: PlanInputs["budget"];
+  /** Optional local-only filter grounded in PlanInputs. */
+  local_only?: PlanInputs["local_only"];
 };
 
 /**
@@ -65,5 +69,45 @@ export const OUTING_STARTERS: readonly OutingStarter[] = [
     duration_hours: 3,
     startMode: "now",
     area: "county",
+  },
+  {
+    id: "under-20",
+    label: "Under $20",
+    audience: "friends",
+    vibe: "easy",
+    duration_hours: 3,
+    startMode: "afternoon",
+    area: "frederick",
+    budget: "value",
+  },
+  {
+    id: "solo-lunch",
+    label: "Solo lunch",
+    audience: "solo",
+    vibe: "food",
+    duration_hours: 2,
+    startMode: "now",
+    area: "frederick",
+    max_distance_m: 1_200,
+  },
+  {
+    id: "sunset-creek-walk",
+    label: "Sunset & creek walk",
+    audience: "date",
+    vibe: "outdoors",
+    duration_hours: 2,
+    startMode: "evening",
+    area: "frederick",
+    max_distance_m: 1_600,
+  },
+  {
+    id: "local-favorites",
+    label: "Local favorites",
+    audience: "friends",
+    vibe: "cultural",
+    duration_hours: 3,
+    startMode: "afternoon",
+    area: "county",
+    local_only: true,
   },
 ] as const;

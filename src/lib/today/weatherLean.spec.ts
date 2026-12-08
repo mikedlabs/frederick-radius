@@ -26,6 +26,41 @@ describe("weatherLean", () => {
     expect(daypartNeeds(13, "cold").map((n) => n.category)).toContain("book-store");
   });
 
+  it("reads a clear, comfortable evening as mild and leads with park walks", () => {
+    expect(weatherLean("Mostly Clear", 72, 10, 18)).toBe("mild");
+    expect(weatherLean("Sunny", 68, null, 16)).toBe("mild");
+    expect(weatherLean("Partly Cloudy", 75, 20, 20)).toBe("mild");
+    expect(weatherLean("Sunny", 72, 10, 12)).toBe(null);
+    expect(weatherLean("Sunny", 72, 10, 21)).toBe(null);
+    expect(weatherLean("Overcast", 72, 10, 18)).toBe(null);
+    expect(weatherLean("Sunny", 72, 30, 18)).toBe(null);
+    expect(weatherLean("Sunny", 61, 10, 18)).toBe(null);
+    expect(weatherLean("Sunny", 81, 10, 18)).toBe(null);
+    const mildEveningNeeds = daypartNeeds(18, "mild");
+    expect(mildEveningNeeds[0]?.category).toBe("park");
+    expect(mildEveningNeeds[0]?.href).toBe("/nearby?c=outside&facet=park");
+
+    // 22:30Z in July is 6:30 PM EDT (hour 18)
+    const mildForecast = {
+      asOf: "2026-07-21T22:00:00Z",
+      hourly: [
+        {
+          startTime: "2026-07-21T22:00:00Z",
+          endTime: "2026-07-21T23:00:00Z",
+          temperature: 74,
+          temperatureUnit: "F",
+          shortForecast: "Mostly Clear",
+          probabilityOfPrecipitation: 5,
+          windSpeed: "5 mph",
+          windDirection: "W",
+          icon: "",
+        },
+      ],
+      daily: [],
+    } as unknown as NwsForecast;
+    expect(leanFromForecast(mildForecast, new Date("2026-07-21T22:30:00Z"))).toBe("mild");
+  });
+
   it("a missing forecast is an ordinary day, never a guessed one", () => {
     expect(weatherLean(null, null)).toBe(null);
     expect(leanFromForecast(null, new Date())).toBe(null);

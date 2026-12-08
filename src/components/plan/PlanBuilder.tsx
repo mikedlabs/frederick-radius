@@ -334,6 +334,8 @@ export default function PlanBuilder({
         ...(town ? { municipality: town.slug, start_near: town.centroid } : {}),
         max_distance_m: starter.max_distance_m ?? planDistanceForArea(starter.area, planArea, inputContext),
       }, inputContext),
+      ...(starter.budget ? { budget: starter.budget } : {}),
+      ...(starter.local_only ? { local_only: true } : {}),
       require_verified_hours: verifiedHoursOnly,
     };
     const starterLabel = town ? town.name : scopeLabel("county");

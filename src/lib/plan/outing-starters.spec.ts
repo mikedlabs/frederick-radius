@@ -12,7 +12,10 @@ describe("OUTING_STARTERS", () => {
       expect(validAreas.has(starter.area)).toBe(true);
       expect([2, 3, 4, 6]).toContain(starter.duration_hours);
       expect(starter.label.length).toBeGreaterThan(3);
+      if (starter.budget !== undefined) {
+        expect(["free", "value"]).toContain(starter.budget);
+      }
     }
-    expect(OUTING_STARTERS.length).toBe(5);
+    expect(OUTING_STARTERS.length).toBe(9);
   });
 });

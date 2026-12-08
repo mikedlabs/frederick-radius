@@ -409,7 +409,11 @@ async function WeatherAwareOpenPlaceLead({
           ? leanLeads
             ? "It is cold out, so warm indoor picks lead."
             : "Bundle up, it is cold out there."
-          : null;
+          : lean === "mild"
+            ? leanLeads
+              ? "Clear and mild this evening, so park walks lead alongside dinner."
+              : "Clear and mild this evening. Good weather for a creek walk or patio dinner."
+            : null;
   return <OpenPlaceLead rows={rows} note={note} countyConfirmedOpenCount={countyConfirmedOpenCount} />;
 }
 
