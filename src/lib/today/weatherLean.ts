@@ -37,7 +37,8 @@ export function weatherLean(
     typeof tempF === "number" &&
     tempF >= 62 &&
     tempF <= 80 &&
-    (precipChance == null || precipChance <= 20) &&
+    typeof precipChance === "number" &&
+    precipChance <= 20 &&
     shortForecast &&
     MILD_SKY_RE.test(shortForecast)
   ) {

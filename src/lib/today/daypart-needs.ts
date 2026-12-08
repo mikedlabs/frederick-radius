@@ -66,9 +66,7 @@ export function daypartBrowseHref(
                 ? { craving: "art", facet: "museum" }
                 : category === "book-store"
                   ? { craving: "shops", facet: "book-store" }
-                  : category === "park"
-                    ? { craving: "outside", facet: "park" }
-                    : null;
+                  : null;
   if (!target) return null;
 
   const params = new URLSearchParams({ c: target.craving });
@@ -113,7 +111,7 @@ const COLD_NEEDS: DaypartNeed[] = [
   need("Bookstores & cozy corners", "book-store"),
   need("Museums & indoors", "museum"),
 ];
-const MILD_NEEDS: DaypartNeed[] = [need("Parks & creek walks", "park")];
+const MILD_NEEDS: DaypartNeed[] = [need("Ice cream & evening treats", "ice-cream")];
 
 export type { WeatherLean };
 

@@ -26,10 +26,11 @@ describe("weatherLean", () => {
     expect(daypartNeeds(13, "cold").map((n) => n.category)).toContain("book-store");
   });
 
-  it("reads a clear, comfortable evening as mild and leads with park walks", () => {
+  it("reads a dry, comfortable evening as mild and adds evening treats with verified open-now browse", () => {
     expect(weatherLean("Mostly Clear", 72, 10, 18)).toBe("mild");
-    expect(weatherLean("Sunny", 68, null, 16)).toBe("mild");
+    expect(weatherLean("Sunny", 68, 0, 16)).toBe("mild");
     expect(weatherLean("Partly Cloudy", 75, 20, 20)).toBe("mild");
+    expect(weatherLean("Sunny", 68, null, 16)).toBe(null);
     expect(weatherLean("Sunny", 72, 10, 12)).toBe(null);
     expect(weatherLean("Sunny", 72, 10, 21)).toBe(null);
     expect(weatherLean("Overcast", 72, 10, 18)).toBe(null);
@@ -37,8 +38,8 @@ describe("weatherLean", () => {
     expect(weatherLean("Sunny", 61, 10, 18)).toBe(null);
     expect(weatherLean("Sunny", 81, 10, 18)).toBe(null);
     const mildEveningNeeds = daypartNeeds(18, "mild");
-    expect(mildEveningNeeds[0]?.category).toBe("park");
-    expect(mildEveningNeeds[0]?.href).toBe("/nearby?c=outside&facet=park");
+    expect(mildEveningNeeds[0]?.category).toBe("ice-cream");
+    expect(mildEveningNeeds[0]?.href).toBe("/nearby?c=ice-cream");
 
     // 22:30Z in July is 6:30 PM EDT (hour 18)
     const mildForecast = {

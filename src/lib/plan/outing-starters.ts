@@ -71,8 +71,8 @@ export const OUTING_STARTERS: readonly OutingStarter[] = [
     area: "county",
   },
   {
-    id: "under-20",
-    label: "Under $20",
+    id: "budget-friendly",
+    label: "Budget-friendly outing",
     audience: "friends",
     vibe: "easy",
     duration_hours: 3,

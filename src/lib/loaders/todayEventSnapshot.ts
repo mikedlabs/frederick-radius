@@ -332,7 +332,7 @@ const VENUE_NAME_PREFIX_TO_SLUG: ReadonlyArray<readonly [RegExp, string]> = [
   [/^knott\s+arena(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "knott-athletic-recreation-convocation-complex-emmitsburg"],
   [/^(?:knott\s+)?arcc(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "knott-athletic-recreation-convocation-complex-emmitsburg"],
   [/^(?:patriot\s+dining\s+hall|phillips\s+library|john\s+paul\s+plaza)(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "mount-st-marys-university-emmitsburg"],
-  [/(?:^|(?:\bat|@)\s+)maryland\s+ensemble\s+theatre(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "maryland-ensemble-theatre"],
+  [/(?:^|(?:\bat\s+|@\s*))maryland\s+ensemble\s+theatre(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "maryland-ensemble-theatre"],
 ];
 
 const MOUNT_ST_MARYS_VENUE_TO_SLUG: ReadonlyArray<readonly [RegExp, string]> = [

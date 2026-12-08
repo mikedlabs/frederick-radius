@@ -146,6 +146,17 @@ describe("Today durable event snapshot", () => {
           }),
         },
         {
+          canonical_slug: "met-no-space-at",
+          snapshot: event({
+            slug: "met-no-space-at",
+            title: "Key Stage Show",
+            source: "maryland-ensemble",
+            venue_name: "Key Stage @Maryland Ensemble Theatre",
+            venue_place_slug: undefined,
+            address: "",
+          }),
+        },
+        {
           canonical_slug: "msm-mcgowan",
           snapshot: event({
             slug: "msm-mcgowan",
@@ -189,15 +200,21 @@ describe("Today durable event snapshot", () => {
     expect(stage2?.venue_place_slug).toBe("maryland-ensemble-theatre");
     expect(stage2?.address).toContain("31 W Patrick St");
 
+    const noSpaceAt = result.publicEvents.find((row) => row.slug === "met-no-space-at");
+    expect(noSpaceAt?.venue_place_slug).toBe("maryland-ensemble-theatre");
+    expect(noSpaceAt?.address).toContain("31 W Patrick St");
+
     const mcgowan = result.publicEvents.find((row) => row.slug === "msm-mcgowan");
     expect(mcgowan?.venue_place_slug).toBe("mount-st-marys-university-emmitsburg");
     expect(mcgowan?.address).toContain("16300 Old Emmitsburg Rd");
 
     const pa = result.publicEvents.find((row) => row.slug === "msm-offcampus-pa");
+    expect(pa).toBeDefined();
     expect(pa?.venue_place_slug).toBeUndefined();
     expect(pa?.address).toBe("");
 
     const countyStudio = result.publicEvents.find((row) => row.slug === "county-generic-studio");
+    expect(countyStudio).toBeDefined();
     expect(countyStudio?.venue_place_slug).toBeUndefined();
     expect(countyStudio?.address).toBe("");
   });
