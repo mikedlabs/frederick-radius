@@ -1319,7 +1319,7 @@
     "name": "7th Street Cafe",
     "commerce_source": {
       "url": "https://www.7thstreetsandwich.com/",
-      "checkedAt": "2026-07-29T12:40:47.382Z"
+      "checkedAt": "2026-12-07T12:44:06.581Z"
     },
     "commerce_links": [
       {
@@ -1588,7 +1588,7 @@
     "name": "Bellisario's Pizza",
     "commerce_source": {
       "url": "https://bellisariospizza.com/",
-      "checkedAt": "2026-07-29T12:40:47.382Z"
+      "checkedAt": "2026-12-07T12:44:10.997Z"
     },
     "hours_text": "Monday-Saturday: 11:00 AM–8:30 PM; Closed Sundays and Holidays",
     "known_for": "Bellisario's Pizza has been locally owned since 2000 and serves pizza along with hoagies, calzones, and other Italian-style sandwiches.",
@@ -1983,13 +1983,13 @@
     "name": "Bakehouse",
     "commerce_source": {
       "url": "https://www.bakehousemd.com/",
-      "checkedAt": "2026-07-29T12:40:47.382Z"
+      "checkedAt": "2026-12-07T12:44:07.784Z"
     },
     "commerce_links": [
       {
         "type": "gift_card",
         "url": "https://www.bakehousemd.com/menu",
-        "anchor_text": "Gift Cards",
+        "anchor_text": "Holiday Cookie Boxes & Gift Cards",
         "source_url": "https://www.bakehousemd.com/"
       }
     ],
@@ -2285,6 +2285,10 @@
       "fetchedAt": "2026-08-01T09:47:57.214Z",
       "contentHash": "c7f19dcde7c04e2028690dfb6ab361477a95dd23403c8e69a4c8641825d0cab1",
       "extractorVersion": "business-deep-info-v2-plain-copy"
+    },
+    "commerce_source": {
+      "url": "https://www.whiterabbitgastropub.com/",
+      "checkedAt": "2026-12-07T12:44:05.395Z"
     }
   },
   "yaneth-reyes-jewelry-llc": {
@@ -3354,6 +3358,136 @@
         "url": "https://www.tropicalsmoothiecafe.com/locations/md-087/mt-airy/307-east-ridgeville-boulavard/menu/must-try",
         "anchor_text": "Order online",
         "source_url": "https://locations.tropicalsmoothiecafe.com/md/mount-airy/307-e.-ridgeville-blvd?y_source=1_MzYyMTAxMzAtNzE1LWxvY2F0aW9uLndlYnNpdGU%3D"
+      }
+    ]
+  },
+  "whistle-punk-farm-delicatessen-brunswick": {
+    "name": "Whistle Punk Farm Delicatessen",
+    "commerce_source": {
+      "url": "https://whistlepunkfarm.com/",
+      "checkedAt": "2026-12-07T12:44:05.053Z"
+    },
+    "commerce_links": [
+      {
+        "type": "catering",
+        "url": "https://whistlepunkfarm.com/home/",
+        "anchor_text": "Permalink to Whistle Punk Farm Food Truck & Catering",
+        "source_url": "https://whistlepunkfarm.com/"
+      }
+    ]
+  },
+  "willow-oaks-craft-cider-and-wine-burkittsville": {
+    "name": "Willow Oaks Craft Cider and Wine",
+    "commerce_source": {
+      "url": "https://willowoakscraftcider.com/",
+      "checkedAt": "2026-12-07T12:44:05.623Z"
+    }
+  },
+  "walkers-on-main-mount-airy": {
+    "name": "Walker’s on Main",
+    "commerce_source": {
+      "url": "https://walkersonmain.com/",
+      "checkedAt": "2026-12-07T12:44:05.644Z"
+    },
+    "commerce_links": [
+      {
+        "type": "menu",
+        "url": "https://walkersonmain.com/menu",
+        "anchor_text": "The menu",
+        "source_url": "https://walkersonmain.com/"
+      },
+      {
+        "type": "catering",
+        "url": "https://walkersonmain.com/catering",
+        "anchor_text": "Catering",
+        "source_url": "https://walkersonmain.com/"
+      },
+      {
+        "type": "gift_card",
+        "url": "https://order.toasttab.com/egiftcards/walkers-on-main",
+        "anchor_text": "Buy a Gift Card",
+        "source_url": "https://walkersonmain.com/"
+      },
+      {
+        "type": "order",
+        "url": "https://order.toasttab.com/online/walkers-on-main",
+        "anchor_text": "Order online",
+        "source_url": "https://walkersonmain.com/"
+      },
+      {
+        "type": "menu",
+        "url": "https://walkersonmain.com/menu.pdf",
+        "anchor_text": "Full menu PDF (opens a new tab)",
+        "source_url": "https://walkersonmain.com/menu"
+      }
+    ]
+  },
+  "wye-oak-tavern-frederick": {
+    "name": "Wye Oak Tavern",
+    "commerce_source": {
+      "url": "https://www.wyeoaktavern.com/",
+      "checkedAt": "2026-12-07T12:44:06.065Z"
+    },
+    "commerce_links": [
+      {
+        "type": "reservation",
+        "url": "https://www.wyeoaktavern.com/reserve",
+        "anchor_text": "RESERVE",
+        "source_url": "https://www.wyeoaktavern.com/"
+      },
+      {
+        "type": "menu",
+        "url": "https://www.wyeoaktavern.com/menu",
+        "anchor_text": "MENU",
+        "source_url": "https://www.wyeoaktavern.com/"
+      },
+      {
+        "type": "menu",
+        "url": "https://www.wyeoaktavern.com/thanksgiving-menu",
+        "anchor_text": "THANKSGIVING",
+        "source_url": "https://www.wyeoaktavern.com/"
+      }
+    ]
+  },
+  "wing-n-pizza-shack-brunswick": {
+    "name": "Wing N Pizza Shack",
+    "commerce_source": {
+      "url": "https://wingnpizzashack.com/",
+      "checkedAt": "2026-12-07T12:44:06.219Z"
+    },
+    "commerce_links": [
+      {
+        "type": "order",
+        "url": "https://order.toasttab.com/online/wingnpizzashack",
+        "anchor_text": "ORDER NOW",
+        "source_url": "https://wingnpizzashack.com/"
+      },
+      {
+        "type": "catering",
+        "url": "https://wingnpizzashack.com/catering/",
+        "anchor_text": "Catering",
+        "source_url": "https://wingnpizzashack.com/"
+      },
+      {
+        "type": "catering",
+        "url": "https://wingnpizzashack.com/wp-catering-events/",
+        "anchor_text": "WP Catering & Events",
+        "source_url": "https://wingnpizzashack.com/"
+      }
+    ]
+  },
+  "beans-in-the-belfry-brunswick": {
+    "name": "Beans in the Belfry",
+    "commerce_source": {
+      "url": "https://beansinthebelfry.com/",
+      "checkedAt": "2026-12-07T12:44:08.118Z"
+    },
+    "commerce_links": [
+      {
+        "type": "gift_card",
+        "url": "https://app.squareup.com/gift/ML4E4YSP8R2SZ/order",
+        "anchor_text": "Gift Cards",
+        "source_url": "https://beansinthebelfry.com/"
       }
     ]
   }
