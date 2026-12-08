@@ -4,21 +4,22 @@
     "name": "Brunswick",
     "townHall": {
       "label": "Town Hall",
-      "address": "1 West Potomac St. | Brunswick, MD 21716",
       "phone": "301-834-7500",
-      "hours": "Monday - Friday 8:00 a.m. - 4:30 p.m.",
-      "website": "https://brunswickmd.gov/"
+      "hours": "Monday to Friday, 8:00 a.m. to 4:30 p.m.",
+      "address": "1 West Potomac St., Brunswick, MD 21716"
     },
     "publicWorks": {
       "label": "Public Works",
-      "phone": "301-834-7500",
-      "address": "811 W. Potomac Street Brunswick, MD 21716"
+      "phone": "301-834-7500"
+    },
+    "permits": {
+      "label": "Permits & Zoning"
     },
     "source": {
       "url": "https://brunswickmd.gov/publicworks",
       "requestedUrl": "https://brunswickmd.gov/publicworks",
       "finalUrl": "https://brunswickmd.gov/publicworks",
-      "fetchedAt": "2026-08-18T15:34:08.417Z"
+      "fetchedAt": "2026-12-08T08:35:06.964Z"
     }
   },
   "thurmont": {
@@ -52,8 +53,8 @@
     "townHall": {
       "label": "Town Hall",
       "phone": "301-371-6171",
-      "address": "31 West Main Street, Middletown, MD 21769",
-      "website": "https://www.middletown.md.us/"
+      "website": "https://www.middletown.md.us/",
+      "address": "31 West Main Street, Middletown, MD 21769"
     },
     "permits": {
       "label": "Permits & Zoning",
@@ -65,16 +66,11 @@
       "phone": "301-371-6171",
       "website": "https://www.middletown.md.us/"
     },
-    "trashRecycling": {
-      "label": "Trash & Recycling",
-      "phone": "301-371-6171",
-      "schedule": "Yard debris pickup occurs on Tuesdays with branches bundled, no more than 4 feet long and 4 inches in diameter."
-    },
     "source": {
       "url": "https://www.middletown.md.us/",
       "requestedUrl": "https://www.middletown.md.us/",
       "finalUrl": "https://www.middletown.md.us/",
-      "fetchedAt": "2026-08-18T15:34:14.324Z"
+      "fetchedAt": "2026-12-08T08:35:10.276Z"
     }
   },
   "walkersville": {
@@ -82,15 +78,15 @@
     "name": "Walkersville",
     "townHall": {
       "label": "Town Hall",
-      "address": "21 W. Frederick St., P.O. Box 249, Walkersville, MD 21793",
       "phone": "301-845-4500",
-      "hours": "Monday–Friday 8:30am–4:30pm"
+      "hours": "Monday–Friday 8:30am–4:30pm",
+      "address": "21 W. Frederick St., P.O. Box 249, Walkersville, MD 21793"
     },
     "source": {
       "url": "https://www.walkersvillemd.gov/",
       "requestedUrl": "https://www.walkersvillemd.gov/",
       "finalUrl": "https://www.walkersvillemd.gov/",
-      "fetchedAt": "2026-08-18T15:34:15.597Z"
+      "fetchedAt": "2026-12-08T08:35:11.808Z"
     }
   },
   "emmitsburg": {
@@ -98,20 +94,24 @@
     "name": "Emmitsburg",
     "townHall": {
       "label": "Town Hall",
-      "phone": "301-600-6300",
-      "website": "https://www.emmitsburgmd.gov"
+      "website": "https://www.emmitsburgmd.gov/",
+      "hours": "Monday - Friday 8:00 AM - 4:30 PM EST"
+    },
+    "utilities": {
+      "label": "Water / Utilities",
+      "website": "https://www.emmitsburgmd.gov/"
     },
     "trashRecycling": {
       "label": "Trash & Recycling",
       "phone": "301-600-6300",
       "website": "https://www.emmitsburgmd.gov/residents/null/trash/index.php",
-      "schedule": "Household trash collection is on Monday of every week; if Monday falls on a holiday, garbage is typically picked up on the following day."
+      "schedule": "Household trash collection is on Monday of every week. Should Monday fall on a holiday, garbage is typically picked up on the following day."
     },
     "source": {
       "url": "https://www.emmitsburgmd.gov/",
       "requestedUrl": "https://www.emmitsburgmd.gov/",
       "finalUrl": "https://www.emmitsburgmd.gov/",
-      "fetchedAt": "2026-08-18T15:34:18.441Z"
+      "fetchedAt": "2026-12-08T08:35:15.037Z"
     }
   },
   "new-market": {
@@ -119,9 +119,10 @@
     "name": "New Market",
     "townHall": {
       "label": "Town Hall",
-      "address": "40 South Alley, P.O. Box 27, New Market, Maryland 21774",
-      "hours": "Monday–Friday 8 a.m.–4 p.m.; Saturday and Sunday closed",
-      "website": "https://www.townofnewmarket.org/"
+      "phone": "240-910-6222",
+      "website": "https://www.townofnewmarket.org/",
+      "hours": "Monday–Friday 8 a.m.–4 p.m., Saturday and Sunday closed",
+      "address": "90 W Main Street, P.O. Box 27, New Market, MD 21774"
     },
     "trashRecycling": {
       "label": "Trash & Recycling",
@@ -131,7 +132,7 @@
       "url": "https://www.townofnewmarket.org/contacts-directory",
       "requestedUrl": "https://www.townofnewmarket.org/contacts-directory",
       "finalUrl": "https://www.townofnewmarket.org/contacts-directory",
-      "fetchedAt": "2026-08-18T15:34:22.063Z"
+      "fetchedAt": "2026-12-08T08:35:18.565Z"
     }
   },
   "mount-airy": {
@@ -164,14 +165,14 @@
     "townHall": {
       "label": "Town Hall",
       "phone": "301-293-4281",
-      "address": "301 Main Street, P.O. Box 295, Myersville, MD 21773",
-      "hours": "Monday - Friday 8:00am - 4:00pm"
+      "hours": "Monday - Friday 8:00am - 4:00pm",
+      "address": "301 Main Street, P.O. Box 295, Myersville, MD 21773"
     },
     "source": {
       "url": "https://myersville.org/government",
       "requestedUrl": "https://myersville.org/government",
       "finalUrl": "https://myersville.org/government",
-      "fetchedAt": "2026-08-18T15:34:28.138Z"
+      "fetchedAt": "2026-12-08T08:35:20.616Z"
     }
   },
   "woodsboro": {
@@ -182,18 +183,15 @@
       "phone": "301-898-3800",
       "address": "605 S. Main Street, Woodsboro, MD 21798"
     },
-    "extras": [
-      {
-        "label": "Council & planning meetings",
-        "website": "https://woodsboro.org/",
-        "about": "The town publishes its meeting schedules and any conditions on its official website."
-      }
-    ],
+    "permits": {
+      "label": "Permits & Zoning",
+      "phone": "301-898-3800"
+    },
     "source": {
       "url": "https://woodsboro.org/",
       "requestedUrl": "https://woodsboro.org/",
       "finalUrl": "https://woodsboro.org/",
-      "fetchedAt": "2026-08-18T15:34:31.695Z"
+      "fetchedAt": "2026-12-08T08:35:24.190Z"
     }
   },
   "burkittsville": {
@@ -202,35 +200,34 @@
     "townHall": {
       "label": "Town Hall",
       "phone": "301-969-0326",
-      "address": "PO BOX 485, Burkittsville, MD 21718"
+      "address": "PO Box 485, Burkittsville, MD 21718"
     },
     "permits": {
       "label": "Permits & Zoning",
-      "website": "https://www.burkittsville-md.gov"
+      "website": "https://burkittsville-md.gov"
     },
     "trashRecycling": {
       "label": "Trash & Recycling",
-      "phone": "(301) 600-2960",
-      "website": "https://frederickcountymd.gov/1764/Recycling-Information"
-    },
-    "police": {
-      "label": "Police (non-emergency)",
-      "phone": "(301) 600-2071"
+      "phone": "(301) 668-8282"
     },
     "source": {
       "url": "https://burkittsville-md.gov/government/",
       "requestedUrl": "https://burkittsville-md.gov/government/",
       "finalUrl": "https://burkittsville-md.gov/government/",
-      "fetchedAt": "2026-08-18T15:34:34.694Z"
+      "fetchedAt": "2026-12-08T08:35:27.367Z"
     }
   },
   "rosemont": {
     "slug": "rosemont",
     "name": "Rosemont",
+    "townHall": {
+      "label": "Town Hall",
+      "phone": "240-353-3988"
+    },
     "trashRecycling": {
       "label": "Trash & Recycling",
       "phone": "301-600-2960",
-      "schedule": "Recycling and yard waste materials may be dropped off at Brunswick Public Works (600 Petersville Road) any Monday-Friday from 8am-3pm."
+      "schedule": "Recycling and yard waste materials may be dropped off at Brunswick Public Works Monday-Friday from 8am-3pm and Saturdays during scheduled Yard Waste Days."
     },
     "utilities": {
       "label": "Water / Utilities",
@@ -240,7 +237,7 @@
       "url": "https://sites.google.com/site/rosemontmd/home",
       "requestedUrl": "https://sites.google.com/site/rosemontmd/home",
       "finalUrl": "https://sites.google.com/site/rosemontmd/home",
-      "fetchedAt": "2026-08-18T15:34:35.959Z"
+      "fetchedAt": "2026-12-08T08:35:29.242Z"
     }
   }
 }
