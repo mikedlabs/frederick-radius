@@ -42,12 +42,17 @@ describe("Static official transit route preview", () => {
       const features = Object.entries(NETWORK.shapeVariants).flatMap(([routeId, variants]) => variants.map((variant) => ({
         type: "Feature" as const, properties: { routeId }, geometry: { type: "LineString", coordinates: variant.points.map(([lat, lng]) => [lng, lat]) },
       })));
-      expect(buildTransitNetworkPreview({ type: "FeatureCollection", source: "official-gtfs", features })).toHaveLength(features.length);
+      const preview = buildTransitNetworkPreview({ type: "FeatureCollection", source: "official-gtfs", features });
+      expect(preview).toHaveLength(features.length);
       expect(features.length).toBeGreaterThan(0);
+      expect(preview.reduce((sum, line) => sum + line.path.length, 0)).toBeLessThan(28_000);
       expect(fetcher).not.toHaveBeenCalled();
       const html = renderToStaticMarkup(<TransitNetworkPreview shapes={source()} />);
       expect(html).toContain("Official route diagram · not live");
       expect(html).toContain('aria-hidden="true"');
+      expect(html).toContain("<defs>");
+      expect((html.match(/<path /g) ?? []).length).toBe(1);
+      expect((html.match(/<use /g) ?? []).length).toBe(2);
       expect(html).not.toMatch(/<image|<foreignObject|<circle|https?:\/\//);
     } finally { vi.unstubAllGlobals(); }
   });
