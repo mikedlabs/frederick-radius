@@ -453,6 +453,12 @@ slugs, successes, failures and held candidates. It contains no secrets or raw
 page bodies. The public publisher accepts only its established allowlist;
 diagnostics never become a public fact by being uploaded.
 
+The official-hours publisher compares generic website and OpenStreetMap records
+with the commit used for collection. A changed source identity, weekly schedule,
+coverage, or per-listing observation or expiry requires review even if catalog
+counts are unchanged. A file generation timestamp alone can change without
+renewing any listing.
+
 ### Reviewing scheduled OpenStreetMap hours
 
 The official-hours job retains each Overpass response body it reads in

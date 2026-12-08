@@ -115,17 +115,54 @@ export function validateWebsiteHoursArtifact(value: unknown): asserts value is W
 
 export type WebsiteHoursIndex = ReadonlyMap<string, WebsiteHoursRecord>;
 
-// The header and footer close at 3 p.m. on weekdays, but the Restaurant JSON-LD
-// says 4 p.m. Keep the accepted record until a reviewed original resolves this.
-const PERFECT_BLEND_CONFLICT = {
-  slug: "the-perfect-blend-cafe",
-  source_url: "https://theperfectblendfrederick.com/",
-  observed_at: "2026-12-06T12:41:42.866Z",
-  source_sha256: "aa947475782384c11b5f98a6da88a6c095ca85001fc9ca0bff9fd210f212a943",
-} as const;
+const REVIEWED_WEBSITE_HOURS_CONFLICTS = [
+  // The visible weekday closing time and Restaurant JSON-LD differ.
+  {
+    slug: "the-perfect-blend-cafe",
+    source_url: "https://theperfectblendfrederick.com/",
+    observed_at: "2026-12-06T12:41:42.866Z",
+    source_sha256: "aa947475782384c11b5f98a6da88a6c095ca85001fc9ca0bff9fd210f212a943",
+  },
+  // Bakehouse’s Frederick storefront hours include a sellout condition. The parsed
+  // timetable belongs to demo locations in New York.
+  {
+    slug: "bakehouse",
+    source_url: "https://www.bakehousemd.com/",
+    observed_at: "2026-12-07T12:44:07.751Z",
+    source_sha256: "5a49786b0b3fcc7d2dd0b36451b66cbe17a1aad6dbe48b9b4343f31d42305cae",
+  },
+  // The Brunswick location lists different times from the OSM week and omits Monday.
+  {
+    slug: "wing-n-pizza-shack-brunswick",
+    source_url: "https://wingnpizzashack.com/",
+    observed_at: "2026-12-07T12:44:06.167Z",
+    source_sha256: "3917e43c3ce1e6ed960c202cfc40549a3bd38e2156b6c28ebea1d8eee404378a",
+  },
+  // The store contact block differs from OSM and gives an approximate Sunday closing time.
+  {
+    slug: "rare-morsel",
+    source_url: "https://www.raremorsel.com/",
+    observed_at: "2026-12-03T12:54:37.466Z",
+    source_sha256: "da5420e649e6ddd31b7f573d9812cab36d275d9ff364bdcddb525cac77e12438",
+  },
+  // The tasting room closes Tuesday and Wednesday. Its visible Friday closing time differs from the structured week.
+  {
+    slug: "catoctin-breeze-vineyard-thurmont",
+    source_url: "https://www.catoctinbreeze.com/",
+    observed_at: "2026-12-08T12:44:00.326Z",
+    source_sha256: "fdc13cc82202f138a0dd67e39847cf3915ea0a94c833e4c3f22b36dd70be3cbc",
+  },
+  // These hours apply only to a tasting lounge for guests 21 and over.
+  {
+    slug: "simple-theory-wine-co-frederick",
+    source_url: "https://simpletheorywines.com/",
+    observed_at: "2026-12-04T12:44:29.889Z",
+    source_sha256: "cc444e99d6c86b45e3652bcd48a3654d8628239bd827c0b185397b035ffa5d46",
+  },
+] as const;
 
 export function reviewedWebsiteHoursConflict(slug: string) {
-  return slug === PERFECT_BLEND_CONFLICT.slug ? PERFECT_BLEND_CONFLICT : undefined;
+  return REVIEWED_WEBSITE_HOURS_CONFLICTS.find((entry) => entry.slug === slug);
 }
 
 export function indexWebsiteHoursArtifact(artifact: unknown): WebsiteHoursIndex | null {

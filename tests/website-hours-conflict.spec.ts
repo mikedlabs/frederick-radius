@@ -15,6 +15,27 @@ const index = indexWebsiteHoursArtifact(WEBSITE);
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe("reviewed website hours conflict", () => {
+  it.each([
+    "bakehouse",
+    "wing-n-pizza-shack-brunswick",
+    "rare-morsel",
+    "catoctin-breeze-vineyard-thurmont",
+    "simple-theory-wine-co-frederick",
+  ])(
+    "withholds hours from all sources for the reviewed conflict at %s", (slug) => {
+      const now = new Date("2026-12-08T17:00:00Z");
+      const place = places.publicPlaceBySlug(slug)!;
+      const reviewed = places.decoratePlace(place, undefined, now);
+      expect(websiteHoursForPlace(place, index, now)).toEqual({ enrolled: true });
+      expect(reviewed.hours_source).toBe("first_party");
+      expect(reviewed.hours_verified).toBe(false);
+      expect(reviewed.hours).toBeUndefined();
+      expect(reviewed.open_status.state).toBe("unknown");
+      expect(places.storedStaleGoogleHoursForPlace(slug, now)).toBeNull();
+      expect(openingHoursJsonLd(reviewed.hours)).toBeUndefined();
+    },
+  );
+
   it.each(["2026-12-06T16:00:00Z", "2026-12-08T16:00:00Z"])(
     "preserves the hold, evidence clock and source precedence at %s", (timestamp) => {
       const now = new Date(timestamp);
@@ -55,7 +76,16 @@ describe("reviewed website hours conflict", () => {
       vi.spyOn(places, "publicPlaces").mockReturnValue([cafe]);
       const next = await refreshWebsiteHours(["--dry-run"]);
       expect(fetch).not.toHaveBeenCalled();
-      expect(next.places).toEqual([retained]);
+      const expectedSlugs = [
+        "bakehouse",
+        "catoctin-breeze-vineyard-thurmont",
+        "simple-theory-wine-co-frederick",
+        slug,
+      ];
+      expect(next.places.map(row => row.slug).sort()).toEqual(expectedSlugs);
+      for (const row of next.places) {
+        expect(row).toEqual(WEBSITE.places.find(previous => previous.slug === row.slug));
+      }
     } finally {
       vi.useRealTimers();
     }

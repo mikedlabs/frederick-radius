@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-30T16:55:18.441Z",
+  "generated_at": "2026-12-08T09:26:26.040Z",
   "places": [
     {
       "slug": "abloom-ltd-flowers-and-events-walkersville",
@@ -8,8 +8,8 @@
       "osm_id": 1553310679,
       "osm_name": "Abloom, Ltd. Flowers and Events",
       "raw_opening_hours": "Mo,We,Fr 08:00-13:00",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-08T09:26:26.040Z",
+      "expires_at": "2026-12-15T09:26:26.040Z",
       "hours": {
         "mon": [
           {
@@ -200,8 +200,8 @@
       "osm_id": 14132206673,
       "osm_name": "Azteca Bar and Grill",
       "raw_opening_hours": "Mo-Th 11:00-21:00; Fr-Sa 11:00-22:00; Su 11:00-20:00",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-08T09:26:26.040Z",
+      "expires_at": "2026-12-15T09:26:26.040Z",
       "hours": {
         "mon": [
           {
@@ -253,8 +253,8 @@
       "osm_id": 4389059620,
       "osm_name": "Baltimore Coffee & Tea",
       "raw_opening_hours": "Mo-Fr 06:30-18:00; Sa 07:30-17:00; Su 08:30-16:00",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-08T09:26:26.040Z",
+      "expires_at": "2026-12-15T09:26:26.040Z",
       "hours": {
         "mon": [
           {
@@ -546,8 +546,8 @@
       "osm_id": 186282430,
       "osm_name": "Burger King",
       "raw_opening_hours": "Mo-Fr 06:00-22:00; Sa-Su 06:30-22:00",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-08T09:26:26.040Z",
+      "expires_at": "2026-12-15T09:26:26.040Z",
       "hours": {
         "mon": [
           {
@@ -1392,8 +1392,8 @@
       "osm_id": 13449255001,
       "osm_name": "Fire & Oak",
       "raw_opening_hours": "Su-Th 11:00-23:00; Fr-Sa 11:00-01:00",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-08T09:26:26.040Z",
+      "expires_at": "2026-12-15T09:26:26.040Z",
       "hours": {
         "mon": [
           {
@@ -1852,8 +1852,8 @@
       "osm_id": 164660008,
       "osm_name": "Giant Eagle",
       "raw_opening_hours": "Mo-Fr 06:00-22:00; Sa-Su 07:00-22:00",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-08T09:26:26.040Z",
+      "expires_at": "2026-12-15T09:26:26.040Z",
       "hours": {
         "mon": [
           {
@@ -2279,8 +2279,8 @@
       "osm_id": 164272072,
       "osm_name": "The Home Depot",
       "raw_opening_hours": "Mo-Sa 06:00-22:00; Su 08:00-20:00",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-08T09:26:26.040Z",
+      "expires_at": "2026-12-15T09:26:26.040Z",
       "hours": {
         "mon": [
           {
@@ -2789,8 +2789,8 @@
       "osm_id": 14132238592,
       "osm_name": "Louie's Famous Fried Chicken",
       "raw_opening_hours": "Tu-Sa 11:00-21:00; Su 12:00-20:00",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-08T09:26:26.040Z",
+      "expires_at": "2026-12-15T09:26:26.040Z",
       "hours": {
         "mon": [],
         "tue": [
@@ -2837,8 +2837,8 @@
       "osm_id": 186076881,
       "osm_name": "Lowe's",
       "raw_opening_hours": "Mo-Sa 06:00-22:00; Su 08:00-20:00",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-08T09:26:26.040Z",
+      "expires_at": "2026-12-15T09:26:26.040Z",
       "hours": {
         "mon": [
           {
@@ -2890,8 +2890,8 @@
       "osm_id": 165268364,
       "osm_name": "Lowe's",
       "raw_opening_hours": "Mo-Sa 06:00-22:00; Su 08:00-20:00",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-08T09:26:26.040Z",
+      "expires_at": "2026-12-15T09:26:26.040Z",
       "hours": {
         "mon": [
           {
@@ -3486,8 +3486,8 @@
       "osm_id": 12010596854,
       "osm_name": "New York J & P Pizza",
       "raw_opening_hours": "Su-Th 10:30-22:00; Fr-Sa 10:30-23:00",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-08T09:26:26.040Z",
+      "expires_at": "2026-12-15T09:26:26.040Z",
       "hours": {
         "mon": [
           {
@@ -3804,8 +3804,8 @@
       "osm_id": 1553248187,
       "osm_name": "Platinum Auto Sales & Service",
       "raw_opening_hours": "Mo-Th 08:00-18:00; Fr 08:00-17:00; Sa 09:00-14:00",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-08T09:26:26.040Z",
+      "expires_at": "2026-12-15T09:26:26.040Z",
       "hours": {
         "mon": [
           {
@@ -3852,8 +3852,8 @@
       "osm_id": 557694320,
       "osm_name": "Popeyes",
       "raw_opening_hours": "Mo-Su 07:00-23:00",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-08T09:26:26.040Z",
+      "expires_at": "2026-12-15T09:26:26.040Z",
       "hours": {
         "mon": [
           {
@@ -3953,8 +3953,8 @@
       "osm_id": 432711156,
       "osm_name": "Potomac Street Grill",
       "raw_opening_hours": "Mo-Su 11:00-20:00",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-08T09:26:26.040Z",
+      "expires_at": "2026-12-15T09:26:26.040Z",
       "hours": {
         "mon": [
           {
@@ -4964,8 +4964,8 @@
       "osm_id": 12036531960,
       "osm_name": "Taqueria Los Primos",
       "raw_opening_hours": "Mo-Su 09:00-21:00",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-08T09:26:26.040Z",
+      "expires_at": "2026-12-15T09:26:26.040Z",
       "hours": {
         "mon": [
           {
@@ -5017,8 +5017,8 @@
       "osm_id": 1553015894,
       "osm_name": "The Olde Towne Restaurant",
       "raw_opening_hours": "Th-Su 07:00-14:00",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-08T09:26:26.040Z",
+      "expires_at": "2026-12-15T09:26:26.040Z",
       "hours": {
         "mon": [],
         "tue": [],
@@ -5368,8 +5368,8 @@
       "osm_id": 14132260595,
       "osm_name": "Walkersville Barbershop",
       "raw_opening_hours": "Mo-Fr 09:00-18:00; Sa 08:00-13:00",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-08T09:26:26.040Z",
+      "expires_at": "2026-12-15T09:26:26.040Z",
       "hours": {
         "mon": [
           {
@@ -5416,8 +5416,8 @@
       "osm_id": 79128106,
       "osm_name": "Walkersville Bowling Center",
       "raw_opening_hours": "Su 13:00-17:30; Mo 13:30-21:45; Tu 09:00-21:15; We 09:00-21:45; Th 12:00-21:45; Fr 09:00-12:00,13:30-22:30; Sa 09:00-22:30",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-08T09:26:26.040Z",
+      "expires_at": "2026-12-15T09:26:26.040Z",
       "hours": {
         "mon": [
           {
@@ -5549,8 +5549,8 @@
       "osm_id": 8073094732,
       "osm_name": "Walkersville Wine & Spirits",
       "raw_opening_hours": "Mo-Th 10:30-20:30; Fr-Sa 10:00-21:00; Su 10:30-19:00",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-08T09:26:26.040Z",
+      "expires_at": "2026-12-15T09:26:26.040Z",
       "hours": {
         "mon": [
           {
@@ -5804,8 +5804,8 @@
       "osm_id": 13669721501,
       "osm_name": "Wonder Book & Video",
       "raw_opening_hours": "Mo-Su 10:00-21:00",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-08T09:26:26.040Z",
+      "expires_at": "2026-12-15T09:26:26.040Z",
       "hours": {
         "mon": [
           {
@@ -5996,8 +5996,8 @@
       "osm_id": 1553244964,
       "osm_name": "Woodsboro Liquors",
       "raw_opening_hours": "Mo-Sa 08:30-20:00; Su 11:00-18:00",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-08T09:26:26.040Z",
+      "expires_at": "2026-12-15T09:26:26.040Z",
       "hours": {
         "mon": [
           {

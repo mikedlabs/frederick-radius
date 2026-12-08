@@ -69,15 +69,15 @@
   },
   "7th-sister": {
     "blurb": "7th Sister serves Mid-Atlantic food, including oysters with blackberry mignonette and a house crab cake seared until golden with whole-grain mustard and herbs.",
-    "status": "approved",
+    "status": "rejected",
     "source": {
       "kind": "business_website",
       "url": "https://www.7thsister.com/",
       "fetched_at": "2026-05-31T18:17:34.525Z"
     },
     "generated_at": "2026-05-31T18:17:34.525Z",
-    "reviewed_at": "2026-07-22T00:00:00.000Z",
-    "reviewer_note": "Checked against the linked business website on 2026-07-22."
+    "reviewed_at": "2026-12-07T16:32:08.498Z",
+    "reviewer_note": "The restaurant at 228 N Market St announced December 6 as its final day of service. This menu description was approved on July 22 and is retained here as a historical record."
   },
   "7th-street-cafe": {
     "blurb": "7th Street Cafe makes its bread daily in-house for its sandwiches.",

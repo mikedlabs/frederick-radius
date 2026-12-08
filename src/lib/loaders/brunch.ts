@@ -1,3 +1,4 @@
+import { activeManualPlaceStatusOverride, isManualPlaceClosureOverride } from "@/lib/place-status-overrides";
 import RAW from "@/data/brunch.json" with { type: "json" };
 
 /**
@@ -31,8 +32,10 @@ export type BrunchSpot = {
 const DATA = RAW as BrunchSpot[];
 
 /** Source-linked brunch spots, sorted by town then name. */
-export function brunchSpots(): BrunchSpot[] {
-  return [...DATA].sort((a, b) => a.town.localeCompare(b.town) || a.name.localeCompare(b.name));
+export function brunchSpots(now = new Date()): BrunchSpot[] {
+  return DATA
+    .filter((spot) => !spot.slug || !isManualPlaceClosureOverride(activeManualPlaceStatusOverride(spot.slug, now)))
+    .sort((a, b) => a.town.localeCompare(b.town) || a.name.localeCompare(b.name));
 }
 
 export function brunchVerificationDate(spot: BrunchSpot): string | null {
