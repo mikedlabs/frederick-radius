@@ -3,14 +3,14 @@
 Compared committed baseline with the current artifacts. Provider snapshot timestamp: 2026-08-22T17:16:36.471Z; this does not redate retained observations or first-party evidence.
 This report is a review aid. It does not approve, reject, or change a place status.
 
-**Manual review required:** 1 unreviewed public listing removal(s).
+**Manual review required:** 1 unreviewed public listing addition(s); 1 unreviewed public listing removal(s).
 
 ## Coverage delta
 
 | Metric | Before | After | Change |
 | --- | ---: | ---: | ---: |
-| Public places | 1571 | 1570 | -1 |
-| Public places with publishable verified hours | 343 | 229 | -114 |
+| Public places | 1570 | 1570 | 0 |
+| Public places with publishable verified hours | 229 | 229 | 0 |
 | Public places with qualified schedules | 3 | 3 | 0 |
 | Hours snapshot rows | 1522 | 1522 | 0 |
 | Fresh schedule rows in snapshot | 1160 | 1160 | 0 |
@@ -24,13 +24,15 @@ Qualified schedules retain their service or admission conditions and do not esta
 
 | Slug | Place | Category | Town | New status | Checked at | Status evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| `frederick-city-market` | Frederick City Market | market | frederick | No new provider closure | — | Review required |
+| `north-market-farmers-market` | Frederick City Market | market | frederick | No new provider closure | — | Review required |
 
 An unreviewed removal must be checked before merge. Confirm a closure against the business or another current official source; inspect any removal without a new closed status as a loader or catalog regression.
 
 ### Added to public discovery
 
-No public listings were added.
+| Slug | Place | Category | Town | Provider status | Review evidence |
+| --- | --- | --- | --- | --- | --- |
+| `frederick-city-market` | Frederick City Market | market | frederick | — | Review required |
 
 ## Provider status transitions
 

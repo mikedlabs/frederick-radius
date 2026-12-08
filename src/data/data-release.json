@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "data_version": "sha256:f403fd70502fb1f6e933bc84bff1456d94bae6442a39929ecfbf5b12dcfdb900",
+  "data_version": "sha256:94d355ddcaf54cfed403879bcf5c220226ea1745fd39d44864715ca6ab597836",
   "streams": {
     "basemap": {
       "promoted_at": "2026-12-03T21:08:32.561Z",
@@ -14,7 +14,7 @@
       ]
     },
     "places": {
-      "promoted_at": "2026-12-08T23:00:17.015Z",
+      "promoted_at": "2026-12-08T23:07:53.136Z",
       "artifacts": [
         {
           "path": "src/data/places.ts",
@@ -48,9 +48,9 @@
         },
         {
           "path": "src/data/places-overrides.json",
-          "sha256": "8bb3584048954acbbeaa78a7e52c069555183183f684564a23bc9a84adacdaaa",
+          "sha256": "afc4b3c65cf9b97014dcd4427eb401347af36a52568eecdda814ee57de2d5c94",
           "records": 4,
-          "bytes": 72278
+          "bytes": 72272
         },
         {
           "path": "src/data/place-status-overrides.json",
@@ -624,21 +624,21 @@
         },
         {
           "path": "src/data/place-refresh-identities.json",
-          "sha256": "83100aab7a99e5d39839b49448c10f320b7b091314146b279fb15a87f707e28d",
-          "records": 1523,
-          "bytes": 176098
+          "sha256": "9c2f334847b8c9ba8c3d4dae8bdfe4ca8ad2277ccc2eb4f1ef7803f0daeb0cab",
+          "records": 1524,
+          "bytes": 176205
         },
         {
           "path": "src/data/places-client.json",
-          "sha256": "7b9ec874395f0a131da0790df61b90a250f204c84a1d55a4fa3cf0566fac33a9",
+          "sha256": "58fe0b77f9dfec71731412f50299c3450640055a256f8a1e8553fc00aaa758ff",
           "records": 1570,
-          "bytes": 2451574
+          "bytes": 2451793
         },
         {
           "path": "src/data/copy-scores.json",
-          "sha256": "fdcc39f1b3a9b5d652cff1aa74d5a38f2eeb1ea22c038cd5c2dcb6abe170fdc7",
+          "sha256": "81475f854f696800f60137d7abe8a1e55ec7cde87ff4aaec426aa64f75181fcd",
           "records": 3,
-          "bytes": 63215
+          "bytes": 63209
         },
         {
           "path": "src/data/places-client-hours.json",

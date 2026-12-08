@@ -15,7 +15,7 @@ are counted separately and cannot support generic Open now claims.
 
 | Municipality | Places | Stored schedule | Published fresh hours | With rating | Publishable photo | Field-notes | Local favorites |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Frederick | 854 | 680 (80%) | 145 (17%) | 710 (83%) | 714 (84%) | 50 | 297 |
+| Frederick | 854 | 680 (80%) | 145 (17%) | 711 (83%) | 714 (84%) | 50 | 297 |
 | Thurmont | 110 | 75 (68%) | 16 (15%) | 100 (91%) | 99 (90%) | 3 | 30 |
 | Brunswick | 97 | 65 (67%) | 7 (7%) | 84 (87%) | 78 (80%) | 2 | 24 |
 | Walkersville | 86 | 66 (77%) | 8 (9%) | 81 (94%) | 78 (91%) | 2 | 29 |
@@ -28,7 +28,7 @@ are counted separately and cannot support generic Open now claims.
 | Urbana | 30 | 21 (70%) | 6 (20%) | 24 (80%) | 25 (83%) | 2 | 10 |
 | Burkittsville | 30 | 15 (50%) | 3 (10%) | 28 (93%) | 30 (100%) | 2 | 8 |
 | Rosemont | 2 | 0 (0%) | 0 (0%) | 1 (50%) | 1 (50%) | 0 | 1 |
-| **Total** | **1570** | 1164 (74%) | 229 (15%) | 1341 (85%) | 1333 (85%) | **79** | **502** |
+| **Total** | **1570** | 1164 (74%) | 229 (15%) | 1342 (85%) | 1333 (85%) | **79** | **502** |
 
 ## Coverage by category
 
@@ -91,17 +91,17 @@ are inventory only; they do not make either source current.
 
 | Check | Count |
 | --- | ---: |
-| Public Google-backed places expected in the 6-day cycle | 1482 |
+| Public Google-backed places expected in the 6-day cycle | 1483 |
 | Snapshot rows | 1522 |
-| Rows matched to the public set | 1479 |
-| Rows carrying a schedule | 1158 |
+| Rows matched to the public set | 1480 |
+| Rows carrying a schedule | 1159 |
 | Rows refreshed within policy, including status-only results | 0 (0%) |
 | Rows fresh within policy | 0 (0%) |
 | 6-day cycle state | stalled |
 | Cycle buckets meeting the minimum write ratio | 0 / 6 |
-| Stale rows | 1158 |
+| Stale rows | 1159 |
 | Invalid verification timestamps | 0 |
-| Unmatched rows | 43 |
+| Unmatched rows | 42 |
 
 Oldest refresh: 2026-08-13T08:01:03.490Z. Newest refresh: 2026-08-22T08:01:01.244Z.
 
@@ -112,7 +112,7 @@ Oldest refresh: 2026-08-13T08:01:03.490Z. Newest refresh: 2026-08-22T08:01:01.24
 | 2 | 273 | 0 | 0 | no |
 | 3 | 260 | 0 | 0 | no |
 | 4 | 243 | 0 | 0 | no |
-| 5 | 224 | 0 | 0 | no |
+| 5 | 225 | 0 | 0 | no |
 
 **Stalled:** missing cycle days 0, 1, 2, 3, 4, 5; underfilled cycle days none. Check the Vercel writer before the next pull.
 

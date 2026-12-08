@@ -34,7 +34,7 @@
     "safeway-bakery-middletown": "safeway-middletown",
     "enforme-interactive": "celerate",
     "cvs-thurmont": "cvs-pharmacy-thurmont",
-    "frederick-city-market": "north-market-farmers-market"
+    "north-market-farmers-market": "frederick-city-market"
   },
   "remove": [
     "brunswick-crossing-brunswick",
@@ -361,16 +361,6 @@
         "lat": 39.4259123
       },
       "short_blurb": ""
-    },
-    "north-market-farmers-market": {
-      "name": "Frederick City Market",
-      "category": "market",
-      "address": "622 N Market St",
-      "website": "http://frederickcitymarket.com/",
-      "geom": {
-        "lng": -77.4097129,
-        "lat": 39.4222301
-      }
     },
     "frederick-station": {
       "category": "transit"
@@ -2494,6 +2484,16 @@
     },
     "brunswick-marc-train-parking-lot-brunswick": {
       "website": "https://www.mta.maryland.gov/marc-parking-details"
+    },
+    "frederick-city-market": {
+      "name": "Frederick City Market",
+      "category": "market",
+      "address": "622 N Market St",
+      "website": "http://frederickcitymarket.com/",
+      "geom": {
+        "lng": -77.4097129,
+        "lat": 39.4222301
+      }
     }
   }
 }
