@@ -30,6 +30,12 @@
   border-bottom: 0;
 }
 
+@media (width < 640px) {
+  .alerts:not(:empty) + .masthead {
+    margin-block: var(--spacing) var(--app-space-2);
+  }
+}
+
 .briefing {
   container: today-briefing / inline-size;
   display: grid;
