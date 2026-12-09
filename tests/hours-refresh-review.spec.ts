@@ -48,6 +48,42 @@ describe("hours refresh review manifest", () => {
     expect(report).toContain("| Public places with qualified schedules | 0 | 1 | +1 |");
     expect(report).toContain("excluded from the general verified-hours total and Open now coverage");
   });
+  it("requires review for generic source changes even when the public catalog is identical", () => {
+    const row = { slug: "seventh-street", observed_at: "2026-12-06T09:30:00Z", hours: OPEN_HOURS, source_name: "Frederick" };
+    const before = { schema_version: 1, generated_at: "2026-12-06T09:30:00Z", places: [row] };
+    const catalog = [place(row.slug)];
+    function review(after: object) {
+      return analyzeHoursRefreshChange({
+        beforeArtifact: artifact({}), afterArtifact: artifact({}), beforePlaces: catalog, afterPlaces: catalog,
+        genericSources: [{ path: "generic-hours.json", before, after }],
+      });
+    }
+    expect(review({ ...before, generated_at: "2026-12-07T09:30:00Z" }).review_required).toBe(false);
+    for (const places of [
+      [], [row, { ...row, slug: "new-location" }], [{ ...row, source_name: "Different location" }],
+      [{ ...row, hours: { mon: [{ open: "10:00", close: "17:00" }] } }],
+      [{ ...row, observed_at: "2026-12-07T09:30:00Z" }],
+    ]) {
+      const analysis = review({ ...before, places });
+      expect(analysis.review_required).toBe(true);
+      expect(renderHoursRefreshReview(analysis)).toContain("generic-hours.json contains changed schedule evidence");
+    }
+    expect(() => review({ schema_version: 1 })).toThrow("Cannot compare");
+  });
+
+  it("checks a new public removal on its review date while preserving the provider snapshot clock", () => {
+    const args = {
+      beforeArtifact: artifact({}), afterArtifact: artifact({}), beforePlaces: [place("cafe")], afterPlaces: [],
+      statusOverrides: { cafe: { status: "closed_permanently", effective_at: "2026-12-07",
+        review_after: "2027-03-07", source: "https://example.com/closing", note: "Final service December 6." } },
+    };
+    expect(analyzeHoursRefreshChange({ ...args, catalogReviewDate: "2026-12-06" }).unreviewedPublicRemovals).toEqual(["cafe"]);
+    const analysis = analyzeHoursRefreshChange({ ...args, catalogReviewDate: "2026-12-07" });
+    expect(analysis.reviewedRemovalStatuses.has("cafe")).toBe(true);
+    expect(analysis.unreviewedPublicRemovals).toEqual([]);
+    expect(renderHoursRefreshReview(analysis)).toContain(args.afterArtifact._meta.generated_at);
+  });
+
   it("validates real calendar dates instead of accepting shape alone", () => {
     expect(isIsoCalendarDate("2026-02-28")).toBe(true);
     expect(isIsoCalendarDate("2026-02-30")).toBe(false);
