@@ -1233,12 +1233,27 @@
         "source_url": "https://www.agave137.com/"
       },
       {
+        "type": "order",
+        "url": "https://www.agave137.com/online-ordering",
+        "anchor_text": "Online Orders",
+        "source_url": "https://www.agave137.com/"
+      },
+      {
         "type": "gift_card",
         "url": "https://www.toasttab.com/agave137toastonline/giftcards",
         "anchor_text": "E-Gift Cards Purchase Here",
         "source_url": "https://www.agave137.com/"
       }
-    ]
+    ],
+    "hours_text": "Sunday 11am-11pm, Mon-Wed 3pm-11pm, Thurs 3pm-1:00am, Fri 11am-1:30am, Sat 11am-1:30am",
+    "known_for": "Agave 137 serves tacos and offers over 70 tequilas and mezcals with creative cocktails.",
+    "notable": "The restaurant features live DJs and entertainment on weekdays and weekends, along with darts and games.",
+    "source": {
+      "url": "https://www.agave137.com/",
+      "fetchedAt": "2026-12-08T08:06:45.576Z",
+      "contentHash": "d37edf932e2a4fdbd41cb4ac36d4e765fb25b8d4e4628735cb4621f566de0d67",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
   },
   "vitality-protein-smoothie-bar": {
     "name": "Vitality Protein Smoothie Bar",
@@ -1470,15 +1485,15 @@
         "source_url": "https://www.frederick-social.com/"
       },
       {
-        "type": "gift_card",
-        "url": "https://www.toasttab.com/frederick-social-50-citizens-way-suite-100/giftcards?utm_source=undefined&utm_content=online--frederick-social-50-citizens-way-suite-100&utm_medium=toast_sites&utm_campaign=giftcards",
-        "anchor_text": "GIFT CERTIFICATE",
-        "source_url": "https://www.frederick-social.com/"
-      },
-      {
         "type": "order",
         "url": "https://order.toasttab.com/online/frederick-social-50-citizens-way-suite-100",
         "anchor_text": "ORDER TAKE-OUT",
+        "source_url": "https://www.frederick-social.com/"
+      },
+      {
+        "type": "reservation",
+        "url": "https://www.frederick-social.com/private-events",
+        "anchor_text": "Book Today! Table Reservations Holiday Parties",
         "source_url": "https://www.frederick-social.com/"
       },
       {
@@ -1487,7 +1502,16 @@
         "anchor_text": "SMALL BITES",
         "source_url": "https://www.frederick-social.com/menu"
       }
-    ]
+    ],
+    "hours_text": "Sunday 11:00 am - 8:00 pm, Monday 12:00 pm - 9:00 pm, Tuesday closed, Wednesday-Friday 12:00 pm - 10:00 pm, Saturday 11:00 am - 10:00 pm. The kitchen closes one hour prior to closing, or at 9:00 pm on nights open late.",
+    "known_for": "Frederick Social is a self-pour taphouse where customers pour their own drinks from taps and pay by the ounce.",
+    "notable": "The business has a patio and offers private event space for occasions like wedding parties.",
+    "source": {
+      "url": "https://www.frederick-social.com/",
+      "fetchedAt": "2026-12-08T08:05:48.820Z",
+      "contentHash": "97061ce247c7b7316006450e6ae80406649567b213c48302d4d0db3ea84dada2",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
   },
   "madrones": {
     "name": "Madrones",
@@ -1612,7 +1636,16 @@
         "anchor_text": "Gift Card",
         "source_url": "https://junobakery.com/"
       }
-    ]
+    ],
+    "hours_text": "Downtown Frederick: Mon-Sat 8am–8pm, Sun 9am–6pm. West Patrick Street and Ellicott City locations: Daily 9am–8pm.",
+    "known_for": "JUNO Bakery & Cafe offers Korean-inspired baked goods including macarons, Korean bread, cakes, and boba tea.",
+    "notable": "The bakery operates three locations in Frederick and Ellicott City, Maryland.",
+    "source": {
+      "url": "https://junobakery.com/",
+      "fetchedAt": "2026-12-08T08:06:37.176Z",
+      "contentHash": "859b8ca6ba0c29b636abeef81017842a9cca1e1d17bd41b35494e2ccb441d0f2",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
   },
   "wags-restaurant": {
     "name": "Wag's Restaurant",
@@ -1722,7 +1755,14 @@
         "anchor_text": "Retail Menu",
         "source_url": "https://www.uncleralphsbakery.com/"
       }
-    ]
+    ],
+    "known_for": "Uncle Ralph's Bakery is one of the leading and oldest bakeries in the Frederick area, making freshly baked goods with the finest ingredients.",
+    "source": {
+      "url": "https://www.uncleralphsbakery.com/",
+      "fetchedAt": "2026-12-08T08:05:46.949Z",
+      "contentHash": "ba0204b582b2da283d8916598de1dd269f9d690a5320cd2c007b8cca22cc2126",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
   },
   "frederick-fudge-ice-cream": {
     "name": "Frederick Fudge Ice Cream",
@@ -1753,6 +1793,13 @@
     "commerce_source": {
       "url": "https://candykitchen.com/",
       "checkedAt": "2026-07-29T12:40:47.382Z"
+    },
+    "known_for": "Candy Kitchen has been making salt water taffy, creamy fudge, and hand-dipped chocolates since 1937 using quality ingredients and time-honored recipes.",
+    "source": {
+      "url": "https://candykitchen.com/",
+      "fetchedAt": "2026-12-08T08:05:19.777Z",
+      "contentHash": "87619f7a6a835eb84c3694501e75437ced9cf2e99168469616b2da37099a9e0c",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
     }
   },
   "pistarros": {
@@ -1806,12 +1853,6 @@
     "commerce_links": [
       {
         "type": "menu",
-        "url": "https://www.theshuckinshack.com/shuckinshack2026summermenu",
-        "anchor_text": "AMERICA 250 SUMMER MENU",
-        "source_url": "https://www.theshuckinshack.com/"
-      },
-      {
-        "type": "menu",
         "url": "https://www.theshuckinshack.com/locations-and-menus",
         "anchor_text": "LOCATIONS & MENUS",
         "source_url": "https://www.theshuckinshack.com/"
@@ -1819,9 +1860,22 @@
       {
         "type": "gift_card",
         "url": "https://www.theshuckinshack.com/online-gift-cards-under-construction",
+        "anchor_text": "GIFT CARDS",
+        "source_url": "https://www.theshuckinshack.com/"
+      },
+      {
+        "type": "menu",
+        "url": "https://www.theshuckinshack.com/shuckinshack2026summermenu",
+        "anchor_text": "AMERICA 250 SUMMER MENU",
         "source_url": "https://www.theshuckinshack.com/"
       }
-    ]
+    ],
+    "source": {
+      "url": "https://www.theshuckinshack.com/",
+      "fetchedAt": "2026-12-08T08:05:51.965Z",
+      "contentHash": "a25954028c8639e1772f501ce8771ad36d8a0dd98cc125a93a0f2c325d3dda9d",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
   },
   "jojos-restaurant-tap-house": {
     "name": "JoJo's Restaurant Tap House",
@@ -1912,9 +1966,39 @@
     },
     "commerce_links": [
       {
-        "type": "menu",
+        "type": "order",
         "url": "https://hinzis.com/menu",
-        "anchor_text": "Menu",
+        "anchor_text": "Order Online",
+        "source_url": "https://hinzis.com/"
+      },
+      {
+        "type": "menu",
+        "url": "https://hinzis.com/menu/chicken-rice-bowl/",
+        "anchor_text": "Rice Bowls",
+        "source_url": "https://hinzis.com/"
+      },
+      {
+        "type": "menu",
+        "url": "https://hinzis.com/menu/kati-rolls/",
+        "anchor_text": "Wraps &middot; Kati Rolls",
+        "source_url": "https://hinzis.com/"
+      },
+      {
+        "type": "menu",
+        "url": "https://hinzis.com/menu/vegan-vegetarian/",
+        "anchor_text": "Vegan at Hinzi's",
+        "source_url": "https://hinzis.com/"
+      },
+      {
+        "type": "catering",
+        "url": "https://hinzis.com/catering/",
+        "anchor_text": "Catering",
+        "source_url": "https://hinzis.com/"
+      },
+      {
+        "type": "gift_card",
+        "url": "https://order.hinzis.com/s/gift-cards",
+        "anchor_text": "Gift Cards",
         "source_url": "https://hinzis.com/"
       },
       {
@@ -1934,14 +2018,17 @@
         "url": "https://hinzis.com/menu?dialogState=orderDetails",
         "anchor_text": "Order online",
         "source_url": "https://hinzis.com/"
-      },
-      {
-        "type": "order",
-        "url": "https://hinzis.com/menu",
-        "anchor_text": "Order Online",
-        "source_url": "https://hinzis.com/"
       }
-    ]
+    ],
+    "hours_text": "Frederick: Mon–Sat 11am–9pm, Sun 12pm–8pm. Germantown: Mon–Sun 11am–9pm.",
+    "known_for": "Hinzi's Kitchen serves 100% halal Mediterranean bowls and wraps with South Asian flavor, made fresh to order with hand-crafted sauces.",
+    "notable": "Both locations offer catering with at least 48 hours advance notice, and customers can join a free rewards program to earn points on orders.",
+    "source": {
+      "url": "https://hinzis.com/",
+      "fetchedAt": "2026-12-08T08:03:04.493Z",
+      "contentHash": "933ad0c3f736c6cbe40abe45b8efb1e12a77df52f3a9ca8cb3681e3a58cd78ce",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
   },
   "cafe-nola": {
     "name": "Cafe Nola",
@@ -1977,7 +2064,17 @@
         "anchor_text": "Order Online",
         "source_url": "https://riverbargrillfrederick.com/"
       }
-    ]
+    ],
+    "happy_hour": "Mon-Fri 3pm-5pm",
+    "hours_text": "11am-10pm daily",
+    "known_for": "River Bar & Grill serves Mexican and Salvadoran cuisine and is rated among the top Mexican restaurants in Frederick by the community.",
+    "notable": "The restaurant has an indoor dining area, sports bar, and outdoor patio.",
+    "source": {
+      "url": "https://riverbargrillfrederick.com/",
+      "fetchedAt": "2026-12-08T08:04:39.623Z",
+      "contentHash": "55ec652a7fcf06cb3451c3d9c691d33f62312eccba431a4f4960adf5d505b767",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
   },
   "bakehouse": {
     "name": "Bakehouse",
@@ -2060,7 +2157,13 @@
         "anchor_text": "MENU",
         "source_url": "https://www.bloominfrederick.com/"
       }
-    ]
+    ],
+    "source": {
+      "url": "https://www.bloominfrederick.com/",
+      "fetchedAt": "2026-12-08T08:06:43.082Z",
+      "contentHash": "c83ef4594672b89a3f06b9e4f2590369811d1f2788453488a7726c30c367e094",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
   },
   "sumittra-thai-cuisine": {
     "name": "Sumittra Thai Cuisine",
@@ -3233,7 +3336,16 @@
         "anchor_text": "Gift Cards",
         "source_url": "https://www.rockypointcreamery.com/"
       }
-    ]
+    ],
+    "hours_text": "Monday–Wednesday: Closed. Thursday–Sunday: 11:30 AM to 7:00 PM.",
+    "known_for": "Rocky Point Creamery makes 120 flavors of homemade ice cream and sells milk, brown eggs, cheese, and beef from their farm.",
+    "notable": "The creamery operates a 2-acre sunflower field planted each year, with all funds from flower sales donated to St. Jude's Children's Research Hospital.",
+    "source": {
+      "url": "https://www.rockypointcreamery.com/",
+      "fetchedAt": "2026-12-08T08:06:35.591Z",
+      "contentHash": "6a594aa89619e27cc9a8e8429dbb4a5501525df556bdaed2ed7c0fd6a81dec28",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
   },
   "showroom-frederick": {
     "name": "Showroom",
@@ -3490,5 +3602,754 @@
         "source_url": "https://beansinthebelfry.com/"
       }
     ]
+  },
+  "dancing-bear-toys-and-games": {
+    "name": "Dancing Bear Toys and Games",
+    "commerce_links": [
+      {
+        "type": "gift_card",
+        "url": "https://dbeartoys.com/product-category/gift-cards/",
+        "anchor_text": "Gift Cards",
+        "source_url": "https://dbeartoys.com/"
+      }
+    ],
+    "hours_text": "Mon-Sun: 10 am-8 pm; Every Saturday in December: 10 am-9 pm; Christmas Eve: 10 am-4 pm; Christmas Day: Closed",
+    "source": {
+      "url": "https://dbeartoys.com/",
+      "fetchedAt": "2026-12-08T08:03:06.847Z",
+      "contentHash": "747ad3a038f789db62574486bae45f4beb6db029b7b058b78b6562b893d480ea",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "elegant-forever-bridal-boutique": {
+    "name": "Elegant Forever Bridal Boutique",
+    "source": {
+      "url": "http://www.elegantforever.com/.well-known/sgcaptcha/?r=%2F&y=ipc:52.40.23.199:1796716992.463",
+      "fetchedAt": "2026-12-08T08:03:14.908Z",
+      "contentHash": "d137780e6a5c4fb5299501f0b6fb75c9cba777db65c6d756327290fdd5a9bcdd",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "charm-city-run-frederick": {
+    "name": "Charm City Run Frederick",
+    "known_for": "Charm City Run is a specialty running and walking retailer that expertly fits customers into the right shoe across seven locations in Maryland and Delaware.",
+    "source": {
+      "url": "https://www.charmcityrun.com/",
+      "fetchedAt": "2026-12-08T08:03:18.434Z",
+      "contentHash": "ab25441ef8de9a65c842ccfcc1049ab496d02ade4c01e6f03abdac4e6ce92f4e",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "raven-rest-aesthetic-parlor": {
+    "name": "Raven Rest Aesthetic Parlor",
+    "known_for": "Raven Rest Aesthetic Parlor offers barbering and cosmetology services in Frederick, Maryland.",
+    "source": {
+      "url": "https://www.ravenrestaestheticparlor.com/",
+      "fetchedAt": "2026-12-08T08:04:19.763Z",
+      "contentHash": "ff73a28f270ac237a60d4778989c71f5c8f8c88f221906efa3718a3f0488b49e",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "tlc-bridal-boutique-inc": {
+    "name": "Tlc Bridal Boutique Inc",
+    "hours_text": "By appointment only, all days of the week",
+    "known_for": "TLC Bridal Boutique is the oldest bridal shop in Frederick, Maryland, operating since 2002 and specializing in one-on-one customer service for brides. The boutique carries gowns in sizes 6 to 24 and maintains one of the largest selections of mothers of the bride dresses in the area.",
+    "notable": "The boutique is located at a walk-up address and provides private dressing rooms with individual attention for each customer.",
+    "source": {
+      "url": "https://www.tlcboutique.com/",
+      "fetchedAt": "2026-12-08T08:04:22.053Z",
+      "contentHash": "45a5b5309e5eba80bc8a6b7ab81c8cf1a963d7b109705b9db63f78ee21a4d97b",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "in-balance-massage-therapy": {
+    "name": "In Balance Massage Therapy",
+    "commerce_links": [
+      {
+        "type": "gift_card",
+        "url": "https://squareup.com/gift/SETT624K6Y1YP/order",
+        "anchor_text": "Buy an e-Gift Card",
+        "source_url": "https://inbalancefrederick.weebly.com/"
+      }
+    ],
+    "known_for": "In Balance Massage Therapy provides massage therapy services in downtown Frederick.",
+    "notable": "Street parking is available, and a parking garage is located just behind the building.",
+    "source": {
+      "url": "https://inbalancefrederick.weebly.com/",
+      "fetchedAt": "2026-12-08T08:04:22.888Z",
+      "contentHash": "550e902d1a06c54d9c893396829ca6358914cc3850e2186d741d775e19a70ee0",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "skinfinite-solutions-wellness-spa": {
+    "name": "Skinfinite Solutions Wellness Spa",
+    "known_for": "Skinfinite Solutions is a medical spa led by a nurse practitioner offering personalized aesthetic and wellness treatments including injectables, chemical peels, microneedling, and therapeutic bodywork, with care available in English and Spanish.",
+    "notable": "All treatments are by appointment only and each consultation, treatment plan, and service is customized by the same practitioner rather than following a one-size-fits-all approach.",
+    "source": {
+      "url": "https://www.skinfinitesolutionsws.com/",
+      "fetchedAt": "2026-12-08T08:04:24.845Z",
+      "contentHash": "0d9355eabbfdfda76f39e811d904aaab8b798e2461373de029f11f2dd46fc61a",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "black-label-tattoo": {
+    "name": "Black Label Tattoo",
+    "known_for": "Black Label Tattoo is a collective of individual tattooers, each with their own style, schedule, pricing, and contact method.",
+    "source": {
+      "url": "https://www.blacklabeltattoocompany.com/",
+      "fetchedAt": "2026-12-08T08:04:25.657Z",
+      "contentHash": "00dfd93c2a02532e026f1f1b23ce9a1ac5824745fe8b43204c1f3d3d5fb23665",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "second-chances-garage": {
+    "name": "Second Chances Garage",
+    "hours_text": "Monday–Thursday: 9AM–5PM; Friday: 9AM–4:30PM; Saturday & Sunday: Closed",
+    "known_for": "Second Chances Garage provides affordable vehicles to low-income families in Frederick County, Maryland, helping individuals access transportation for employment, education, and healthcare.",
+    "notable": "The organization accepts car donations and offers reduced-cost repair services.",
+    "source": {
+      "url": "https://secondchancesgarage.org/",
+      "fetchedAt": "2026-12-08T08:04:27.395Z",
+      "contentHash": "6e572e4fed897e8e9a25622446af45e2c0b80a73f3bfab33040967ec927d77f7",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "lynns-automotive": {
+    "name": "Lynns Automotive",
+    "hours_text": "Mon–Fri 9:00 am–5:00 pm, Sat 9:00 am–2:00 pm, Sun closed (by appointment only)",
+    "known_for": "Lynn's Automotive offers new and used tire sales with installation, along with automotive diagnostics and repair services, backed by over 40 years of combined experience.",
+    "notable": "The business provides a 14-year sealing patch repair installation guarantee and free same-day tire estimates and diagnostics.",
+    "source": {
+      "url": "https://www.lynnsautomotivemd.com/",
+      "fetchedAt": "2026-12-08T08:04:29.418Z",
+      "contentHash": "277e0aaa992853310094a1f9639dec2fbc9fe784d27ca16c1094a70a22206b93",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "jonas-outdoor-furniture-co": {
+    "name": "Jonas Outdoor Furniture Co",
+    "hours_text": "Thursday - Saturday: 11am - 5pm, Sunday: 1pm - 5pm, Monday - Wednesday: by appointment",
+    "known_for": "JoNa's Outdoor Furniture Co. is a family-owned poly furniture and design boutique that sells custom-made outdoor furniture made from recycled plastic by Amish craftsmen.",
+    "notable": "The furniture is manufactured with a 20-year residential limited warranty and requires only simple cleaning for maintenance.",
+    "source": {
+      "url": "https://www.jonasoutdoor.com/",
+      "fetchedAt": "2026-12-08T08:04:31.032Z",
+      "contentHash": "f60d707c2e1fe8b57c98f4546e0b40796578c6d0a67f0fd7ff41acb79b1522e8",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "illuminate-beauty-studio": {
+    "name": "Illuminate Beauty Studio",
+    "commerce_links": [
+      {
+        "type": "menu",
+        "url": "https://www.illuminatebeautystudio.com/new-guest-service-page",
+        "anchor_text": "SERVICE MENU",
+        "source_url": "https://www.illuminatebeautystudio.com/"
+      },
+      {
+        "type": "menu",
+        "url": "https://www.illuminatebeautystudio.com/extensions",
+        "anchor_text": "EXTENSION MENU",
+        "source_url": "https://www.illuminatebeautystudio.com/"
+      }
+    ],
+    "hours_text": "Tue-Fri 10am-6pm, Sat 10am-5pm (2 times monthly), Sun-Mon closed",
+    "known_for": "Illuminate Beauty Studio specializes in Invisible Bead Extensions and hair color services in Frederick, Maryland.",
+    "notable": "The studio is located on South Market Street on the outskirts of Downtown Frederick.",
+    "source": {
+      "url": "https://www.illuminatebeautystudio.com/",
+      "fetchedAt": "2026-12-08T08:04:32.591Z",
+      "contentHash": "0fcf27872f105b69bc72fd27f84592900978aa4f80b0baa4c271aa010814447c",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "retro-metro": {
+    "name": "Retro Metro",
+    "hours_text": "Mon-Thu 11am-6pm, Fri-Sat 11am-7pm, Sun 11am-5pm. Open until 8pm or later on the first Saturday of each month.",
+    "known_for": "Retro-Metro carries an ever-changing selection of retro and eclectic merchandise including novelties and toys, home decor, books, candles, signs, and handmade jewelry and accessories.",
+    "notable": "The store is located on Market Street in historic downtown Frederick and has operated at this location for nearly twenty years.",
+    "source": {
+      "url": "https://www.retro-metro.com/",
+      "fetchedAt": "2026-12-08T08:04:34.312Z",
+      "contentHash": "20b94bc77e2fd142738212897c6f673832ad5f63cd613eb8082588536ccf3f4e",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "canapes-catering": {
+    "name": "Canapes Catering",
+    "commerce_links": [
+      {
+        "type": "menu",
+        "url": "https://www.canapescatering.com/wedding-menu/",
+        "anchor_text": "Wedding Menu",
+        "source_url": "https://www.canapescatering.com/"
+      },
+      {
+        "type": "menu",
+        "url": "https://www.canapescatering.com/holiday-menu/",
+        "anchor_text": "Holiday Menu",
+        "source_url": "https://www.canapescatering.com/"
+      },
+      {
+        "type": "menu",
+        "url": "https://canapescatering.com/corporate-casual/",
+        "anchor_text": "View Our Cafe Menu",
+        "source_url": "https://www.canapescatering.com/"
+      }
+    ],
+    "hours_text": "Café & Bakery: Mon-Fri, kitchen closes at 3pm, bakery closes at 5pm; Sat-Sun closed. Sales office: Mon-Fri 9am-5pm; weekend and evenings by appointment only.",
+    "known_for": "Canapes Catering offers full-service catering for weddings, corporate events, and special occasions throughout Maryland, Pennsylvania, Northern Virginia, and Washington, DC, with award-winning chef and founder ML Carroll leading the company since 1989.",
+    "notable": "The business provides event coordination services alongside catering, handling details with rental companies and cake making in-house.",
+    "source": {
+      "url": "https://www.canapescatering.com/",
+      "fetchedAt": "2026-12-08T08:04:36.503Z",
+      "contentHash": "e906dcf5892947eee994d9976b7f5f271bfffc8b0ef7dd7fae8a7f0cc8aea75e",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "nelson-coleman-jewelers": {
+    "name": "Nelson Coleman Jewelers",
+    "hours_text": "Tuesday - Saturday: 10:00 AM - 6:00 PM; Sunday - Monday: Closed",
+    "known_for": "Nelson Coleman Jewelers has operated since 1856 and offers custom engagement rings, estate jewelry, and jewelry repair services.",
+    "notable": "The business provides on-site jewelry repairs including ring resizing, chain repair, and stone checks without sending pieces away.",
+    "source": {
+      "url": "https://nelsoncoleman.com/pages/events",
+      "fetchedAt": "2026-12-08T08:04:38.311Z",
+      "contentHash": "71f611433778d9096458272b72c317812a109a73d409d161380b88896e0bf71c",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "shaestheticsss": {
+    "name": "Shaestheticsss",
+    "commerce_links": [
+      {
+        "type": "gift_card",
+        "url": "https://www.shaestheticsss.com/gift-card",
+        "anchor_text": "Gift Card",
+        "source_url": "https://www.shaestheticsss.com/"
+      }
+    ],
+    "known_for": "Shaestheticsss is Frederick, MD's premier Korean bespoke skincare spa offering personalized treatments including permanent makeup, cryoskin services, and full-body waxing.",
+    "notable": "The spa is located at 11 W Patrick St, Frederick MD and can be reached at (240) 608-4806.",
+    "source": {
+      "url": "https://www.shaestheticsss.com/",
+      "fetchedAt": "2026-12-08T08:04:40.951Z",
+      "contentHash": "d4a67074e3b6e0dbd227a8ffe57ef18a5520d20a23700898d21eeee25cc805e4",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "gunrunners": {
+    "name": "Gunrunners",
+    "hours_text": "Tuesday-Friday 5pm to 8pm, Saturday 9am to 5pm; closed Sunday, Monday, and the third Tuesday of every month",
+    "known_for": "Gunrunners is a locally owned and family-run gun shop in Frederick, Maryland that has been operating since 1991 and offers buying, selling, consignment, and trading of firearms.",
+    "notable": "The shop is located on the second floor in downtown Frederick on East Patrick Street near the Carroll Creek public parking garage.",
+    "source": {
+      "url": "https://www.gunrunnersmd.com/",
+      "fetchedAt": "2026-12-08T08:05:13.351Z",
+      "contentHash": "f2d108139ad28a492e5ca2e737aa0cbcdfdd494a1c2d9ff882c79a2e5ec3ab12",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "liveyoung-candle-company": {
+    "name": "Liveyoung Candle Company",
+    "hours_text": "Tuesday-Thursday 11am-5pm, Friday 11am-7pm, Saturday 11am-6pm. Closed Sunday and Monday.",
+    "known_for": "LiveYoung Candle Company makes hand-poured soy wax candles in various styles and scents, and offers in-store workshops for candle making, perfume and cologne making, and goat's milk soap making.",
+    "notable": "Walk-in candle making is available Tuesday-Friday from 12-4pm, and Saturday classes at 12pm and 4pm require pre-registration.",
+    "source": {
+      "url": "https://liveyoungcandles.com/",
+      "fetchedAt": "2026-12-08T08:05:15.234Z",
+      "contentHash": "c685a6a0f7bdad38d221d7401226c77ca1e5bf856b22ce9ccca15d57ce05fd1b",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "relish-decor": {
+    "name": "Relish Decor",
+    "known_for": "Relish Decor is a lifestyle boutique known for a stylish selection of tabletop housewares, kitchen furnishings, and unique gifts.",
+    "source": {
+      "url": "https://relishdecor.com/",
+      "fetchedAt": "2026-12-08T08:05:16.111Z",
+      "contentHash": "011966ccb0aed22ec041bbc03b5dc645f9fb83431d78cfbef95cc44aa311c2a0",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "tattoo-alchemy": {
+    "name": "Tattoo Alchemy",
+    "hours_text": "Tuesday – Saturday Noon – 8pm",
+    "known_for": "Tattoo Alchemy is a tattoo shop in Frederick, Maryland that accepts both appointments and walk-ins.",
+    "source": {
+      "url": "https://www.tattooalchemy.ink/",
+      "fetchedAt": "2026-12-08T08:05:17.312Z",
+      "contentHash": "00d98e9185675cec2f386db2438c82fad9c320be668b2bc7f3124c2d3720a20e",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "oaxaca-florist": {
+    "name": "Oaxaca Florist",
+    "hours_text": "Sunday–Saturday 8:00 AM–8:00 PM",
+    "known_for": "Oaxaca Florist offers flower delivery in Frederick, Maryland with same-day delivery available when you order today.",
+    "source": {
+      "url": "https://www.oaxacafrederick.com/",
+      "fetchedAt": "2026-12-08T08:05:18.845Z",
+      "contentHash": "916c2ada12b290d87b415c476d547860ce4dc3e05b98c30ec125cde50d07ecac",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "true-standard-distilling": {
+    "name": "True Standard Distilling",
+    "hours_text": "Wed–Thu 3–9pm, Fri 1–10pm, Sat 1–10pm, Sun 1–7pm",
+    "known_for": "True Standard Distilling produces handcrafted rum using traditional distillation methods in a hybrid copper pot still with pure ingredients and no artificial flavors or sweeteners.",
+    "notable": "The distillery is located at 10 North Carroll Street in Frederick, Maryland.",
+    "source": {
+      "url": "https://truestandarddistilling.com/",
+      "fetchedAt": "2026-12-08T08:05:21.642Z",
+      "contentHash": "3ca22c75233bc7b19b0a00bd111ebe914bf72efbfb378e8a54426a69446e8ce2",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "frederick-arts-council-sky-stage": {
+    "name": "Frederick Arts Council Sky Stage",
+    "known_for": "Sky Stage is a temporary open-air theater in a restored pre-Revolutionary War building in downtown Frederick that offers free drama, music, children's story time, dance, poetry, and other arts programming.",
+    "notable": "The theater features a two-story digitally-designed sculpture with drought-resistant plants integrated into a wooden lattice, and seats 140 people among trees within historic stone walls.",
+    "source": {
+      "url": "https://www.skystagefrederick.com/",
+      "fetchedAt": "2026-12-08T08:05:24.461Z",
+      "contentHash": "fc77421c621222b304bc870ea2ec9f59577f6c17c529fe0c0f05baa5c0f90a13",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "battery-warehouse": {
+    "name": "Battery Warehouse",
+    "hours_text": "Monday–Friday: 8:30AM–5:30PM, Saturday: 9AM–3PM, Sunday: Closed",
+    "known_for": "Battery Warehouse supplies batteries for cars, trucks, boats, RVs, golf carts, equipment, electronics, mobility devices, and commercial applications across six Maryland locations.",
+    "notable": "The business has been family-owned since 1982 and can help locate hard-to-find batteries and arrange special orders.",
+    "source": {
+      "url": "https://batterywarehousemaryland.com/",
+      "fetchedAt": "2026-12-08T08:05:26.334Z",
+      "contentHash": "f3448a43ff1e58b2cf0e07c910d87665060da56f55b964c92ae8b4ceca6c6ab7",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "skin-starts-here": {
+    "name": "Skin Starts Here",
+    "source": {
+      "url": "https://www.skinstartshere.com/",
+      "fetchedAt": "2026-12-08T08:05:29.400Z",
+      "contentHash": "49646c09faea4f4d2c16049aac1b939244e4e749267a3a582eba70ba78ea0a36",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "eastside-liquors": {
+    "name": "Eastside Liquors",
+    "commerce_links": [
+      {
+        "type": "order",
+        "url": "https://eastsideliquorsmd.com/order-here",
+        "anchor_text": "Order Here!",
+        "source_url": "https://eastsideliquorsmd.com/"
+      }
+    ],
+    "known_for": "Eastside Liquors offers a wide selection of beer, wine, and liquor with rotating sales on select products.",
+    "notable": "The business is located at 507-509 N. East Street in Frederick, MD.",
+    "source": {
+      "url": "https://eastsideliquorsmd.com/",
+      "fetchedAt": "2026-12-08T08:05:30.650Z",
+      "contentHash": "c6546d8f40451ac073595c488a4f0cc4ab334fb10b97b399b12011505d101391",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "electrolysis-of-frederick": {
+    "name": "Electrolysis of Frederick",
+    "commerce_links": [
+      {
+        "type": "gift_card",
+        "url": "https://www.frederickelectrolysis.com/gift-certificates",
+        "anchor_text": "Gift Certificates",
+        "source_url": "https://www.frederickelectrolysis.com/"
+      }
+    ],
+    "known_for": "Electrolysis of Frederick provides permanent hair removal using electrolysis, which the business states is the only permanent option for hair removal.",
+    "source": {
+      "url": "https://www.frederickelectrolysis.com/",
+      "fetchedAt": "2026-12-08T08:05:32.269Z",
+      "contentHash": "7b620845058637fc543d3622677e21d6c5be4bcdf835d8569dd7dcf3cfeefa5b",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "colorful-canvas": {
+    "name": "Colorful Canvas",
+    "hours_text": "Monday through Friday 9am to 5pm; closed weekends except the first Saturday of each month.",
+    "known_for": "Colorful Canvas is a locally owned art supply store in Frederick that carries professional-grade supplies including sketchbooks, paints, and canvases for artists at all levels.",
+    "notable": "The store is owned by Kandy Finneyfrock and serves as a gathering place for Frederick's creative community with support for local artists.",
+    "source": {
+      "url": "https://www.thecolorfulcanvas.com/",
+      "fetchedAt": "2026-12-08T08:05:33.849Z",
+      "contentHash": "48a9a5511acf68890b5c738b88acea0465fdf322cd7a82867413dd26b345243c",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "the-frederick-floral-bar": {
+    "name": "The Frederick Floral Bar",
+    "source": {
+      "url": "https://frederickfloralbar.com/.well-known/sgcaptcha/?r=%2F&y=ipc:52.40.23.199:1796717134.413",
+      "fetchedAt": "2026-12-08T08:05:37.277Z",
+      "contentHash": "06cce395584fe1cce6f77f8028040349ca41722380bac30225ae93326a8d87ff",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "spin-the-bottle-wine-company": {
+    "name": "Spin the Bottle Wine Company",
+    "notable": "The owner Marc has nine years of experience in the wine business, including work with boutique, high-end, and household name wineries as well as time spent in vineyards.",
+    "source": {
+      "url": "https://spinthebottlewinecompany.com/",
+      "fetchedAt": "2026-12-08T08:05:38.633Z",
+      "contentHash": "57def674fb7e9a68fe0a72e47a30510570d2005a6254dbbc17f1daabf357285f",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "vintage-mc-frederick": {
+    "name": "Vintage Mc Frederick",
+    "hours_text": "Monday-Friday 11am to 5pm, Saturday 10am to 7pm, Sunday 11am to 6pm",
+    "known_for": "Vintage MC sells curated mid-century modern furniture and vintage-inspired home goods from downtown Frederick, Maryland, with professional furniture refinishing services available.",
+    "notable": "The business is family-owned and operated by Mindy and Jim, who have been in business for nearly 15 years, and offers coast-to-coast shipping on most items.",
+    "source": {
+      "url": "https://vintage-mc.com/",
+      "fetchedAt": "2026-12-08T08:05:40.533Z",
+      "contentHash": "1bf83a138a06c3d82c1407dac9ff51b9717ceb57298fa348a237b0a513230719",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "tiara-day": {
+    "name": "Tiara Day",
+    "hours_text": "Sunday, Monday, Thursday 12-6pm; Friday, Saturday 12-7pm; closed Tuesday and Wednesday. Open until 8pm on the first Saturday of each month during Downtown Frederick's Gallery Walk.",
+    "known_for": "Tiara Day is a boutique shop for women's apparel and accessories.",
+    "notable": "Metered street parking is available on the street, and the Church Street parking garage is located across the street from the shop.",
+    "source": {
+      "url": "https://www.tiaraday.com/",
+      "fetchedAt": "2026-12-08T08:05:41.969Z",
+      "contentHash": "1134bf13338c62cb9c86c95e0649d111d09a44f8ec411c28d3f5a52dc079fb5e",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "skys-the-limit": {
+    "name": "Skys the Limit",
+    "source": {
+      "url": "https://skysthelimitboutique.com/pages/contact-us?srsltid=AfmBOopiSIL3k-NNugAYhstk4dLvOKKfi-Jz-higEiaXgGyjXlTPY4K9",
+      "fetchedAt": "2026-12-08T08:05:42.535Z",
+      "contentHash": "ceb9d4ae808ee768a4d57ce17468b3f7d633505b226b60131e5551d1cd4cc687",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "baileys-treasures": {
+    "name": "Baileys Treasures",
+    "known_for": "Bailey's Treasures offers a wide variety of vintage and antique furniture pieces, local art, and estate jewelry in a 4,000 square foot warehouse on North Market Street.",
+    "notable": "The store offers hand-painted furniture services using Country Chic chalk paint or Sherwin Williams latex paint, and carries these paints and brushes for retail sale.",
+    "source": {
+      "url": "https://baileystreasures.com/",
+      "fetchedAt": "2026-12-08T08:05:43.893Z",
+      "contentHash": "a0e4bf5c1571d70099cbbec28dd35aa9c3b8de8ccc276765a992d126056610ae",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "ardor-home": {
+    "name": "Ardor Home",
+    "hours_text": "Wed–Sat 11am–6pm, Sun 12pm–5pm; Mon–Tue closed",
+    "known_for": "Ardor Home is a family-owned furniture and rug store in Downtown Frederick that sells brand-new hand-knotted rugs and imported handcrafted furniture, with the option to take rugs home on approval before purchasing.",
+    "notable": "The store offers a rug approval program that allows customers to take rugs home to view in their own space and lighting before deciding to purchase.",
+    "source": {
+      "url": "https://ardorhome.com/",
+      "fetchedAt": "2026-12-08T08:05:45.856Z",
+      "contentHash": "3d8d8e72e0a38544b6214e7be610fc51aad07139ca085f8021d31846932860da",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "dutchs-daughter-frederick": {
+    "name": "Dutch's Daughter",
+    "commerce_links": [
+      {
+        "type": "menu",
+        "url": "https://www.dutchsdaughter.com/menu/",
+        "anchor_text": "MENU",
+        "source_url": "https://www.dutchsdaughter.com/"
+      },
+      {
+        "type": "menu",
+        "url": "http://www.dutchsdaughter.com/wp-content/uploads/2026/10/Thanksgiving-2026.pdf",
+        "anchor_text": "View Thanksgiving Menu",
+        "source_url": "https://www.dutchsdaughter.com/"
+      },
+      {
+        "type": "menu",
+        "url": "http://www.dutchsdaughter.com/wp-content/uploads/2026/10/Thanksgiving-2026-Bake-and-Serve.jpg",
+        "anchor_text": "Thanksgiving Bake and Serve Menu",
+        "source_url": "https://www.dutchsdaughter.com/"
+      },
+      {
+        "type": "gift_card",
+        "url": "https://www.dutchsdaughter.com/gift-cards/",
+        "anchor_text": "GIFT CARDS",
+        "source_url": "https://www.dutchsdaughter.com/"
+      },
+      {
+        "type": "order",
+        "url": "https://www.toasttab.com/dutchs-daughter-581-himes-ave/v3",
+        "anchor_text": "ORDER ONLINE",
+        "source_url": "https://www.dutchsdaughter.com/"
+      },
+      {
+        "type": "reservation",
+        "url": "https://www.dutchsdaughter.com/reservations/",
+        "anchor_text": "RESERVATION",
+        "source_url": "https://www.dutchsdaughter.com/"
+      }
+    ],
+    "hours_text": "M-Th: 11:30am – 9:00pm, F-Sa: 11:30am – 10:00pm, Sun: 10:00am – 9:00pm",
+    "known_for": "Dutch's Daughter has served high-quality food with excellent service since opening at its current Frederick location in 2000.",
+    "source": {
+      "url": "https://www.dutchsdaughter.com/",
+      "fetchedAt": "2026-12-08T08:05:55.157Z",
+      "contentHash": "d136adb3d2b10bc0195121e24ceb0ddf0a5e7a6f2890f6868f3f8830d8ae45a8",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "everedy-square-and-shab-row": {
+    "name": "Everedy Square and Shab Row",
+    "known_for": "Everedy Square and Shab Row is downtown Frederick's largest cluster of specialty shops, eateries and services housed in beautifully restored 19th century buildings in historic downtown Frederick, Maryland.",
+    "source": {
+      "url": "https://www.everedysquare.com/",
+      "fetchedAt": "2026-12-08T08:05:56.093Z",
+      "contentHash": "ea53bc2f815b2da6f593e3d87809cecfff75c73144ffc67a2aa6a1a56e703abb",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "baltimore-gold-of-frederick": {
+    "name": "Baltimore Gold of Frederick",
+    "hours_text": "Friday through Sunday 11 AM-4 PM; Monday through Thursday by appointment only",
+    "known_for": "Baltimore Gold of Frederick buys and sells fine jewelry, diamonds, gold, silver, and rare coins.",
+    "notable": "The business offers professional jewelry repair services.",
+    "source": {
+      "url": "https://www.baltimoregold.com/",
+      "fetchedAt": "2026-12-08T08:05:57.424Z",
+      "contentHash": "2c208e59381c1d69fba81b0033706d0e9af0f305470c13c51abb5edc4ef1a204",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "the-cellar-door": {
+    "name": "The Cellar Door",
+    "commerce_links": [
+      {
+        "type": "menu",
+        "url": "https://www.cellardoorfrederick.com/menus",
+        "anchor_text": "Menus",
+        "source_url": "https://www.cellardoorfrederick.com/"
+      },
+      {
+        "type": "reservation",
+        "url": "https://www.cellardoorfrederick.com/reservations",
+        "anchor_text": "Reservations",
+        "source_url": "https://www.cellardoorfrederick.com/"
+      },
+      {
+        "type": "catering",
+        "url": "https://www.cellardoorfrederick.com/catering",
+        "anchor_text": "Book Event",
+        "source_url": "https://www.cellardoorfrederick.com/"
+      },
+      {
+        "type": "order",
+        "url": "https://www.cellardoorfrederick.com/take-out-delivery",
+        "anchor_text": "Take-Out & Delivery",
+        "source_url": "https://www.cellardoorfrederick.com/"
+      },
+      {
+        "type": "gift_card",
+        "url": "https://www.toasttab.com/the-cellar-door-5-east-church-market-street/giftcards",
+        "anchor_text": "Purchase E-Gift Cards Here",
+        "source_url": "https://www.cellardoorfrederick.com/"
+      }
+    ],
+    "hours_text": "Sunday 4 PM–10 PM, Tuesday 4 PM–11 PM, 1st Wednesday of the month 4 PM–11 PM, Thursday 4 PM–1 AM, Friday 4 PM–1:30 AM, Saturday 4 PM–1:30 AM. Closed Mondays and other Wednesdays.",
+    "known_for": "The Cellar Door serves comfort food and cocktails with entertainment in downtown Frederick.",
+    "notable": "The business offers comedy shows and other entertainment events.",
+    "source": {
+      "url": "https://www.cellardoorfrederick.com/",
+      "fetchedAt": "2026-12-08T08:05:59.934Z",
+      "contentHash": "95ad23b28ca7817bce191a6ed06193ebf3a216692024bfeb558913091b9fb310",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "starbucks-844": {
+    "name": "Starbucks",
+    "commerce_links": [
+      {
+        "type": "menu",
+        "url": "https://www.starbucks.com/menu",
+        "anchor_text": "MENU",
+        "source_url": "https://www.starbucks.com/store-locator/store/6628"
+      },
+      {
+        "type": "gift_card",
+        "url": "https://www.starbucks.com/gift",
+        "anchor_text": "GIFT CARDS",
+        "source_url": "https://www.starbucks.com/store-locator/store/6628"
+      }
+    ],
+    "source": {
+      "url": "https://www.starbucks.com/store-locator/store/6628",
+      "fetchedAt": "2026-12-08T08:06:06.493Z",
+      "contentHash": "3190f3d9b5202304b2a1a301e756f67191f5fa4b431fb79cf1e5e15e9d1cb94f",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "a-different-blend": {
+    "name": "A Different Blend",
+    "known_for": "A Different Blend is a barbershop offering haircut and grooming services.",
+    "source": {
+      "url": "https://adifferentblend.com/",
+      "fetchedAt": "2026-12-08T08:06:12.036Z",
+      "contentHash": "6e7201411ee3ed70f10f2392fe31bba10f13dcb7eac27cce3281a56630a35a36",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "starbucks-842": {
+    "name": "Starbucks",
+    "commerce_links": [
+      {
+        "type": "menu",
+        "url": "https://www.starbucks.com/menu",
+        "anchor_text": "MENU",
+        "source_url": "https://www.starbucks.com/store-locator/store/11212"
+      },
+      {
+        "type": "gift_card",
+        "url": "https://www.starbucks.com/gift",
+        "anchor_text": "GIFT CARDS",
+        "source_url": "https://www.starbucks.com/store-locator/store/11212"
+      }
+    ],
+    "source": {
+      "url": "https://www.starbucks.com/store-locator/store/11212",
+      "fetchedAt": "2026-12-08T08:06:19.004Z",
+      "contentHash": "3190f3d9b5202304b2a1a301e756f67191f5fa4b431fb79cf1e5e15e9d1cb94f",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "sapporo-ii-japanese-restaurant": {
+    "name": "Sapporo II Japanese Restaurant",
+    "hours_text": "Monday, Wednesday-Friday: Lunch 11:30am-2:30pm, Dinner 4:30pm-10pm. Saturday 12pm-10pm. Sunday 12pm-9pm. Tuesday closed.",
+    "known_for": "The restaurant offers sushi, sashimi, and omakase dinners curated by the master chef based on seasonal ingredient quality.",
+    "notable": "Omakase dinners include ten sushi bar courses and six kitchen courses for $150 per person.",
+    "source": {
+      "url": "http://sapporo4u.com/",
+      "fetchedAt": "2026-12-08T08:06:22.926Z",
+      "contentHash": "927df2773d4032818530e731bc31a91ee9a4ae8222e8a96430bb9fbc7afeac85",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "fratellis-italian-seafood-middletown": {
+    "name": "Fratelli's Italian & Seafood",
+    "commerce_links": [
+      {
+        "type": "menu",
+        "url": "https://www.fratellispasta.com/menu/drinks/",
+        "anchor_text": "Drinks",
+        "source_url": "https://www.fratellispasta.com/location/fratellis-middletown/"
+      },
+      {
+        "type": "reservation",
+        "url": "https://www.fratellispasta.com/reservations",
+        "anchor_text": "Reservations",
+        "source_url": "https://www.fratellispasta.com/location/fratellis-middletown/"
+      }
+    ],
+    "hours_text": "Sunday-Thursday: 11:00am - 10:00pm, Friday & Saturday: 11:00am - 11:00pm",
+    "source": {
+      "url": "https://www.fratellispasta.com/location/fratellis-middletown/",
+      "fetchedAt": "2026-12-08T08:06:23.706Z",
+      "contentHash": "9aba7071ee4a4e63c6551eef80b5ad3d3d5e4c14a63b7640a35c5072fd2e4bd7",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "up-on-market": {
+    "name": "Up on Market",
+    "commerce_links": [
+      {
+        "type": "menu",
+        "url": "https://www.uponmarket301.com/entrees-specialty-french-baked-good",
+        "anchor_text": "Menu Highlights",
+        "source_url": "https://www.uponmarket301.com/"
+      }
+    ],
+    "hours_text": "Monday-Wednesday 10:00am-9:00pm, Thursday 10:00am-9:00pm, Friday 10:00am-11:00pm, Saturday 9:00am-11:00pm, Sunday 9:00am-9:00pm",
+    "notable": "The bistro has outdoor seating.",
+    "source": {
+      "url": "https://www.uponmarket301.com/",
+      "fetchedAt": "2026-12-08T08:06:25.051Z",
+      "contentHash": "e5a85a3bc12095399f728ad3e525af3b985cfd3115d31d175ba6d5a0174095ac",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "warehouse-cinemas-frederick-frederick": {
+    "name": "Warehouse Cinemas Frederick",
+    "commerce_links": [
+      {
+        "type": "gift_card",
+        "url": "https://warehousecinemas.com/gift-cards",
+        "source_url": "https://frederick.warehousecinemas.com/home/"
+      }
+    ],
+    "source": {
+      "url": "https://frederick.warehousecinemas.com/home/",
+      "fetchedAt": "2026-12-08T08:06:32.750Z",
+      "contentHash": "fa121fe904e25cd61b179c521ff710fb6227d4a6e528fddc33767a59441126b3",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "barnes-noble-frederick": {
+    "name": "Barnes & Noble",
+    "known_for": "This location is a bookstore with a café, toys and games section, and vinyl records.",
+    "notable": "The store is located in Francis Scott Key Mall.",
+    "source": {
+      "url": "https://stores.barnesandnoble.com/store/2257",
+      "fetchedAt": "2026-12-08T08:06:34.030Z",
+      "contentHash": "c13bc37e9e5a556918d23cee39d8f85bbdd72cb3a20dc4dd597d5b571af909ad",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "life-saving-certifiers": {
+    "name": "Life Saving Certifiers",
+    "known_for": "Life Saving Certifiers provides onsite CPR, first aid, and AED training for groups of five or more across the Mid-Atlantic region, including Maryland, Pennsylvania, Virginia, West Virginia, Delaware, New Jersey, and DC.",
+    "notable": "The business is firefighter-owned and offers both AHA and HSI certification courses as well as commercial AED sales with free shipping.",
+    "source": {
+      "url": "https://lifesavingcertifiers.com/",
+      "fetchedAt": "2026-12-08T08:06:41.454Z",
+      "contentHash": "ecf0be03dc99127cf046f611d6c47bda763671021fbb4a1c1626b1dde9d3eda6",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
+  },
+  "sabor-de-cuba-restaurant-frederick": {
+    "name": "Sabor de Cuba Restaurant",
+    "commerce_links": [
+      {
+        "type": "menu",
+        "url": "https://sabordecubarestaurant.com/our-menu",
+        "anchor_text": "Our Menu",
+        "source_url": "https://sabordecubarestaurant.com/"
+      },
+      {
+        "type": "catering",
+        "url": "https://sabordecubarestaurant.com/catering-menu",
+        "anchor_text": "Catering Menu",
+        "source_url": "https://sabordecubarestaurant.com/"
+      }
+    ],
+    "hours_text": "Monday-Thursday: 11:30am-8:00pm, Friday-Saturday: 11:30am-9:00pm, Sunday: 12pm-8:00pm",
+    "known_for": "Sabor de Cuba serves Cuban cuisine in Frederick, Maryland.",
+    "source": {
+      "url": "https://sabordecubarestaurant.com/",
+      "fetchedAt": "2026-12-08T08:06:42.573Z",
+      "contentHash": "8ffb1133ba638975433a51ff371684fd188c0b0cce8346bee28a6bb1ca74f791",
+      "extractorVersion": "business-deep-info-v2-plain-copy"
+    }
   }
 }
