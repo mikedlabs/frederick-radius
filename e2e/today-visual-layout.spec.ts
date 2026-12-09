@@ -759,7 +759,10 @@ test.describe("Today without client scripts", () => {
   test("renders the first-visit creek, a saved town and the explicit area directly in the document", async ({ page, context, baseURL }) => {
     test.setTimeout(90_000);
     await page.goto("/today", { waitUntil: "commit" });
-    const hero = page.locator("[data-today-feature-photo]");
+    const discovery = page.getByRole("region", { name: "Explore local", exact: true });
+    const outings = discovery.getByRole("navigation", { name: "Local outings", exact: true });
+    const hero = outings.locator("[data-today-feature-photo]").filter({ visible: true });
+    await expect(hero).toHaveCount(1);
     await expect(hero).toContainText(downtownFeatureForToday(new Date()).downtownPhotoCredit);
     await expect(hero.locator("img")).toBeVisible();
 
@@ -767,15 +770,16 @@ test.describe("Today without client scripts", () => {
 
     await context.addCookies([{ name: "fr_scope", value: encodeURIComponent("town:brunswick"), url: baseURL! }]);
     await page.reload({ waitUntil: "commit" });
-    await expect(page.locator('[data-today-geographic-place="co-canal-lock-30-brunswick"] img')).toBeVisible();
+    await expect(discovery.locator('[data-today-geographic-place="co-canal-lock-30-brunswick"] img')).toBeVisible();
     await expect(hero).toHaveCount(0);
 
     for (const area of ["mount-airy", "nearme", "county"]) {
       await page.goto(`/today?in=${area}`, { waitUntil: "commit" });
       if (area === "county") {
+        await expect(hero).toHaveCount(1);
         await expect(hero.locator("img")).toBeVisible();
       } else {
-        const link = page.locator("[data-today-map-link]");
+        const link = discovery.locator("[data-today-map-link]");
         await expect(link.getByRole("img", { name: /Frederick County reference map/ })).toBeVisible();
         await expect(link.locator("[data-locator-selection]")).toHaveCount(area === "nearme" ? 0 : 1);
         await expect(link).toHaveAttribute("href", `/map?in=${area}&returnTo=${encodeURIComponent(`/today?in=${area}`)}`);
