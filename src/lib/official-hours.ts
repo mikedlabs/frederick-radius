@@ -5,16 +5,40 @@ import { mayPublishVisitabilityHours } from "@/lib/hours-visitability";
 export const FCPL_HOURS_URL = "https://www.fcpl.org/branches-hours";
 export const FCPL_CLOSURES_URL = "https://www.fcpl.org/holiday-closings";
 export const FCPL_BRANCHES = [
-  ["brunswick-branch-library-brunswick", "brunswick-branch-library"],
+  ["brunswick-branch-library-brunswick", "brunswick-public-library"],
   ["c-burr-artz-public-library-frederick", "c-burr-artz-public-library"],
   ["edward-f-fry-memorial-library-at-point-of-rocks-brunswick", "edward-f-fry-memorial-library-point-rocks"],
-  ["emmitsburg-branch-library-emmitsburg", "emmitsburg-branch-library"],
-  ["middletown-public-library-middletown", "middletown-branch-library"],
-  ["myersville-community-library-myersville", "myersville-community-library"],
+  ["emmitsburg-branch-library-emmitsburg", "emmitsburg-public-library"],
+  ["middletown-public-library-middletown", "middletown-public-library"],
+  ["myersville-community-library-myersville", "myersville-public-library"],
   ["thurmont-regional-library-thurmont", "thurmont-regional-library"],
   ["urbana-regional-library-new-market", "urbana-regional-library"],
-  ["walkersville-public-library-walkersville", "walkersville-branch-library"],
+  ["walkersville-public-library-walkersville", "walkersville-public-library"],
 ] as const;
+
+/** Former Drupal branch paths published by FCPL before Dec 2026 so historical
+ * artifacts and catalog URLs remain verifiable alongside the live paths. */
+const FCPL_BRANCH_LEGACY_PATHS: Readonly<Record<string, readonly string[]>> = {
+  "brunswick-branch-library-brunswick": ["brunswick-branch-library"],
+  "emmitsburg-branch-library-emmitsburg": ["emmitsburg-branch-library"],
+  "middletown-public-library-middletown": ["middletown-branch-library"],
+  "myersville-community-library-myersville": ["myersville-community-library"],
+  "walkersville-public-library-walkersville": ["walkersville-branch-library"],
+};
+
+export function fcplBranchPaths(slug: string): readonly string[] {
+  const binding = FCPL_BRANCHES.find(([candidate]) => candidate === slug);
+  if (!binding) return [];
+  const legacy = FCPL_BRANCH_LEGACY_PATHS[slug] ?? [];
+  return [binding[1], ...legacy];
+}
+
+export function isFcplBranchSourceUrl(slug: string, url: string | undefined): boolean {
+  if (!url) return false;
+  return fcplBranchPaths(slug).some(
+    (path) => url === `https://www.fcpl.org/branches-hours/${path}`,
+  );
+}
 export const WEEKDAYS: DayOfWeek[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 export type OfficialHoursArtifact = {
   schema_version: 1;
@@ -49,7 +73,7 @@ export function validateOfficialHoursArtifact(value: unknown): asserts value is 
   const slugs = new Set<string>();
   for (const row of a.places) {
     const binding = FCPL_BRANCHES.find(([slug]) => slug === row.slug);
-    if (!binding || slugs.has(row.slug) || row.source_url !== `https://www.fcpl.org/branches-hours/${binding[1]}` || !row.source_name?.trim() || !row.hours || Object.keys(row.hours).length !== 7) throw new Error("Mismatched official branch identity or incomplete week.");
+    if (!binding || slugs.has(row.slug) || !isFcplBranchSourceUrl(row.slug, row.source_url) || !row.source_name?.trim() || !row.hours || Object.keys(row.hours).length !== 7) throw new Error("Mismatched official branch identity or incomplete week.");
     slugs.add(row.slug);
     for (const day of WEEKDAYS) {
       const windows = row.hours[day];
@@ -71,7 +95,7 @@ export function officialHoursForPlace(
   const row = artifact.places.find((p) => p.slug === place.slug);
   const observedAt = [artifact.weekly.observed_at, artifact.closures.observed_at].sort()[0];
   const website = place.website?.replace(/^http:/, "https:").replace(/\/$/, "");
-  if (!row || place.category !== "library" || website !== row.source_url || !isHoursFresh(artifact.weekly.observed_at, now) || !isHoursFresh(artifact.closures.observed_at, now) || now.getTime() > Date.parse(artifact.expires_at)) return { enrolled: true };
+  if (!row || place.category !== "library" || !isFcplBranchSourceUrl(place.slug, website) || !isHoursFresh(artifact.weekly.observed_at, now) || !isHoursFresh(artifact.closures.observed_at, now) || now.getTime() > Date.parse(artifact.expires_at)) return { enrolled: true };
   return { enrolled: true, observedAt, hours: { ...row.hours, _official: {
     slug: row.slug, source_url: row.source_url, closures_url: artifact.closures.url,
     observed_at: observedAt, expires_at: artifact.expires_at,

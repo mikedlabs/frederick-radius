@@ -1,6 +1,6 @@
 import type { Place } from "@/data/places";
 import { isScheduleEvidenceCurrent } from "@/lib/hours";
-import { FCPL_BRANCHES, FCPL_CLOSURES_URL } from "@/lib/official-hours";
+import { FCPL_CLOSURES_URL, isFcplBranchSourceUrl } from "@/lib/official-hours";
 
 type HoursProvenanceInput = Pick<Place, "hours" | "hours_source" | "hours_updated_at">;
 
@@ -35,8 +35,7 @@ function resolveHoursSource(place: HoursProvenanceInput): { source: string; iso:
   const official = place.hours?._official;
   const knownLibrary = official && official.kind !== "merchant"
     && official.closures_url === FCPL_CLOSURES_URL
-    && FCPL_BRANCHES.some(([slug, path]) => official.slug === slug
-      && official.source_url === `https://www.fcpl.org/branches-hours/${path}`);
+    && isFcplBranchSourceUrl(official.slug, official.source_url);
   const source = official
     ? official.source_name?.trim() || (knownLibrary ? "Frederick County Public Libraries" : SOURCE_LABELS.first_party)
     : place.hours_source ? SOURCE_LABELS[place.hours_source] : undefined;

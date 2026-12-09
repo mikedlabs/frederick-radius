@@ -5,7 +5,7 @@ const { JSDOM } = createRequire(import.meta.url)("jsdom") as {
   JSDOM: new (html: string) => { window: { document: Document } };
 };
 import type { DayOfWeek, Hours, HoursDateException } from "../../src/data/places";
-import { FCPL_BRANCHES, FCPL_HOURS_URL, FCPL_CLOSURES_URL, WEEKDAYS, isCalendarDate, validateOfficialHoursArtifact, type OfficialHoursArtifact } from "../../src/lib/official-hours";
+import { FCPL_BRANCHES, FCPL_HOURS_URL, FCPL_CLOSURES_URL, WEEKDAYS, fcplBranchPaths, isCalendarDate, validateOfficialHoursArtifact, type OfficialHoursArtifact } from "../../src/lib/official-hours";
 import { easternDayKey } from "../../src/lib/tz";
 
 export type OfficialPageReceipt = { url: string; html: string; observedAt: string };
@@ -26,9 +26,17 @@ export function parseFcplOfficialHours(weekly: OfficialPageReceipt, closures: Of
   }
   const weekDocument = new JSDOM(weekly.html).window.document;
   const places = FCPL_BRANCHES.map(([slug, branch]) => {
-    const rows = [...weekDocument.querySelectorAll(".views-row")].filter((row) => row.querySelector(`.views-field-title a[href="/branches-hours/${branch}"]`));
-    if (rows.length !== 1) throw new Error(`Missing or duplicate branch: ${branch}`);
-    const row = rows[0];
+    const allowedPaths = fcplBranchPaths(slug);
+    const matches = [...weekDocument.querySelectorAll(".views-row")].flatMap((row) => {
+      const matchedPaths = allowedPaths.filter((path) =>
+        row.querySelector(`.views-field-title a[href="/branches-hours/${path}"]`),
+      );
+      if (matchedPaths.length > 1) throw new Error(`Ambiguous branch links: ${branch}`);
+      if (matchedPaths.length === 0) return [];
+      return [{ row, matchedPath: matchedPaths[0] }];
+    });
+    if (matches.length !== 1) throw new Error(`Missing or duplicate branch: ${branch}`);
+    const { row, matchedPath } = matches[0];
     const hours: Hours = {};
     for (const item of row.querySelectorAll(".office-hours__item")) {
       const label = clean(item.querySelector(".office-hours__item-label")?.textContent).replace(/:$/, "");
@@ -47,7 +55,7 @@ export function parseFcplOfficialHours(weekly: OfficialPageReceipt, closures: Of
         hours[day] = range.length ? [{ open: time(range[0]), close: time(range[1]) }] : [];
       }
     }
-    return { slug, source_url: `https://www.fcpl.org/branches-hours/${branch}`, source_name: clean(row.querySelector(".views-field-title")?.textContent), hours };
+    return { slug, source_url: `https://www.fcpl.org/branches-hours/${matchedPath}`, source_name: clean(row.querySelector(".views-field-title")?.textContent), hours };
   });
   const document = new JSDOM(closures.html).window.document;
   const tables = [...document.querySelectorAll("table")].filter((table) => /^\d{4} Holidays$/.test(clean(table.querySelector("caption")?.textContent)));
