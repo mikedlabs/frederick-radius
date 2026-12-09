@@ -5,21 +5,20 @@
     "townHall": {
       "label": "Town Hall",
       "phone": "301-834-7500",
-      "hours": "Monday to Friday, 8:00 a.m. to 4:30 p.m.",
+      "website": "https://brunswickmd.gov/",
+      "hours": "Monday - Friday, 8:00 a.m. - 4:30 p.m.",
       "address": "1 West Potomac St., Brunswick, MD 21716"
     },
     "publicWorks": {
       "label": "Public Works",
-      "phone": "301-834-7500"
-    },
-    "permits": {
-      "label": "Permits & Zoning"
+      "phone": "301-834-7500",
+      "address": "811 W. Potomac Street Brunswick, MD 21716"
     },
     "source": {
       "url": "https://brunswickmd.gov/publicworks",
       "requestedUrl": "https://brunswickmd.gov/publicworks",
       "finalUrl": "https://brunswickmd.gov/publicworks",
-      "fetchedAt": "2026-12-08T08:35:06.964Z"
+      "fetchedAt": "2026-12-09T08:39:48.357Z"
     }
   },
   "thurmont": {
@@ -28,23 +27,25 @@
     "townHall": {
       "label": "Town Hall",
       "phone": "301-271-7313",
-      "address": "615 East Main Street, PO Box 17, Thurmont, MD 21788",
-      "hours": "Monday-Friday 8AM-4PM"
+      "hours": "Monday-Friday 8AM-4PM",
+      "address": "615 East Main Street, PO Box 17, Thurmont, MD 21788"
     },
     "permits": {
-      "label": "Permits & Zoning",
-      "website": "https://www.thurmont.com/2143/Government"
+      "label": "Permits & Zoning"
+    },
+    "police": {
+      "label": "Police (non-emergency)"
     },
     "trashRecycling": {
       "label": "Trash & Recycling",
       "phone": "301-271-7313",
-      "schedule": "Curbside recycling pickup is scheduled for every other Friday with materials due at the curbside by 6:00 a.m. Curbside grass and leaves pickup runs from April through November on Mondays by 6:00 a.m."
+      "schedule": "Curbside recycling pickup is scheduled for every other Friday; recycling must be at the curbside before 6:00 a.m. Curbside grass clippings pickup runs April through November on Mondays with bagged clippings due at the curb by 6 a.m."
     },
     "source": {
       "url": "https://www.thurmont.com/2143/Government",
       "requestedUrl": "https://www.thurmont.com/2143/Government",
       "finalUrl": "https://www.thurmont.com/2143/Government",
-      "fetchedAt": "2026-08-18T15:34:12.048Z"
+      "fetchedAt": "2026-12-09T08:39:52.542Z"
     }
   },
   "middletown": {
@@ -70,7 +71,7 @@
       "url": "https://www.middletown.md.us/",
       "requestedUrl": "https://www.middletown.md.us/",
       "finalUrl": "https://www.middletown.md.us/",
-      "fetchedAt": "2026-12-08T08:35:10.276Z"
+      "fetchedAt": "2026-12-09T08:39:55.208Z"
     }
   },
   "walkersville": {
@@ -86,7 +87,7 @@
       "url": "https://www.walkersvillemd.gov/",
       "requestedUrl": "https://www.walkersvillemd.gov/",
       "finalUrl": "https://www.walkersvillemd.gov/",
-      "fetchedAt": "2026-12-08T08:35:11.808Z"
+      "fetchedAt": "2026-12-09T08:39:57.032Z"
     }
   },
   "emmitsburg": {
@@ -97,21 +98,17 @@
       "website": "https://www.emmitsburgmd.gov/",
       "hours": "Monday - Friday 8:00 AM - 4:30 PM EST"
     },
-    "utilities": {
-      "label": "Water / Utilities",
-      "website": "https://www.emmitsburgmd.gov/"
-    },
     "trashRecycling": {
       "label": "Trash & Recycling",
       "phone": "301-600-6300",
       "website": "https://www.emmitsburgmd.gov/residents/null/trash/index.php",
-      "schedule": "Household trash collection is on Monday of every week. Should Monday fall on a holiday, garbage is typically picked up on the following day."
+      "schedule": "Household trash collection is on Monday of every week; if Monday falls on a holiday, garbage is typically picked up the following day."
     },
     "source": {
       "url": "https://www.emmitsburgmd.gov/",
       "requestedUrl": "https://www.emmitsburgmd.gov/",
       "finalUrl": "https://www.emmitsburgmd.gov/",
-      "fetchedAt": "2026-12-08T08:35:15.037Z"
+      "fetchedAt": "2026-12-09T08:39:59.791Z"
     }
   },
   "new-market": {
@@ -120,19 +117,17 @@
     "townHall": {
       "label": "Town Hall",
       "phone": "240-910-6222",
-      "website": "https://www.townofnewmarket.org/",
-      "hours": "Monday–Friday 8 a.m.–4 p.m., Saturday and Sunday closed",
+      "hours": "Monday through Friday 8 a.m. to 4 p.m., closed Saturday and Sunday",
       "address": "90 W Main Street, P.O. Box 27, New Market, MD 21774"
     },
     "trashRecycling": {
-      "label": "Trash & Recycling",
-      "website": "https://www.townofnewmarket.org/"
+      "label": "Trash & Recycling"
     },
     "source": {
       "url": "https://www.townofnewmarket.org/contacts-directory",
       "requestedUrl": "https://www.townofnewmarket.org/contacts-directory",
       "finalUrl": "https://www.townofnewmarket.org/contacts-directory",
-      "fetchedAt": "2026-12-08T08:35:18.565Z"
+      "fetchedAt": "2026-12-09T08:40:02.603Z"
     }
   },
   "mount-airy": {
@@ -141,22 +136,19 @@
     "townHall": {
       "label": "Town Hall",
       "phone": "301-829-1424",
-      "address": "110 S. Main Street, P.O. Box 50, Mount Airy, MD 21771",
-      "hours": "Monday-Friday 8:30 a.m. - 5:00 p.m."
+      "hours": "Monday-Friday 8:30 a.m. - 5:00 p.m.",
+      "address": "110 S. Main Street, P.O. Box 50, Mount Airy, MD 21771"
     },
     "trashRecycling": {
       "label": "Trash & Recycling",
       "phone": "301-829-1424",
-      "schedule": "Trash is collected every Tuesday for Carroll County premises and every Friday for Frederick County premises and the Nottingham Subdivision, with a 120 gallon weekly limit per premises. Yard waste is collected on posted calendar dates. Frederick County recyclables are collected every other Wednesday and Carroll County recyclables are collected every Wednesday."
-    },
-    "permits": {
-      "label": "Permits & Zoning"
+      "schedule": "Trash is collected every Tuesday for Carroll County premises and every Friday for Frederick County premises and the Nottingham Subdivision. Frederick County recyclables are collected every other Wednesday and Carroll County recyclables are collected every Wednesday."
     },
     "source": {
       "url": "https://mountairymd.gov/27/Government-Services",
       "requestedUrl": "https://mountairymd.gov/27/Government-Services",
       "finalUrl": "https://mountairymd.gov/27/Government-Services",
-      "fetchedAt": "2026-08-18T15:34:26.738Z"
+      "fetchedAt": "2026-12-09T08:40:08.166Z"
     }
   },
   "myersville": {
@@ -172,7 +164,7 @@
       "url": "https://myersville.org/government",
       "requestedUrl": "https://myersville.org/government",
       "finalUrl": "https://myersville.org/government",
-      "fetchedAt": "2026-12-08T08:35:20.616Z"
+      "fetchedAt": "2026-12-09T08:40:09.532Z"
     }
   },
   "woodsboro": {
@@ -181,17 +173,16 @@
     "townHall": {
       "label": "Town Hall",
       "phone": "301-898-3800",
-      "address": "605 S. Main Street, Woodsboro, MD 21798"
+      "address": "605 S. Main Street, Woodsboro MD 21798"
     },
     "permits": {
-      "label": "Permits & Zoning",
-      "phone": "301-898-3800"
+      "label": "Permits & Zoning"
     },
     "source": {
       "url": "https://woodsboro.org/",
       "requestedUrl": "https://woodsboro.org/",
       "finalUrl": "https://woodsboro.org/",
-      "fetchedAt": "2026-12-08T08:35:24.190Z"
+      "fetchedAt": "2026-12-09T08:40:13.283Z"
     }
   },
   "burkittsville": {
@@ -200,7 +191,7 @@
     "townHall": {
       "label": "Town Hall",
       "phone": "301-969-0326",
-      "address": "PO Box 485, Burkittsville, MD 21718"
+      "address": "PO BOX 485, Burkittsville, MD 21718"
     },
     "permits": {
       "label": "Permits & Zoning",
@@ -214,7 +205,7 @@
       "url": "https://burkittsville-md.gov/government/",
       "requestedUrl": "https://burkittsville-md.gov/government/",
       "finalUrl": "https://burkittsville-md.gov/government/",
-      "fetchedAt": "2026-12-08T08:35:27.367Z"
+      "fetchedAt": "2026-12-09T08:40:15.939Z"
     }
   },
   "rosemont": {
@@ -237,7 +228,7 @@
       "url": "https://sites.google.com/site/rosemontmd/home",
       "requestedUrl": "https://sites.google.com/site/rosemontmd/home",
       "finalUrl": "https://sites.google.com/site/rosemontmd/home",
-      "fetchedAt": "2026-12-08T08:35:29.242Z"
+      "fetchedAt": "2026-12-09T08:40:17.763Z"
     }
   }
 }
