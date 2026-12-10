@@ -326,11 +326,18 @@ function parseKTownHours(document: Document, body: HTMLElement, hours: Hours) {
       [weekdays, saturday].some(match => time(match[1]) >= time(match[2]))) {
     throw new Error("Incomplete, qualified or conflicting K-town week.");
   }
-  block.remove();
-  body.querySelectorAll('button[aria-label="Close"]').forEach(button => button.removeAttribute("aria-label"));
+  const controls = 'a, button, nav, [role="link"], [role="button"], [role="navigation"]';
+  const controlLabel = /^(?:close|(?:open|close|toggle) (?:the )?(?:(?:main |mobile )?menu|modal|dialog|navigation(?: menu)?))$/i;
+  // Keep notices on the contact block and its children, including linked images.
   const attributes = [...body.querySelectorAll("[alt],[aria-label],[title]")].flatMap(node =>
-    ["alt", "aria-label", "title"].map(attr => node.getAttribute(attr) ?? ""));
-  const outside = [textOf(body), ...attributes].join(" ").replace(/\bclose (?:modal|menu)\b/gi, "");
+    ["alt", "aria-label", "title"]
+      .map(attr => node.getAttribute(attr)?.trim() ?? "")
+      .filter(value => value && !(controlLabel.test(value) && node.closest(controls))));
+  block.remove();
+  for (const node of body.querySelectorAll(controls)) {
+    if (controlLabel.test(textOf(node))) node.remove();
+  }
+  const outside = [textOf(body), ...attributes].join(" ");
   const otherSchedule = /\b(?:hours?|open(?:s|ing)?|clos(?:e|es|ed|ing)|holidays?|Christmas|Thanksgiving|New Year|weekdays?|weekends?|mon(?:day)?|tue(?:sday)?|wed(?:nesday)?|thu(?:rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?|appointment|until|reservations?|temporar(?:y|ily)|seasonal|sold out|by request|locations?|relocat(?:ed|ing)|moved)\b|\b\d{1,2}(?::\d{2}|\s*[ap]\.?m\.?\b)|\b24\/7\b/i;
   const otherContact = /\b\d+\s+(?:[\w.'-]+\s+){1,6}(?:street|st|avenue|ave|pike|road|rd|lane|ln|blvd|boulevard|drive|dr)\b|\b[A-Z]{2}\s+\d{5}\b|\b\d{3}[\s)./-]*\d{3}[\s./-]*\d{4}\b/i;
   if (otherSchedule.test(outside) || otherContact.test(outside)) throw new Error("Competing K-town location or schedule notice.");

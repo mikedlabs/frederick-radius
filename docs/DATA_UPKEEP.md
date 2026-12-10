@@ -467,8 +467,11 @@ renewing any listing.
 
 The scheduled website collector carries forward the complete previous record
 and its original timestamps for skipped listings, unsuccessful attempts, and
-matches that exceed the evidence budget. Expired records stay expired. Writers
-share a collection lock and compare the exact input file before replacing it.
+matches that exceed the evidence budget. An expired record carried forward this
+way keeps its original expiry. When the collector captures a fresh matching
+page, it can propose a renewal with a new observation time and expiry. The
+renewal requires review before publication. Writers share a collection lock
+and compare the exact input file before replacing it.
 
 For new runs, the private `website-hours-review-evidence-<run>-<attempt>`
 artifact lasts seven days. It uses the existing page requests. The collector

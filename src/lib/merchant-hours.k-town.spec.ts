@@ -40,6 +40,21 @@ describe("K-town TakeOut single-location schedule", () => {
     expect(() => parse(page.replace(original, replacement))).toThrow();
   });
 
+  it("accepts navigation controls labeled Open Menu or Close without changing the week", () => {
+    const nav = '<nav aria-label="Open navigation"><button title="Open Menu" aria-label="Open Menu">Open menu</button><button aria-label="Close">Close modal</button></nav>';
+    expect(parse(page.replace("</body>", nav + "</body>")).hours).toEqual(parse(page).hours);
+  });
+
+  it.each([
+    ["block title", 'class="bp-text-role-heading6"', 'class="bp-text-role-heading6" title="Closing at 3pm"'],
+    ["weekday aria label", "<p>Saturday", '<p aria-label="Closed this week">Saturday'],
+    ["linked image alt within the week", "(Closed on Sundays)", '(Closed on Sundays)<a href="/notice"><img alt="Holiday hours 10am – noon"></a>'],
+    ["notice on a navigation control", "</body>", '<nav><button title="Open Menu — Closed Monday">Open menu</button></nav></body>'],
+  ])("holds a conflicting %s", (_reason, original, replacement) => {
+    expect(page).toContain(original);
+    expect(() => parse(page.replace(original, replacement))).toThrow(/Competing K-town/);
+  });
+
   it("holds newly introduced structured hours", () => {
     const structured = '<script type="application/ld+json">{"@type":"Restaurant","openingHours":"Mo 01:00-04:00"}</script>';
     expect(() => parse(page.replace("</head>", structured + "</head>"))).toThrow();
