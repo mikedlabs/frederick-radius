@@ -42,6 +42,7 @@ export const MERCHANT_HOURS_SOURCES = [
   { slug: "sweeties", name: "Sweeties by the Creek", ledger_id: "sweeties_by_the_creek_hours", category: "ice-cream", url: "https://sweetiescompany.com/", kind: "weekly" },
   { slug: "mamma-angela-mount-airy", name: "Mamma Angela", ledger_id: "mamma_angela_hours", category: "restaurant", url: "https://www.mammaangelamtairymd.com/", kind: "weekly" },
   { slug: "matsutake-sushi-and-steak-frederick", name: "Matsutake Sushi & Steak", ledger_id: "matsutake_hours", category: "restaurant", url: "https://www.matsutakerestaurant.com/", kind: "weekly" },
+  { slug: "k-town-takeout", name: "K-town TakeOut", ledger_id: "k_town_takeout_hours", category: "restaurant", url: "https://k-towntakeout.com/", kind: "weekly" },
 ] as const;
 export type MerchantHoursSource = typeof MERCHANT_HOURS_SOURCES[number];
 export type MerchantHoursRecord = {

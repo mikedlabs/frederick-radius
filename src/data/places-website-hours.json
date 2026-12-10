@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T15:35:21.834Z",
+  "generated_at": "2026-12-10T12:51:08.815Z",
   "places": [
     {
       "slug": "10tavern-thurmont",
@@ -64,11 +64,11 @@
       "slug": "7th-street-cafe",
       "source_url": "https://www.7thstreetsandwich.com/",
       "source_name": "7th Street Cafe",
-      "source_sha256": "1cfe99da060d0934bdfb6194f3a145b84063f7034ec64b73aafe7fa9030e78f2",
-      "observed_at": "2026-12-03T09:31:41.808Z",
-      "expires_at": "2026-12-10T09:31:41.808Z",
-      "coverage_from": "2026-12-03",
-      "coverage_through": "2026-12-10",
+      "source_sha256": "deaab62a4d4e815c4f216075e661eb406b9368935aeb6c7a5faf763042bc2591",
+      "observed_at": "2026-12-07T12:44:06.497Z",
+      "expires_at": "2026-12-14T12:44:06.497Z",
+      "coverage_from": "2026-12-07",
+      "coverage_through": "2026-12-14",
       "identity_proof": {
         "hostname": "7thstreetsandwich.com",
         "matched_fields": [
@@ -78,43 +78,43 @@
       "hours": {
         "mon": [
           {
-            "open": "07:00",
+            "open": "10:00",
             "close": "20:00"
           }
         ],
         "tue": [
           {
-            "open": "07:00",
+            "open": "10:00",
             "close": "20:00"
           }
         ],
         "wed": [
           {
-            "open": "07:00",
+            "open": "10:00",
             "close": "20:00"
           }
         ],
         "thu": [
           {
-            "open": "07:00",
+            "open": "10:00",
             "close": "20:00"
           }
         ],
         "fri": [
           {
-            "open": "07:00",
+            "open": "10:00",
             "close": "20:00"
           }
         ],
         "sat": [
           {
-            "open": "08:00",
+            "open": "10:00",
             "close": "20:00"
           }
         ],
         "sun": [
           {
-            "open": "08:00",
+            "open": "10:00",
             "close": "16:00"
           }
         ]
@@ -967,10 +967,10 @@
       "source_url": "https://www.bkjuicescafe.com/",
       "source_name": "Bk Juices",
       "source_sha256": "4f3e9bfe6b26c4c9d61d3d282b2f3fd750134af3e3926fa5bb3ae2d90cec77ac",
-      "observed_at": "2026-12-03T09:31:48.266Z",
-      "expires_at": "2026-12-10T09:31:48.266Z",
-      "coverage_from": "2026-12-03",
-      "coverage_through": "2026-12-10",
+      "observed_at": "2026-12-08T12:43:59.137Z",
+      "expires_at": "2026-12-15T12:43:59.137Z",
+      "coverage_from": "2026-12-08",
+      "coverage_through": "2026-12-15",
       "identity_proof": {
         "hostname": "bkjuicescafe.com",
         "matched_fields": [
@@ -1147,11 +1147,11 @@
       "slug": "bonefish-grill-frederick",
       "source_url": "https://locations.bonefishgrill.com/maryland/frederick/1305-w.-7th-street",
       "source_name": "Bonefish Grill",
-      "source_sha256": "96649dc4f268ec3b525e1cb07523c138cb51b8cee34546519a43ee5863f948be",
-      "observed_at": "2026-12-03T09:31:33.397Z",
-      "expires_at": "2026-12-10T09:31:33.397Z",
-      "coverage_from": "2026-12-03",
-      "coverage_through": "2026-12-10",
+      "source_sha256": "535cd87389f90ea4b099db23947c890fe350e90030d493ebb8b64a037c8af028",
+      "observed_at": "2026-12-08T12:43:59.440Z",
+      "expires_at": "2026-12-15T12:43:59.440Z",
+      "coverage_from": "2026-12-08",
+      "coverage_through": "2026-12-15",
       "identity_proof": {
         "hostname": "locations.bonefishgrill.com",
         "matched_fields": [
@@ -1605,6 +1605,64 @@
       }
     },
     {
+      "slug": "cafe-bueno-frederick",
+      "source_url": "https://cafebuenofrederick.com/?utm_source=google",
+      "source_name": "Cafe Bueno",
+      "source_sha256": "732e60f2bb4eb1c85bdd06c233701f55cc90dba7343aef54198fdcf25eb85c46",
+      "observed_at": "2026-12-08T12:43:59.749Z",
+      "expires_at": "2026-12-15T12:43:59.749Z",
+      "coverage_from": "2026-12-08",
+      "coverage_through": "2026-12-15",
+      "identity_proof": {
+        "hostname": "cafebuenofrederick.com",
+        "matched_fields": [
+          "phone",
+          "postal",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        ],
+        "sun": []
+      }
+    },
+    {
       "slug": "cafe-nola",
       "source_url": "http://www.cafe-nola.com/",
       "source_name": "Cafe Nola",
@@ -2006,11 +2064,11 @@
       "slug": "chick-fil-a-frederick",
       "source_url": "https://www.chick-fil-a.com/locations/md/ballenger-creek?utm_source=google&utm_medium=gmb",
       "source_name": "Chick-fil-A",
-      "source_sha256": "017b099438989474b95ec621c73c70ea1bd825c2768bc8a5c613fdb4531269df",
-      "observed_at": "2026-12-03T09:33:01.484Z",
-      "expires_at": "2026-12-10T09:33:01.484Z",
-      "coverage_from": "2026-12-03",
-      "coverage_through": "2026-12-10",
+      "source_sha256": "60bab58258b4443c641c07bde73bbf55c8ff48c9f1af3cf1a583bd0e2e9df102",
+      "observed_at": "2026-12-08T12:44:01.214Z",
+      "expires_at": "2026-12-15T12:44:01.214Z",
+      "coverage_from": "2026-12-08",
+      "coverage_through": "2026-12-15",
       "identity_proof": {
         "hostname": "chick-fil-a.com",
         "matched_fields": [
@@ -2600,10 +2658,10 @@
       "source_url": "https://crybabycafefrederick.com/",
       "source_name": "Crybaby Café",
       "source_sha256": "3ea4b478403ae9620f8d4b7f0a0c79f79c4eeeea62da917778a7787daa2c1142",
-      "observed_at": "2026-12-03T09:32:01.637Z",
-      "expires_at": "2026-12-10T09:32:01.637Z",
-      "coverage_from": "2026-12-03",
-      "coverage_through": "2026-12-10",
+      "observed_at": "2026-12-09T12:48:47.659Z",
+      "expires_at": "2026-12-16T12:48:47.659Z",
+      "coverage_from": "2026-12-09",
+      "coverage_through": "2026-12-16",
       "identity_proof": {
         "hostname": "crybabycafefrederick.com",
         "matched_fields": [
@@ -5778,13 +5836,14 @@
       "source_url": "https://junobakery.com/",
       "source_name": "Juno Bakery",
       "source_sha256": "b7fe99850eef83e3eeb7e8716a083e5c4d97e6b3c376e7406bd9b51231e77061",
-      "observed_at": "2026-12-03T09:31:52.599Z",
-      "expires_at": "2026-12-10T09:31:52.599Z",
-      "coverage_from": "2026-12-03",
-      "coverage_through": "2026-12-10",
+      "observed_at": "2026-12-10T12:51:08.815Z",
+      "expires_at": "2026-12-17T12:51:08.815Z",
+      "coverage_from": "2026-12-10",
+      "coverage_through": "2026-12-17",
       "identity_proof": {
         "hostname": "junobakery.com",
         "matched_fields": [
+          "phone",
           "street",
           "name"
         ]
@@ -8685,11 +8744,11 @@
       "slug": "roasthouse-pub-frederick",
       "source_url": "https://roasthousepubfrederick.com/",
       "source_name": "Roasthouse Pub",
-      "source_sha256": "4f1f80cd97680a1d2c8e312b3c754527f0945304d788c7f2365b6db6a2c6908c",
-      "observed_at": "2026-12-03T09:32:17.118Z",
-      "expires_at": "2026-12-10T09:32:17.118Z",
-      "coverage_from": "2026-12-03",
-      "coverage_through": "2026-12-10",
+      "source_sha256": "b319ef69bb612010365cb9568cc9468a2372ff431932f082bdacac6b115001ff",
+      "observed_at": "2026-12-04T12:44:29.002Z",
+      "expires_at": "2026-12-11T12:44:29.002Z",
+      "coverage_from": "2026-12-04",
+      "coverage_through": "2026-12-11",
       "identity_proof": {
         "hostname": "roasthousepubfrederick.com",
         "matched_fields": [
@@ -8857,10 +8916,10 @@
       "source_url": "https://roggenart.com/locations/frederick/",
       "source_name": "Roggenart European Bakery, Bistro & Cafe",
       "source_sha256": "0557dea9722d33f1f3f865cc0c25d97abbb29406a7b79fc63f8821bed27afa9c",
-      "observed_at": "2026-12-03T09:32:00.654Z",
-      "expires_at": "2026-12-10T09:32:00.654Z",
-      "coverage_from": "2026-12-03",
-      "coverage_through": "2026-12-10",
+      "observed_at": "2026-12-04T12:44:29.235Z",
+      "expires_at": "2026-12-11T12:44:29.235Z",
+      "coverage_from": "2026-12-04",
+      "coverage_through": "2026-12-11",
       "identity_proof": {
         "hostname": "roggenart.com",
         "matched_fields": [
@@ -12734,10 +12793,10 @@
       "source_url": "https://walkersonmain.com/",
       "source_name": "Walker’s on Main",
       "source_sha256": "f75566a5438ea085a6da68e5c3470eacc47de231d85de1a8c9adcb3ef24a229f",
-      "observed_at": "2026-12-03T09:32:09.610Z",
-      "expires_at": "2026-12-10T09:32:09.610Z",
-      "coverage_from": "2026-12-03",
-      "coverage_through": "2026-12-10",
+      "observed_at": "2026-12-07T12:44:05.323Z",
+      "expires_at": "2026-12-14T12:44:05.323Z",
+      "coverage_from": "2026-12-07",
+      "coverage_through": "2026-12-14",
       "identity_proof": {
         "hostname": "walkersonmain.com",
         "matched_fields": [

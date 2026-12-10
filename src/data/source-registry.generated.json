@@ -1978,6 +1978,27 @@
     "publicationApplicability": "required"
   },
   {
+    "id": "k_town_takeout_hours",
+    "name": "K-town TakeOut - First-party Hours",
+    "owner": "K-town TakeOut",
+    "url": "https://k-towntakeout.com/",
+    "license": "public first-party business hours facts; no page or image reuse",
+    "status": "active",
+    "collection": "workflow",
+    "refreshCadence": "daily",
+    "snapshotCadence": "daily",
+    "changeCadence": null,
+    "manifestLastSuccess": null,
+    "schemaFile": "src/lib/merchant-hours.ts",
+    "transformFile": "scripts/lib/merchant-official-hours.ts",
+    "evidenceAliases": [
+      "https://k-towntakeout.com/",
+      "k_town_takeout_hours"
+    ],
+    "rowsRequired": false,
+    "publicationApplicability": "required"
+  },
+  {
     "id": "kulfi_hours",
     "name": "Kulfi Ice Creams — First-party Hours",
     "owner": "Kulfi Ice Creams",

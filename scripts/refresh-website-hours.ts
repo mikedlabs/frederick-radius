@@ -3,10 +3,10 @@
  * microdata, and structured 7-day weekly hours tables).
  * Fetches only each place's own publishable website (zero paid APIs),
  * verifies location identity before accepting structured hours, preserves
- * still-fresh entries on transient fetch errors, and writes atomically to
+ * complete prior records when an observation is unavailable, and writes atomically to
  * src/data/places-website-hours.json.
  */
-import { readFileSync, renameSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { publicPlaces } from "../src/lib/loaders/places";
@@ -18,9 +18,11 @@ import {
   reviewedWebsiteHoursConflict,
   validateWebsiteHoursArtifact,
   type WebsiteHoursArtifact,
-  type WebsiteHoursRecord,
 } from "../src/lib/website-hours";
-import { extractJsonLdHoursFromHtml } from "./lib/website-jsonld-hours";
+import { commitHoursArtifact } from "./lib/commit-merchant-hours";
+import { acquireExclusiveLock } from "./lib/persistent-usage-budget";
+import { extractJsonLdHoursFromHtml, type PlaceIdentityCandidate } from "./lib/website-jsonld-hours";
+import { createWebsiteHoursEvidence, sha256, type WebsitePage, type WebsitePageMeta } from "./lib/website-hours-review-evidence";
 
 const MAX_RESPONSE_BYTES = 3_145_728;
 const REQUEST_TIMEOUT_MS = 9_000;
@@ -28,44 +30,76 @@ const CONCURRENCY = 28;
 const USER_AGENT =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 (FrederickRadiusHours/1.0; +https://frederickradius.app/trust)";
 
-async function fetchBoundedHtml(url: string): Promise<{ url: string; html: string; observedAt: string } | null> {
+// Transport URLs can carry credentials or one-time query values. Only carry query
+// pairs already present on this listing's public source into a candidate or private index.
+function safeSourceUrl(raw: string, publicSource: string): string | null {
+  if (raw.length > 4096) return null;
+  try {
+    const url = new URL(raw);
+    if (!["https:", "http:"].includes(url.protocol) || url.username || url.password || url.hash) return null;
+    const publicQuery = new URL(publicSource).searchParams;
+    for (const [key, value] of url.searchParams) {
+      if (/(?:token|secret|password|signature|credential|session|api.?key|auth|^key$|^sig$|^code$)/i.test(key) ||
+          !publicQuery.getAll(key).includes(value)) return null;
+    }
+    return raw;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchBoundedHtml(url: string, publicSource: string): Promise<WebsitePage> {
+  const meta: WebsitePageMeta = {
+    requested_url: safeSourceUrl(url, publicSource), response_url: null, redirected: null, http_status: null, content_type: null,
+    attempted_at: new Date().toISOString(), observed_at: null, source_sha256: null, bytes: null,
+  };
+  if (!meta.requested_url) return { meta, outcome: "withheld_url" };
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
     const res = await fetch(url, {
       redirect: "follow",
       signal: controller.signal,
-      headers: {
-        "user-agent": USER_AGENT,
-        accept: "text/html,application/xhtml+xml",
-      },
+      headers: { "user-agent": USER_AGENT, accept: "text/html,application/xhtml+xml" },
     });
-    if (!res.ok) return null;
-    const contentType = res.headers.get("content-type") ?? "";
-    if (!contentType.toLowerCase().includes("text/html") && !contentType.toLowerCase().includes("xhtml")) {
-      return null;
-    }
+    meta.response_url = res.url ? safeSourceUrl(res.url, publicSource) : null;
+    meta.redirected = res.redirected;
+    meta.http_status = res.status;
+    const mediaType = res.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase();
+    meta.content_type = mediaType && /^[\w.+-]+\/[\w.+-]+$/.test(mediaType) ? mediaType.slice(0, 128) : null;
+    if (res.url && !meta.response_url) return { meta, outcome: "withheld_url" };
+    if (!res.ok) return { meta, outcome: "http_error" };
+    if (!meta.response_url) return { meta, outcome: "missing_response_url" };
+    if (!/text\/html|xhtml/i.test(meta.content_type ?? "")) return { meta, outcome: "unsupported_content_type" };
     const reader = res.body?.getReader();
-    if (!reader) return null;
+    if (!reader) return { meta, outcome: "missing_body" };
     const chunks: Uint8Array[] = [];
     let total = 0;
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-      if (value) {
-        total += value.byteLength;
-        if (total > MAX_RESPONSE_BYTES) {
-          await reader.cancel().catch(() => undefined);
-          return null;
-        }
-        chunks.push(value);
+      total += value.byteLength;
+      if (total > MAX_RESPONSE_BYTES) {
+        await reader.cancel().catch(() => undefined);
+        return { meta, outcome: "response_over_limit" };
       }
+      chunks.push(value);
     }
-    const html = Buffer.concat(chunks).toString("utf8");
-    return { url: res.url || url, html, observedAt: new Date().toISOString() };
+    const raw = Buffer.concat(chunks);
+    meta.observed_at = new Date().toISOString();
+    meta.source_sha256 = sha256(raw);
+    meta.bytes = raw.length;
+    try {
+      // Preserve any UTF-8 BOM. The parser hashes this string and must reproduce the raw SHA.
+      const html = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(raw);
+      return { meta, outcome: "html", body: { url: meta.response_url, html, raw, observedAt: meta.observed_at } };
+    } catch {
+      return { meta, outcome: "invalid_utf8" };
+    }
   } catch {
-    return null;
+    return { meta, outcome: meta.http_status === null ? "fetch_failed" : "read_failed" };
   } finally {
+    controller.abort();
     clearTimeout(timer);
   }
 }
@@ -116,20 +150,27 @@ function findSameOriginHoursSubpages(baseUrl: string, html: string): string[] {
   return [...primary, ...secondary].slice(0, 2);
 }
 
-export async function refreshWebsiteHours(args = process.argv.slice(2)) {
+export async function refreshWebsiteHours(args = process.argv.slice(2), outputPath = resolve("src/data/places-website-hours.json")) {
   const dryRun = args.includes("--dry-run");
+  const unlock = dryRun ? undefined : acquireExclusiveLock(outputPath + ".collect.lock", new Date(), "website hours collection");
+  try {
+    return await collect(args, outputPath, dryRun);
+  } finally {
+    unlock?.();
+  }
+}
+
+async function collect(args: string[], outputPath: string, dryRun: boolean) {
   const limitArg = args.find((a) => a.startsWith("--limit="));
   const limit = limitArg ? Number(limitArg.slice("--limit=".length)) : Infinity;
 
-  const outputPath = resolve("src/data/places-website-hours.json");
-  let previousBySlug = new Map<string, WebsiteHoursRecord>();
-  try {
-    const raw = JSON.parse(readFileSync(outputPath, "utf8")) as unknown;
-    validateWebsiteHoursArtifact(raw);
-    previousBySlug = new Map(raw.places.map((row) => [row.slug, row]));
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-  }
+  const previousBytes = readFileSync(outputPath);
+  const previous: unknown = JSON.parse(previousBytes.toString("utf8"));
+  validateWebsiteHoursArtifact(previous);
+  const prior = new Map(previous.places.map(row => [row.slug, row]));
+  const next = new Map(prior);
+  const directory = process.env.WEBSITE_HOURS_REVIEW_EVIDENCE_DIR;
+  const evidence = directory ? createWebsiteHoursEvidence(directory, previousBytes) : undefined;
 
   const enrolledSlugs = new Set<string>([
     ...FCPL_BRANCHES.map(([slug]) => slug),
@@ -145,78 +186,90 @@ export async function refreshWebsiteHours(args = process.argv.slice(2)) {
     })
     .slice(0, Number.isFinite(limit) && limit > 0 ? limit : undefined);
 
-  const nowMs = Date.now();
-  // A reviewed conflict keeps the full previous row, even after its clock expires.
-  const nextRecords = [...previousBySlug.values()].filter((row) => reviewedWebsiteHoursConflict(row.slug));
   let fetched = 0;
   let matched = 0;
-  let preserved = nextRecords.length;
   let failedFetch = 0;
+  let replaced = 0;
+  const stop = new AbortController();
+  async function visit(place: (typeof candidates)[number]) {
+    const website = publishablePlaceWebsite(place.website)!;
+    const identity: PlaceIdentityCandidate = {
+      slug: place.slug, name: place.name, address: place.address,
+      municipality: place.municipality, phone: place.phone, website: safeSourceUrl(website, website) ?? undefined,
+    };
+    async function inspect(url: string) {
+      const page = await fetchBoundedHtml(url, website);
+      const record = page.body ? extractJsonLdHoursFromHtml(identity, page.body) : null;
+      if (!record) evidence?.record(identity, page, null, prior.has(place.slug));
+      return { identity, page, record };
+    }
+    const home = await inspect(website);
+    if (!home.page.body) {
+      failedFetch += 1;
+      return null;
+    }
+    fetched += 1;
+    if (home.record) return home;
+    for (const url of findSameOriginHoursSubpages(home.page.body.url, home.page.body.html)) {
+      if (stop.signal.aborted) return null;
+      const subpage = await inspect(url);
+      if (subpage.record) return subpage;
+    }
+    return null;
+  }
 
-  let cursor = 0;
-  async function worker() {
-    while (cursor < candidates.length) {
-      const index = cursor++;
-      const place = candidates[index];
-      const website = publishablePlaceWebsite(place.website)!;
-      const receipt = await fetchBoundedHtml(website);
-      if (!receipt) {
-        failedFetch += 1;
-        const prev = previousBySlug.get(place.slug);
-        if (prev && Date.parse(prev.expires_at) > nowMs) {
-          nextRecords.push(prev);
-          preserved += 1;
-        }
-        continue;
-      }
-      fetched += 1;
-      const candidate = {
-        slug: place.slug,
-        name: place.name,
-        address: place.address,
-        municipality: place.municipality,
-        phone: place.phone,
-        website,
-      };
-      let record = extractJsonLdHoursFromHtml(candidate, receipt);
-      if (!record) {
-        const subpages = findSameOriginHoursSubpages(receipt.url, receipt.html);
-        for (const subpageUrl of subpages) {
-          const subReceipt = await fetchBoundedHtml(subpageUrl);
-          if (subReceipt) {
-            record = extractJsonLdHoursFromHtml(candidate, subReceipt);
-            if (record) break;
-          }
-        }
-      }
-      if (record) {
-        nextRecords.push(record);
-        matched += 1;
-      } else {
-        const prev = previousBySlug.get(place.slug);
-        if (prev && Date.parse(prev.expires_at) > nowMs) {
-          nextRecords.push(prev);
-          preserved += 1;
-        }
-      }
+  function keep(match: Awaited<ReturnType<typeof visit>>) {
+    if (!match?.record) return;
+    const existing = prior.has(match.identity.slug);
+    if (evidence?.record(match.identity, match.page, match.record, existing) === false) return;
+    next.set(match.identity.slug, match.record);
+    matched += 1;
+    if (existing) replaced += 1;
+  }
+
+  // Preserve the first fatal error and keep the lock until all started visits finish.
+  async function guardedVisit(place: (typeof candidates)[number], keepImmediately: boolean) {
+    try {
+      const match = await visit(place);
+      if (keepImmediately && !stop.signal.aborted) keep(match);
+      return match;
+    } catch (error) {
+      stop.abort(error);
+      return null;
     }
   }
 
-  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, Math.max(1, candidates.length)) }, () => worker()));
+  // When space runs out, existing records with the earliest actual expiry get
+  // first claim. Bounded groups preserve that order even if responses finish out of order.
+  const known = candidates.filter(p => prior.has(p.slug)).sort((a, b) =>
+    prior.get(a.slug)!.expires_at.localeCompare(prior.get(b.slug)!.expires_at) || a.slug.localeCompare(b.slug));
+  for (let i = 0; i < known.length; i += CONCURRENCY) {
+    const group = await Promise.all(known.slice(i, i + CONCURRENCY).map(p => guardedVisit(p, false)));
+    stop.signal.throwIfAborted();
+    group.forEach(keep);
+  }
+  const newPlaces = candidates.filter(p => !prior.has(p.slug));
+  let cursor = 0;
+  async function worker() {
+    while (!stop.signal.aborted && cursor < newPlaces.length) await guardedVisit(newPlaces[cursor++], true);
+  }
+  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, newPlaces.length) }, () => worker()));
+  stop.signal.throwIfAborted();
 
-  nextRecords.sort((a, b) => a.slug.localeCompare(b.slug));
   const artifact: WebsiteHoursArtifact = {
     schema_version: 1,
     generated_at: new Date().toISOString(),
-    places: nextRecords,
+    places: [...next.values()].sort((a, b) => a.slug.localeCompare(b.slug)),
   };
   validateWebsiteHoursArtifact(artifact);
 
-  if (!dryRun) {
-    const tempPath = `${outputPath}.tmp`;
-    writeFileSync(tempPath, `${JSON.stringify(artifact, null, 2)}\n`);
-    renameSync(tempPath, outputPath);
+  const serialized = JSON.stringify(artifact, null, 2) + "\n";
+  if (evidence) {
+    const selected = new Set(candidates.map(place => place.slug));
+    evidence.finish(serialized, [...prior.keys()].filter(slug => !selected.has(slug)).sort());
   }
+
+  if (!dryRun) commitHoursArtifact(outputPath, previousBytes, serialized);
 
   console.log(
     JSON.stringify({
@@ -226,8 +279,8 @@ export async function refreshWebsiteHours(args = process.argv.slice(2)) {
       fetched,
       failedFetch,
       matched,
-      preserved,
-      total: nextRecords.length,
+      preserved: prior.size - replaced,
+      total: next.size,
     }),
   );
   return artifact;
