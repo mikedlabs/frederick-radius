@@ -77,14 +77,7 @@ describe("reviewed website hours conflict", () => {
       vi.spyOn(places, "publicPlaces").mockReturnValue([cafe]);
       const next = await refreshWebsiteHours(["--dry-run"]);
       expect(fetch).not.toHaveBeenCalled();
-      const expectedSlugs = [
-        "bakehouse",
-        "catoctin-breeze-vineyard-thurmont",
-        "elk-run-winery-mount-airy",
-        "simple-theory-wine-co-frederick",
-        slug,
-      ];
-      expect(next.places.map(row => row.slug).sort()).toEqual(expectedSlugs);
+      expect(next.places.map(row => row.slug).sort()).toEqual(WEBSITE.places.map(row => row.slug).sort());
       for (const row of next.places) {
         expect(row).toEqual(WEBSITE.places.find(previous => previous.slug === row.slug));
       }

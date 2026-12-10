@@ -295,6 +295,50 @@ function parseMatsutakeHours(document: Document, body: HTMLElement, hours: Hours
   if (schedule.test(outside) || otherAddressOrPhone.test(outside)) throw new Error("Competing Matsutake location, hours or service notice.");
 }
 
+/** The Frederick takeout shop publishes its address and full week in one contact block. */
+function parseKTownHours(document: Document, body: HTMLElement, hours: Hours) {
+  const textOf = (node: Element | undefined) => (node?.textContent ?? "").replace(/\s+/g, " ").trim();
+  const canonical = document.querySelectorAll('link[rel~="canonical"]');
+  const headings = body.querySelectorAll("h1");
+  const orderLinks = [...body.querySelectorAll("a")].filter(link => textOf(link) === "Order Now");
+  if (document.title !== "K-town TakeOut" || canonical.length !== 1 ||
+      !["https://k-towntakeout.com", "https://k-towntakeout.com/"].includes(canonical[0].getAttribute("href") ?? "") ||
+      headings.length !== 1 || textOf(headings[0]) !== "K-town TakeOut" || hiddenElement(headings[0]) ||
+      orderLinks.length !== 1 || hiddenElement(orderLinks[0]) ||
+      orderLinks[0].getAttribute("href") !== "https://k-town-takeout-llc.square.site/") {
+    throw new Error("Missing exact K-town TakeOut identity.");
+  }
+
+  const address = "325 W. 7th St. Frederick, MD 21701";
+  const blocks = [...body.querySelectorAll('[data-test-tag="text-content-text-item"] .bp-text-role-heading6')]
+    .filter(block => textOf(block).includes(address));
+  const block = blocks[0];
+  if (blocks.length !== 1 || hiddenElement(block) || block.closest(".tw-hidden, .tw-sr-only") ||
+      [...block.querySelectorAll("*")].some(node => hiddenElement(node) || node.matches(".tw-hidden, .tw-sr-only"))) {
+    throw new Error("Missing, hidden or duplicate K-town address and hours.");
+  }
+  const range = `${CLOCK}\\s*[-–—]\\s*${CLOCK}`;
+  const lines = [...block.children];
+  const weekdays = textOf(lines[0]).match(new RegExp(`^325 W\\. 7th St\\. Frederick, MD 21701 Open Monday to Friday ${range}$`, "i"));
+  const saturday = textOf(lines[1]).match(new RegExp(`^Saturday ${range}$`, "i"));
+  if (lines.length !== 3 || lines.some(node => node.tagName !== "P") || !weekdays || !saturday ||
+      textOf(lines[2]) !== "(Closed on Sundays)" || textOf(block) !== lines.map(textOf).join(" ") ||
+      [weekdays, saturday].some(match => time(match[1]) >= time(match[2]))) {
+    throw new Error("Incomplete, qualified or conflicting K-town week.");
+  }
+  block.remove();
+  body.querySelectorAll('button[aria-label="Close"]').forEach(button => button.removeAttribute("aria-label"));
+  const attributes = [...body.querySelectorAll("[alt],[aria-label],[title]")].flatMap(node =>
+    ["alt", "aria-label", "title"].map(attr => node.getAttribute(attr) ?? ""));
+  const outside = [textOf(body), ...attributes].join(" ").replace(/\bclose (?:modal|menu)\b/gi, "");
+  const otherSchedule = /\b(?:hours?|open(?:s|ing)?|clos(?:e|es|ed|ing)|holidays?|Christmas|Thanksgiving|New Year|weekdays?|weekends?|mon(?:day)?|tue(?:sday)?|wed(?:nesday)?|thu(?:rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?|appointment|until|reservations?|temporar(?:y|ily)|seasonal|sold out|by request|locations?|relocat(?:ed|ing)|moved)\b|\b\d{1,2}(?::\d{2}|\s*[ap]\.?m\.?\b)|\b24\/7\b/i;
+  const otherContact = /\b\d+\s+(?:[\w.'-]+\s+){1,6}(?:street|st|avenue|ave|pike|road|rd|lane|ln|blvd|boulevard|drive|dr)\b|\b[A-Z]{2}\s+\d{5}\b|\b\d{3}[\s)./-]*\d{3}[\s./-]*\d{4}\b/i;
+  if (otherSchedule.test(outside) || otherContact.test(outside)) throw new Error("Competing K-town location or schedule notice.");
+  set(hours, ["mon", "tue", "wed", "thu", "fri"], weekdays[1], weekdays[2]);
+  set(hours, ["sat"], saturday[1], saturday[2]);
+  hours.sun = [];
+}
+
 /** Explicit source adapters only. Unknown notices, missing days, duplicate dates or conflicting facts require review. */
 export function parseMerchantOfficialHours(source: MerchantHoursSource, page: OfficialPageReceipt, now = new Date()): MerchantHoursRecord {
   if (!MERCHANT_HOURS_SOURCES.some((item) => item.slug === source.slug && item.url === source.url) || page.url !== source.url || !isHoursFresh(page.observedAt, now)) throw new Error("Unapproved merchant source or observation.");
@@ -378,6 +422,8 @@ export function parseMerchantOfficialHours(source: MerchantHoursSource, page: Of
     const match = oneVisibleSchedule(text, new RegExp(`Hours Mon\\s*[-–—]\\s*Fri:\\s*${CLOCK}\\s*[-–—]\\s*${CLOCK} Sat\\s*[-–—]\\s*Sun:\\s*${CLOCK}\\s*[-–—]\\s*${CLOCK}`, "i"));
     set(hours, ["mon", "tue", "wed", "thu", "fri"], match[1], match[2]);
     set(hours, ["sat", "sun"], match[3], match[4]);
+  } else if (source.slug === "k-town-takeout") {
+    parseKTownHours(document, body, hours);
   } else if (source.slug === "matsutake-sushi-and-steak-frederick") {
     parseMatsutakeHours(document, body, hours);
   } else if (source.slug === "beans-in-the-belfry-brunswick") {

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "data_version": "sha256:05388748433549ba4e7fe330fdc92fc8d9651e41a805a4d0ba6c584ebd91ebdc",
+  "data_version": "sha256:ebbe70752fa1d3b54549ec57a0c7eff918696ae7c0f1a22212ee82b828a73c32",
   "streams": {
     "basemap": {
       "promoted_at": "2026-12-03T21:08:32.561Z",
@@ -14,7 +14,7 @@
       ]
     },
     "places": {
-      "promoted_at": "2026-12-09T15:42:00.231Z",
+      "promoted_at": "2026-12-10T15:42:34.172Z",
       "artifacts": [
         {
           "path": "src/data/places.ts",
@@ -72,15 +72,15 @@
         },
         {
           "path": "src/data/places-merchant-hours.json",
-          "sha256": "63b2cb1f2e9b22305d2e4154d9800c1feaa6da7f57c71224c2cf465fff31ce12",
-          "records": 36,
-          "bytes": 47461
+          "sha256": "010cf59e6e7ee70031cb5614b5da2b75009479782dfbd8e2be430c7b7c660097",
+          "records": 37,
+          "bytes": 48420
         },
         {
           "path": "src/data/places-website-hours.json",
-          "sha256": "8dd17797d78b9b0f8b478ff0cc3c4b5f8f607e6ecf6c0c3ff784fc409a59f055",
+          "sha256": "d728ed54067a89a6ff438a1ba25748d88d1a9baada3189ae6e420e5253dd7bfb",
           "records": 230,
-          "bytes": 304479
+          "bytes": 304498
         },
         {
           "path": "src/data/places-osm-hours.json",
@@ -630,9 +630,9 @@
         },
         {
           "path": "src/data/places-client.json",
-          "sha256": "9aa5205af0ce4826c94eedbf8c05db606670ad87e023766e8af96b2835265c54",
+          "sha256": "6cbb7130740caadfe2aaba8f0c59a968942489ce0c22c438099740557e02ba50",
           "records": 1570,
-          "bytes": 2460281
+          "bytes": 2342129
         },
         {
           "path": "src/data/copy-scores.json",
@@ -642,9 +642,9 @@
         },
         {
           "path": "src/data/places-client-hours.json",
-          "sha256": "d6ad038861ad0355c04a68ec3c0008b5ff33c23811140c6e3112e0f3be7c9b19",
-          "records": 266,
-          "bytes": 189567
+          "sha256": "5cefcd1f3497c636c5ece44e49574d11ff752f314f817c311cef444197628f7a",
+          "records": 83,
+          "bytes": 52356
         },
         {
           "path": "src/data/event-venue-photo-credits.json",
@@ -655,13 +655,13 @@
       ]
     },
     "sources": {
-      "promoted_at": "2026-12-03T21:08:32.561Z",
+      "promoted_at": "2026-12-10T15:42:34.172Z",
       "artifacts": [
         {
           "path": "src/data/source-registry.generated.json",
-          "sha256": "f39fce117a2e226056868757e3aa692eb12c974b5d441c85dd5ab06965390036",
-          "records": 171,
-          "bytes": 115688
+          "sha256": "07d5468d3bdab7b5fd4b8cca43f6b7d6a09d49a2e64170c312310b198da0ec3a",
+          "records": 172,
+          "bytes": 116389
         }
       ]
     },

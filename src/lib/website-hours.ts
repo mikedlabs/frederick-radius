@@ -167,6 +167,13 @@ const REVIEWED_WEBSITE_HOURS_CONFLICTS = [
     observed_at: "2026-12-09T12:48:52.005Z",
     source_sha256: "865120494d6a1e6ad35355bd3a028eec8a13c5b8e1a714b082992d701ef5b3c6",
   },
+  // Juliet’s posted hours end at 5:30 p.m.; its structured week ends at 6:30.
+  {
+    slug: "juliets-italian-market-cafe-frederick",
+    source_url: "https://www.julietsitalianmarketandcafe.com/",
+    observed_at: "2026-12-10T12:51:08.788Z",
+    source_sha256: "69f890aab542d7cee1b26b6a00dc4f0f7dee05100cc01d3a93ebcb37223d91cd",
+  },
 ] as const;
 
 export function reviewedWebsiteHoursConflict(slug: string) {
