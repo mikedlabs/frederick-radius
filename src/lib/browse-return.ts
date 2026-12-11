@@ -16,12 +16,17 @@ const DESTINATIONS: Record<string, string> = {
 
 const isEventDetail = (path: string) => path.startsWith("/events/") && isResolvableEventSlug(path.slice("/events/".length));
 
+function isDinnerPlan(path: string) {
+  const segments = path.split("/");
+  return segments.length === 4 && segments[1] === "events" && isResolvableEventSlug(segments[2]) && segments[3] === "before-the-show";
+}
+
 /** Return only to known public browsing routes or a canonical event detail. */
 export function normalizeBrowseReturnTo(raw: unknown): string | null {
   if (typeof raw !== "string" || !raw || raw.length > 8_192) return null;
   const safe = safeRedirectPath(raw, INVALID);
   const parsed = new URL(safe, BASE);
-  if (!Object.hasOwn(DESTINATIONS, parsed.pathname) && !isEventDetail(parsed.pathname)) return null;
+  if (!Object.hasOwn(DESTINATIONS, parsed.pathname) && !isEventDetail(parsed.pathname) && !isDinnerPlan(parsed.pathname)) return null;
   return `${parsed.pathname}${parsed.search}${parsed.hash}`;
 }
 
@@ -29,6 +34,7 @@ export function browseReturnLabel(raw: unknown): string | null {
   const safe = normalizeBrowseReturnTo(raw);
   if (!safe) return null;
   const path = new URL(safe, BASE).pathname;
+  if (isDinnerPlan(path)) return "Back to dinner options";
   return isEventDetail(path) ? "Back to the event" : `Back to ${DESTINATIONS[path]}`;
 }
 

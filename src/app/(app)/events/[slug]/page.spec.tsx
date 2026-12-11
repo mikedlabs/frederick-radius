@@ -55,8 +55,9 @@ describe("event detail planner entry", () => {
     expect(hasVisitEntry(page)).toBe(false);
   });
   it("offers the CTA for the same event at an operational venue", async () => {
-    const page = await EventPage({ params: Promise.resolve({ slug: event.slug }), searchParams: Promise.resolve({}) });
+    const page = await EventPage({ params: Promise.resolve({ slug: event.slug }), searchParams: Promise.resolve({ returnTo: "/map" }) });
     expect(hasVisitEntry(page)).toBe(true);
+    expect(elements(page).some(node => node.type === Link && node.props.href === "/events/current-concert/before-the-show?returnTo=%2Fmap")).toBe(true);
   });
 });
 

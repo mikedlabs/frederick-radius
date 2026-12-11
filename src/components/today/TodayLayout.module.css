@@ -31,6 +31,12 @@
 }
 
 @media (width < 640px) {
+  /* The app header already stays visible. At enlarged text a second pinned
+     weather header leaves too little room to reach links above the tab bar. */
+  .masthead[data-today-masthead] {
+    animation: none;
+  }
+
   .alerts:not(:empty) + .masthead {
     margin-block: var(--spacing) var(--app-space-2);
   }

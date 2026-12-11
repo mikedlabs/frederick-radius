@@ -4,6 +4,8 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { buildHorizonBounds } from "@/lib/eventHorizon";
+import { easternDayKey } from "@/lib/tz";
 import TodayEventsRecovery, {
   TodayEventsRecoveryView,
 } from "./TodayEventsRecovery";
@@ -67,16 +69,44 @@ describe("TodayEventsRecoveryView", () => {
     expect(html).not.toContain("Event picks are unavailable here");
   });
 
-  it("links the three actual weekend dates to this town's filtered board, including month rollover", () => {
+  it.each([
+    ["2026-11-01T05:30:00Z", ["2026-10-30", "2026-10-31", "2026-11-01"],
+      ["Friday, October 30, 2026", "Saturday, October 31, 2026", "Sunday, November 1, 2026"]],
+    ["2026-11-01T06:30:00Z", ["2026-10-30", "2026-10-31", "2026-11-01"],
+      ["Friday, October 30, 2026", "Saturday, October 31, 2026", "Sunday, November 1, 2026"]],
+    ["2027-03-14T07:30:00Z", ["2027-03-12", "2027-03-13", "2027-03-14"],
+      ["Friday, March 12, 2027", "Saturday, March 13, 2027", "Sunday, March 14, 2027"]],
+    ["2028-01-01T02:00:00Z", ["2027-12-31", "2028-01-01", "2028-01-02"],
+      ["Friday, December 31, 2027", "Saturday, January 1, 2028", "Sunday, January 2, 2028"]],
+  ] as const)("renders native, day-specific links and a separate entire weekend at %s", (clock, dates, labels) => {
+    const friday = easternDayKey(new Date(buildHorizonBounds(new Date(clock)).weekendStart));
     const html = renderToStaticMarkup(createElement(TodayEventsRecoveryView, {
-      response: { events: [], partial: false }, weekendFriday: "2026-10-30", eventsHref: "/events?in=brunswick",
+      response: { events: [], partial: false }, weekendFriday: friday, eventsHref: "/events?in=brunswick",
     }));
     const doc = new DOMParser().parseFromString(html, "text/html");
-    const link = doc.querySelector("[data-events-weekend-calendar]")!;
-    expect(link.getAttribute("href")).toBe("/events?in=brunswick&when=weekend");
-    expect(link.getAttribute("aria-label")).toContain("Friday, October 30, 2026 evening through Sunday, November 1, 2026");
-    expect(Array.from(link.querySelectorAll("b"), day => day.textContent)).toEqual(["30", "31", "1"]);
+    const nav = doc.querySelector('nav[aria-label="Weekend events"]')!;
+    const links = Array.from(nav.querySelectorAll("a"));
+    expect(links.map(link => link.getAttribute("href"))).toEqual([
+      ...dates.map(date => `/events?in=brunswick&d=${date}`), "/events?in=brunswick&when=weekend",
+    ]);
+    expect(links.map(link => link.getAttribute("aria-label"))).toEqual([
+      ...labels.map(label => `Events on ${label}`), `All weekend events from ${labels[0]} evening through ${labels[2]}`,
+    ]);
+    expect(Array.from(nav.querySelectorAll("time"), time => time.dateTime)).toEqual(dates);
+    expect(nav.querySelector("a a, [aria-hidden=true] a")).toBeNull();
     expect(doc.querySelector("[role=status]")?.textContent).toBe("There are no event picks for the rest of today.");
+  });
+
+  it.each([
+    [false, "/events?in=brunswick&lens=today", "See all: Events today"],
+    [true, "/events?in=brunswick&lens=today&tod=evening", "See all events tonight"],
+  ] as const)("opens the board's matching time filter for evening=%s", (evening, href, label) => {
+    const html = renderToStaticMarkup(createElement(TodayEventsRecoveryView, {
+      response: { events: [event], partial: false }, evening, eventsHref: "/events?in=brunswick",
+    }));
+    const link = new DOMParser().parseFromString(html, "text/html").querySelector("header a")!;
+    expect(link.getAttribute("href")).toBe(href);
+    expect(link.getAttribute("aria-label")).toBe(label);
   });
 
   it("plots only the imageless lead's published start, and never infers an all-day start or an overnight duration", () => {
@@ -96,7 +126,7 @@ describe("TodayEventsRecoveryView", () => {
     expect(read("11:00 PM", "1:00 AM").querySelector<HTMLElement>("[data-event-start-scale] i + span")?.style.width).toBe("0%");
   });
 
-  it.each(["/events?in=brunswick", "/events?in=brunswick&when=weekend"])("keeps focus on %s as timed picks replace a pending brief", async (href) => {
+  it.each(["/events?in=brunswick", "/events?in=brunswick&d=2026-11-28", "/events?in=brunswick&when=weekend"])("keeps focus on %s as timed picks replace a pending brief", async (href) => {
     const container = document.body.appendChild(document.createElement("div"));
     const root = createRoot(container);
     const shared = { weekendFriday: "2026-11-27", eventsHref: "/events?in=brunswick" };
@@ -107,7 +137,8 @@ describe("TodayEventsRecoveryView", () => {
       expect(document.activeElement).toBe(action);
       await act(async () => root.render(createElement(TodayEventsRecoveryView, { ...shared, response: { events: [event], partial: false } })));
       expect(container.textContent).toContain(event.title);
-      expect(container.querySelector(`a[href="${href}"]`)).toBe(action);
+      const readyHref = href === shared.eventsHref ? `${href}&lens=today` : href;
+      expect(container.querySelector(`a[href="${readyHref}"]`)).toBe(action);
       expect(document.activeElement).toBe(action);
     } finally {
       await act(async () => root.unmount());
