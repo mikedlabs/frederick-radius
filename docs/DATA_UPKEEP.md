@@ -381,7 +381,9 @@ Isabella’s lists dining hours at 44 N Market Street. Its bar stays open later
 on Friday and Saturday, and its separate weekend brunch ends at 3 p.m. The
 dining table preserves Monday’s closure and each service’s stated limits.
 The canonical page, restaurant name and full street address identify the
-location independently of any ordering links.
+location independently of any ordering links. A dining week that reaches
+Thanksgiving, Christmas Eve, Christmas Day or New Year’s Day requires a
+dated review. That check does not establish a holiday closure.
 
 Mamma Angela's complete primary week uses the same contact-cohort parser with
 explicitly reviewed word ranges. Both new owners require exact street, town,

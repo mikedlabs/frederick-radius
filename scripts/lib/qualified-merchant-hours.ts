@@ -224,6 +224,6 @@ export function parseQualifiedMerchantHours(source: MerchantHoursSource, page: O
   if (page.url !== source.url) throw Error("Mismatched qualified source URL.");
   rejectStructuredHours(document); rejectNotices(text);
   if ([...text.matchAll(/\bHours\b/gi)].length !== (source.slug === "hootch-and-banter-frederick" ? 2 : 1)) throw Error("Additional or missing qualified hours block.");
-  if (source.slug === "hootch-and-banter-frederick" || source.slug === "national-museum-civil-war-medicine-frederick") holdAnnualClosureBoundary(source.slug, coverageFrom, coverageThrough);
+  if (source.slug !== "the-tasting-room-frederick") holdAnnualClosureBoundary(source.slug, coverageFrom, coverageThrough);
   return parser(document);
 }
