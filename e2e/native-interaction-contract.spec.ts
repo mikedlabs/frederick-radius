@@ -75,7 +75,8 @@ test("Today keeps the unavailable events board link clear of mobile navigation a
   }), { message: "Native Tab must reveal all five hit points above the fixed tabs" }).toBe(5);
   await expect(board).toHaveAttribute("href", "/events?in=brunswick&returnTo=%2Ftoday%3Fin%3Dbrunswick%23whats-on");
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/events\?in=brunswick(?:&|$)/);
+  await expect(page).toHaveURL(url => url.pathname === "/events" && url.searchParams.get("in") === "brunswick" &&
+    url.searchParams.get("returnTo") === "/today?in=brunswick#whats-on");
 });
 
 async function expectRouteAndScroll(
