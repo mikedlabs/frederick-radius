@@ -3,15 +3,15 @@
 Compared committed baseline with the current artifacts. Provider snapshot timestamp: 2026-08-22T17:16:36.471Z; this does not redate retained observations or first-party evidence.
 This report is a review aid. It does not approve, reject, or change a place status.
 
-**Manual review required:** src/data/places-website-hours.json contains changed schedule evidence; src/data/places-osm-hours.json contains changed schedule evidence.
+**Manual review required:** src/data/places-website-hours.json contains changed schedule evidence.
 
 ## Coverage delta
 
 | Metric | Before | After | Change |
 | --- | ---: | ---: | ---: |
-| Public places | 1571 | 1570 | -1 |
-| Public places with publishable verified hours | 343 | 79 | -264 |
-| Public places with qualified schedules | 3 | 4 | +1 |
+| Public places | 1570 | 1570 | 0 |
+| Public places with publishable verified hours | 79 | 94 | +15 |
+| Public places with qualified schedules | 4 | 5 | +1 |
 | Hours snapshot rows | 1522 | 1522 | 0 |
 | Fresh schedule rows in snapshot | 1160 | 1160 | 0 |
 | Unmatched database rows ignored | — | 14 | — |
@@ -22,9 +22,7 @@ Qualified schedules retain their service or admission conditions and do not esta
 
 ### Removed from public discovery
 
-| Slug | Place | Category | Town | New status | Checked at | Status evidence |
-| --- | --- | --- | --- | --- | --- | --- |
-| `7th-sister` | 7th Sister | restaurant | frederick | No new provider closure | — | [Recorded](https://www.7thsister.com/) |
+No public listings were removed.
 
 An unreviewed removal must be checked before merge. Confirm a closure against the business or another current official source; inspect any removal without a new closed status as a loader or catalog regression.
 
