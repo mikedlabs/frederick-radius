@@ -4,7 +4,8 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
-import { getScope, parseScope, scopeLabel as areaLabel, scopeToParam, scopeTownSlug, subscribeScopeChange } from "@/lib/scope";
+import { getScope, parseScope, scopeLabel as areaLabel, scopeToParam, scopeTownSlug, subscribeScopeChange, type Scope } from "@/lib/scope";
+import { withBrowseReturnTo } from "@/lib/browse-return";
 import TodayHeadlineCard from "./TodayHeadlineCard";
 import { EventWeekendCalendar } from "./EventWeekendCalendar";
 import EventStartScale from "./EventStartScale";
@@ -164,12 +165,14 @@ export function TodayEventsRecoveryView({
   scopeLabel = areaLabel("county"),
   eventsHref = "/events",
   weekendFriday,
+  evening = false,
 }: {
   response: TodayEventResponse | null;
   failed?: boolean;
   scopeLabel?: string;
   eventsHref?: string;
   weekendFriday?: string;
+  evening?: boolean;
 }) {
   const events = response?.events ?? [];
   const healthyEmpty = response?.partial === false && events.length === 0;
@@ -185,7 +188,9 @@ export function TodayEventsRecoveryView({
     : failed ? "Event picks are unavailable here" : "Updating today's event picks";
   const hasEvents = events.length > 0;
 
-  // Recovery may complete while either board action has keyboard focus.
+  const boardHref = hasEvents ? `${eventsHref}${eventsHref.includes("?") ? "&" : "?"}lens=today${evening ? "&tod=evening" : ""}` : eventsHref;
+
+  // Recovery may complete while a board action has keyboard focus.
   // Render the same anchors throughout, including while appending the picks.
   return (
     <section aria-label="Events today" data-today-event-recovery="true" data-today-event-shortlist>
@@ -197,10 +202,10 @@ export function TodayEventsRecoveryView({
             {hasEvents ? meta : status}
           </p>
         </div>
-        <Link href={eventsHref} prefetch={false} aria-label={hasEvents ? "See all: Events today" : "Open the full events board"}
+        <Link href={boardHref} prefetch={false} aria-label={hasEvents ? (evening ? "See all events tonight" : "See all: Events today") : "Open the full events board"}
           className={`tap-44-y inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold ${choiceStyles.boardLink}`}
           style={{ color: "var(--app-link)" }}>
-          {hasEvents ? "See all" : "Full board"}<ChevronRight className="h-4 w-4" strokeWidth={2.25} aria-hidden />
+          {hasEvents ? (evening ? "See all tonight" : "See all") : "Full board"}<ChevronRight className="h-4 w-4" strokeWidth={2.25} aria-hidden />
         </Link>
       </header>
       {hasEvents && <ul className={choiceStyles.choices}>
@@ -219,12 +224,13 @@ export function TodayEventsRecoveryView({
  * passive recovery is not an explicit visitor refresh and must not consume
  * the separate, rate-limited cache-bypass allowance.
  */
-function RecoverTodayEvents({ initialResponse, requestPath = "/api/today/events", scopeLabel = areaLabel("county"), eventsHref = "/events", weekendFriday }: {
+function RecoverTodayEvents({ initialResponse, requestPath = "/api/today/events", scopeLabel = areaLabel("county"), eventsHref = "/events", weekendFriday, evening }: {
   initialResponse?: TodayEventResponse;
   requestPath?: string;
   scopeLabel?: string;
   eventsHref?: string;
   weekendFriday?: string;
+  evening?: boolean;
 }) {
   const [state, setState] = useState<RecoveryState>(initialResponse ? { status: "ready", response: initialResponse } : { status: "loading" });
 
@@ -267,23 +273,44 @@ function RecoverTodayEvents({ initialResponse, requestPath = "/api/today/events"
       response={initialResponse ?? (state.status === "ready" ? state.response : null)}
       failed={!initialResponse && state.status === "failed"}
       scopeLabel={scopeLabel}
-      eventsHref={eventsHref} weekendFriday={weekendFriday}
+      eventsHref={eventsHref} weekendFriday={weekendFriday} evening={evening}
     />
   );
 }
 
-const subscribeScope = (onChange: () => void) => subscribeScopeChange(() => onChange());
-function ScopedTodayEvents({ initialResponse, weekendFriday }: { initialResponse?: TodayEventResponse; weekendFriday?: string }) {
-  const stored = useSyncExternalStore(subscribeScope, getScope, () => null);
-  const params = useSearchParams();
-  const scope = parseScope(params.get("in")) ?? stored;
-  const town = scopeTownSlug(scope);
-  const suffix = town && scope ? `?in=${encodeURIComponent(scopeToParam(scope))}` : "";
-  // Events follow a town; Near me still reads the whole county's program.
-  const scopeLabel = areaLabel(town ? scope : "county");
-  return <RecoverTodayEvents key={suffix} weekendFriday={weekendFriday} requestPath={`/api/today/events?v=visual-choices-1${suffix ? `&${suffix.slice(1)}` : ""}`} initialResponse={town ? undefined : initialResponse} scopeLabel={scopeLabel} eventsHref={`/events${suffix}`} />;
+type TodayEventsProps = {
+  initialResponse?: TodayEventResponse;
+  initialScope?: Scope;
+  weekendFriday?: string;
+  evening?: boolean;
+};
+
+function scopedBoardHref(scope: Scope, originalQuery = "") {
+  const area = scopeToParam(scope);
+  const origin = new URLSearchParams(originalQuery);
+  origin.set("in", area);
+  return withBrowseReturnTo(`/events?in=${area}`, `/today?${origin}#whats-on`);
 }
 
-export default function TodayEventsRecovery({ initialResponse, scoped = false, weekendFriday }: { initialResponse?: TodayEventResponse; scoped?: boolean; weekendFriday?: string } = {}) {
-  return scoped ? <Suspense fallback={<TodayEventsRecoveryView response={initialResponse ?? null} weekendFriday={weekendFriday} />}><ScopedTodayEvents initialResponse={initialResponse} weekendFriday={weekendFriday} /></Suspense> : <RecoverTodayEvents initialResponse={initialResponse} weekendFriday={weekendFriday} />;
+const subscribeScope = (onChange: () => void) => subscribeScopeChange(() => onChange());
+function ScopedTodayEvents({ initialResponse, initialScope = "county", weekendFriday, evening }: TodayEventsProps) {
+  const stored = useSyncExternalStore(subscribeScope, getScope, () => initialScope);
+  const params = useSearchParams();
+  const scope = params.has("in") ? parseScope(params.get("in")) ?? "county" : stored ?? initialScope;
+  const town = scopeTownSlug(scope);
+  // Near me follows the county program. The handoff still carries that lens.
+  return <RecoverTodayEvents key={town ?? "county"} weekendFriday={weekendFriday} evening={evening}
+    requestPath={`/api/today/events?v=visual-choices-1${town ? `&in=${town}` : ""}`}
+    initialResponse={town ? undefined : initialResponse} scopeLabel={areaLabel(town ? scope : "county")}
+    eventsHref={scopedBoardHref(scope, params.toString())} />;
+}
+
+export default function TodayEventsRecovery({ scoped = false, initialScope = "county", ...props }: TodayEventsProps & { scoped?: boolean } = {}) {
+  if (!scoped) return <RecoverTodayEvents {...props} />;
+  const town = scopeTownSlug(initialScope);
+  return <Suspense fallback={<TodayEventsRecoveryView response={town ? null : props.initialResponse ?? null}
+    scopeLabel={areaLabel(town ? initialScope : "county")} eventsHref={scopedBoardHref(initialScope)}
+    weekendFriday={props.weekendFriday} evening={props.evening} />}>
+    <ScopedTodayEvents {...props} initialScope={initialScope} />
+  </Suspense>;
 }

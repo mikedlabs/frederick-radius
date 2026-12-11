@@ -83,7 +83,8 @@ import { nearestEventParking } from "@/lib/events/parking";
 import { eventDecisionLocation, eventTimeCaution } from "@/lib/events/decision-facts";
 import { easternDayKey } from "@/lib/tz";
 import { isDateOnlyEventAnchor } from "@/lib/eventWhenLabel";
-import { eventDetailDestinations, eventPlanLink } from "@/lib/events/detail-destinations";
+import { eventBeforeShowLink, eventDetailDestinations, eventPlanLink } from "@/lib/events/detail-destinations";
+import { beforeShowEventEligibility } from "@/lib/plan/before-show";
 import { eventPlanEligibility } from "@/lib/plan/event-plan-eligibility";
 import { withBrowseReturnTo } from "@/lib/browse-return";
 import { googleMapsDirections, googleMapsDirectionsToAddress } from "@/lib/integrations/deeplinks";
@@ -487,6 +488,7 @@ export default async function EventPage({
     hasResolvedVenue: Boolean(venuePlace),
     venueOperational: venuePlace?.is_operational,
   });
+  const beforeShow = beforeShowEventEligibility(event, { now: new Date(nowMs), venue: venuePlace ?? null });
   const eventPlanDuration = eventPlan.eligible
     ? eventPlan.durationMinutes % 60 === 0
       ? `${eventPlan.durationMinutes / 60} ${eventPlan.durationMinutes === 60 ? "hour" : "hours"}`
@@ -928,24 +930,37 @@ export default async function EventPage({
         );
       })()}
 
-      {eventPlan.eligible && !multipleSites && (
+      {(eventPlan.eligible || beforeShow.eligible) && !multipleSites && (
         <section
           aria-label="Plan this visit"
           className="border-y py-4"
           style={{ borderColor: "var(--app-border)" }}
         >
-          <p className="text-sm leading-relaxed" style={{ color: "var(--app-ink-2)" }}>
-            This plan reserves {eventPlanDuration} for the event. It can include one nearby stop when the hours fit.
-          </p>
-          <Link
-            href={eventPlanLink(event.slug, returnTo)}
-            prefetch={false}
-            className="tap-44 mt-1 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4"
-            style={{ color: "var(--app-link)" }}
-          >
-            Plan around this event
-            <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden />
-          </Link>
+          {beforeShow.eligible && (
+            <Link href={eventBeforeShowLink(event.slug, returnTo)} prefetch={false}
+              className="tap-44 inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4"
+              style={{ color: "var(--app-link)" }}>
+              <Utensils className="h-4 w-4 shrink-0" aria-hidden />
+              Find dinner before this event
+              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
+            </Link>
+          )}
+          {eventPlan.eligible && (
+            <div>
+              <p className="text-sm leading-relaxed" style={{ color: "var(--app-ink-2)" }}>
+                This plan reserves {eventPlanDuration} for the event. It can include one nearby stop when the hours fit.
+              </p>
+              <Link
+                href={eventPlanLink(event.slug, returnTo)}
+                prefetch={false}
+                className="tap-44 mt-1 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4"
+                style={{ color: "var(--app-link)" }}
+              >
+                Plan around this event
+                <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+              </Link>
+            </div>
+          )}
         </section>
       )}
 

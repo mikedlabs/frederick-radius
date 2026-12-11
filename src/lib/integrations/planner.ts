@@ -176,7 +176,7 @@ function openingStopBonus(cat: string, input: PlanInputs, slot: Slot): number {
   return 0;
 }
 
-function isPublicPlanCandidate(place: Place): boolean {
+export function isPublicPlanCandidate(place: Place): boolean {
   if (isRestrictedMembershipVenue(place.name)) {
     return false;
   }
@@ -387,7 +387,7 @@ function resolve(input: PlanInputs): { origin: LngLat; now: Date } {
   };
 }
 
-function estimateTravel(from: LngLat, to: LngLat): { minutes: number; meters: number; mode: "walk" | "drive" } {
+export function estimateTravel(from: LngLat, to: LngLat): { minutes: number; meters: number; mode: "walk" | "drive" } {
   const meters = haversineMeters(from, to);
   if (meters <= 1_600) {
     return { minutes: Math.max(3, Math.ceil(meters / 75)), meters, mode: "walk" };

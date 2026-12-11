@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { EventWithMeta } from "@/lib/loaders/events";
 const mocks = vi.hoisted(() => ({
   snapshot: vi.fn(), generate: vi.fn(), assemble: vi.fn(),
-  configuration: null as null | { tools: { searchEvents: { execute: (input: { query: string; limit: number }) => Promise<unknown> } } },
+  configuration: null as null | { tools: { searchEvents: { execute: (input: { query: string; limit: number }) => Promise<unknown> }; planBeforeShow: { execute: (input: { eventSlug: string; mealMinutes?: number; arrivalBufferMinutes?: number }) => {status: string; reason?: string} } } },
 }));
 vi.mock("ai", () => ({
   tool: (definition: unknown) => definition, Output: { object: () => ({}) }, stepCountIs: () => () => false,
@@ -47,6 +47,27 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("actual Radius agent event tool wiring", () => {
+  it("binds dinner calculations to a named performance found in the same request", async () => {
+    const performance = { ...event, source_url: "https://www.cityoffrederickmd.gov/events/archive-community-concert" };
+    mocks.snapshot.mockResolvedValue({ ...snapshot(false), publicEvents: [performance] });
+    mocks.generate.mockImplementation(async () => {
+      const tools = mocks.configuration!.tools;
+      expect(tools.planBeforeShow.execute({ eventSlug: event.slug }).status).toBe("unavailable");
+      await tools.searchEvents.execute({ query: "Archive Community Concert tonight", limit: 6 });
+      expect(tools.planBeforeShow.execute({ eventSlug: "invented-event" }).status).toBe("unavailable");
+      expect(tools.planBeforeShow.execute({ eventSlug: event.slug, mealMinutes: 75 }).status).toBe("unavailable");
+      const schedule = tools.planBeforeShow.execute({ eventSlug: event.slug, mealMinutes: 45, arrivalBufferMinutes: 20 });
+      expect(["ready", "no_fit"]).toContain(schedule.status);
+      return { output: { answer: "For Archive Community Concert, leave at an invented time.", leadSlug: event.slug,
+        eventSlugs: [event.slug], placeSlugs: [], followUps: [], confidence: "high" } };
+    });
+    const result = await runRadiusAgent("Dinner before Archive Community Concert tonight, a 45-minute meal and arrive 20 minutes early", context, taste);
+    expect(result?.actions).toContainEqual(expect.objectContaining({ href: `/events/${event.slug}/before-the-show?meal=45&margin=20` }));
+    expect(result?.answer).not.toMatch(/invented/);
+    expect(result?.tools).toContain("before-show");
+    expect(mocks.snapshot).toHaveBeenCalledOnce(); expect(fetch).not.toHaveBeenCalled();
+  });
+
   it("uses the bounded archive and keeps verified event evidence when collection coverage is partial", async () => {
     mocks.snapshot.mockResolvedValue(snapshot(true));
     await runRadiusAgent("Find concerts tonight", context, taste);
