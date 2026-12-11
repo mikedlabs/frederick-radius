@@ -357,7 +357,7 @@ observation to review. Telephone verification requires separate evidence.
 
 ### Qualified venue, dinner and taproom schedules
 
-The National Museum of Civil War Medicine, The Tasting Room, Hootch & Banter and Monocacy Brewing Company
+The National Museum of Civil War Medicine, The Tasting Room, Hootch & Banter, Isabella’s Taverna & Tapas Bar and Monocacy Brewing Company
 have exact daily source owners in the same native collector. Their complete
 weeks carry `qualification` with an explicit `scope`, readable `label` and
 condition `note`, and `usage: display_only`. These schedules are useful visit
@@ -376,6 +376,14 @@ that its whole venue is open or closed. Monocacy's exact labeled taproom week
 also remains display-only; it cannot establish brewery operations, tour
 availability or generic Open now. Its shared-PM typography is enabled only
 by the reviewed contact-cohort declaration, never by page text or a CLI flag.
+
+Isabella’s lists dining hours at 44 N Market Street. Its bar stays open later
+on Friday and Saturday, and its separate weekend brunch ends at 3 p.m. The
+dining table preserves Monday’s closure and each service’s stated limits.
+The canonical page, restaurant name and full street address identify the
+location independently of any ordering links. A dining week that reaches
+Thanksgiving, Christmas Eve, Christmas Day or New Year’s Day requires a
+dated review. That check does not establish a holiday closure.
 
 Mamma Angela's complete primary week uses the same contact-cohort parser with
 explicitly reviewed word ranges. Both new owners require exact street, town,

@@ -7,15 +7,15 @@ currently allowed to support an open-now claim. Regenerate with
 `npm run coverage:scorecard`. The Downtown-Frederick centre of gravity
 (BACKLOG Cluster A) is the share of the dataset in the first row.
 
-_Generated 2026-12-10 — 1570 places._
+_Generated 2026-12-11 — 1570 places._
 
-Current checked schedules: 83. Current qualified schedules: 4.
+Current checked schedules: 99. Current qualified schedules: 5.
 Qualified venue or service tables retain their conditions and expiry. They
 are counted separately and cannot support generic Open now claims.
 
 | Municipality | Places | Stored schedule | Published fresh hours | With rating | Publishable photo | Field-notes | Local favorites |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Frederick | 854 | 679 (80%) | 48 (6%) | 711 (83%) | 714 (84%) | 49 | 297 |
+| Frederick | 854 | 679 (80%) | 62 (7%) | 711 (83%) | 714 (84%) | 49 | 297 |
 | Thurmont | 110 | 75 (68%) | 2 (2%) | 100 (91%) | 99 (90%) | 3 | 30 |
 | Brunswick | 97 | 65 (67%) | 2 (2%) | 84 (87%) | 78 (80%) | 2 | 24 |
 | Walkersville | 86 | 66 (77%) | 12 (14%) | 81 (94%) | 78 (91%) | 2 | 29 |
@@ -25,10 +25,10 @@ are counted separately and cannot support generic Open now claims.
 | Emmitsburg | 57 | 39 (68%) | 1 (2%) | 52 (91%) | 51 (89%) | 2 | 18 |
 | Myersville | 46 | 33 (72%) | 1 (2%) | 40 (87%) | 40 (87%) | 2 | 9 |
 | Woodsboro | 36 | 20 (56%) | 3 (8%) | 30 (83%) | 26 (72%) | 1 | 10 |
-| Urbana | 30 | 21 (70%) | 1 (3%) | 24 (80%) | 25 (83%) | 2 | 10 |
+| Urbana | 30 | 21 (70%) | 2 (7%) | 24 (80%) | 25 (83%) | 2 | 10 |
 | Burkittsville | 30 | 15 (50%) | 0 (0%) | 28 (93%) | 30 (100%) | 2 | 8 |
 | Rosemont | 2 | 0 (0%) | 0 (0%) | 1 (50%) | 1 (50%) | 0 | 1 |
-| **Total** | **1570** | 1163 (74%) | 79 (5%) | 1342 (85%) | 1333 (85%) | **78** | **502** |
+| **Total** | **1570** | 1163 (74%) | 94 (6%) | 1342 (85%) | 1333 (85%) | **78** | **502** |
 
 ## Coverage by category
 
@@ -56,7 +56,6 @@ successful image loading is a separate browser check.
 | Libraries | 15 | 0 (0%) | 12 (80%) | 3 (20%) | 14 (93.3%) |
 | Wineries | 14 | 0 (0%) | 14 (100%) | 12 (85.7%) | 14 (100%) |
 | Playgrounds | 13 | 0 (0%) | 8 (61.5%) | 0 (0%) | 5 (38.5%) |
-| Spas | 12 | 0 (0%) | 11 (91.7%) | 1 (8.3%) | 11 (91.7%) |
 | Theaters | 11 | 0 (0%) | 10 (90.9%) | 3 (27.3%) | 9 (81.8%) |
 | Government | 10 | 0 (0%) | 5 (50%) | 2 (20%) | 10 (100%) |
 | Parking | 10 | 0 (0%) | 7 (70%) | 2 (20%) | 10 (100%) |
@@ -69,18 +68,19 @@ successful image loading is a separate browser check.
 | Transit | 1 | 0 (0%) | 1 (100%) | 0 (0%) | 0 (0%) |
 | Wellness | 137 | 1 (0.7%) | 109 (79.6%) | 7 (5.1%) | 135 (98.5%) |
 | Family | 39 | 1 (2.6%) | 32 (82.1%) | 13 (33.3%) | 39 (100%) |
-| Shopping | 177 | 5 (2.8%) | 162 (91.5%) | 23 (13%) | 170 (96%) |
 | Bakeries | 36 | 1 (2.8%) | 33 (91.7%) | 6 (16.7%) | 33 (91.7%) |
 | Galleries | 27 | 1 (3.7%) | 23 (85.2%) | 2 (7.4%) | 26 (96.3%) |
-| Pizza | 18 | 1 (5.6%) | 18 (100%) | 7 (38.9%) | 16 (88.9%) |
-| Auto care | 16 | 1 (6.3%) | 9 (56.3%) | 11 (68.8%) | 16 (100%) |
+| Shopping | 177 | 9 (5.1%) | 162 (91.5%) | 23 (13%) | 170 (96%) |
 | Book stores | 12 | 1 (8.3%) | 11 (91.7%) | 1 (8.3%) | 12 (100%) |
-| Services | 59 | 5 (8.5%) | 38 (64.4%) | 6 (10.2%) | 55 (93.2%) |
+| Spas | 12 | 1 (8.3%) | 11 (91.7%) | 1 (8.3%) | 11 (91.7%) |
 | Ice cream & treats | 28 | 3 (10.7%) | 25 (89.3%) | 5 (17.9%) | 26 (92.9%) |
+| Pizza | 18 | 2 (11.1%) | 18 (100%) | 7 (38.9%) | 16 (88.9%) |
+| Services | 59 | 7 (11.9%) | 38 (64.4%) | 6 (10.2%) | 55 (93.2%) |
 | Bars | 23 | 3 (13%) | 22 (95.7%) | 3 (13%) | 22 (95.7%) |
-| Coffee | 37 | 6 (16.2%) | 33 (89.2%) | 12 (32.4%) | 31 (83.8%) |
-| Markets | 57 | 10 (17.5%) | 53 (93%) | 23 (40.4%) | 56 (98.2%) |
-| Restaurants | 177 | 39 (22%) | 162 (91.5%) | 48 (27.1%) | 170 (96%) |
+| Auto care | 16 | 3 (18.8%) | 9 (56.3%) | 11 (68.8%) | 16 (100%) |
+| Markets | 57 | 11 (19.3%) | 53 (93%) | 23 (40.4%) | 56 (98.2%) |
+| Coffee | 37 | 8 (21.6%) | 33 (89.2%) | 12 (32.4%) | 31 (83.8%) |
+| Restaurants | 177 | 41 (23.2%) | 162 (91.5%) | 48 (27.1%) | 170 (96%) |
 
 ## Hours refresh artifact
 

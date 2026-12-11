@@ -153,8 +153,63 @@ function hootch(document: Document): QualifiedSchedule {
   return { hours, qualification: { scope: "kitchen", label: "Dinner hours", note: `These are dinner service hours. Weekend brunch runs from 11 a.m. to 2:45 p.m. The kitchen closes between brunch and dinner. Bar hours differ. ${closureNote}`, usage: "display_only" } };
 }
 
+function isabellas(document: Document): QualifiedSchedule {
+  const name = "Isabella's Taverna & Tapas Bar";
+  if (document.title !== `${name} - ${name}` || one(document, 'link[rel="canonical"]').getAttribute("href") !== "https://isabellas-tavern.com/") {
+    throw Error("Changed Isabella's source identity.");
+  }
+  const contact = one(document, "footer#main-footer #block-9");
+  const brunchTitle = one(document, '.et_pb_slide_title a[href="https://isabellas-tavern.com/menus/#breakfast"]');
+  const brunch = brunchTitle.closest(".et_pb_slide_description");
+  if (!brunch || visibleText(brunchTitle) !== "Weekend Brunch") throw Error("Missing weekend brunch disclosure.");
+  for (const section of [contact, brunch]) {
+    const checked = new Set(section.querySelectorAll("*"));
+    for (let ancestor: Element | null = section; ancestor; ancestor = ancestor.parentElement) checked.add(ancestor);
+    for (const node of checked) {
+      visible(node);
+      if (node.matches(".sr-only,.screen-reader-text,.et_pb_hidden_phone,.et_pb_hidden_tablet,.et_pb_hidden_desktop")
+        || /(?:^|;)\s*(?:visibility\s*:\s*collapse|opacity\s*:\s*0(?:\.0+)?%?)\s*(?:!important\s*)?(?:;|$)/i.test(node.getAttribute("style") ?? "")) {
+        throw Error("Hidden Isabella's hours or identity.");
+      }
+    }
+  }
+  exact(one(contact, "h4"), /^Isabella's Taverna & Tapas Bar$/);
+  exact(brunch, /^Weekend Brunch Saturday & Sunday From 8am\s*[-–—]\s*3pm VIEW MENU$/i);
+  const prefix = "^Isabella's Taverna & Tapas Bar Address: 44 N Market Street, Frederick, MD 21701 Hours: Monday\\s*[-–—]\\s*CLOSED";
+  const rows = exact(contact, new RegExp(
+    `${prefix} Tuesday\\s*[-–—]\\s*Thursday: ${RANGE} Friday: ${RANGE} \\(Bar ${CLOCK}\\) Saturday: ${RANGE} \\(Bar ${CLOCK}\\) Sunday: ${RANGE}$`, "i",
+  ));
+  if (time(rows[5]) !== "23:00" || time(rows[8]) !== "23:00" || time(rows[4]) >= "23:00" || time(rows[7]) >= "23:00"
+    || time(rows[6]) !== "08:00" || time(rows[9]) !== "08:00" || time(rows[7]) < "15:00" || time(rows[10]) < "15:00") {
+    throw Error("Changed late bar or weekend brunch qualification.");
+  }
+  if (document.querySelector('script.js-hours-config,[itemprop~="openingHours" i],[itemprop~="openingHoursSpecification" i],[itemprop~="specialOpeningHoursSpecification" i],[itemtype*="OpeningHoursSpecification" i]')) {
+    throw Error("Additional structured Isabella's hours.");
+  }
+
+  // Scan the entire page, including accessible labels inside the approved
+  // blocks. Exclude only those two reviewed sections from the remaining text.
+  const labels = [...document.body.querySelectorAll("[alt],[title],[aria-label]")].flatMap(node =>
+    ["alt", "title", "aria-label"].map(attribute => node.getAttribute(attribute) ?? ""));
+  contact.remove(); brunch.remove();
+  document.body.querySelectorAll("script").forEach(node => node.remove());
+  const otherText = [visibleText(document.body), ...labels].join(" ").replaceAll(name, " ");
+  const notice = /\b(?:brunch|bar|dining|kitchen|service|cancell?ed|unavailable|hours?|opens?|closed|closes|closing|closures?|holidays?|thanksgiving|christmas|new year|by appointment|private party|last seating|no service|service suspended|renovations?|power outage|reservations? only|seasonal|temporarily|today|tomorrow|mon(?:day)?|tue(?:sday)?|wed(?:nesday)?|thu(?:rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?|daily|weekends?)\b/i;
+  const dateOrTime = /\b(?:\d{1,2}(?::\d{2}|\s*[ap]\.?m\.?)|\d{1,2}[/.-]\d{1,2}|\d{4}-\d{2}-\d{2})\b/i;
+  const otherLocation = /\b(?:\d+\s+(?:[NSEW]\.?\s+)?(?:[\w'-]+\s+){1,4}(?:street|st|avenue|ave|road|rd|lane|ln)\b|[A-Z]{2}\s+\d{5}\b|\d{3}[-. ]\d{3}[-. ]\d{4}\b)/i;
+  if (notice.test(otherText) || dateOrTime.test(otherText) || otherLocation.test(otherText)) throw Error("Additional Isabella's hours, location or service notice.");
+
+  const hours: Hours = { mon: [] };
+  assign(hours, ["tue", "wed", "thu"], rows[1], rows[2]);
+  assign(hours, ["fri"], rows[3], rows[4]);
+  assign(hours, ["sat"], rows[6], rows[7]);
+  assign(hours, ["sun"], rows[9], rows[10]);
+  return { hours, qualification: { scope: "kitchen", label: "Dining hours", note: "The bar stays open until 11 p.m. on Friday and Saturday. Weekend brunch runs from 8 a.m. to 3 p.m.", usage: "display_only" } };
+}
+
 const SOURCE_PARSERS: Readonly<Record<string, (document: Document) => QualifiedSchedule>> = {
   "national-museum-civil-war-medicine-frederick": museum,
+  "isabellas-taverna-tapas-bar-frederick": isabellas,
   "the-tasting-room-frederick": tastingRoom,
   "hootch-and-banter-frederick": hootch,
 };
