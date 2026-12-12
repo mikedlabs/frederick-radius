@@ -675,6 +675,7 @@ export default function SovereignCountyCanvas({
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<maplibregl.Map | null>(null);
+  const appliedAppearance = useRef<Appearance | null>(null);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
   const onPickRef = useRef(onPickPlaceSlug);
   const onPickEventRef = useRef(onPickEventSlug);
@@ -784,7 +785,8 @@ export default function SovereignCountyCanvas({
 
     const origin = window.location.origin;
     installFrederickMapLibreGlobals(origin);
-    const initialDark = getAppearance() === "dark";
+    appliedAppearance.current = getAppearance();
+    const initialDark = appliedAppearance.current === "dark";
 
     let webglOk = false;
     try {
@@ -949,6 +951,7 @@ export default function SovereignCountyCanvas({
         });
       }
       mountOverlays();
+      el.dataset.mapLoaded = "true";
     });
 
     map.on("style.load", () => {
@@ -1054,6 +1057,7 @@ export default function SovereignCountyCanvas({
 
     mapInstanceRef.current = map;
     return () => {
+      delete el.dataset.mapLoaded;
       mapInstanceRef.current = null;
       map.remove();
     };
@@ -1061,14 +1065,12 @@ export default function SovereignCountyCanvas({
   }, []);
 
   // Dynamically swap Obsidian Dark <-> Editorial Daylight vector basemap style
-  const mountedRef = useRef(false);
+  // A development remount or hydration can replay the initial snapshot
+  // while the first vector style is loading. Only change an actual theme.
   useEffect(() => {
-    if (!mountedRef.current) {
-      mountedRef.current = true;
-      return;
-    }
     const map = mapInstanceRef.current;
-    if (!map || typeof window === "undefined") return;
+    if (!map || appearance !== getAppearance() || appliedAppearance.current === appearance) return;
+    appliedAppearance.current = appearance;
     map.setStyle(
       buildFrederickFlavorStyle(window.location.origin, {
         pois: false,

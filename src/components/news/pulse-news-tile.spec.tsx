@@ -7,7 +7,7 @@ import type { NewsHeadlinesResult } from "@/lib/integrations/news";
 import LocalNewsBriefView, { type OfficialNewsResult } from "./LocalNewsBriefView";
 import { pulseNewsTile } from "./pulse-news-tile";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/pulse", useRouter: () => ({ refresh: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/lib/track", () => ({ track: vi.fn() }));
 // Keep the actual tile, row and news body; only the canonical Sheet transport
 // is replaced because its native focus/Back behavior has browser acceptance.

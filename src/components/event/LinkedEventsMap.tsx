@@ -56,6 +56,12 @@ export function LinkedEventsMap({ events, nowISO, selectedId, onSelect, returnTo
   const surface = useRef<HTMLElement>(null);
   const opener = useRef<HTMLAnchorElement>(null);
   const agenda = useRef<HTMLOListElement>(null);
+  // Replacing a long, scrolled list can leave its first map screen above
+  // the viewport. Preserve an in-view entry and scroll only a lost one.
+  useLayoutEffect(() => {
+    const node = surface.current;
+    if (node && node.getBoundingClientRect().top < 0) node.scrollIntoView?.({ block: "start" });
+  }, []);
   const now = useMemo(() => new Date(nowISO), [nowISO]);
   const { rows, pins, initial } = useMemo(() => {
     const rows = events.map((event, i) => ({

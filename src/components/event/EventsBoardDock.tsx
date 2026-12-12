@@ -300,7 +300,8 @@ export default function EventsBoardDock(props: EventsBoardDockProps) {
   const draft = useMemo(() => ({ ...filters, ...edits }), [filters, edits]);
   const edit = (patch: Partial<EventBoardFilters>) => setEdits((previous) => ({ ...previous, ...patch }));
   const [pane, setPane] = useState<Pane | null>(null);
-  const [collapsed, setCollapsed] = useState(false);
+  const [folded, setCollapsed] = useState(false);
+  const collapsed = view !== "map" && folded;
   const paneRef = useRef<HTMLDivElement>(null);
   const scrimRef = useRef<HTMLDivElement>(null);
   const filterTriggerRef = useRef<HTMLButtonElement>(null);
@@ -600,7 +601,7 @@ export default function EventsBoardDock(props: EventsBoardDockProps) {
   const sortLabel = SORT_OPTIONS.find((item) => item.key === sort)?.label ?? "Recommended";
 
   return (
-    <div data-events-scoped={Boolean(town || whereLabel) || undefined} className={`eb-dock ${props.photoOverview ? styles.overview : ""}${collapsed ? " eb-collapsed" : ""}${pane ? " eb-open" : ""}`}>
+    <div data-events-scoped={Boolean(town || whereLabel) || undefined} className={`eb-dock ${view === "map" ? styles.linked : ""} ${props.photoOverview ? styles.overview : ""}${collapsed ? " eb-collapsed" : ""}${pane ? " eb-open" : ""}`}>
       <h1 className="sr-only">Events in Frederick County</h1>
       <div className="eb-head backdrop-blur-xl supports-[backdrop-filter]:bg-[var(--app-bg-elevated)]/85" style={{ background: "var(--app-bg-elevated-solid)" }}>
         {/* The almanac nameplate — collapses to zero on scroll. */}

@@ -1,6 +1,6 @@
 .surface {
   color: var(--app-ink);
-  scroll-margin-block-start: calc(var(--app-topbar-h, 56px) + 105px);
+  scroll-margin-block-start: calc(var(--app-topbar-h, 56px) + 8px);
   overflow-wrap: anywhere;
   min-width: 0;
 }
@@ -111,7 +111,7 @@
   color: var(--app-ink-3);
 }
 .surface :where(a, button, summary) {
-  scroll-margin-block: calc(var(--app-topbar-h, 56px) + 110px) 100px;
+  scroll-margin-block: calc(var(--app-topbar-h, 56px) + 8px) 100px;
 }
 .selection { padding-bottom: .875rem; }
 .agenda {
@@ -163,7 +163,7 @@
     column-gap: clamp(16px, 2vw, 28px);
     --map-height: clamp(480px, 72svh, 850px);
   }
-  .map { height: var(--map-height); position: sticky; top: calc(var(--app-topbar-h, 56px) + 105px); }
+  .map { height: var(--map-height); position: sticky; top: calc(var(--app-topbar-h, 56px) + 8px); }
   .layout[data-mapped="true"] .panel {
     display: grid;
     grid-template-rows: auto auto minmax(9rem, 1fr);

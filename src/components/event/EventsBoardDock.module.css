@@ -118,6 +118,13 @@
   .views:global(.eb-lensseg) svg { display: none; }
 }
 
+/* The filters can occupy half a short phone with enlarged text. Keep them
+   in document flow while exploring the map, even with reduced motion. */
+.linked:global(.eb-dock) {
+  position: relative;
+  top: auto;
+  transition: none;
+}
 .mobileModes { display: none; }
 @media (max-width: 480px) {
   .mobileModes {

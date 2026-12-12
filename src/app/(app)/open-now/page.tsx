@@ -63,12 +63,10 @@ const EMPTY_COOKIE_STORE = {
   get: (): { value: string } | undefined => undefined,
 };
 
-export default async function OpenNowPage({
-  searchParams,
-}: {
+export default async function OpenNowPage(props: {
   searchParams?: Promise<{ in?: string | string[] }>;
-} = {}) {
-  const params = await (searchParams ?? Promise.resolve(undefined));
+}) {
+  const params = await props?.searchParams;
   const staticRoute = Boolean(
     params && (params as Record<PropertyKey, unknown>)[STATIC_COUNTY_OPEN_NOW_SYMBOL],
   );

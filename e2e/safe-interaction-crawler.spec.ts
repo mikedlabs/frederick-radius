@@ -1,3 +1,4 @@
+import { expectPhoneMapReady, MAP_INTERACTIVE_BUDGET_MS } from "./phone-map-ready";
 import { expect, test } from "@playwright/test";
 import { findErrorBoundaryMarker } from "./error-boundary-markers";
 import {
@@ -19,8 +20,6 @@ const SURFACES = [
 const CONTROL_SELECTOR = "main a[href], main button, main [role='tab']";
 const TARGET_CONTROLS_PER_SURFACE = 3;
 const DEFAULT_SURFACE_SETTLE_MS = 750;
-const MAP_DOCK_SELECTOR = "[data-map-dock]";
-const MAP_INTERACTIVE_BUDGET_MS = 15_000;
 const READ_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 const OBSERVATIONAL_WRITES = new Set(["/api/track"]);
 
@@ -108,39 +107,7 @@ async function gotoReadySurface(
     return;
   }
 
-  // /map mounts its interactive dock from a client-only chunk. A fixed pause
-  // races that chunk on slower CI runners, while an unbounded readiness wait
-  // could hide a genuinely broken map. Count navigation time toward one clear
-  // mobile-interactivity budget and fail if the dock cannot meet it.
-  const elapsedAfterNavigation = Date.now() - navigationStartedAt;
-  const remainingBudget = Math.max(
-    1,
-    MAP_INTERACTIVE_BUDGET_MS - elapsedAfterNavigation,
-  );
-  await expect(
-    page.locator(MAP_DOCK_SELECTOR),
-    `/map should expose its interactive dock within ${MAP_INTERACTIVE_BUDGET_MS}ms`,
-  ).toBeVisible({ timeout: remainingBudget });
-
-  // The dock mounts before the renderer settles. Collecting controls during
-  // that transition can inspect the live chooser just as a genuine renderer
-  // outage replaces it with the list recovery actions. Require either the
-  // loaded renderer or its explicit fallback within the same total deadline.
-  await expect.poll(
-    () => page.locator(".dock-host").evaluate((host) =>
-      host.getAttribute("data-map-loaded") === "true" ||
-      host.querySelector("[data-map-dock]")?.getAttribute("data-map-available") === "false",
-    ),
-    {
-      message: "/map should settle into a loaded renderer or usable list fallback",
-      timeout: Math.max(1, MAP_INTERACTIVE_BUDGET_MS - (Date.now() - navigationStartedAt)),
-    },
-  ).toBe(true);
-
-  expect(
-    Date.now() - navigationStartedAt,
-    `/map exceeded its ${MAP_INTERACTIVE_BUDGET_MS}ms interaction-readiness budget`,
-  ).toBeLessThanOrEqual(MAP_INTERACTIVE_BUDGET_MS);
+  await expectPhoneMapReady(page, navigationStartedAt);
 }
 
 test.describe("safe interaction crawler", () => {
