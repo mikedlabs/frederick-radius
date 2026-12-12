@@ -100,4 +100,24 @@ describe("town guide atlas", () => {
       expect(render(query).querySelector("[data-selected-town]")?.getAttribute("data-selected-town")).toBe("frederick");
     }
   });
+
+  it("syncs a bookmarked ?town= query on the client when rendered without a server town prop", async () => {
+    window.history.replaceState(null, "", "/towns?town=brunswick");
+    const container = document.body.appendChild(document.createElement("div"));
+    const root = createRoot(container);
+    vi.useFakeTimers();
+    try {
+      await act(async () => root.render(<TownPicker stats={towns} />));
+      await act(async () => {
+        vi.runAllTimers();
+      });
+      expect(container.querySelector("[data-selected-town]")?.getAttribute("data-selected-town")).toBe("brunswick");
+      expect(container.querySelector("select")?.value).toBe("brunswick");
+    } finally {
+      vi.useRealTimers();
+      await act(async () => root.unmount());
+      container.remove();
+      window.history.replaceState(null, "", "/towns");
+    }
+  });
 });

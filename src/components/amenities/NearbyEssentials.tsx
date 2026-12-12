@@ -69,9 +69,37 @@ export default function NearbyEssentials({
   const nearby = nearest ? isEssentialNearby(nearest.distanceM) : false;
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setInteractive(true), 0);
-    return () => window.clearTimeout(timer);
-  }, []);
+    let timer: number | undefined;
+    const readNeedFromUrl = () => {
+      const needParam = new URLSearchParams(window.location.search).get("need");
+      return essentialNeed(needParam)?.id as EssentialNeedId | undefined;
+    };
+    const syncFromUrl = () => {
+      if (initialNeed !== undefined) return;
+      if (timer !== undefined) {
+        window.clearTimeout(timer);
+        timer = undefined;
+        setInteractive(true);
+      }
+      // Tapping a need does not mutate the URL, so only apply popstate when the
+      // URL actually carries a valid ?need= query param.
+      const parsed = readNeedFromUrl();
+      if (parsed) setActiveId(parsed);
+    };
+    timer = window.setTimeout(() => {
+      timer = undefined;
+      setInteractive(true);
+      if (initialNeed === undefined) {
+        const parsed = readNeedFromUrl();
+        if (parsed) setActiveId(parsed);
+      }
+    }, 0);
+    window.addEventListener("popstate", syncFromUrl);
+    return () => {
+      if (timer !== undefined) window.clearTimeout(timer);
+      window.removeEventListener("popstate", syncFromUrl);
+    };
+  }, [initialNeed]);
 
   const chooseNeed = (id: EssentialNeedId) => {
     setActiveId(id);

@@ -1368,8 +1368,26 @@ export function slimForNearby(p: PlaceCardData): PlaceCardData {
     review_google_maps_uri: _reviewMaps,
     hours: _hours,
     amenities: _amenities,
+    // Catalog-internal provenance and search-index fields that neither /nearby
+    // nor PlaceSheet/PlaceSourceLine read. Keep PlaceSheet fields (website,
+    // is_operational, hours_source, description_*, last_verified_at,
+    // updated_at, source, google_verified, commerce_links) intact so opening
+    // a card directly via openSheet(place) stays complete.
+    source_url: _sourceUrl,
+    source_id: _sourceId,
+    license: _license,
+    confidence: _confidence,
+    first_seen_at: _firstSeenAt,
+    google_place_id: _googlePlaceId,
+    google_maps_uri: _googleMapsUri,
+    postal_code: _postalCode,
+    state: _state,
+    search_aliases: _searchAliases,
+    hidden_gem: _hiddenGem,
+    commerce_source: _commerceSource,
+    photo_url: _photoUrl,
     ...rest
-  } = listPlace;
+  } = listPlace as PlaceCardData & Record<string, unknown>;
   void _googlePhotoUrl;
   void _googlePhotoAttribution;
   void _description;
@@ -1380,6 +1398,19 @@ export function slimForNearby(p: PlaceCardData): PlaceCardData {
   void _reviewMaps;
   void _hours;
   void _amenities;
+  void _sourceUrl;
+  void _sourceId;
+  void _license;
+  void _confidence;
+  void _firstSeenAt;
+  void _googlePlaceId;
+  void _googleMapsUri;
+  void _postalCode;
+  void _state;
+  void _searchAliases;
+  void _hiddenGem;
+  void _commerceSource;
+  void _photoUrl;
   return rest as PlaceCardData;
 }
 

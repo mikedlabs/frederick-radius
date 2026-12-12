@@ -20,15 +20,34 @@ function TownCounts({ town }: { town: TownStat }) {
   </p>;
 }
 
-/** Selection is a bookmarkable GET. All guides have a native destination in
- * the same document, including before the client router starts. */
+/** Selection is stored in a bookmarkable `?town=` query string and applied
+ * after hydration so `/towns` stays ISR-cached. All town guides still have
+ * native `/m/<slug>` links in the initial HTML. The optional `town` prop is
+ * kept for deterministic unit and static-markup tests. */
 export default function TownPicker({ stats, town }: { stats: TownStat[]; town?: string }) {
   const [selectedSlug, setSelectedSlug] = useState(town);
   useEffect(() => {
-    const restore = () => setSelectedSlug(new URL(window.location.href).searchParams.get("town") ?? undefined);
+    let initialSync: number | undefined;
+    const readTownFromUrl = () => new URL(window.location.href).searchParams.get("town") ?? undefined;
+    const restore = () => {
+      if (initialSync !== undefined) {
+        window.clearTimeout(initialSync);
+        initialSync = undefined;
+      }
+      setSelectedSlug(readTownFromUrl());
+    };
+    if (town === undefined && readTownFromUrl() !== undefined) {
+      initialSync = window.setTimeout(() => {
+        initialSync = undefined;
+        setSelectedSlug(readTownFromUrl());
+      }, 0);
+    }
     window.addEventListener("popstate", restore);
-    return () => window.removeEventListener("popstate", restore);
-  }, []);
+    return () => {
+      if (initialSync !== undefined) window.clearTimeout(initialSync);
+      window.removeEventListener("popstate", restore);
+    };
+  }, [town]);
   const selected = stats.find((stat) => stat.slug === selectedSlug) ?? stats.find((stat) => stat.slug === "frederick") ?? stats[0];
   if (!selected) return <p>No town guides are available.</p>;
   const alphabetical = [...stats].sort((a, b) => a.name.localeCompare(b.name, "en"));
