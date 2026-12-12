@@ -196,6 +196,12 @@ export async function generateMetadata(
       title: JOJOS_WINE_SPECIAL.title,
       description: JOJOS_WINE_SPECIAL.terms,
       robots: { index: false, follow: true },
+      ...socialMetadata({
+        title: JOJOS_WINE_SPECIAL.title,
+        description: JOJOS_WINE_SPECIAL.terms,
+        url: `/events/${JOJOS_WINE_SPECIAL.slug}`,
+        type: "article",
+      }),
     };
   }
   const rawBlurb = eventBlurb(event);

@@ -14,6 +14,7 @@ import ExtensionNoiseFilter from "@/components/util/ExtensionNoiseFilter";
 import LocationCacheExpiry from "@/components/privacy/LocationCacheExpiry";
 import SavedAppearanceRestore from "@/components/util/SavedAppearanceRestore";
 import { PLATFORM_BRAND } from "@/lib/platform-brand";
+import { jsonLdScript } from "@/lib/seo/jsonld";
 import { APPEARANCE_BOOTSTRAP } from "@/lib/appearance";
 
 /**
@@ -151,7 +152,7 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
+            __html: jsonLdScript({
               "@context": "https://schema.org",
               "@type": "WebSite",
               name: PLATFORM_BRAND.name,
@@ -167,7 +168,7 @@ export default function RootLayout({
                 target: `${BASE}/search?q={search_term_string}`,
                 "query-input": "required name=search_term_string",
               },
-            }).replace(/</g, "\\u003c"),
+            }),
           }}
         />
         <Script id="fr-appearance" strategy="beforeInteractive">{APPEARANCE_BOOTSTRAP}</Script>

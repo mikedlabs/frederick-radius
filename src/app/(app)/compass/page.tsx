@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: PRODUCT_NAMES.allTools.pageTitle,
   description: PRODUCT_NAMES.allTools.description,
   ...socialMetadata({
-    title: PRODUCT_NAMES.allTools.pageTitle,
+    title: PRODUCT_NAMES.allTools.shareTitle,
     description: PRODUCT_NAMES.allTools.description,
     url: "/compass",
   }),

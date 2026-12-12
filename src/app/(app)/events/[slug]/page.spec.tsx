@@ -2,16 +2,17 @@ import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { EventWithMeta } from "@/lib/loaders/events";
-const mocks = vi.hoisted(() => ({ resolve: vi.fn(), redirect: vi.fn(), venue: vi.fn(), noStore: vi.fn(), captureMessage: vi.fn() }));
+const mocks = vi.hoisted(() => ({ resolve: vi.fn(), resolveMeta: vi.fn(), redirect: vi.fn(), venue: vi.fn(), noStore: vi.fn(), captureMessage: vi.fn() }));
 vi.mock("next/navigation", async (importOriginal) => ({ ...await importOriginal<typeof import("next/navigation")>(), redirect: mocks.redirect }));
-vi.mock("@/lib/loaders/eventResolver", async (importOriginal) => ({ ...await importOriginal<typeof import("@/lib/loaders/eventResolver")>(), resolveEventPageBySlug: mocks.resolve, resolveEventMetadataBySlug: vi.fn() }));
+vi.mock("@/lib/loaders/eventResolver", async (importOriginal) => ({ ...await importOriginal<typeof import("@/lib/loaders/eventResolver")>(), resolveEventPageBySlug: mocks.resolve, resolveEventMetadataBySlug: mocks.resolveMeta }));
 vi.mock("next/cache", async (importOriginal) => ({ ...await importOriginal<typeof import("next/cache")>(), unstable_noStore: mocks.noStore }));
 vi.mock("@sentry/nextjs", () => ({ captureMessage: mocks.captureMessage }));
 vi.mock("@/lib/loaders/places-client", () => ({ clientPlaceBySlug: mocks.venue, clientPlaces: () => [] }));
 vi.mock("@/lib/loaders/eventSaves", () => ({ eventSaveCount: async () => null }));
 vi.mock("@/lib/loaders/eventNearbyPlaces", () => ({ loadEventNearbyPlaces: async () => ({ food: [], parking: [], source: "catalog-fallback" }) }));
 vi.mock("@/lib/loaders/eventRelated", () => ({ loadRelatedEventSections: async () => ({ lineup: [], moreUpcoming: { title: "More events", items: [] } }) }));
-import EventPage from "./page";
+import EventPage, { generateMetadata } from "./page";
+import { JOJOS_WINE_SPECIAL } from "@/data/jojos-wine-special";
 import EventArtwork from "@/components/event/EventArtwork";
 import EventVenuePhoto from "@/components/event/EventVenuePhoto";
 import Image from "next/image";
@@ -325,5 +326,35 @@ describe("event detail navigation loads destinations on intent", () => {
       expect(link.props.href).toMatch(/^\//);
     }
     expect(links.some(node => node.props.href === (state === "scheduled" ? "/places/venue?returnTo=%2Fevents%2Fcurrent-concert" : "/events?lens=today"))).toBe(true);
+  });
+});
+
+describe("event detail social metadata", () => {
+  it("keeps JoJo's historical special noindex while emitting synchronized OpenGraph and Twitter cards", async () => {
+    mocks.resolveMeta.mockResolvedValueOnce({
+      kind: "archive",
+      event: {
+        ...event,
+        slug: JOJOS_WINE_SPECIAL.slug,
+        venue_place_slug: JOJOS_WINE_SPECIAL.venueSlug,
+        source_url: JOJOS_WINE_SPECIAL.listingUrl,
+        title: "Wind Down Wednesday at JoJo's - 50% Off Bottles of Wine",
+      },
+    });
+    const meta = await generateMetadata({ params: Promise.resolve({ slug: JOJOS_WINE_SPECIAL.slug }) });
+    expect(meta.robots).toEqual({ index: false, follow: true });
+    expect(meta.openGraph).toMatchObject({
+      title: JOJOS_WINE_SPECIAL.title,
+      description: JOJOS_WINE_SPECIAL.terms,
+      url: `/events/${JOJOS_WINE_SPECIAL.slug}`,
+      siteName: "Frederick Radius",
+      locale: "en_US",
+    });
+    expect(meta.twitter).toMatchObject({
+      card: "summary_large_image",
+      title: JOJOS_WINE_SPECIAL.title,
+      description: JOJOS_WINE_SPECIAL.terms,
+      images: ["/api/og"],
+    });
   });
 });

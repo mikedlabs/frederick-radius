@@ -39,6 +39,11 @@ export function socialMetadata({
           },
         ];
 
+  const twitterImages =
+    image === null
+      ? undefined
+      : [imageAlt ? { url: image, alt: imageAlt } : image];
+
   return {
     openGraph: {
       type,
@@ -53,7 +58,7 @@ export function socialMetadata({
       card: "summary_large_image",
       title,
       description,
-      ...(image === null ? {} : { images: [image] }),
+      ...(twitterImages ? { images: twitterImages } : {}),
     },
   };
 }
