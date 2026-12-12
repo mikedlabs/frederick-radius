@@ -16,25 +16,25 @@ const connections = [
     label: "City sidewalks",
     detail: "Near the Transit Center",
     icon: Footprints,
-    href: `/map?at=${station.lat},${station.lng}&show=transit&layers=mobility`,
+    href: `/map?at=${station.lat},${station.lng}&mode=guide&from=transit&layers=mobility`,
   }] : []),
   {
     label: "Park & Ride",
     detail: "MDOT commuter lots",
     icon: SquareParking,
-    href: "/map?show=transit&layers=park-and-ride",
+    href: "/map?mode=guide&from=transit&layers=park-and-ride",
   },
   {
     label: "Bikeways",
     detail: "County and SHA routes",
     icon: Bike,
-    href: "/map?show=transit&layers=bikeways",
+    href: "/map?mode=guide&from=transit&layers=bikeways",
   },
   {
     label: "Road disruptions",
-    detail: "MDOT reports and cameras",
+    detail: "MDOT incidents and road work",
     icon: TrafficCone,
-    href: "/map?show=roads,incidents,cameras",
+    href: "/pulse?open=traffic",
   },
 ];
 
@@ -54,7 +54,7 @@ export default function TripConnections() {
             <Link className={styles.view} href={href} prefetch={false}>
               <IconTile icon={icon} />
               <span className={styles.copy}>
-                <span className="sr-only">Open map. </span>
+                <span className="sr-only">{href.startsWith("/pulse") ? "Open traffic details. " : "Open map. "}</span>
                 <span className={styles.label}>{label}</span>
                 <span className={styles.detail}>{detail}</span>
               </span>

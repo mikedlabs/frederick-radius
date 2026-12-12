@@ -97,6 +97,12 @@ export function fitView(frame: Frame, line?: ExplorerLine, wholeCounty = false):
   };
 }
 
+/** Reserve the edges, attribution and zoom controls for every tap target. */
+export function markerFits({ x, y }: Pixel, frame: Frame): boolean {
+  return x > 30 && x < frame.width - 30 && y > 25 && y < frame.height - 37
+    && !(x > frame.width - 86 && y > frame.height - 192);
+}
+
 /** Live fixes keep their exact coordinates. Route numbers may move along
  * their own line to avoid investing the same tap in two different actions. */
 export function labelLayout(frame: Frame, camera: Camera, occupied: Pixel[]) {
@@ -107,8 +113,7 @@ export function labelLayout(frame: Frame, camera: Camera, occupied: Pixel[]) {
     const shape = line.patterns[0].shape;
     for (const portion of [.42, .67, .25, .85, .12, .54, .96]) {
       const pt = pixel(pointAtArc(shape, portion * shape.total));
-      if (pt.x < 30 || pt.y < 25 || pt.x > frame.width - 30 || pt.y > frame.height - 37
-        || (pt.x > frame.width - 84 && pt.y > frame.height - 190)
+      if (!markerFits(pt, frame)
         || placed.some((pos) => Math.abs(pt.x - pos.x) < 66 && Math.abs(pt.y - pos.y) < 48)) continue;
       labels.push({ line, point: pt });
       placed.push(pt);

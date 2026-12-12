@@ -17,15 +17,15 @@ describe("Transit connections", () => {
       .filter((link) => link.pathname === "/map")
       .map((link) => new URLSearchParams(link.search));
     const station = CURRENT_TRANSIT_STOPS.find((stop) => stop.id === "162847")!;
-    expect(maps).toHaveLength(4);
+    expect(maps).toHaveLength(3);
     expect(maps[0].get("at")).toBe(`${station.lat},${station.lng}`);
-    const transit = maps.filter((query) => query.get("show") === "transit");
+    const transit = maps.filter((query) => query.get("mode") === "guide" && query.get("from") === "transit");
     const layers = transit.flatMap((query) => parseLayersParam(query.get("layers")));
     expect(layers).toEqual(["mobility", "park-and-ride", "bikeways"]);
     for (const layer of layers) {
       expect(OVERLAYS.find((entry) => entry.key === layer)?.ready).toBe(true);
     }
-    expect(maps[3].get("show")).toBe("roads,incidents,cameras");
+    expect(links()[3].getAttribute("href")).toBe("/pulse?open=traffic");
   });
 
   it("separates the three official notice pages from the in-app maps", () => {

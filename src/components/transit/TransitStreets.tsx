@@ -55,13 +55,18 @@ export default function TransitStreets({ camera, onMove, onUnavailable }: Props)
       try { map.resize(); } finally { applying.current = false; }
     });
     resize.observe(node);
+    // loaded() also turns false when new tiles are pending after a pan.
+    let initialLoadComplete = false;
     const watchdog = window.setTimeout(() => {
-      if (!map.loaded()) onUnavailable();
+      if (!initialLoadComplete) onUnavailable();
     }, 18_000);
-    map.on("load", () => window.clearTimeout(watchdog));
+    map.on("load", () => {
+      initialLoadComplete = true;
+      window.clearTimeout(watchdog);
+    });
     map.on("webglcontextlost", onUnavailable);
     map.on("error", (event) => {
-      if ("sourceId" in event && event.sourceId && !map.loaded()) onUnavailable();
+      if (!initialLoadComplete && "sourceId" in event && event.sourceId) onUnavailable();
     });
     map.on("move", () => {
       if (applying.current) return;

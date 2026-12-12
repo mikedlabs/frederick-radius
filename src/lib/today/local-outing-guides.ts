@@ -226,7 +226,7 @@ export function seasonalDowntownHero(now: Date): SeasonalDowntownHero {
   if (month >= 3 && month <= 5) {
     return {
       src: "/images/seasons/spring/SPRING NEW 1.jpg",
-      alt: "Spring light behind the bell tower and trees in Baker Park.",
+      alt: "Spring light behind a tower and tree branches in Frederick.",
       credit: "Frederick · Frederick Radius spring archive",
     };
   }

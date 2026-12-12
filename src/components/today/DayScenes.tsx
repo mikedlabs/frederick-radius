@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState, type CSSProperties } from "react";
 import { Pause, Play, Sunrise, Sunset } from "lucide-react";
+import { useMounted } from "@/hooks/useSaved";
 import { sunTimes } from "@/lib/sun";
 import { FREDERICK_CENTER } from "@/lib/geo";
 import { easternParts } from "@/lib/tz";
@@ -47,15 +48,17 @@ export function DayPhoto() {
     const timer = window.setTimeout(() => setPrevious(src), 300);
     return () => window.clearTimeout(timer);
   }, [previous, ready, src]);
-  const [failed, setFailed] = useState("");
   // Keep the decoded frame behind the incoming one while scrubbing.
   // The first photo is server rendered and never fades in on navigation.
   const frames = previous === src ? [src] : [previous, src];
-  return <div className={styles.scenes}>{frames.map(frame => failed !== frame && <Image key={frame} className={styles.photo}
+  return <div className={styles.scenes}>{frames.map(frame => <Image key={frame} className={styles.photo}
     fill priority alt="" sizes="(min-width: 1200px) 740px, (min-width: 768px) 58vw, 100vw"
     src={frame} data-incoming={frame !== previous && ready !== frame || undefined}
-    onLoad={() => setReady(frame)}
-    onError={() => setFailed(frame)} />)}</div>;
+    onLoad={(event) => {
+      event.currentTarget.hidden = false;
+      if (frame === src) setReady(frame);
+    }}
+    onError={(event) => { event.currentTarget.hidden = true; }} />)}</div>;
 }
 
 export function DayPhase() {
@@ -69,6 +72,7 @@ export function DayPhase() {
 
 export function DayControls() {
   const { now, selected, choose, previewMinutes } = useDayPreview();
+  const mounted = useMounted();
   const [playing, setPlaying] = useState(false);
   const { start, length } = previewWindow(now);
   const offset = Math.floor((selected.getTime() - start) / 60_000);
@@ -95,7 +99,7 @@ export function DayControls() {
   return <div className={styles.controls} role="group" aria-label="Preview today in Frederick">
     <div className={styles.transport}>
       <div className={styles.clock}>
-        <button type="button" aria-label={playing ? "Pause day preview" : "Play day preview"} onClick={() => {
+        <button type="button" disabled={!mounted} aria-label={playing ? "Pause day preview" : "Play day preview"} onClick={() => {
           if (!playing) choose(offset >= length - 1 ? 0 : offset);
           setPlaying(!playing);
         }}>
@@ -106,7 +110,7 @@ export function DayControls() {
       </div>
       <div className={styles.sun} data-daylight-scale role="group" aria-label="Daylight in Frederick">
         {[sunrise, sunset].map((date, i) => date &&
-          <button type="button" key={i} data-weather-fact onClick={() => seek(Math.floor((date.getTime() - start) / 60_000))}>
+          <button type="button" disabled={!mounted} key={i} data-weather-fact onClick={() => seek(Math.floor((date.getTime() - start) / 60_000))}>
             {i ? <Sunset aria-hidden size={17}/> : <Sunrise aria-hidden size={17}/>}
             <span className="sr-only">{i ? "Sunset" : "Sunrise"} </span>
             <time dateTime={date.toISOString()}>{clock.format(date)}</time>
@@ -117,7 +121,7 @@ export function DayControls() {
       <div aria-hidden className={styles.ticks}>
         {Array.from({ length: length / 15 + 1 }, (_, i) => <i key={i} data-past={i * 15 <= offset || undefined} />)}
       </div>
-      <input aria-label="Preview time in Frederick" aria-valuetext={accessibleClock.format(selected)} type="range"
+      <input disabled={!mounted} aria-label="Preview time in Frederick" aria-valuetext={accessibleClock.format(selected)} type="range"
         min={0} max={length - 1} value={offset} onChange={event => seek(Number(event.target.value))} />
       <span aria-hidden className={styles.thumb}/>
     </div>

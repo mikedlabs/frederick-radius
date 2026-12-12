@@ -28,7 +28,6 @@ import EventSheetBoundary from "@/components/event/EventSheetBoundary";
 import PlaceSheetBoundary from "@/components/place/PlaceSheetBoundary";
 import { TodayQuickNeeds } from "@/components/today/TodayAsk";
 import LocalNewsBrief, { LocalNewsLoading } from "@/components/news/LocalNewsBrief";
-import { todayFrame } from "@/lib/today/masthead";
 import { formatEasternDateline } from "@/lib/format/easternClock";
 import DaypartNeeds from "@/components/today/DaypartNeeds";
 import CravingStrip from "@/components/now/CravingStrip";
@@ -148,7 +147,6 @@ export default async function HomePage({ searchParams }: {
   const now = new Date();
   const downtown = downtownFeatureForToday(now);
   const outingCatalog = buildSwappableOutingCatalog(now);
-  const frame = todayFrame(easternStartHour(now.toISOString()));
 
   // ONE bounded snapshot read, created here but intentionally NOT awaited.
   // The expensive live-feed fan-out belongs to the warm/archive crons, never a
@@ -249,7 +247,7 @@ export default async function HomePage({ searchParams }: {
         <div className={dashboard.frame}>
           <div className={dashboard.grid} data-today-dashboard>
             <TodayMasthead
-              title={frame.title}
+              title="Frederick County"
               shortTitle="Frederick"
               dateline={formatEasternDateline(now)}
               photo={<DayPhoto />}

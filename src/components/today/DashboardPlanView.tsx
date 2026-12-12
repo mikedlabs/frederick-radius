@@ -6,11 +6,10 @@ import { useFollowedSlugs } from "@/hooks/useFollows";
 import { useSavedList } from "@/hooks/useSaved";
 import { useSavedOutings } from "@/hooks/useSavedOutings";
 import { withBrowseReturnTo } from "@/lib/browse-return";
-import { scopeLabel, scopeTownSlug, type Scope } from "@/lib/scope";
+import { scopeLabel, type Scope } from "@/lib/scope";
 import { useDayPreview } from "./DayPreview";
 import { useDashboardOrigin, useDashboardPhoto } from "./DashboardPicksMedia";
-import { dashboardPicks, type DashboardEvent, type DashboardPick } from "./DashboardPicksTime";
-import { localDiscoveryPlace, localDiscoveryPlaces } from "@/lib/today/discovery-places";
+import { dashboardPicks, dashboardStarter, type DashboardEvent, type DashboardPick } from "./DashboardPicksTime";
 import { dashboardPlanRows } from "./DashboardPlanRows";
 import styles from "./DashboardPicks.module.css";
 
@@ -55,17 +54,14 @@ export default function DashboardPlanView({ events, initialScope, starters }: {
   const { slugs, loading } = useFollowedSlugs(undefined, { importLocalSavesOnMount: false });
   const saved = useSavedList();
   const snapshot = useSavedOutings();
-  const { rows, nextKey } = dashboardPlanRows({
+  const { rows, nextKey, hasOtherEvents } = dashboardPlanRows({
     outings: snapshot.status === "ready" ? snapshot.outings : [],
     saved, places: loading ? new Set() : slugs, events, now, selected, returnTo,
   });
   const planner = withBrowseReturnTo(`/plan?in=${area}`, returnTo);
   const place = scope === "county" ? "Frederick County" : scope === "nearme" ? "" : scopeLabel(scope);
-  const used = new Set(dashboardPicks(events, now, selected, scope).map(pick => pick.slug));
-  if (scope === "county") localDiscoveryPlaces(scope).forEach(lead => used.add(lead.slug));
-  const town = scopeTownSlug(scope);
-  const starter = !rows.length && scope !== "nearme" && starters.map(localDiscoveryPlace)
-    .find(candidate => candidate && !used.has(candidate.slug) && (!town || town === candidate.municipality));
+  const starter = !rows.length && !hasOtherEvents &&
+    dashboardStarter(starters, dashboardPicks(events, now, selected, scope), scope);
   return <section id="day-plan" className={styles.plan} aria-labelledby="day-plan-title">
     <div className={styles.heading}>
       <h2 id="day-plan-title">My plan</h2>
@@ -76,11 +72,12 @@ export default function DashboardPlanView({ events, initialScope, starters }: {
       : starter ? <Starter pick={{ type: "place", slug: starter.slug, title: starter.shortName ?? starter.name,
         subtitle: starter.town, photoPlan: starter.photoPlan }}
         href={withBrowseReturnTo(`/plan?place=${starter.slug}&in=${area}`, returnTo)} />
-      : <div className={styles.empty}>
+      : hasOtherEvents ? null : <div className={styles.empty}>
         <Route aria-hidden size={27} strokeWidth={1.6} />
         <h3>Build a day{place ? ` in ${place}` : " out"}</h3>
         <p>Pick a start time and see which stops fit your route.</p>
       </div>}
+    {hasOtherEvents && <p className={styles.subtitle}>Open All saved to see events outside this preview.</p>}
     {snapshot.status === "unavailable" && <p className={styles.subtitle}>Saved outings could not be read on this device.</p>}
     <Link className={styles.action} href={planner} prefetch={false}>
       {starter ? "Choose a different start" : "Plan an outing"} <ArrowRight aria-hidden size={16} />

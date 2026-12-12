@@ -1,0 +1,129 @@
+.guide {
+  height: var(--app-browse-map-height);
+  min-height: 20rem;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  color: var(--app-ink);
+  background: var(--app-bg);
+  overflow-wrap: anywhere;
+}
+
+.header, .header a, .detail a, .fallback a, .guide button, .search {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 44px;
+}
+.header {
+  gap: 1.25rem;
+  padding: .25rem 1rem;
+  border-bottom: 1px solid var(--app-border);
+}
+.header h2, .detail h3 {
+  font-size: clamp(1.1rem, 2vw, 1.5rem);
+  font-weight: 720;
+  line-height: 1.15;
+  letter-spacing: -.025em;
+}
+.guide svg { flex-shrink: 0; }
+.guide button, .header a, .detail a, .fallback a, .sources summary {
+  font-size: .9375rem;
+  color: var(--app-link);
+  font-weight: 650;
+  cursor: pointer;
+}
+.body {
+  display: grid;
+  grid-template-rows: minmax(0, 44%) minmax(0, 1fr);
+  min-height: 0;
+}
+.map {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--app-bg-sunken);
+}
+.attribution {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: .5rem;
+  max-width: 100%;
+  padding: .15rem .4rem;
+  color: var(--app-ink);
+  background: var(--app-bg-elevated-solid);
+  font-size: .75rem;
+}
+.attribution a { text-decoration: underline; }
+.results, .fallback {
+  padding: 1rem 1.125rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-width: 0;
+  scrollbar-gutter: stable;
+}
+.results p, .fallback p {
+  color: var(--app-ink-2);
+  margin-block: .55rem;
+  font-size: .9375rem;
+  line-height: 1.42;
+}
+.search {
+  flex-wrap: wrap;
+  gap: .5rem;
+  color: var(--app-ink-2);
+  padding: 0 .75rem;
+  border: 1px solid var(--app-control-border);
+  border-radius: var(--app-radius-lg);
+  background: var(--app-bg-elevated-solid);
+}
+.search input {
+  flex: 1 1 8rem;
+  min-width: 0;
+  min-height: 44px;
+  color: var(--app-ink);
+  font-size: 1rem;
+}
+.search span { font-size: .875rem; }
+.sources summary { min-height: 44px; padding-block: .65rem; }
+.sources p, .results .note { font-size: .875rem; }
+.results .warning {
+  margin-top: 0;
+  color: var(--app-ink);
+  font-weight: 650;
+  border-left: 3px solid var(--app-brand);
+  padding-inline-start: .7rem;
+}
+.results li button {
+  width: 100%;
+  padding: .85rem 0;
+  color: var(--app-ink);
+  text-align: start;
+  line-height: 1.35;
+  justify-content: space-between;
+  border-top: 1px solid var(--app-border);
+}
+.results li button:hover { color: var(--app-link); }
+.results small {
+  font-weight: 450;
+  display: block;
+  margin-top: .2rem;
+  font-size: .875rem;
+  color: var(--app-ink-2);
+}
+.detail h3 { margin: .5rem 0; }
+.guide :is(a, button, summary, input):focus-visible { outline: 2px solid var(--app-focus); }
+@media (min-width: 48rem) {
+  .body {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) clamp(21rem, 35vw, 28rem);
+  }
+  .results { padding: 1.25rem; }
+  .header { padding: .5rem 1.25rem; }
+}
+.body[data-list-only="true"] { display: block; overflow-y: auto; }
+.body[data-list-only="true"] .results { max-width: 42rem; margin-inline: auto; }

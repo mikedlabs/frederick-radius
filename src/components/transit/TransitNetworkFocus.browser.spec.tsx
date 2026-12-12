@@ -94,7 +94,11 @@ vi.mock("@/lib/motion", () => ({ shouldLimitLiveEffects: () => true }));
 vi.mock("@/hooks/useGeolocation", () => ({ useGeolocation: () => ({ state: { status: "idle" }, request: vi.fn() }) }));
 vi.mock("./useSavedTransitStops", () => ({ useSavedTransitStops: () => ({ stops: mocked.savedStops, toggle: vi.fn() }) }));
 vi.mock("./useSavedTransitBuses", () => ({ useSavedTransitBuses: () => ({ buses: mocked.savedBuses, toggle: vi.fn() }) }));
-// The finder and map now subscribe to the same mocked HTTP response.
+// These fixtures represent a normal service day, including on a holiday test run.
+vi.mock("@/lib/transit-service-calendar", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/lib/transit-service-calendar")>(),
+  countyServiceCancelled: () => false,
+}));
 vi.mock("./useStopArrivals", async (importOriginal) => ({
   ...await importOriginal<typeof import("./useStopArrivals")>(),
   useStopArrivals: () => ({ snapshot: { predictions: mocked.arrivalPredictions, status: mocked.arrivalsStatus, providerUpdatedAt: mocked.arrivalObservedAt, checkedAt: mocked.arrivalObservedAt }, nowMs: mocked.nowMs || Date.now() }),

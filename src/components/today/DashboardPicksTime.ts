@@ -4,7 +4,7 @@ import { isEventLiveNow } from "@/lib/eventWhenLabel";
 import { getTownPhoto } from "@/lib/integrations/wikimedia";
 import type { PlaceCardPhotoPlan } from "@/lib/place-card-photo";
 import { scopeTownSlug, type Scope } from "@/lib/scope";
-import { LOCAL_DISCOVERY_IDENTITIES, localDiscoveryPlace } from "@/lib/today/discovery-places";
+import { LOCAL_DISCOVERY_IDENTITIES, localDiscoveryPlace, localDiscoveryPlaces } from "@/lib/today/discovery-places";
 import { easternDayKey, easternParts } from "@/lib/tz";
 
 export type DashboardEvent = {
@@ -54,6 +54,15 @@ function destinations(scope: Scope, selected: Date): DashboardPick[] {
   });
 }
 
+export function dashboardStarter(starters: string[], picks: DashboardPick[], scope: Scope) {
+  if (scope === "nearme") return;
+  const used = new Set(picks.map(pick => pick.slug));
+  localDiscoveryPlaces(scope).forEach(lead => used.add(lead.slug));
+  const town = scopeTownSlug(scope);
+  return starters.map(localDiscoveryPlace).find(candidate =>
+    candidate && !used.has(candidate.slug) && (!town || town === candidate.municipality));
+}
+
 export function dashboardPicks(events: DashboardEvent[], now: Date, selected: Date, scope: Scope): DashboardPick[] {
   const town = scopeTownSlug(scope);
   const options = availableEvents(events, now, selected)
@@ -64,15 +73,16 @@ export function dashboardPicks(events: DashboardEvent[], now: Date, selected: Da
   options.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at)
     || Number(a.inBrief) - Number(b.inBrief));
   const seen = new Set<string>();
+  const distinctPlace = (place: DashboardPick) =>
+    "photoPlan" in place && place.photoPlan.sources.every(source => !seen.has(source.src));
   const picks: DashboardPick[] = [];
   for (const event of options) {
     if (!event.visual || seen.has(event.visual.src)) continue;
     seen.add(event.visual.src);
     picks.push({ type: "event", slug: event.slug, title: event.title, subtitle: event.venue, event });
-    if (picks.length >= (places.length ? 2 : 3)) break;
+    if (picks.length === 3 || (picks.length === 2 && places.some(distinctPlace))) break;
   }
-  const otherPlaces = places.filter(place =>
-    "photoPlan" in place && place.photoPlan.sources.every(source => !seen.has(source.src)));
+  const otherPlaces = places.filter(distinctPlace);
   if (otherPlaces.length) picks.splice(picks.length ? 1 : 0, 0, otherPlaces[0]);
   return [...picks, ...otherPlaces.slice(1)].slice(0, 3);
 }

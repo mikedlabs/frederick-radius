@@ -7,7 +7,7 @@ import { readableTextOn } from "@/lib/color/readableText";
 import { requestTransitStopFocus } from "@/lib/transit-focus";
 import { pointAtArc } from "./routeGeometry";
 import {
-  fitView, labelLayout, LINE_BY_ID, LINES, MAX_ZOOM, MIN_ZOOM, shiftView, viewTransform,
+  fitView, labelLayout, markerFits, LINE_BY_ID, LINES, MAX_ZOOM, MIN_ZOOM, shiftView, viewTransform,
   type Camera, type ExplorerLine, type Frame, type Pixel,
 } from "./explorerModel";
 import type { LiveVehicle } from "./useLiveVehicles";
@@ -58,11 +58,6 @@ function conflicts(p: Pixel, others: Pixel[], gap = 60) {
   return others.some((other) => Math.abs(other.x - p.x) < gap && Math.abs(other.y - p.y) < 44);
 }
 
-function visible(p: Pixel, frame: Frame) {
-  return p.x > 30 && p.x < frame.width - 30 && p.y > 22 && p.y < frame.height - 36
-    && !(p.x > frame.width - 86 && p.y > frame.height - 192);
-}
-
 export default function TransitAtlas({
   line, patternIndex, preview, vehicles, following, wholeCounty, onChoose, onRelease, reset,
 }: Props) {
@@ -103,14 +98,14 @@ export default function TransitAtlas({
     .flatMap((bus) => {
       const route = LINE_BY_ID.get(bus.routeId ?? "");
       const point = pixel(bus);
-      if (!route || !visible(point, frame) || conflicts(point, placed)) return [];
+      if (!route || !markerFits(point, frame) || conflicts(point, placed)) return [];
       placed.push(point);
       return [{ bus, point, route }];
     });
   const labels = !measured || line ? [] : labelLayout(frame, camera, placed).filter(({ line: item }) => !fixes.some(({ route }) => route.id === item.id));
   const stops = line?.stops.flatMap((stop) => {
     const point = pixel(stop);
-    if (!visible(point, frame) || conflicts(point, placed, 52)) return [];
+    if (!markerFits(point, frame) || conflicts(point, placed, 52)) return [];
     placed.push(point);
     const nearby = camera.zoom < MAX_ZOOM && line.stops.some((other) =>
       other.id !== stop.id && conflicts(pixel(other), [point], 23) && Math.abs(pixel(other).y - point.y) < 23);

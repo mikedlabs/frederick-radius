@@ -184,6 +184,7 @@
     "zod": "4.6.6"
   },
   "devDependencies": {
+    "@mapbox/vector-tile": "3.0.0",
     "@playwright/test": "^1.60.0",
     "@storybook/addon-a11y": "^10.5.10",
     "@storybook/addon-docs": "^10.5.10",
@@ -208,6 +209,7 @@
     "eslint-plugin-react-hooks": "7.0.1",
     "jsdom": "^26.1.0",
     "lighthouse": "^13.4.1",
+    "pbf": "5.1.2",
     "qrcode": "^1.5.4",
     "sharp": "0.35.5",
     "storybook": "^10.5.10",

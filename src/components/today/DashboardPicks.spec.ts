@@ -5,7 +5,9 @@ import type { EventWithMeta } from "@/lib/loaders/events";
 import { stampEventProvenance } from "@/lib/provenance";
 import { dashboardProgram } from "./DashboardPicks";
 import { localDiscoveryPlaces } from "@/lib/today/discovery-places";
-import { availableEvents, dashboardPicks, type DashboardEvent } from "./DashboardPicksTime";
+import { availableEvents, dashboardPicks, dashboardStarter, type DashboardEvent } from "./DashboardPicksTime";
+import { cacheSavedEvents, SAVED_HYDRATION_CACHE_TTL_MS } from "@/lib/saved/hydration-cache";
+import { getTownPhoto } from "@/lib/integrations/wikimedia";
 import { dashboardPlanRows } from "./DashboardPlanRows";
 
 const now = new Date("2026-12-12T21:00:00Z");
@@ -41,6 +43,17 @@ describe("Today dashboard", () => {
     expect((await project([{ ...concert, status: "cancelled" }])).events).toEqual([]);
     expect((await project([{ ...concert, last_verified_at: null }])).events).toEqual([]);
     expect((await project([{ ...concert, is_all_day: true }])).events).toEqual([]);
+    const timed = Array.from({ length: 16 }, (_, index) => ({ ...concert, slug: "concert-" + index }));
+    expect((await project([{ ...concert, is_all_day: true }, ...timed])).events).toHaveLength(16);
+
+    const alias = "historical-show";
+    const oldSave = { ...state, saved: [{ ...membership, id: alias }] };
+    expect(dashboardPlanRows(oldSave).hasOtherEvents).toBe(true);
+    cacheSavedEvents({ events: [concert], resolvedSlugs: [{ requestedSlug: alias, canonicalSlug: concert.slug }],
+      unresolvedSlugs: [], missingSlugs: [], degraded: false }, now.getTime());
+    expect(dashboardPlanRows(oldSave)).toMatchObject({ nextKey: "event:show", hasOtherEvents: false });
+    const expired = new Date(now.getTime() + SAVED_HYDRATION_CACHE_TTL_MS + 1);
+    expect(dashboardPlanRows({ ...oldSave, now: expired })).toMatchObject({ rows: [], hasOtherEvents: true });
   });
 
   it("bounds picks by the Eastern date and actual time even when scrubbed backward", () => {
@@ -61,6 +74,17 @@ describe("Today dashboard", () => {
     expect(town.map(item => [item.type, item.slug])).toEqual([["town", "brunswick"]]);
     expect(dashboardPicks([], now, now, "town:thurmont")[0]?.slug).toBe("thurmont");
     expect(dashboardPicks([], now, now, "nearme")).toEqual([]);
+  });
+
+  it("excludes the active town's doorway and fills a duplicate photo slot", () => {
+    const town = "town:frederick";
+    expect(dashboardStarter(localDiscoveryPlaces(town).map(place => place.slug), [], town)).toBeUndefined();
+    const events = [
+      { ...show, visual: { ...show.visual!, src: getTownPhoto("frederick")!.localSrc! } },
+      { ...show, slug: "park", visual: reviewedEventVenuePhoto("baker-park-frederick") },
+      { ...show, slug: "concert" },
+    ];
+    expect(dashboardPicks(events, now, now, town).map(item => item.slug)).toEqual(["show", "park", "concert"]);
   });
 
   it("changes scenic destinations through the day without repeating the local doorway", () => {

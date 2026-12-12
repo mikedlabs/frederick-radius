@@ -110,14 +110,15 @@ export default function TransitExplorer() {
     .filter((vehicle) => LINE_BY_ID.has(vehicle.routeId ?? "")), [feed, nowMs]);
   const running = line ? buses.filter((vehicle) => vehicle.routeId === line.id) : buses;
   const following = running.find((vehicle) => vehicle.vehicleId === followId);
-  const status = !nowMs || !feed.loaded ? "Checking bus positions…"
+  const feedNotice = !nowMs || !feed.loaded ? "Checking bus positions…"
     : countyServiceCancelled(nowMs) ? "County service cancelled"
-      : !feed.available ? "Bus positions unavailable"
-        : feed.stale || (!buses.length && (feed.vehicles.length > 0 || feed.feedTimestamp == null
-          || Math.abs(nowMs - feed.feedTimestamp * 1000) > TRANSIT_VEHICLE_POSITION_FRESH_MS))
-          ? "No current position data"
-          : !buses.length ? "No buses reporting"
-            : `${buses.length} ${buses.length === 1 ? "bus" : "buses"} live`;
+      : !feed.available || feed.status === "unavailable" ? "Bus positions unavailable"
+        : null;
+  const status = feedNotice ?? (feed.stale || (!buses.length && (feed.vehicles.length > 0 || feed.feedTimestamp == null
+    || Math.abs(nowMs - feed.feedTimestamp * 1000) > TRANSIT_VEHICLE_POSITION_FRESH_MS))
+    ? "No current position data"
+    : !buses.length ? "No buses reporting"
+      : `${buses.length} ${buses.length === 1 ? "bus" : "buses"} live`);
   const search = query.trim().toLocaleLowerCase();
   const lines = search ? LINES.filter((item) =>
     [item.short, item.name, item.destinations].some((label) => label.toLowerCase().includes(search))
@@ -191,7 +192,7 @@ export default function TransitExplorer() {
           <div className={styles.message} role="status">
             {trace !== null ? <>Route shape only <span>Toward {pattern.destination}</span></>
               : following ? <>Following bus {following.vehicleId}<span>Reported GPS position</span></>
-                : followId && feed.loaded ? "This bus is no longer reporting a current position."
+                : followId ? feedNotice ?? "This bus is no longer reporting a current position."
                   : <>Toward {pattern.destination}<span>{running.length ? "Live positions in either direction" :
                     buses.length ? "No current positions on this route" : status}</span></>}
           </div>

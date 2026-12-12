@@ -28,6 +28,7 @@ describe("Frederick day preview", () => {
       <DaylightScale initialNow={at} /><DayControls />
     </DayPreview>);
     expect(root.querySelectorAll("[data-daylight-scale]")).toHaveLength(1);
+    expect(root.querySelectorAll("button:disabled, input:disabled")).toHaveLength(4);
     expect(root.querySelector("input")?.value).toBe("1260");
     expect(root.querySelectorAll("[data-daylight-scale] button")).toHaveLength(2);
     for (const time of root.querySelectorAll("[data-daylight-scale] time")) {
@@ -54,8 +55,13 @@ describe("Frederick day preview", () => {
     const root = document.createElement("div");
     root.innerHTML = renderToStaticMarkup(<LocalMapGuide />);
     const links = [...root.querySelectorAll("a")];
-    expect(links.map(link => link.pathname)).toEqual(Array(4).fill("/map"));
+    expect(links.map(link => link.pathname)).toEqual(Array(6).fill("/map"));
+    for (const link of links) {
+      const params = new URLSearchParams(link.search);
+      expect(params.get("mode")).toBe("guide");
+      expect(params.get("from")).toBe("today");
+    }
     expect(links.flatMap(link => parseLayersParam(new URLSearchParams(link.search).get("layers"))))
-      .toEqual(["planning", "cultural-assets", "rustic-roads", "park-and-ride"]);
+      .toEqual(["planning", "cultural-assets", "rustic-roads", "bikeways", "mobility", "park-and-ride"]);
   });
 });

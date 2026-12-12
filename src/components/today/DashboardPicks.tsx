@@ -26,11 +26,13 @@ export const dashboardProgram = cache(async (
   // An ambiguous identity cannot borrow the timing or photograph of its twin.
   const bySlug = new Map<string, (typeof pool)[number] | null>();
   for (const event of pool) bySlug.set(event.slug, bySlug.has(event.slug) ? null : event);
-  const rows = selectTodayEvents(pool, now, 16);
+  const eligible = pool.filter(event => bySlug.get(event.slug) === event &&
+    isResolvableEventSlug(event.slug) && !event.is_all_day && !isDateOnlyEventAnchor(event));
+  const rows = selectTodayEvents(eligible, now, 16);
   const events: DashboardEvent[] = [];
   for (const [index, row] of rows.entries()) {
     const event = bySlug.get(row.slug);
-    if (!event || !isResolvableEventSlug(row.slug) || event.is_all_day || isDateOnlyEventAnchor(event)) continue;
+    if (!event) continue;
     const photo = reviewedEventVenuePhoto(eventVenuePhotoSlug(event));
     events.push({
       slug: row.slug, title: eventDisplayTitle(row), venue: row.venue,

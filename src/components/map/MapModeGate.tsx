@@ -8,6 +8,11 @@ import MapLoadingScene from "./MapLoadingScene";
 // The default browse entry must not statically import the legacy radius
 // interface, its live-bus renderer or its complete static transit datasets.
 // next/dynamic starts this import only when the selected branch mounts.
+const LocalGuide = dynamic(() => import("./LocalGuide"), {
+  ssr: false,
+  loading: () => <MapLoadingScene height="var(--app-browse-map-height)" status="Loading the local map guide." />,
+});
+
 const DeferredRadiusBuilder = dynamic(
   () => import("@/components/radius/DeferredRadiusBuilder"),
   {
@@ -28,6 +33,7 @@ const DeferredRadiusBuilder = dynamic(
  */
 export default function MapModeGate({ browse }: { browse: ReactNode }) {
   const mode = useSearchParams().get("mode");
+  if (mode === "guide") return <LocalGuide />;
   if (mode !== "radius") return <>{browse}</>;
   return (
     <div className="relative mx-auto max-w-screen-md space-y-3 lg:max-w-screen-lg">

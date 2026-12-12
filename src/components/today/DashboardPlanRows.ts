@@ -1,4 +1,5 @@
 import type { SavedRef } from "@/hooks/useSaved";
+import { readCachedSavedEvents } from "@/lib/saved/hydration-cache";
 import { withBrowseReturnTo } from "@/lib/browse-return";
 import { savedOutingDetails, savedOutingHref, type SavedOuting } from "@/lib/saved-outings";
 import { localDiscoveryPlace } from "@/lib/today/discovery-places";
@@ -41,7 +42,11 @@ export function dashboardPlanRows({
     }
   }
 
-  const savedEvents = new Set(saved.filter(item => item.type === "event").map(item => item.id));
+  // Reuse the Saved wallet's confirmed alias bindings. Its cold hydration
+  // can request live feeds, so Today never starts that work speculatively.
+  const ids = saved.filter(item => item.type === "event").map(item => item.id);
+  const bindings = readCachedSavedEvents(ids, now.getTime()).events;
+  const savedEvents = new Set(ids.map(id => bindings.get(id)?.slug ?? id));
   for (const event of availableEvents(events, now, now)) {
     if (!savedEvents.has(event.slug)) continue;
     scheduled.push({
@@ -64,6 +69,7 @@ export function dashboardPlanRows({
   scheduled.sort((a, b) => Date.parse(a.startsAt!) - Date.parse(b.startsAt!));
   const upNext = scheduled.findIndex(row => Date.parse(row.startsAt!) >= at);
   const start = upNext < 0 ? Math.max(0, scheduled.length - 3) : Math.max(0, upNext - 1);
-  const rows = [...scheduled.slice(start), ...drafts, ...untimed];
-  return { rows: rows.slice(0, 3), nextKey: scheduled[upNext]?.key };
+  const rows = [...scheduled.slice(start), ...drafts, ...untimed].slice(0, 3);
+  const hasOtherEvents = [...savedEvents].some(slug => !rows.some(row => row.key === `event:${slug}`));
+  return { rows, nextKey: scheduled[upNext]?.key, hasOtherEvents };
 }
