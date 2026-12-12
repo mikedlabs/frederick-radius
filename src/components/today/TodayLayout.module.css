@@ -792,6 +792,13 @@
     aspect-ratio: auto;
   }
 
+  /* In the side-by-side split, the diagonal edge cuts along the photo's right
+     border; move the credit badge to the uncut top-left corner. */
+  .featuredWalk .outingCredit {
+    inset-inline-start: 0.75rem;
+    inset-inline-end: auto;
+  }
+
   .featuredCopy {
     padding: clamp(1.5rem, 4cqi, 2.8rem);
   }
