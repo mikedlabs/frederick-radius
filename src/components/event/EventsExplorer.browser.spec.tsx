@@ -481,8 +481,14 @@ describe("The default dated schedule", () => {
   });
 
   it("does not passively promote degraded rows on expiry", async () => {
-    const expired = listedEvent("ended");
-    await render({ ...props([expired], degraded, 2), clock: () => Date.parse("2026-10-12T21:00:00Z") });
+    let instant = Date.parse("2026-10-12T19:00:00Z");
+    const row = listedEvent("afternoon");
+    await render({ ...props([row], degraded, 2), clock: () => instant });
+    expect(eventLinks()).toContain("/events/afternoon");
+    expect(request).not.toHaveBeenCalled();
+    instant = Date.parse("2026-10-12T20:05:00Z");
+    await act(async () => document.dispatchEvent(new Event("visibilitychange")));
+    expect(eventLinks()).not.toContain("/events/afternoon");
     expect(request).not.toHaveBeenCalled();
   });
 

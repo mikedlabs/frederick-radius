@@ -65,7 +65,7 @@
 /* Keep the type and touch targets generous when text is enlarged. */
 @container (max-width: 17rem) {
   .day { padding-top: 0; }
-  .heading { padding-bottom: 12px; }
+  .heading { padding-bottom: var(--app-space-2); }
 }
 
 /* When the page has room for a date column, keep it aligned with the

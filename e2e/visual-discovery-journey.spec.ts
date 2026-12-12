@@ -305,6 +305,13 @@ if (!LIVE) {
       await expect(end).toBeVisible();
       await expect(end).toHaveText(/^Until /);
       await expect(rows.locator("img, [data-event-what-happens], [data-event-row-glyph]")).toHaveCount(0);
+      // Even a one-line title cannot let subsequent facts run under Save.
+      for (const row of await rows.all()) {
+        const [facts, save] = await Promise.all([
+          row.locator("[data-event-card-heading]").boundingBox(), row.locator("[data-save-ref]").boundingBox(),
+        ]);
+        expect(facts!.x + facts!.width).toBeLessThanOrEqual(save!.x + 1);
+      }
       const scene = page.locator("[data-events-panorama] img");
       await expect(scene).toHaveAttribute("alt", "");
       await expect.poll(() => scene.evaluate(async node => {
@@ -328,6 +335,8 @@ if (!LIVE) {
       await open.tap();
       const dialog = page.getByRole("dialog", { name: tonight.title, exact: true });
       await expect(dialog).toBeVisible();
+      await expect.poll(() => page.evaluate(() => window.history.state?.__frederickRadiusLayer)).toMatch(/^event-sheet:/);
+      await expect(dialog.getByRole("link", { name: "Event details in Radius", exact: true })).toBeVisible();
       await page.goBack();
       await expect(dialog).toHaveCount(0);
       await expect(page).toHaveURL(before);

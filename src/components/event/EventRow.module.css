@@ -468,6 +468,9 @@
   /* On the narrow stacked layout the title and bookmark stay together.
      Give the times an entire line rather than squeezing the two targets
      between an expanded clock and the fixed phone navigation. */
+  .row[data-event-card-layout="schedule"] {
+    grid-template-columns: minmax(0, 1fr) 44px;
+  }
   .row[data-event-card-layout="schedule"] .when {
     grid-area: 2 / 1 / 3 / -1;
     flex-flow: row wrap;
@@ -477,16 +480,15 @@
   }
   .row[data-event-card-layout="schedule"] .trailingAction {
     align-self: start;
-    grid-column: 3;
+    grid-column: -2 / -1;
     grid-row: 1;
     margin-top: 0;
   }
   .row[data-event-card-layout="schedule"] .body {
-    grid-area: 1 / 1 / 2 / -1;
+    grid-area: 1 / 1 / 2 / -2;
     margin-top: 0;
     display: flex;
     flex-direction: column;
   }
-  .row[data-event-card-layout="schedule"] .title { margin-right: 52px; }
   .row[data-event-card-layout="schedule"] .eyebrow { order: 1; margin: 4px 0 0; }
 }
