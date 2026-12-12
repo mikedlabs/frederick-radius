@@ -12,7 +12,21 @@ describe("OUTING_STARTERS", () => {
       expect(validAreas.has(starter.area)).toBe(true);
       expect([2, 3, 4, 6]).toContain(starter.duration_hours);
       expect(starter.label.length).toBeGreaterThan(3);
+      if (starter.budget !== undefined) {
+        expect(["free", "value"]).toContain(starter.budget);
+      }
     }
-    expect(OUTING_STARTERS.length).toBe(5);
+    expect(OUTING_STARTERS.length).toBe(9);
+
+    const byId = new Map(OUTING_STARTERS.map((starter) => [starter.id, starter]));
+    expect(byId.get("budget-friendly")?.budget).toBe("value");
+    expect(byId.get("local-favorites")?.local_only).toBe(true);
+    expect(byId.get("walkable-date-night")?.max_distance_m).toBe(1_200);
+    expect(byId.get("solo-lunch")?.max_distance_m).toBe(1_200);
+    expect(byId.get("sunset-creek-walk")).toMatchObject({
+      vibe: "outdoors",
+      startMode: "evening",
+      max_distance_m: 1_600,
+    });
   });
 });

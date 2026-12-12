@@ -336,6 +336,12 @@ export default function PlanBuilder({
       }, inputContext),
       require_verified_hours: verifiedHoursOnly,
     };
+    // Clear starter-owned optional constraints unless this starter declares them
+    // so switching presets never inherits budget or local_only from a prior plan.
+    if (starter.budget) starterInputs.budget = starter.budget;
+    else delete starterInputs.budget;
+    if (starter.local_only) starterInputs.local_only = true;
+    else delete starterInputs.local_only;
     const starterLabel = town ? town.name : scopeLabel("county");
     const starterPhrase = town ? `in ${town.name}` : `across ${scopeInSentence(scopeLabel("county"))}`;
     onBuild(false, {

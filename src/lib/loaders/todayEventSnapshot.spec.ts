@@ -119,6 +119,105 @@ describe("Today durable event snapshot", () => {
     expect(annex?.venue_place_slug).toBeUndefined();
     expect(annex?.address).toBe("");
   });
+
+  it("resolves Maryland Ensemble Theatre stage prefixes and source-scoped Mount St. Mary's campus buildings without mis-matching off-campus venues", () => {
+    const result = hydrateTodayEventSnapshot(envelope({
+      candidates: [
+        {
+          canonical_slug: "met-mainstage",
+          snapshot: event({
+            slug: "met-mainstage",
+            title: "MainStage Show",
+            source: "maryland-ensemble",
+            venue_name: "The Robin Drummond MainStage at Maryland Ensemble Theatre",
+            venue_place_slug: undefined,
+            address: "",
+          }),
+        },
+        {
+          canonical_slug: "met-stage-2",
+          snapshot: event({
+            slug: "met-stage-2",
+            title: "Stage 2 Show",
+            source: "maryland-ensemble",
+            venue_name: "The Frank Greene Space (Stage 2) @ Maryland Ensemble Theatre",
+            venue_place_slug: undefined,
+            address: "",
+          }),
+        },
+        {
+          canonical_slug: "met-no-space-at",
+          snapshot: event({
+            slug: "met-no-space-at",
+            title: "Key Stage Show",
+            source: "maryland-ensemble",
+            venue_name: "Key Stage @Maryland Ensemble Theatre",
+            venue_place_slug: undefined,
+            address: "",
+          }),
+        },
+        {
+          canonical_slug: "msm-mcgowan",
+          snapshot: event({
+            slug: "msm-mcgowan",
+            title: "Campus Lecture",
+            source: "mount-st-marys",
+            venue_name: "McGowan 116",
+            venue_place_slug: undefined,
+            address: "",
+          }),
+        },
+        {
+          canonical_slug: "msm-offcampus-pa",
+          snapshot: event({
+            slug: "msm-offcampus-pa",
+            title: "Indoor Rock Climbing",
+            source: "mount-st-marys",
+            venue_name: "Warehouse Rocks-Abbottstown, PA",
+            venue_place_slug: undefined,
+            address: "",
+          }),
+        },
+        {
+          canonical_slug: "county-generic-studio",
+          snapshot: event({
+            slug: "county-generic-studio",
+            title: "County Fitness",
+            source: "county",
+            venue_name: "Group Exercise Studio",
+            venue_place_slug: undefined,
+            address: "",
+          }),
+        },
+      ],
+    }), NOW);
+
+    const mainstage = result.publicEvents.find((row) => row.slug === "met-mainstage");
+    expect(mainstage?.venue_place_slug).toBe("maryland-ensemble-theatre");
+    expect(mainstage?.address).toContain("31 W Patrick St");
+
+    const stage2 = result.publicEvents.find((row) => row.slug === "met-stage-2");
+    expect(stage2?.venue_place_slug).toBe("maryland-ensemble-theatre");
+    expect(stage2?.address).toContain("31 W Patrick St");
+
+    const noSpaceAt = result.publicEvents.find((row) => row.slug === "met-no-space-at");
+    expect(noSpaceAt?.venue_place_slug).toBe("maryland-ensemble-theatre");
+    expect(noSpaceAt?.address).toContain("31 W Patrick St");
+
+    const mcgowan = result.publicEvents.find((row) => row.slug === "msm-mcgowan");
+    expect(mcgowan?.venue_place_slug).toBe("mount-st-marys-university-emmitsburg");
+    expect(mcgowan?.address).toContain("16300 Old Emmitsburg Rd");
+
+    const pa = result.publicEvents.find((row) => row.slug === "msm-offcampus-pa");
+    expect(pa).toBeDefined();
+    expect(pa?.venue_place_slug).toBeUndefined();
+    expect(pa?.address).toBe("");
+
+    const countyStudio = result.publicEvents.find((row) => row.slug === "county-generic-studio");
+    expect(countyStudio).toBeDefined();
+    expect(countyStudio?.venue_place_slug).toBeUndefined();
+    expect(countyStudio?.address).toBe("");
+  });
   beforeEach(() => {
     vi.clearAllMocks();
   });

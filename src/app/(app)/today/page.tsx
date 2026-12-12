@@ -389,7 +389,14 @@ async function WeatherAwareOpenPlaceLead({
   // morning before the museums unlock, coffee leads and the ordering half of
   // the sentence would be false. The weather fact itself is always true and
   // always worth a line.
-  const leadCategory = rows.find((row) => row.picks.length > 0)?.category ?? null;
+  const leadCategory =
+    rows.find(
+      (row) =>
+        row.picks.some((place) => place.confidence !== "unconfirmed") ||
+        Boolean(row.openingSoon),
+    )?.category ??
+    rows.find((row) => row.picks.length > 0)?.category ??
+    null;
   const leanLeads =
     lean != null &&
     leadCategory != null &&
@@ -409,7 +416,11 @@ async function WeatherAwareOpenPlaceLead({
           ? leanLeads
             ? "It is cold out, so warm indoor picks lead."
             : "Bundle up, it is cold out there."
-          : null;
+          : lean === "mild"
+            ? leanLeads
+              ? "Mild evening out there, so ice cream and stroll stops lead alongside dinner."
+              : "Mild evening out there. Good weather for a creek walk or patio dinner."
+            : null;
   return <OpenPlaceLead rows={rows} note={note} countyConfirmedOpenCount={countyConfirmedOpenCount} />;
 }
 
