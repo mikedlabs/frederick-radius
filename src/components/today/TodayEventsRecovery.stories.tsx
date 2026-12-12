@@ -277,7 +277,7 @@ export const OwnedPhotoFullView390: Story = {
     const source = new URL(image.currentSrc || image.src, document.baseURI);
     await expect(decodeURIComponent(source.searchParams.get("url") ?? source.pathname)).toBe(ownedPhoto.src);
     await expect(canvas.getByText(ownedPhoto.caption, { exact: true })).toBeVisible();
-    await expect(canvas.getByRole("link", { name: "See all: Events today" })).toHaveAttribute("href", "/events?lens=today");
+    await expect(canvas.getByRole("link", { name: "All events today" })).toHaveAttribute("href", "/events?lens=today");
     await expect(canvasElement.querySelectorAll("[data-event-photo-credit]")).toHaveLength(1);
     await assertReadable(canvasElement, ownedEvent);
     await assertControls(canvasElement);
@@ -374,7 +374,7 @@ export const EnlargedTextOnlyRelative320: Story = {
     await expect(canvas.getByText("Offline current fixture", { exact: true })).toBeVisible();
     await expect(canvas.getByText("Offline all-day fixture", { exact: true })).toBeVisible();
     await waitFor(() => expect(canvas.getByText(/Partial coverage/)).toBeVisible());
-    await expect(canvas.getByRole("link", { name: "See all: Events today" })).toHaveAttribute("href", "/events?lens=today");
+    await expect(canvas.getByRole("link", { name: "All events today" })).toHaveAttribute("href", "/events?lens=today");
     await assertReadable(canvasElement);
     await assertControls(canvasElement);
   },

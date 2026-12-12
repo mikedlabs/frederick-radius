@@ -93,13 +93,18 @@ describe("TodayEventsRecoveryView", () => {
       ...labels.map(label => `Events on ${label}`), `All weekend events from ${labels[0]} evening through ${labels[2]}`,
     ]);
     expect(Array.from(nav.querySelectorAll("time"), time => time.dateTime)).toEqual(dates);
+    for (const [i, date] of dates.entries()) {
+      if (!i || date.slice(0, 7) !== dates[i - 1].slice(0, 7)) {
+        expect(links[i].textContent).toContain(labels[i].split(", ")[1].slice(0, 3));
+      }
+    }
     expect(nav.querySelector("a a, [aria-hidden=true] a")).toBeNull();
     expect(doc.querySelector("[role=status]")?.textContent).toBe("There are no event picks for the rest of today.");
   });
 
   it.each([
-    [false, "/events?in=brunswick&lens=today", "See all: Events today"],
-    [true, "/events?in=brunswick&lens=today&tod=evening", "See all events tonight"],
+    [false, "/events?in=brunswick&lens=today", "All events today"],
+    [true, "/events?in=brunswick&lens=today&tod=evening", "All events tonight"],
   ] as const)("opens the board's matching time filter for evening=%s", (evening, href, label) => {
     const html = renderToStaticMarkup(createElement(TodayEventsRecoveryView, {
       response: { events: [event], partial: false }, evening, eventsHref: "/events?in=brunswick",

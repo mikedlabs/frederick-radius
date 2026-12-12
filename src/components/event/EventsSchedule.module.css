@@ -1,6 +1,7 @@
 .panorama {
   position: relative;
-  height: clamp(4.75rem, 21vw, 10rem);
+  /* Decorative media stays short when a reader enlarges the text. */
+  height: clamp(76px, 21vw, 160px);
   overflow: hidden;
   background: var(--app-bg-sunken);
 }
@@ -61,6 +62,12 @@
   }
 }
 
+/* Keep the type and touch targets generous when text is enlarged. */
+@container (max-width: 17rem) {
+  .day { padding-top: 0; }
+  .heading { padding-bottom: 12px; }
+}
+
 /* When the page has room for a date column, keep it aligned with the
    first start. A container query lets enlarged type revert to stacked days. */
 @container (min-width: 46rem) {
@@ -79,7 +86,7 @@
   .heading time span { display: none; }
   .heading time {
     display: block;
-    margin-top: var(--app-space-1);
+    margin-top: var(--spacing);
     color: var(--app-ink-2);
     font-weight: 500;
     font-size: 1rem;

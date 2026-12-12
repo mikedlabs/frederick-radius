@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import styles from "./TodayEventChoices.module.css";
 
+const month = new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" });
 const longDay = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 /** The server supplies the Events board's Eastern Friday, including on
@@ -19,7 +20,10 @@ export function EventWeekendCalendar({ friday, eventsHref }: { friday: string; e
           prefetch={false} className={styles.dateLeaf}
           aria-label={`Events on ${longDay.format(date)}`}>
           <span>{["Fri", "Sat", "Sun"][index]}</span>
-          <time dateTime={day}>{date.getUTCDate()}</time>
+          <time dateTime={day}>
+            {(!index || date.getUTCMonth() !== days[index - 1].getUTCMonth()) && `${month.format(date)} `}
+            {date.getUTCDate()}
+          </time>
         </Link>;
       })}
     </div>

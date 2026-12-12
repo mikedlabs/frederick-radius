@@ -42,9 +42,27 @@ describe("dated schedule rows", () => {
     expect(row.querySelector("a")?.getAttribute("href")).toBe("/events/evening-concert");
     expect(row.querySelector("[data-event-card-venue]")?.textContent).toContain("Delaplaine Arts Center");
     expect(row.querySelector("[data-event-row-when]")?.textContent).toMatch(/6:00\s*PM/);
-    expect(row.querySelector("[data-event-card-time]")?.className).toBe("sr-only");
+    const end = row.querySelector("[data-event-row-when] [data-event-card-time]")!;
+    expect(end.textContent).toBe("Until 8:00 PM");
+    expect(end.className).not.toBe("sr-only");
+    expect(row.querySelector("[data-event-card-venue]")?.textContent).toBe("Delaplaine Arts Center · Frederick · Free");
     expect(row.querySelector("[data-event-row-action] [data-save-ref]")?.getAttribute("data-save-ref")).toBe("event:evening-concert");
     expect(row.querySelector("img, [data-event-row-glyph], [data-event-what-happens], a button")).toBeNull();
+  });
+
+  it("keeps admission next to the venue and omits only the matching selected town", () => {
+    const paid = { ...concert, is_free: false, price_text: "$12" };
+    const venue = (event: EventWithMeta, selectedTown: string) => card({ event, selectedTown, variant: "schedule" })
+      .querySelector("[data-event-card-venue]")?.textContent;
+    expect(venue(paid, "frederick")).toBe("Delaplaine Arts Center · $12");
+    expect(venue(paid, "brunswick")).toBe("Delaplaine Arts Center · Frederick · $12");
+    expect(venue({ ...paid, price_text: undefined }, "frederick")).toBe("Delaplaine Arts Center");
+  });
+
+  it("keeps a next-day end visibly qualified in the time column", () => {
+    const overnight = { ...concert, starts_at: "2026-11-26T04:00:00.000Z", ends_at: "2026-11-26T06:00:00.000Z" };
+    const row = card({ event: overnight, variant: "schedule" });
+    expect(row.querySelector("[data-event-row-when] [data-event-card-time]")?.textContent).toBe("Until Thu 1:00 AM");
   });
 
   it("keeps status and uncertain end times visible", () => {

@@ -441,6 +441,51 @@ describe("Events passive empty-snapshot recovery", () => {
 });
 
 describe("The default dated schedule", () => {
+  it.each([0, 1, SCHEDULE_PREVIEW_SIZE])(
+    "recovers one incomplete dated preview after expiry with %i valid rows left",
+    async (remaining) => {
+      let instant = bounds.now;
+      const first = listedEvent("afternoon");
+      const later = Array.from({ length: remaining + 1 }, (_, index) => ({
+        ...listedEvent("tonight-" + index),
+        starts_at: new Date(Date.parse("2026-10-12T22:00:00Z") + index * 60_000).toISOString(),
+        ends_at: "2026-10-13T01:00:00Z",
+      }));
+      const preview = [first, ...later.slice(0, remaining)];
+      request.mockImplementation(async () => payload(later));
+      await render({ ...props(preview, healthy, preview.length + 1), clock: () => instant }, true);
+      expect(request).not.toHaveBeenCalled();
+      instant = Date.parse("2026-10-12T20:05:00Z");
+      await act(async () => document.dispatchEvent(new Event("visibilitychange")));
+      expect(eventLinks()).not.toContain("/events/afternoon");
+      const reads = remaining === SCHEDULE_PREVIEW_SIZE ? 0 : 1;
+      expect(request).toHaveBeenCalledTimes(reads);
+      if (reads) {
+        expect(eventLinks()).toContain("/events/tonight-" + remaining);
+        expect(request.mock.calls[0][0]).toBe("/api/events/browse");
+        expect(request.mock.calls[0][1]?.cache).not.toBe("no-store");
+      }
+      await act(async () => window.dispatchEvent(new Event("pageshow")));
+      expect(request).toHaveBeenCalledTimes(reads);
+    },
+  );
+
+  it("uses the cached continuation once if an already stale first page fails to recover", async () => {
+    const expired = listedEvent("ended");
+    request.mockRejectedValue(new Error("offline"));
+    await render({ ...props([expired], healthy, 2), clock: () => Date.parse("2026-10-12T21:00:00Z") }, true);
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(host.querySelector('[role="alert"]')).not.toBeNull();
+    await act(async () => window.dispatchEvent(new Event("pageshow")));
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not passively promote degraded rows on expiry", async () => {
+    const expired = listedEvent("ended");
+    await render({ ...props([expired], degraded, 2), clock: () => Date.parse("2026-10-12T21:00:00Z") });
+    expect(request).not.toHaveBeenCalled();
+  });
+
   it("keeps the first page in chronological order across Eastern days and excludes expired sessions", async () => {
     recommendationContext.actualDisplay = true;
     vi.stubGlobal("matchMedia", () => ({ matches: true }));

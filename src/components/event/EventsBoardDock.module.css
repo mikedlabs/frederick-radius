@@ -149,9 +149,9 @@
 }
 
 
-/* Keep the period, quick dates and controls on two lines. The town and
-   period already appear above. Bring the summary back for an additional
-   search/filter, and when scrolling collapses the title. */
+/* Always show the selected area in the filter doorway, including legacy
+   Events-only towns. Repeat the period when the title has scrolled away or
+   a search or additional filter needs the full summary. */
 .modeIcon { display: none; }
 .schedule:global(.eb-dock) :global(.eb-head) {
   container: eventbar / inline-size;
@@ -208,7 +208,8 @@
 .schedule .context { overflow-wrap: anywhere; }
 .schedule:global(.eb-dock) :global(.eb-filter-count),
 .schedule:global(.eb-dock) :global(.eb-filter-trigger) > svg:last-child,
-.schedule:global(.eb-dock):not([data-events-narrowed]):not(:global(.eb-collapsed)) .context {
+.schedule:global(.eb-dock):not([data-events-narrowed]):not(:global(.eb-collapsed)) .context:not([data-scope-selected]),
+.schedule:global(.eb-dock):not([data-events-narrowed]):not(:global(.eb-collapsed)) .context > :not([data-event-filter-scope]) {
   display: none;
 }
 .schedule:global(.eb-dock.eb-collapsed) :global(.eb-head),
@@ -244,11 +245,15 @@
   .schedule:global(.eb-dock) :global(.eb-filter-label),
   .schedule .mapToggle { font-size: 13px; }
   .schedule:global(.eb-dock) :global(.eb-whenribbon) { gap: 9px; }
+  .schedule:global(.eb-dock)[data-events-scoped] :global(.eb-head) {
+    grid-template-areas: "title title" "dates dates" "filters display";
+  }
+  .schedule:global(.eb-dock)[data-events-scoped] :global(.eb-filterbar) { justify-self: start; }
 }
 @media (max-width: 380px) {
   .schedule .mapToggle span,
   .schedule :global(.eb-display-options) > summary > :not(.modeIcon),
-  .schedule:global(.eb-dock):not([data-events-narrowed]):not(:global(.eb-collapsed)) .copy {
+  .schedule:global(.eb-dock):not([data-events-scoped]):not([data-events-narrowed]):not(:global(.eb-collapsed)) .copy {
     display: none;
   }
   .schedule .modeIcon { display: block; }
@@ -262,6 +267,9 @@
 /* With a large system font, the period takes its own full-width line.
    Keep the date shortcuts in one row and both controls below them. */
 @container eventbar (max-width: 17.5rem) {
+  .schedule:global(.eb-dock):not(:global(.eb-collapsed)):not(:global(.eb-open)) :global(.eb-masthead) {
+    padding-block: 8px;
+  }
   .schedule:global(.eb-dock) :global(.eb-masthead) { grid-area: 1 / 1 / 2 / -1; }
   .schedule:global(.eb-dock) :global(.eb-whenribbon) { grid-area: 2 / 1 / 3 / -1; }
   .schedule:global(.eb-dock) :global(.eb-filterbar) {

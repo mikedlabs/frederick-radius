@@ -298,7 +298,12 @@ if (!LIVE) {
       await expect(schedule.locator("h2")).toHaveText([/^Tonight · /, /^Tomorrow · /]);
       await expect(rows.locator("h3")).toHaveText([tonight.title, tomorrow.title, matinee.title]);
       await expect(rows.first().locator("[data-event-row-when]")).toContainText(/6:00\s*PM/);
-      await expect(rows.first().locator("[data-event-card-venue]")).toContainText(tonight.venue_name!);
+      await expect(page.locator("[data-event-filter-scope]")).toBeVisible();
+      await expect(page.locator("[data-event-filter-scope]")).toHaveText("Frederick City");
+      await expect(rows.first().locator("[data-event-card-venue]")).toHaveText(tonight.venue_name + " · " + tonight.price_text);
+      const end = rows.nth(1).locator("[data-event-row-when] [data-event-card-time]");
+      await expect(end).toBeVisible();
+      await expect(end).toHaveText(/^Until /);
       await expect(rows.locator("img, [data-event-what-happens], [data-event-row-glyph]")).toHaveCount(0);
       const scene = page.locator("[data-events-panorama] img");
       await expect(scene).toHaveAttribute("alt", "");

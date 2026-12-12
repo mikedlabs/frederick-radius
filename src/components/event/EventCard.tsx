@@ -56,6 +56,7 @@ export default function EventCard({
   visual,
   nowISO,
   venuePhotos = "all-approved",
+  selectedTown,
   showDate = true,
   headingLevel = 2,
   schedule,
@@ -63,11 +64,14 @@ export default function EventCard({
 }: {
   event: EventWithMeta;
   schedule?: EventScheduleMark;
+  /** The dated board already identifies the selected town above its rows. */
+  selectedTown?: string | null;
   /**
    * Layout density, from smallest to largest editorial weight:
    *   `utility`: TINY one-line muted row (civic meetings, recurring
    *     pickups, municipal notices). No photo, no chips. The long tail.
    *   `compact`: single-line Rolodex row (date pill + title + meta).
+   *   `schedule`: one dated start, end, venue and admission under a shared day.
    *   `discovery`: photo-forward Recommended preview, using reviewed free media.
    *   `glance`: the default browsing row: time column, title, venue,
    *     and an approved picture or the category glyph at the right.
@@ -172,7 +176,12 @@ export default function EventCard({
   // Text-safe status color: red for cancelled, the closing amber for
   // postponed. Status is inline text in every row, never a filled badge.
   const statusForeground = isCancelled ? "var(--app-danger-text)" : "var(--state-closing)";
-  const venueLabel = eventDecisionLocation(event);
+  const calendarRow = variant === "schedule";
+  const venueLabel = eventDecisionLocation(
+    calendarRow && selectedTown && event.municipality === selectedTown
+      ? { ...event, municipality_name: "" }
+      : event,
+  );
   // Accent MUST be a hex literal — used in templates like `${accent}38`
   // to compose color-with-alpha. A CSS var() fallback would produce
   // invalid CSS. An unrecognized/blank category resolves to a NEUTRAL
@@ -203,7 +212,6 @@ export default function EventCard({
   // without one shows the category glyph in that slot. The legacy "tile" and
   // "row" variants are the same row: "tile" adds its reasons as plain text and
   // "row" adds its trust label and the Save control.
-  const calendarRow = variant === "schedule";
   if (calendarRow || variant === "discovery" || variant === "glance" || variant === "tile" || variant === "row") {
     const cardVisual = calendarRow ? null : eventCardVisual(event, { venuePhotos: variant === "discovery" ? "free-reviewed" : venuePhotos });
     // Reasons are informational, so they read as plain text in the facts
@@ -217,9 +225,10 @@ export default function EventCard({
       : [];
     // Recurrence is its own line; the decision facts (price, access,
     // distance) share one muted line under it.
+    const admission = event.is_free ? "Free" : event.price_text?.trim() || null;
     const facts = [
       ...reasonLabels,
-      calendarRow ? null : event.is_free ? "Free" : event.price_text || null,
+      calendarRow ? null : admission,
       accessLabel || null,
       event.distance_m !== undefined ? `${formatDistance(event.distance_m)} away` : null,
       variant === "row" ? eventTrust(event).label : null,
@@ -243,7 +252,7 @@ export default function EventCard({
       status: statusText,
       statusColor: statusForeground,
       cancelled: isCancelled,
-      where: venueLabel,
+      where: calendarRow ? [venueLabel, admission].filter(Boolean).join(" · ") : venueLabel,
       // The label stays available to screen readers; the column shows only
       // the closing date.
       showDate: rangeStart ? false : showDate,

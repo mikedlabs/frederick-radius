@@ -105,7 +105,7 @@ export default function TodayHeadlineCard({
           >
             <Image key={identity} src={placePhotoFailureSignalSrc(visibleVisual.src)} alt="" fill priority={priority}
               unoptimized={visibleVisual.src.startsWith("/api/place-photo")}
-              sizes={saveName ? "(max-width: 640px) 45vw, 320px" : "(max-width: 640px) 100vw, 720px"}
+              sizes={saveName ? "(max-width: 360px) 100vw, (max-width: 600px) 48vw, 240px" : "(max-width: 640px) 100vw, 720px"}
               placeholder="blur" blurDataURL={PAPER_CREAM_BLUR}
               className={saveName ? "object-cover" : "ken-burns object-cover"}
               style={{ objectPosition: visibleVisual.objectPosition }}

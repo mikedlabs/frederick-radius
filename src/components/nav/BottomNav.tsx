@@ -42,6 +42,7 @@ export default function BottomNav() {
   const pathname = canonicalRoutePathname(usePathname());
   const router = useRouter();
   const realIdx = tabIndexForPath(pathname);
+  const activeTab = TABS[realIdx]?.href;
   const { linkPrefetch, warm } = usePrimaryTabLoading(pathname);
   const [pendingIdx, setPendingIdx] = useState<number | null>(null);
 
@@ -67,7 +68,7 @@ export default function BottomNav() {
       `}</style>
       <div
         data-bottom-nav-shell
-        data-guide-dock={pathname === "/today" || pathname === "/events" || undefined}
+        data-guide-dock={activeTab === "/today" || activeTab === "/events" || undefined}
         data-map-bottom-nav={pathname === "/map" ? "true" : undefined}
         className={`${styles.dockShell} fixed inset-x-0 bottom-0 md:hidden`}
         style={{

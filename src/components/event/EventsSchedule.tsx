@@ -21,6 +21,7 @@ export function CalendarPanorama({ nowMs }: { nowMs: number }) {
 
 export default function EventsSchedule({
   events,
+  town,
   nowMs,
   tomorrowMs,
   live,
@@ -31,6 +32,7 @@ export default function EventsSchedule({
   onRetry,
 }: {
   events: EventWithMeta[];
+  town: string | null;
   nowMs: number;
   tomorrowMs: number;
   live: ReadonlySet<string>;
@@ -66,7 +68,7 @@ export default function EventsSchedule({
             <ol className={styles.rows}>
               {group.events.map(event => (
                 <li key={eventIdentity(event)}>
-                  <EventCard event={event} variant="schedule" showDate={false}
+                  <EventCard event={event} variant="schedule" selectedTown={town} showDate={false}
                     nowISO={now.toISOString()} live={live.has(event.slug)} saveControl />
                 </li>
               ))}

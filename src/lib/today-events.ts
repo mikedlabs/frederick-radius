@@ -1,4 +1,4 @@
-import { easternParts, easternWallToUtcISO } from "@/lib/tz";
+import { nextEasternMidnight } from "@/lib/today/tomorrow";
 import { eventPublisherArtwork } from "@/components/event/eventVisuals";
 import type { Event } from "@/data/events";
 import type { EventCardVisual } from "@/components/event/eventVisuals";
@@ -135,10 +135,10 @@ export function selectTodayEvents(
 /** The preview and Today share one snapshot and one verification clock.
  * Advance the Eastern calendar date only, even on a 23- or 25-hour day. */
 export function selectTomorrowEvent(pool: readonly TodayEventCandidate[], now: Date, today: readonly TodayEvent[]): TodayEvent | undefined {
-  const { year, month, day } = easternParts(now);
-  const midnight = new Date(easternWallToUtcISO(year, month, day + 1, 0, 0));
+  const midnight = nextEasternMidnight(now);
   const distinct = pool.filter(event => !today.some(row => row.slug === event.slug));
-  return selectDay(distinct, now, midnight, 1)[0];
+  const pick = selectDay(distinct, now, midnight, 1)[0];
+  return pick && { ...pick, moment: "Later" };
 }
 
 function selectDay(

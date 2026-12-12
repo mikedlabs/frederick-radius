@@ -12,7 +12,7 @@ export default async function TomorrowPreview({ now }: { now: Date }) {
   return (
     <p data-today-plan-rest-content className="mt-4 flex items-center gap-2 text-sm">
       <Sunrise size={18} aria-hidden />
-      Tomorrow’s high is {wx.temp}°{wx.shortForecast ? `, with ${wx.shortForecast.toLowerCase()}` : ""}.
+      <span>Tomorrow’s high is {wx.temp}°.{wx.shortForecast && ` ${wx.shortForecast}.`}</span>
     </p>
   );
 }

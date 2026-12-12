@@ -56,7 +56,7 @@ test("Today keeps the unavailable events board link clear of mobile navigation a
   await page.goto("/today?in=brunswick", { waitUntil: "domcontentloaded" });
   const events = page.getByRole("region", { name: "Events today", exact: true });
   await expect(events.getByRole("status")).toHaveText("Event picks are unavailable here");
-  const board = events.getByRole("link", { name: "Open the full events board" });
+  const board = events.getByRole("link", { name: "All events on the calendar" });
   await page.evaluate(async () => {
     document.documentElement.style.fontSize = "200%";
     await document.fonts.ready;

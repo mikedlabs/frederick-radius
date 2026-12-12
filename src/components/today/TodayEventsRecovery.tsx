@@ -201,7 +201,7 @@ export function TodayEventsRecoveryView({
               {hasEvents ? meta : status}
             </p>
           </div>
-          <Link href={boardHref} prefetch={false} aria-label={hasEvents ? (evening ? "See all events tonight" : "See all: Events today") : "Open the full events board"}
+          <Link href={boardHref} prefetch={false} aria-label={hasEvents ? (evening ? "All events tonight" : "All events today") : "All events on the calendar"}
             className={`tap-44-y inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold ${choiceStyles.boardLink}`}
             style={{ color: "var(--app-link)" }}>
             All events<ArrowRight className="h-4 w-4" strokeWidth={2.25} aria-hidden />
@@ -304,7 +304,7 @@ function ScopedTodayEvents({ initialResponse, initialScope = "county", weekendFr
   const town = scopeTownSlug(scope);
   // Near me follows the county program. The handoff still carries that lens.
   return <RecoverTodayEvents key={town ?? "county"} weekendFriday={weekendFriday} evening={evening}
-    requestPath={`/api/today/events?v=visual-choices-1${town ? `&in=${town}` : ""}`}
+    requestPath={`/api/today/events?v=agenda-2${town ? `&in=${town}` : ""}`}
     initialResponse={town ? undefined : initialResponse} scopeLabel={areaLabel(town ? scope : "county")}
     eventsHref={scopedBoardHref(scope, params.toString())} />;
 }

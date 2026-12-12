@@ -89,6 +89,8 @@ describe("Today event shortlist", () => {
     expect(picks.map(row => row.slug)).toEqual(["today"]);
     expect(selectTomorrowEvent(pool, now, picks)).toBeUndefined();
     expect(selectTomorrowEvent([...pool, next], now, picks)).toMatchObject({ slug: "next", time: "12:30 AM" });
+    expect(selectTomorrowEvent([{ ...next, starts_at: "2026-07-17T22:00:00Z", ends_at: "2026-07-17T23:00:00Z" }], now, picks))
+      .toMatchObject({ time: "6:00 PM", moment: "Later" });
   });
 
   it("builds a useful now, later, tonight sequence", () => {

@@ -11,7 +11,7 @@ import { boardEveningStart, selectEventHighlights, eventMatchesTonight, eventMat
 import EventsRestorePreview from "@/components/event/EventsRestorePreview";
 import EventSheetBoundary from "@/components/event/EventSheetBoundary";
 import EventsSchedule, { CalendarPanorama } from "./EventsSchedule";
-import { chronoKey } from "./scheduleOrder";
+import { chronoKey, SCHEDULE_PREVIEW_SIZE } from "./scheduleOrder";
 import EventAgenda from "@/components/event/EventAgenda";
 import { LinkedEventsMap } from "./LinkedEventsMap";
 import { linkedEventReturnTo, readLinkedEventMap } from "./linkedEventLocation";
@@ -959,14 +959,6 @@ export default function EventsExplorer({
   ));
   const completeHighlights = !currentSourceHealth.degraded &&
     (dataComplete || (initialCountyPreview && !previewWindowsExpired));
-  const checkedExpiredPreview = useRef<EventWithMeta[] | null>(null);
-  useEffect(() => {
-    if (!previewWindowsExpired || dataComplete || currentSourceHealth.degraded ||
-        checkedExpiredPreview.current === events) return;
-    checkedExpiredPreview.current = events;
-    queueMicrotask(() => void ensureAllEvents());
-  }, [previewWindowsExpired, dataComplete, currentSourceHealth.degraded, events, ensureAllEvents]);
-
   // Split the visible default-list set by TYPE so the grouped list leads with what
   // people actually come for; civic business sinks into a quiet tail
   // below (still one tap away). Only the default "list" view splits —
@@ -980,6 +972,25 @@ export default function EventsExplorer({
     () => defaultListEvents.filter((e) => isUtilityEvent(e)),
     [defaultListEvents],
   );
+
+  // The dated preview can outlive a session even when no Recommended
+  // highlights are being rendered. Read the cached continuation once when
+  // expiry has left an incomplete first page. A small healthy preview alone
+  // is never a reason to fetch, nor is losing an unrelated civic row.
+  const scheduleView = view === "list" && sort === "time";
+  const schedulePreviewExpired = urlReady && scheduleView && !order && !anyActiveControl &&
+    eventPool === events && summary.totalCount > events.length &&
+    crowdFiltered.length < SCHEDULE_PREVIEW_SIZE &&
+    (filtered.length === 0 || (filtered.length < events.length &&
+      events.filter(event => !isUtilityEvent(event)).length > crowdFiltered.length));
+  const needsPreviewRecovery = previewWindowsExpired || schedulePreviewExpired;
+  const checkedExpiredPreview = useRef<EventWithMeta[] | null>(null);
+  useEffect(() => {
+    if (!needsPreviewRecovery || dataComplete || currentSourceHealth.degraded || loadError ||
+        checkedExpiredPreview.current === events) return;
+    checkedExpiredPreview.current = events;
+    queueMicrotask(() => void ensureAllEvents());
+  }, [needsPreviewRecovery, dataComplete, currentSourceHealth.degraded, loadError, events, ensureAllEvents]);
 
   // Group the CROWD list into human horizons so the default view is
   // navigable at a glance instead of a 400-row chronological scroll.
@@ -1128,7 +1139,6 @@ export default function EventsExplorer({
     horizonCount: horizonGroups.length,
   });
 
-  const scheduleView = view === "list" && sort === "time";
   const groupedList = view === "list" && sort === "recommended";
   const visibleGroups = (groupedList ? horizonGroups : []).map((g, groupIdx) => {
     const isOpen = openGroups.has(g.key);
@@ -1571,6 +1581,7 @@ export default function EventsExplorer({
           {scheduleView && (
             <EventsSchedule
               events={crowdFiltered}
+              town={town}
               nowMs={now}
               tomorrowMs={bounds.next24}
               live={live}

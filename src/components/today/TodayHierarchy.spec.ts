@@ -181,7 +181,9 @@ describe("Today decision hierarchy", () => {
     expect(follow).toBeLessThan(decide);
     expect(renderedPage.match(/\{whatsOn\}/g)).toHaveLength(1);
     expect(renderedPage).not.toContain("<DashboardPicks");
-    expect(renderedPage).toMatch(/<details [^>]*data-today-transport>[^]*<TodayTransit \/>[^]*<\/details>/);
+    const disclosure = renderedPage.match(/<details [^>]*data-today-transport>([\s\S]*?)<\/details>/)?.[1];
+    expect(disclosure).toContain("<TodayTransit />");
+    expect(renderedPage.match(/<TodayTransit \/>/g)).toHaveLength(1);
     expect(renderedPage).not.toContain('label="Follow the day"');
     expect(plan).toBeGreaterThan(follow);
   });

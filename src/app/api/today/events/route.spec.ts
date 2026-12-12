@@ -40,16 +40,29 @@ describe("GET /api/today/events", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
   it("always reads the archive at runtime and shares healthy snapshots briefly", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-12T17:00:00Z"));
     const response = await GET(request());
 
     expect(dynamic).toBe("force-dynamic");
     expect(response.headers.get("Cache-Control")).toBe(
       "public, s-maxage=300, stale-while-revalidate=900",
     );
+  });
+
+  it.each([
+    ["2026-03-09T03:59:01Z", "public, s-maxage=58, stale-while-revalidate=0"],
+    ["2026-11-02T04:50:00Z", "public, s-maxage=300, stale-while-revalidate=299"],
+    ["2027-01-01T04:59:59Z", "private, no-store, max-age=0"],
+  ])("never shares the previous Eastern date across midnight at %s", async (clock, expected) => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(clock));
+    expect((await GET(request())).headers.get("Cache-Control")).toBe(expected);
   });
 
   it("never stores a degraded archive fallback", async () => {
