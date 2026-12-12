@@ -311,7 +311,7 @@ function buildEventsGeoJSON(events: ReadonlyArray<EventPin>): FeatureCollection<
       .slice(0, 80)
       .map((ev) => ({
         type: "Feature" as const,
-        id: ev.slug,
+        id: ev.slug + "@@" + ev.starts_at,
         geometry: {
           type: "Point" as const,
           coordinates: [ev.lng, ev.lat],
@@ -319,7 +319,7 @@ function buildEventsGeoJSON(events: ReadonlyArray<EventPin>): FeatureCollection<
         properties: {
           slug: ev.slug,
           title: ev.title,
-          venueSlug: ev.venue_place_slug ?? "",
+          startsAt: ev.starts_at,
         },
       })),
   };
@@ -668,7 +668,7 @@ export default function SovereignCountyCanvas({
   showPhotosLayer?: boolean;
   onMapInstance?: (map: UnderlyingGLMap) => void;
   onPickPlaceSlug?: (slug: string) => void;
-  onPickEventSlug?: (slug: string, venueSlug?: string) => void;
+  onPickEventSlug?: (slug: string, startsAt: string) => void;
   onPickCluster?: (cluster: SovereignClusterPick) => void;
   onPickLandmark?: (landmarkId: string) => void;
   onWebglUnavailable?: () => void;
@@ -1026,9 +1026,8 @@ export default function SovereignCountyCanvas({
     map.on("click", "fr-sovereign-events", (e) => {
       const props = e.features?.[0]?.properties;
       const slug = props?.slug;
-      const venueSlug = typeof props?.venueSlug === "string" && props.venueSlug.length > 0 ? props.venueSlug : undefined;
-      if (typeof slug === "string" && slug.length > 0) {
-        onPickEventRef.current?.(slug, venueSlug);
+      if (typeof slug === "string" && typeof props?.startsAt === "string") {
+        onPickEventRef.current?.(slug, props.startsAt);
       }
     });
 
