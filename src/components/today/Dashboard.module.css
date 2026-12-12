@@ -106,7 +106,12 @@
   text-align: end;
   overflow-wrap: anywhere;
 }
-.weather [data-weather-state] summary { max-width: 100%; }
+/* Keep the 44px touch area clear of the daily readings at fractional
+   phone pixel positions, even when the condition fits on a single line. */
+.weather [data-weather-state] summary {
+  min-height: 48px;
+  max-width: 100%;
+}
 .weather [data-weather-state] [data-weather-temperature] { font-size: clamp(1.6rem, 5cqi, 2.5rem); }
 .weather [data-weather-state][data-weather-density] [data-weather-stats] {
   justify-content: flex-end;
