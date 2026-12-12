@@ -1,5 +1,6 @@
 import { isResolvableEventSlug } from "@/lib/events/resolvable-event-slug";
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social-metadata";
 import PlanBuilder from "@/components/plan/PlanBuilder";
 import { decodeSpec, reconstructPlan } from "@/lib/integrations/planner";
 import { PRODUCT_NAMES } from "@/lib/product-names";
@@ -16,11 +17,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/plan" },
   title: PRODUCT_NAMES.outingPlanner.pageTitle,
   description: PRODUCT_NAMES.outingPlanner.description,
-  openGraph: {
+  ...socialMetadata({
     title: "Plan an outing in Frederick County",
     description: "Build a route from real Frederick County places.",
-    images: [{ url: "/api/og", width: 1200, height: 630 }],
-  },
+    url: "/plan",
+  }),
 };
 
 /** Shared links land on the itinerary. Everyone else gets the compact,

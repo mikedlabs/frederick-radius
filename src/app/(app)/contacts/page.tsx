@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social-metadata";
 import { DEPARTMENTS } from "@/data/departments";
 import { CIVIC_ACTIONS, CIVIC_VERB_LABEL } from "@/data/civic-actions";
 import ContactsDirectory from "@/components/contacts/ContactsDirectory";
@@ -9,6 +10,12 @@ export const metadata: Metadata = {
   title: "Contacts: county & city services",
   description:
     "Frederick County and City services in one place: who to call and how to do it, from 311, permits, trash, and taxes to voting, plus every department and the emergency lines.",
+  ...socialMetadata({
+    title: "Contacts: county & city services",
+    description:
+      "Frederick County and City services in one place: who to call and how to do it, from 311, permits, trash, and taxes to voting, plus every department and the emergency lines.",
+    url: "/contacts",
+  }),
 };
 
 export const revalidate = 86_400;

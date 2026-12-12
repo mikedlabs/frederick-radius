@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social-metadata";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -18,6 +19,12 @@ export const metadata: Metadata = {
   description:
     "Where to get emergency help around Frederick County, including calling or texting 911, the Frederick Health Hospital ER, urgent care, poison control, and the 988 crisis line.",
   alternates: { canonical: "/emergency" },
+  ...socialMetadata({
+    title: "Emergency & urgent care",
+    description:
+      "Where to get emergency help around Frederick County, including calling or texting 911, the Frederick Health Hospital ER, urgent care, poison control, and the 988 crisis line.",
+    url: "/emergency",
+  }),
 };
 
 const mapsHref = (query: string) =>

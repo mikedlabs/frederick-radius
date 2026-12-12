@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social-metadata";
 import { Suspense } from "react";
 import { getCountyBoundary } from "@/lib/integrations/fcGis";
 import BrowseMapClient from "@/components/map/BrowseMapClient";
@@ -15,8 +16,13 @@ export const metadata: Metadata = {
   title: "Map · Frederick County",
   description:
     "Browse Frederick County places and events on an interactive map. Filter by category or current need.",
-  openGraph: { title: "Map · Frederick County", description:
-    "Browse Frederick County places and events on an interactive map. Filter by category or current need." },
+  ...socialMetadata({
+    title: "Map · Frederick County",
+    description:
+      "Browse Frederick County places and events on an interactive map. Filter by category or current need.",
+    url: "/map",
+    image: null,
+  }),
 };
 
 export const revalidate = 300;

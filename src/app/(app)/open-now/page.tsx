@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social-metadata";
 import GuideHeader from "@/components/layout/GuideHeader";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -50,12 +51,12 @@ export const metadata: Metadata = {
   title: "Open now",
   description:
     "Places confirmed open right now in Frederick County, from recently checked hours and ranked from your town.",
-  openGraph: {
+  ...socialMetadata({
     title: "Open now",
     description:
       "Places confirmed open right now in Frederick County, from recently checked hours and ranked from your town.",
-    images: [{ url: "/api/og", width: 1200, height: 630 }],
-  },
+    url: "/open-now",
+  }),
 };
 
 const STATIC_COUNTY_OPEN_NOW_SYMBOL = Symbol.for("frederick-radius.open-now.static-county");

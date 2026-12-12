@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social-metadata";
 import Link from "next/link";
 import { List } from "lucide-react";
 import { getMonthEvents } from "@/lib/loaders/calendar";
@@ -10,6 +11,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/events/calendar" },
   title: "Events calendar",
   description: "Browse Frederick County events by month and day.",
+  ...socialMetadata({
+    title: "Events calendar",
+    description: "Browse Frederick County events by month and day.",
+    url: "/events/calendar",
+  }),
 };
 
 export const revalidate = 1800;

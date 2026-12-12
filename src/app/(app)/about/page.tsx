@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social-metadata";
 import Link from "next/link";
 import Image from "next/image";
 import { socialFor, type SocialPlatform } from "@/data/social-sources";
@@ -96,6 +97,12 @@ export const metadata: Metadata = {
   title: "About",
   description:
     "Frederick Radius helps people find open places, local events, and practical information across Frederick County, Maryland.",
+  ...socialMetadata({
+    title: "About Frederick Radius",
+    description:
+      "Frederick Radius helps people find open places, local events, and practical information across Frederick County, Maryland.",
+    url: "/about",
+  }),
 };
 
 export default async function AboutPage() {

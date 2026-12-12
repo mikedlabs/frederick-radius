@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social-metadata";
 import Link from "next/link";
 
 export const metadata: Metadata = {
@@ -6,6 +7,12 @@ export const metadata: Metadata = {
   title: "Terms of use",
   description:
     "Terms for using Frederick Radius, including accuracy, submissions, acceptable use, and important disclaimers.",
+  ...socialMetadata({
+    title: "Terms of use",
+    description:
+      "Terms for using Frederick Radius, including accuracy, submissions, acceptable use, and important disclaimers.",
+    url: "/terms",
+  }),
 };
 
 const headingClass = "font-serif text-[20px] font-semibold tracking-tight";

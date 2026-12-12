@@ -1,6 +1,7 @@
 import CityGarageStatus from "@/components/place/CityGarageStatus";
 import { stampEventProvenance } from "@/lib/provenance";
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social-metadata";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { cache, Suspense } from "react";
@@ -147,12 +148,12 @@ export async function generateMetadata(
     title: place.name,
     description: blurb,
     alternates: { canonical: `/places/${place.slug}` },
-    openGraph: {
+    ...socialMetadata({
       title: place.name,
       description: blurb,
-      type: "website",
-      images: [{ url: `/api/og?type=place&slug=${place.slug}`, width: 1200, height: 630 }],
-    },
+      url: `/places/${place.slug}`,
+      image: `/api/og?type=place&slug=${place.slug}`,
+    }),
   };
 }
 

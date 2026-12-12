@@ -8,6 +8,7 @@
  * cacheable while preserving shareable `?open=` links.
  */
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social-metadata";
 import { Suspense } from "react";
 import MapReturnLink from "@/components/place/MapReturnLink";
 import Link from "next/link";
@@ -102,6 +103,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/pulse" },
   title: PRODUCT_NAMES.liveConditions.pageTitle,
   description: PRODUCT_NAMES.liveConditions.description,
+  ...socialMetadata({
+    title: PRODUCT_NAMES.liveConditions.pageTitle,
+    description: PRODUCT_NAMES.liveConditions.description,
+    url: "/pulse",
+  }),
 };
 
 export const revalidate = 120;

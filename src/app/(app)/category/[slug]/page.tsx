@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social-metadata";
 import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -43,11 +44,12 @@ export async function generateMetadata(
     title: `${c.name} in Frederick County`,
     description: c.blurb,
     alternates: { canonical: `/category/${slug}` },
-    openGraph: {
+    ...socialMetadata({
       title: `${c.name} in Frederick County`,
       description: c.blurb,
-      images: [{ url: `/api/og?type=category&slug=${slug}`, width: 1200, height: 630 }],
-    },
+      url: `/category/${slug}`,
+      image: `/api/og?type=category&slug=${slug}`,
+    }),
   };
 }
 

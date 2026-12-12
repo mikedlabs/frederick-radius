@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social-metadata";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -61,11 +62,12 @@ export async function generateMetadata(
     title: `${m.name}, Maryland`,
     description: m.description,
     alternates: { canonical: `/m/${municipality}` },
-    openGraph: {
+    ...socialMetadata({
       title: m.name,
       description: m.hero_blurb,
-      images: [{ url: `/api/og?type=municipality&slug=${municipality}`, width: 1200, height: 630 }],
-    },
+      url: `/m/${municipality}`,
+      image: `/api/og?type=municipality&slug=${municipality}`,
+    }),
   };
 }
 
