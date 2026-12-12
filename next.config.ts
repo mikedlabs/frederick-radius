@@ -320,7 +320,7 @@ const nextConfig: NextConfig = {
         // deliberately frameable via CSP frame-ancestors *.
         source: "/((?!embed(?:/|$)).*)",
         headers: [
-          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "X-Frame-Options", value: "DENY" },
         ],
       },
       {

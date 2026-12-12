@@ -29,10 +29,6 @@ import {
 } from "@/lib/loaders/amenities";
 import { getFieldAmenities } from "@/lib/loaders/fieldAmenities";
 import { shippingByKind, SHIP_COUNT } from "@/lib/loaders/shipping";
-import {
-  essentialNeed,
-  type EssentialNeedId,
-} from "@/lib/nearby-essentials";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/amenities" },
@@ -121,15 +117,7 @@ const getCachedFieldAmenities = unstable_cache(
   { revalidate: 300 },
 );
 
-export default async function AmenitiesPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ need?: string | string[] }>;
-}) {
-  const query = await searchParams;
-  const needValue = Array.isArray(query.need) ? query.need[0] : query.need;
-  const initialNeed = essentialNeed(needValue)?.id as EssentialNeedId | undefined;
-
+export default async function AmenitiesPage() {
   const fieldPoints = await getCachedFieldAmenities();
   const points = dedupeAmenities([...allAmenities(), ...fieldPoints], []);
   const moreAmenities = groupedMoreAmenities(points);
@@ -161,7 +149,7 @@ export default async function AmenitiesPage({
         </p>
       </header>
 
-      <NearbyEssentials points={points} initialNeed={initialNeed} />
+      <NearbyEssentials points={points} />
 
       <p className="px-1 text-[11px] leading-relaxed" style={{ color: "var(--app-ink-3)" }}>
         “Closest mapped” means the nearest point in reviewed OpenStreetMap data
