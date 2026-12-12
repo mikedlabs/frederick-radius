@@ -92,7 +92,7 @@ describe("Today decision hierarchy", () => {
     expect(title).toBeGreaterThan(-1);
     expect(weather).toBeGreaterThan(title);
     expect(todayMasthead).not.toContain("<Suspense");
-    expect(renderedPage).toContain("weather={\n          <Suspense");
+    expect(renderedPage).toMatch(/weather=\{\s*<Suspense/);
     expect(renderedPage).not.toContain("data-today-entry-controls");
     expect(doorway).toBeGreaterThan(renderedPage.indexOf("<TodayMasthead"));
   });

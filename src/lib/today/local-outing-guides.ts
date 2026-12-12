@@ -219,27 +219,27 @@ export function seasonalDowntownHero(now: Date): SeasonalDowntownHero {
   if (month === 12 || month <= 2) {
     return {
       src: "/images/seasons/winter/WINTER BOATS.jpg",
-      alt: "Illuminated sailboats float along Carroll Creek between the bridges in downtown Frederick.",
+      alt: "Lighted boats line Carroll Creek below the snowy Frederick skyline.",
       credit: "Carroll Creek · Frederick Radius winter archive",
     };
   }
   if (month >= 3 && month <= 5) {
     return {
       src: "/images/seasons/spring/SPRING NEW 1.jpg",
-      alt: "Spring light over downtown Frederick and the surrounding hills.",
-      credit: "Downtown Frederick · Frederick Radius spring archive",
+      alt: "Spring light behind a tower and tree branches in Frederick.",
+      credit: "Frederick · Frederick Radius spring archive",
     };
   }
   if (month >= 9 && month <= 11) {
     return {
       src: "/images/seasons/fall/FALL COLORS.jpg",
-      alt: "Autumn trees and brick streets across downtown Frederick.",
+      alt: "Autumn trees and rooftops against the hills around Frederick.",
       credit: "Downtown Frederick · Frederick Radius autumn archive",
     };
   }
   return {
     src: "/images/seasons/summer/SUMMER CARROL CREEK.jpg",
-    alt: "Summer light reflects off Carroll Creek between the bridges and brick buildings in downtown Frederick.",
+    alt: "Summer light over the tree-lined creek and bridges in downtown Frederick.",
     credit: "Carroll Creek · Frederick Radius summer archive",
   };
 }
@@ -302,7 +302,7 @@ export function weekendGuideCover(now: Date): Pick<LocalOutingGuide, "photo" | "
     return {
       photo: {
         src: "/images/seasons/winter/WINTER BOATS.jpg",
-        alt: "A line of illuminated sailboats on Carroll Creek, seen from above on a snowy morning.",
+        alt: "A bright winter sky above Frederick with lighted sailboats along Carroll Creek.",
         width: 1920,
         height: 1079,
       },

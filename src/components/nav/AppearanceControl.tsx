@@ -6,13 +6,15 @@ import { applyAppearance, getAppearance, subscribeAppearance } from "@/lib/appea
 import styles from "./NavChrome.module.css";
 
 export default function AppearanceControl() {
-  const appearance = useSyncExternalStore(subscribeAppearance, getAppearance, () => "dark");
-  const dark = appearance === "dark";
+  const appearance = useSyncExternalStore(subscribeAppearance, getAppearance, () => null);
+  const dark = appearance !== "light";
   const label = dark ? "Switch to light appearance" : "Switch to dark appearance";
   useEffect(() => { applyAppearance(getAppearance(), false); }, []);
   return (
     <button
       type="button"
+      // The native More disclosure opens before React attaches this action.
+      disabled={appearance === null}
       aria-label={label}
       title={label}
       onClick={() => applyAppearance(dark ? "light" : "dark")}

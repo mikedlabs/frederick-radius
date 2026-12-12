@@ -51,7 +51,7 @@ function OutingLink({ href, title, scope, Icon }: {
 function defaultDowntownCredit(src: string): string {
   if (src.includes("/winter/")) return "Carroll Creek · Frederick Radius winter archive";
   if (src.includes("/fall/")) return "Downtown Frederick · Frederick Radius autumn archive";
-  if (src.includes("/spring/")) return "Downtown Frederick · Frederick Radius spring archive";
+  if (src.includes("/spring/")) return "Frederick · Frederick Radius spring archive";
   if (src.includes("/summer/")) return "Carroll Creek · Frederick Radius summer archive";
   return "Carroll Creek · Frederick Radius archive";
 }

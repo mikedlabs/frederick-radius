@@ -215,8 +215,8 @@ for (const { width, appearance } of [{ width: 320, appearance: "dark" }, { width
     if (width === 390) {
       const network = page.getByRole("region", { name: "Transit network map", exact: true });
       await expect(network).toHaveAttribute("data-transit-map-state", "closed");
-      await expect(network.getByText("Official route diagram · not live", { exact: true })).toBeVisible();
-      const openMap = network.getByRole("button", { name: "Open live map", exact: true });
+      await expect(network.getByText("Published TransIT routes", { exact: true })).toBeVisible();
+      const openMap = network.getByRole("button", { name: "Bus + MARC map", exact: true });
       await expectReachableTarget(openMap);
       await openMap.click();
       await expect(network).toHaveAttribute("data-transit-map-state", "open");
@@ -309,4 +309,52 @@ test("Pulse keeps unavailable bus status honest and offers one usable sheet and 
   await expect(page.getByRole("region", { name: "My stop", exact: true })).toHaveAttribute("data-transit-stop-interaction-ready", "true");
   await expectNoOverflow(page);
   await info.attach("declared-pulse-failure-fixture", { contentType: "application/json", body: JSON.stringify({ width: 320, appearance: "dark", vehicles: "Unavailable HTTP fixture, not zero", routeGeometry: "HTTP503 fixture", mapboxTransport: "blocked", deliberateGeometryRequests: counts.shapes, actualTransitDestination: new URL(page.url()).pathname, proof: "App fallback/interaction proof; not an assertion about the public provider's present availability." }) });
+});
+
+test("the route explorer keeps GPS, shape previews and confirmed stop membership separate", async ({ page }) => {
+  const calls = await installFeedFixture(page, "live", "dark");
+  const params = new URLSearchParams({ in: "county", route: ROUTE_ID, vehicle: VEHICLE_ID });
+  await page.goto("/transit?" + params, { waitUntil: "domcontentloaded" });
+  const explorer = page.locator("[data-transit-explorer]");
+  const atlas = explorer.locator("[data-transit-atlas]");
+  await expect(explorer.getByText("Following bus " + VEHICLE_ID)).toBeVisible();
+  await expect(atlas.getByRole("button", { name: "Follow 10 Connector bus " + VEHICLE_ID })).toHaveAttribute("aria-pressed", "true");
+  await expect(explorer.getByRole("button", { name: "Play route preview" })).toHaveCount(0);
+  const trace = explorer.getByRole("slider", { name: "Route preview" });
+  await trace.fill("35");
+  await expect(explorer.locator("[data-route-trace]")).toBeVisible();
+  await expect(explorer.getByText("Route shape only")).toBeVisible();
+  await expect(atlas.getByRole("button", { name: /Follow .* bus/ })).toHaveCount(0);
+  expect(new URL(page.url()).searchParams.has("vehicle")).toBe(false);
+  await explorer.getByRole("button", { name: "Close route preview" }).click();
+  await expect(explorer.getByRole("button", { name: "Follow bus", exact: true })).toBeEnabled();
+  await explorer.getByRole("button", { name: "All routes" }).click();
+  await explorer.getByRole("searchbox", { name: "Filter bus routes" }).fill(STOP.name);
+  const route = explorer.getByRole("list", { name: "County bus routes" }).getByRole("button");
+  await expect(route).toHaveCount(1);
+  await expect(route).toContainText("60 Connector");
+  await route.click();
+  const direction = explorer.getByRole("button", { name: /Change route pattern/ });
+  await expect(direction).toContainText("FCC via East Street");
+  await direction.click();
+  await expect(direction).toContainText("Transit Center");
+  await explorer.getByRole("searchbox", { name: "Find a stop on this route" }).fill(STOP.name);
+  await explorer.getByRole("list", { name: "Route stops" }).getByRole("button", { name: STOP.name }).click();
+  await expect(page.getByRole("region", { name: "My stop" }).getByRole("heading", { name: STOP.name })).toBeVisible();
+  const url = new URL(page.url());
+  expect(url.searchParams.get("stop")).toEqual(STOP.id);
+  expect(url.searchParams.get("in")).toEqual("county");
+  expect(url.searchParams.get("route")).toEqual("6159");
+  expect(calls.shapes).toBe(0);
+  await expectNoOverflow(page);
+});
+
+test("a stale deep link retains its official route without a live marker", async ({ page }) => {
+  await installFeedFixture(page, "stale");
+  await page.goto(`/transit?route=${ROUTE_ID}&vehicle=${VEHICLE_ID}`, { waitUntil: "domcontentloaded" });
+  const explorer = page.locator("[data-transit-explorer]");
+  await expect(explorer.getByText("This bus is no longer reporting a current position.")).toBeVisible();
+  await expect(explorer.getByRole("heading", { name: "10 Connector" })).toBeVisible();
+  await expect(explorer.getByRole("button", { name: /Follow .* bus/ })).toHaveCount(0);
+  await expect(explorer.getByRole("slider", { name: "Route preview" })).toBeEnabled();
 });

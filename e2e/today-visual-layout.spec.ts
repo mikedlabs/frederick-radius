@@ -11,6 +11,13 @@ import {
 
 test.use({ serviceWorkers: "block" });
 
+// This layout check needs only the app and its own local image assets.
+test.beforeEach(async ({ context, baseURL }) => {
+  const origin = new URL(baseURL!).origin;
+  await context.route("**/*", route => new URL(route.request().url()).origin === origin
+    ? route.continue() : route.abort("blockedbyclient"));
+});
+
 const zoesPhoto = getOwnedPlacePhoto("zoes-chocolate-company")!;
 const diningSubjects = [
   { slug: "joseph-dill-baker-memorial-carillon-bell-tower", title: "Baker Park Carillon", src: "/images/places/carillon-sunset.jpg", alt: "The Joseph Dill Baker Memorial Carillon beside the creek and lawns of Baker Park at sunset." },
@@ -179,12 +186,11 @@ async function scrollQuickNeedsWithNativeKeys(
   }
 }
 
-/** Reach the first event's useful text through ordinary document scrolling.
- * Local photography leads on arrival; it cannot cost more than the
- * existing one-viewport budget to read the first event title and timing. */
-async function scrollFirstEventFactsWithNativeInput(
+/** Use the same one-viewport budget for the dashboard's first pick on
+ * arrival and the first complete event after entering the Events section. */
+async function scrollFirstFactsWithNativeInput(
   page: Page, title: Locator, timing: Locator, primaryNav: Locator,
-  nativeKeys: boolean, testInfo: TestInfo,
+  nativeKeys: boolean, testInfo: TestInfo, section: "dashboard-pick" | "event",
 ) {
   const startY = await page.evaluate(() => window.scrollY);
   const receipt = { mechanism: nativeKeys ? "native ArrowDown" : "native mouse wheel", budget: 844,
@@ -203,7 +209,7 @@ async function scrollFirstEventFactsWithNativeInput(
       navTop: navBox!.y, headerBottom: documentState.headerBottom };
     receipt.samples.push(sample);
     expect(sample.distance).toBeGreaterThanOrEqual(0);
-    expect(sample.distance, "the first useful event facts stay within the existing 844px native-scroll budget").toBeLessThanOrEqual(receipt.budget);
+    expect(sample.distance, "the first useful facts stay within the existing 844px native-scroll budget").toBeLessThanOrEqual(receipt.budget);
     return sample;
   };
   const clearsTabs = (sample: Awaited<ReturnType<typeof read>>) => Math.max(sample.titleBottom, sample.timeBottom) <= sample.navTop;
@@ -226,15 +232,15 @@ async function scrollFirstEventFactsWithNativeInput(
         await expect.poll(async () => { current = await read(); return clearsTabs(current); }).toBe(true);
       }
     }
-    expect(clearsTabs(current), "the first event title and published timing clear the fixed tabs after ordinary scrolling").toBe(true);
+    expect(clearsTabs(current), "the first title and detail clear the fixed tabs after ordinary scrolling").toBe(true);
     expect(current.titleTop).toBeGreaterThanOrEqual(current.headerBottom);
     expect(current.timeTop).toBeGreaterThanOrEqual(current.headerBottom);
   } finally {
-    await testInfo.attach("today-first-event-native-scroll", { contentType: "application/json", body: JSON.stringify(receipt) });
+    await testInfo.attach("today-first-" + section + "-native-scroll", { contentType: "application/json", body: JSON.stringify(receipt) });
   }
 }
 
-for (const width of [320, 375, 390, 430, 1366]) {
+for (const width of [320, 375, 390, 430, 768, 1366]) {
   test(`Today keeps the editorial layout useful at ${width}px`, async ({ page, browserName, isMobile }, testInfo) => {
     test.setTimeout(120_000);
     await page.setViewportSize({ width, height: width === 1366 ? 900 : 844 });
@@ -266,6 +272,20 @@ for (const width of [320, 375, 390, 430, 1366]) {
     });
     await expect(masthead).toHaveCount(1);
     await expect(find).toHaveCount(1);
+    const hero = masthead.locator("img");
+    await expect(hero).toHaveCount(1);
+    await expect(hero).toHaveAttribute("alt", "");
+    await expect.poll(() => hero.evaluate(async (image: HTMLImageElement) => {
+      try { await image.decode(); } catch { return false; }
+      return image.naturalWidth > 1 && image.naturalHeight > 1;
+    })).toBe(true);
+    await expect(masthead.locator("[data-day-phase]")).toBeVisible();
+    const firstPick = page.locator("#day-picks article > a").first();
+    await expect(firstPick.locator("h3")).toBeVisible();
+    await expect(page.locator("#day-plan-title")).toHaveText("My plan");
+    const transit = page.locator('section[aria-labelledby="today-transit-title"]');
+    await expect(transit.getByRole("link", { name: "Getting there" })).toHaveAttribute("href", "/transit#connections");
+    await expect(transit.getByRole("link", { name: /Open the Frederick bus map/ })).toHaveAttribute("href", "/transit");
     const doorway = page.locator(`[data-today-geographic-place="${diningSubjects[0].slug}"]`);
     await expect(doorway).toHaveAttribute("data-photo-state", "loaded");
     const mosaic = page.locator("[data-today-local-discovery]");
@@ -275,7 +295,7 @@ for (const width of [320, 375, 390, 430, 1366]) {
     await expect(outings.getByRole("link")).toHaveCount(2);
     const cover = outings.locator("[data-today-feature-photo] img");
     await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-    await expect(cover).toHaveAttribute("alt", /Carroll Creek/);
+    await expect(cover).toHaveAttribute("alt", downtownFeatureForToday(new Date()).downtownPhotoAlt);
     await expect(outings).toContainText(downtownFeatureForToday(new Date()).downtownPhotoCredit);
     await expect(diningGrid.locator("img")).toHaveCount(3);
     await expect(outings.getByRole("img", { name: /Suggested time, (60|120) minutes total/ })).toBeVisible();
@@ -324,6 +344,10 @@ for (const width of [320, 375, 390, 430, 1366]) {
       };
       return {
         mastheadBox: bounds("main .scroll-masthead"),
+        heroBox: bounds("[data-today-masthead] img"),
+        picksBox: bounds("#day-picks"),
+        planBox: bounds("#day-plan"),
+        transitBox: bounds('section[aria-labelledby="today-transit-title"]'),
         findBox: bounds('header a[aria-label="Find a place, service, event, or answer"]'),
         headerBox: bounds("header:has([data-today-area-trigger])"),
         weatherBox: bounds("[data-today-weather]"),
@@ -357,6 +381,21 @@ for (const width of [320, 375, 390, 430, 1366]) {
     expect(findBox.width).toBeGreaterThanOrEqual(44);
     expect(findBox.y).toBeGreaterThanOrEqual(headerBox.y);
     expect(findBox.y + findBox.height).toBeLessThanOrEqual(headerBox.y + headerBox.height + 1);
+    const { heroBox, picksBox, transitBox, planBox } = geometry;
+    expect(heroBox.height).toBeGreaterThanOrEqual(170);
+    expect(heroBox.width).toBeGreaterThanOrEqual(mastheadBox.width - 2);
+    expect(heroBox.y).toBeGreaterThanOrEqual(mastheadBox.y - 1);
+    expect(picksBox.y).toBeGreaterThanOrEqual(mastheadBox.y + mastheadBox.height - 1);
+    if (width >= 768) {
+      expect(transitBox.x).toBeGreaterThanOrEqual(mastheadBox.x + mastheadBox.width);
+      expect(Math.abs(mastheadBox.y - transitBox.y)).toBeLessThanOrEqual(1);
+      expect(planBox.x).toBeGreaterThanOrEqual(picksBox.x + picksBox.width);
+      expect(Math.abs(picksBox.y - planBox.y)).toBeLessThanOrEqual(1);
+    } else {
+      expect(transitBox.y).toBeGreaterThanOrEqual(picksBox.y + picksBox.height - 1);
+    }
+    expect(planBox.y).toBeGreaterThanOrEqual(transitBox.y + transitBox.height - 1);
+    expect(outingsBox.y).toBeGreaterThanOrEqual(planBox.y + planBox.height - 1);
     expect(doorwayBox.y).toBeGreaterThanOrEqual(mastheadBox.y + mastheadBox.height - 1);
     expect(geometry.subjects).toHaveLength(2);
     expect(geometry.subjects.map(subject => subject.role)).toEqual(["secondary", "secondary"]);
@@ -417,8 +456,8 @@ for (const width of [320, 375, 390, 430, 1366]) {
         // It remains above the ordinary briefing instead of being compressed.
         if (await specialDayLead.count() === 0) {
           // Utilities follow the first answers. Their own section is the
-          // explicit start for this reachability proof; the first event keeps
-          // the separate one-viewport native budget from arrival below.
+          // explicit start for this reachability proof. The dashboard pick
+          // keeps a separate one-viewport native budget from arrival below.
           await explore.getByRole("heading", { name: "Practical information", exact: true })
             .evaluate((node) => node.scrollIntoView({ block: "start", behavior: "instant" }));
           const sectionActions = (await quickNeeds.boundingBox())!;
@@ -445,8 +484,8 @@ for (const width of [320, 375, 390, 430, 1366]) {
       border: getComputedStyle(element).borderTopWidth,
       shadow: getComputedStyle(element).boxShadow,
     }))).toEqual({ border: "0px", shadow: "none" });
-    await expect(masthead.locator("img")).toHaveCount(0);
-    expect(headingBox.y + headingBox.height).toBeLessThanOrEqual(photoBox.y);
+    expect(headingBox.y + headingBox.height).toBeLessThanOrEqual(heroBox.y + heroBox.height + 1);
+    expect(weatherBox.y + weatherBox.height).toBeLessThanOrEqual(heroBox.y + heroBox.height + 1);
 
     for (const name of ["Open now", "Public essentials", "Plan a few hours", "Local services"]) {
       const shortcut = page.getByRole("link", { name, exact: true });
@@ -567,13 +606,25 @@ for (const width of [320, 375, 390, 430, 1366]) {
       const activeAlert = page.getByRole("region", { name: "Heads up", exact: true });
       const specialDay = page.locator('[data-moment-spotlight-day-of="true"]');
       if (await activeAlert.count() === 0 && await specialDay.count() === 0) {
-        expect(photoBox.y, "the first local photograph begins in the ordinary arrival viewport").toBeGreaterThanOrEqual(0);
-        expect(photoBox.y + photoBox.height, "the decoded local photograph is above the fixed tabs on ordinary arrival").toBeLessThanOrEqual(primaryNavBox!.y);
+        expect(heroBox.y, "the first local photograph begins in the ordinary arrival viewport").toBeGreaterThanOrEqual(0);
+        expect(heroBox.y + heroBox.height, "the decoded dashboard photograph is above the fixed tabs on ordinary arrival").toBeLessThanOrEqual(primaryNavBox!.y);
         if (width === 390) {
-          expect(outingsBox.y + outingsBox.height, "both local guides fit above the fixed tabs on an ordinary phone").toBeLessThanOrEqual(primaryNavBox!.y + 1);
+          expect(mastheadBox.y + mastheadBox.height, "the day controls clear the fixed tabs").toBeLessThanOrEqual(primaryNavBox!.y + 1);
+          expect(picksBox.y).toBeLessThan(primaryNavBox!.y);
         }
       }
       if (width >= 375 && await activeAlert.count() === 0 && await specialDay.count() === 0) {
+        const primaryNav = page.locator("[data-bottom-nav-shell]").getByRole("navigation", { name: "Primary", exact: true });
+        const firstDetail = await firstPick.locator("time").count()
+          ? firstPick.locator("time") : firstPick.locator("h3 + span");
+        await expect(firstDetail).toBeVisible();
+        await expect(firstDetail).not.toBeEmpty();
+        expect(await page.evaluate(() => window.scrollY)).toBe(0);
+        await scrollFirstFactsWithNativeInput(page, firstPick.locator("h3"), firstDetail, primaryNav, browserName === "webkit" && isMobile, testInfo, "dashboard-pick");
+
+        // The complete event list still needs to expose a usable link, title
+        // and timing within one viewport of the section, even with no picks
+        // that qualify for the current clock.
         const firstChoice = events.locator('[data-today-event-shortlist] article[data-decision-entity="event"]').first();
         if (await firstChoice.count()) {
           const firstAction = firstChoice.locator('a[href^="/events/"]').first();
@@ -586,12 +637,10 @@ for (const width of [320, 375, 390, 430, 1366]) {
           expect(actionBox!.height).toBeGreaterThanOrEqual(44);
           expect(actionBox!.width).toBeGreaterThanOrEqual(44);
           expect(titleBox!.height).toBeGreaterThan(0); expect(timeBox!.height).toBeGreaterThan(0);
-          const primaryNav = page.locator("[data-bottom-nav-shell]").getByRole("navigation", { name: "Primary", exact: true });
-          await scrollFirstEventFactsWithNativeInput(page, firstTitle, firstTime, primaryNav, browserName === "webkit" && isMobile, testInfo);
-          // Restore arrival for its screenshot only after the native-input
-          // receipt has proved the text reachable without target focus repair.
-          await page.evaluate(() => window.scrollTo(0, 0));
+          await events.evaluate(element => element.scrollIntoView({ block: "start", behavior: "instant" }));
+          await scrollFirstFactsWithNativeInput(page, firstTitle, firstTime, primaryNav, browserName === "webkit" && isMobile, testInfo, "event");
         }
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
       }
     }
     await expect.poll(() => page.evaluate(() =>
@@ -604,7 +653,7 @@ for (const width of [320, 375, 390, 430, 1366]) {
     await testInfo.attach("today-arrival-geometry", {
       contentType: "application/json",
       body: JSON.stringify({ width, mastheadBox, weatherBox, findBox, headerBox, captionBox, photoBox, doorwayBox, mosaicBox, subjects: geometry.subjects, quickNeedsBox, decisionBox, primaryNavBox, currentLayout, heldPhotoRequests, photoMetadataRequests,
-        note: "Header Find and area, followed by the weather masthead, lead two exact local photographs, one scoped recommendation and any saved previews in the same place group, then the single Events today section and news. Historical and undated business images stay held. Practical information owns the single four-shortcut deck afterward. DOM and vertical visual order match at phone and desktop widths. Event facts retain the existing bounded native-scroll requirement; utility reachability is measured from its own heading." }),
+        note: "The dashboard leads with a local seasonal scene and the forecast. Picks, Transit and My plan stack on phones and share two rows on wider screens. Local guides, exact discovery photos, scoped places, events and news remain available below. The first pick is measured from arrival. Event and utility reachability start at their sections." }),
     });
     await page.screenshot({ path: testInfo.outputPath(`today-${width}.png`), fullPage: true });
     await page.screenshot({ path: testInfo.outputPath(`today-${width}-viewport.png`), fullPage: false });
@@ -669,7 +718,7 @@ for (const town of ["brunswick", "thurmont"]) {
         heldBootstrapRequests.push(new URL(route.request().url()).pathname);
         await bootstrapGate;
       }
-      await route.continue();
+      await route.fallback();
     });
     let initialTimeOrigin: number | null = null;
     try {
@@ -733,9 +782,15 @@ for (const town of ["brunswick", "thurmont"]) {
       await expect(page.getByTestId("today-scope-status")).toContainText(`${town === "brunswick" ? "Brunswick" : "Thurmont"} picks · Weather for the whole county`);
       await expect(page.locator('[aria-label="Places for your area"] > section:not([data-today-saved])')).toHaveCount(1);
       expect(geographicPhotoRequests.length).toBeGreaterThan(0);
+      // A seasonal masthead can share the county walk's archive source.
+      // Allow only the exact decorative resource, never a second discovery
+      // request or an unreviewed merchant photo on a town-scoped page.
+      const mastheadURL = await page.locator("[data-today-masthead] img").evaluate((img: HTMLImageElement) => img.currentSrc || img.src);
+      await expect(page.locator("[data-today-feature-photo]")).toHaveCount(0);
       const allowed = expectedSlugs.map(slug => CREDITED_LOCAL_PLACE_PHOTOS[slug].image.src);
       for (const request of geographicPhotoRequests) {
         const url = new URL(request);
+        if (request === mastheadURL && (url.searchParams.get("url") ?? url.pathname).startsWith("/images/seasons/")) continue;
         expect(allowed).toContain(decodeURIComponent(url.pathname === "/_next/image" ? url.searchParams.get("url")! : url.pathname));
       }
       expect(await page.evaluate(() => performance.timeOrigin)).toBe(initialTimeOrigin);

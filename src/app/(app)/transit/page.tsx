@@ -105,7 +105,8 @@ const TRANSIT_REFERENCE: TransitIntent[] = [
 ];
 import { officialTransitRouteShapesFC } from "@/lib/integrations/transitFrederick";
 import { getMarcBoard, getMarcAlerts } from "@/lib/integrations/marcTrains";
-import TransitNetworkPreview from "@/components/transit/TransitNetworkPreview";
+import TransitExplorer from "@/components/transit/TransitExplorer";
+import TripConnections from "@/components/transit/TripConnections";
 import TransitMap from "@/components/transit/TransitMapClient";
 import TransitNow from "@/components/transit/TransitNow";
 import NextTrainBoard from "@/components/transit/NextTrainBoard";
@@ -138,12 +139,8 @@ export const metadata: Metadata = {
 export const revalidate = 60;
 
 /**
- * /transit — departures first, with the network map available on demand.
- *
- * The page answers the rider's stop-level decision before any network-wide
- * reference: where is my stop, what is inbound, and do I have enough time to
- * walk there. Order: rider command center and live map, network status, expandable
- * system-wide boards, then planning and reference tools.
+ * /transit opens directly on the first-party route map. A route browser
+ * and an optional detailed bus + train view share the same stop decision.
  *
  * Live data that exists today: TransIT vehicle positions with a resolved next
  * stop + ETA (GTFS-realtime), MARC schedule with a realtime delay overlay, and
@@ -240,71 +237,27 @@ export default async function TransitPage() {
 
   return (
     <div className={`${styles.page} relative space-y-5`}>
-      <header className={styles.masthead}>
-        <div>
-          <p className={styles.kicker}>
-            <Bus className="h-4 w-4" strokeWidth={2.1} aria-hidden />
-            Frederick County
-          </p>
-          <h1>Transit</h1>
-          <p>Find a bus stop, check departures or plan a MARC trip.</p>
-        </div>
-        {networkPatternCount > 0 && <a className={styles.mastheadGraphic} href="#live-network-heading">
-          <TransitNetworkPreview compact shapes={shapes} />
-          <span>Bus route map</span>
-        </a>}
-      </header>
-
       <TransitHolidayNotice now={now} />
+      <section aria-labelledby="live-network-heading" className={styles.liveNetwork}>
+        <header className={styles.masthead}>
+          <h1 id="live-network-heading">Transit map</h1>
+          <a href="#my-stop-heading"><MapPin size={16} aria-hidden />Find my stop</a>
+        </header>
+        <TransitMap
+          shapes={shapes}
+          height="clamp(20rem, 44svh, 26rem)"
+          liveBuses
+          highlightRoutes
+          interactiveStops
+          hideBadge
+          deferUntilRequested
+          explorer={<TransitExplorer />}
+          networkSummary={`${networkPatternCount} published patterns · ${staticStopCount} stops`}
+        />
+      </section>
       <TransitServiceAlerts />
-
-      {/* The primary rider decision: choose a stop, compare the walk with live
-          arrivals, and keep frequently used stops one tap away. */}
-      <div className={styles.workspace}>
-        <TransitStopFinder />
-        <section aria-labelledby="live-network-heading" className={styles.liveNetwork}>
-          <div className={styles.mapHeading}>
-            <div>
-              <h2
-                id="live-network-heading"
-                className="text-[18px] font-semibold tracking-tight"
-                style={{ color: "var(--app-ink)" }}
-              >
-                Network map
-              </h2>
-              <p className="text-[12px] leading-snug" style={{ color: "var(--app-ink-3)" }}>
-                Open the map to follow a bus or explore its route.
-              </p>
-            </div>
-            <span className="shrink-0 text-[11px] font-semibold" style={{ color: "var(--app-ink-2)" }}>
-              Buses + MARC
-            </span>
-          </div>
-          <p
-            className="flex flex-wrap items-center gap-x-2 gap-y-1 px-1 text-[11px] font-medium"
-            style={{ color: "var(--app-ink-3)" }}
-          >
-            <span>Official TransIT network</span>
-            <span aria-hidden>·</span>
-            <span>{networkPatternCount} published route patterns</span>
-            {staticStopCount > 0 && (
-              <>
-                <span aria-hidden>·</span>
-                <span>{staticStopCount} stops</span>
-              </>
-            )}
-          </p>
-          <TransitMap
-            shapes={shapes}
-            height="clamp(20rem, 44svh, 26rem)"
-            liveBuses
-            highlightRoutes
-            interactiveStops
-            hideBadge
-            deferUntilRequested
-          />
-        </section>
-      </div>
+      <TransitStopFinder />
+      <TripConnections />
 
       {/* Network-wide context follows the rider's own stop decision. */}
       <Suspense fallback={<p className="text-[13px]" style={{ color: "var(--app-ink-2)" }} role="status">Loading the wider network… Your stop remains available above.</p>}>

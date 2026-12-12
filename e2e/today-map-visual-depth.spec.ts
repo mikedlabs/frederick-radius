@@ -253,11 +253,65 @@ async function todayReady(page: Page, path = "/today?in=county") {
   await page.evaluate(() => document.fonts.ready);
 }
 
-test("Today shows a real photograph on arrival while the local guides fit above navigation at 390px", async ({ context, page, baseURL }, info) => {
+// The dashboard owns the first photograph. The guide still has to decode
+// its own exact seasonal photograph lower down the page.
+async function dashboardPhoto(page: Page) {
+  const hero = page.locator("[data-today-masthead] img");
+  await expect(hero).toHaveCount(1);
+  await expect(hero).toHaveAttribute("alt", "");
+  const src = await hero.evaluate((image: HTMLImageElement) => {
+    const url = new URL(image.currentSrc || image.src, document.baseURI);
+    return decodeURIComponent(url.searchParams.get("url") ?? url.pathname);
+  });
+  expect(src).toMatch(/^\/images\/seasons\/(winter|spring|summer|fall)\/[^/]+\.jpg$/i);
+  await decoded(hero, src);
+  return src;
+}
+
+test("Today shows the dashboard photograph and time controls on arrival and both guides together at 390px", async ({ context, page, baseURL }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const { evidence } = await prepare(context, page, baseURL);
   await todayReady(page);
+  await dashboardPhoto(page);
+  await expect(page.locator(`[data-today-place-lead][data-decision-id="${creekSlug}"]`)).toBeVisible();
+  await decoded(page.locator("[data-today-feature-photo] img"), walkingPhoto);
+  await expect(page.locator("#day-picks article").first()).toBeVisible();
+  const geometry = await page.evaluate(() => {
+    const box = (selector: string) => { const r = document.querySelector(selector)!.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, width: r.width, height: r.height }; };
+    const weather = box("[data-today-weather]"), find = box('[data-surface-row="find"]'), entry = box("header:has([data-today-area-trigger])");
+    const photo = box("[data-today-masthead] img"), discovery = box("[data-today-local-discovery]"), quick = box('[role="group"][aria-label="Quick needs"]');
+    const events = box("[data-today-events]"), places = box('[aria-label="Places for your area"]');
+    const news = box('section[aria-label="Local news"]'), explore = box('section[aria-labelledby="today-explore-heading"]');
+    const nav = box('[data-bottom-nav-shell] nav[aria-label="Primary"]');
+    const headsUp = document.querySelector('main section[aria-label="Heads up"]')?.getBoundingClientRect().height ?? 0;
+    const controls = box('[role="group"][aria-label="Preview today in Frederick"]');
+    return { scrollY, weather, find, entry, photo, controls, picks: box("#day-picks"), discovery, outings: box("#local-outings"), events, places, news, explore, quick, nav, headsUp,
+      visiblePhoto: Math.max(0, Math.min(photo.bottom, nav.top) - Math.max(photo.top, entry.bottom)) };
+  });
+  evidence.measurements.arrival = geometry;
+  expect(geometry.scrollY).toBe(0);
+  expect(geometry.entry.bottom).toBeLessThanOrEqual(geometry.weather.top + 1);
+  expect(geometry.weather.top).toBeGreaterThanOrEqual(geometry.photo.top - 1);
+  expect(geometry.weather.bottom).toBeLessThanOrEqual(geometry.photo.bottom + 1);
+  expect(geometry.photo.bottom).toBeLessThanOrEqual(geometry.controls.top + 1);
+  expect(geometry.controls.bottom).toBeLessThanOrEqual(geometry.picks.top + 1);
+  expect(geometry.weather.top).toBeGreaterThanOrEqual(0);
+  expect(geometry.find.bottom).toBeLessThanOrEqual(geometry.nav.top);
+  expect(geometry.visiblePhoto, "a substantial decoded image is visible before the fixed tabs without scrolling").toBeGreaterThanOrEqual(120);
+  // Active official alerts can displace the dashboard. Account for the
+  // actual alert band while retaining a strict no-scroll arrival check.
+  expect(geometry.controls.bottom - geometry.headsUp).toBeLessThanOrEqual(geometry.nav.top + 1);
+  expect(geometry.outings.bottom).toBeLessThanOrEqual(geometry.discovery.bottom + 1);
+  const guides = page.locator("#local-outings");
+  await expect(guides.getByRole("link")).toHaveCount(2);
+  await guides.evaluate(node => node.scrollIntoView({ block: "center", behavior: "instant" }));
+  const guideBox = (await guides.boundingBox())!;
+  expect(guideBox.y).toBeGreaterThanOrEqual(geometry.entry.bottom - 1);
+  expect(guideBox.y + guideBox.height).toBeLessThanOrEqual(geometry.nav.top + 1);
+  evidence.measurements.guides = guideBox;
+  // WebKit waits for an offscreen secondary landmark to approach the
+  // viewport. Check its exact source after the no-scroll receipt above.
   const doorway = page.locator(`[data-today-geographic-place="${primarySlug}"]`);
   await expect(doorway).toHaveAttribute("data-photo-state", "loaded");
   await decoded(doorway.locator("img"), primaryPhoto.src);
@@ -268,29 +322,6 @@ test("Today shows a real photograph on arrival while the local guides fit above 
   await expect(page.locator("[data-today-discovery-grid]")).not.toHaveAttribute("data-local-businesses");
   expect(evidence.images).not.toContain("/place-photos/sabor-de-cuba-entrance-2018.jpg");
   expect(evidence.metadataReads).toEqual([]);
-  const geometry = await page.evaluate(() => {
-    const box = (selector: string) => { const r = document.querySelector(selector)!.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, width: r.width, height: r.height }; };
-    const weather = box("[data-today-weather]"), find = box('[data-surface-row="find"]'), entry = box("header:has([data-today-area-trigger])");
-    const photo = box("[data-today-photo-lead]"), discovery = box("[data-today-local-discovery]"), quick = box('[role="group"][aria-label="Quick needs"]');
-    const events = box("[data-today-events]"), places = box('[aria-label="Places for your area"]');
-    const news = box('section[aria-label="Local news"]'), explore = box('section[aria-labelledby="today-explore-heading"]');
-    const nav = box('[data-bottom-nav-shell] nav[aria-label="Primary"]');
-    const headsUp = document.querySelector('main section[aria-label="Heads up"]')?.getBoundingClientRect().height ?? 0;
-    return { scrollY, weather, find, entry, photo, discovery, outings: box("#local-outings"), events, places, news, explore, quick, nav, headsUp, visiblePhoto: Math.max(0, Math.min(photo.bottom, nav.top) - Math.max(photo.top, weather.top)) };
-  });
-  evidence.measurements.arrival = geometry;
-  expect(geometry.scrollY).toBe(0);
-  expect(geometry.entry.bottom).toBeLessThanOrEqual(geometry.weather.top + 1);
-  expect(geometry.weather.bottom).toBeLessThanOrEqual(geometry.photo.top + 1);
-  expect(geometry.weather.top).toBeGreaterThanOrEqual(0);
-  expect(geometry.find.bottom).toBeLessThanOrEqual(geometry.nav.top);
-  expect(geometry.visiblePhoto, "a substantial decoded image is visible before the fixed tabs without scrolling").toBeGreaterThanOrEqual(120);
-  // An active official alert interrupts Today with a "Heads up" band above the
-  // forecast. The server reads it from live feeds this declared fixture does
-  // not control, so the band's own height is set aside and the guides must fit
-  // on the page beneath it. Checked against the raw position, this required
-  // test failed whenever the county had an active alert.
-  expect(geometry.outings.bottom - geometry.headsUp, "both local guides are above the fixed phone tabs, apart from an active alert's band").toBeLessThanOrEqual(geometry.nav.top + 1);
   expect(geometry.discovery.bottom).toBeLessThanOrEqual(geometry.places.top);
   expect(geometry.places.bottom).toBeLessThanOrEqual(geometry.events.top);
   expect(geometry.events.bottom).toBeLessThanOrEqual(geometry.news.top);
@@ -302,7 +333,12 @@ test("Today shows a real photograph on arrival while the local guides fit above 
   await expect(page.getByRole("region", { name: "Practical information", exact: true }).getByRole("group", { name: "Quick needs", exact: true })).toHaveCount(1);
   await expect(quick.getByRole("link")).toHaveCount(4);
   const targets = [];
-  for (const control of [page.getByRole("link", { name: "Find a place, service, event, or answer", exact: true }), todayArea(page), ...await quick.getByRole("link").all()]) targets.push(await target44(control));
+  await expect(page.locator("[data-daylight-scale] button")).toHaveCount(2);
+  for (const control of [page.getByRole("link", { name: "Find a place, service, event, or answer", exact: true }), todayArea(page),
+    page.getByRole("button", { name: "Play day preview" }),
+    page.getByRole("slider", { name: "Preview time in Frederick" }),
+    ...await page.locator("[data-daylight-scale] button").all(),
+    ...await quick.getByRole("link").all()]) targets.push(await target44(control));
   await attach(info, "arrival-photo-and-controls", { geometry, targets, widths: await assertWidth(page), proofBoundary: evidence.proofBoundary });
   expect(evidence.errors).toEqual([]);
   // Capture the arrival only after measured proof; resetting here cannot make
@@ -311,13 +347,55 @@ test("Today shows a real photograph on arrival while the local guides fit above 
   await page.screenshot({ path: info.outputPath("today390-arrival-fixture.png") });
 });
 
+test("Previewing a day changes the photo and clock while the forecast and transit stay current", async ({ context, page, baseURL }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const { evidence } = await prepare(context, page, baseURL);
+  await todayReady(page);
+  // The header and forecast can arrive in the first HTML. Wait for the
+  // browser to bind the same county response before operating React controls.
+  await expect(page.locator(`[data-today-place-lead][data-decision-id="${creekSlug}"]`)).toBeVisible();
+  const controls = page.getByRole("group", { name: "Preview today in Frederick" });
+  const slider = controls.getByRole("slider");
+  const phase = page.locator("[data-day-phase]");
+  const weather = page.locator("[data-today-weather] [data-weather-state]");
+  const currentReading = await weather.innerText();
+  const transit = page.getByRole("link", { name: /Open the Frederick bus map/ });
+  const routeLabel = await transit.getAttribute("aria-label");
+  const scenes = new Set<string>();
+  for (const name of [/^Sunrise /, /^Sunset /]) {
+    const action = controls.getByRole("button", { name });
+    const time = await action.locator("time").innerText();
+    await action.click();
+    await expect(phase).toContainText("Preview");
+    await expect(controls.locator("time").first()).toHaveText(time);
+    scenes.add(await dashboardPhoto(page));
+  }
+  expect(scenes.size).toBe(2);
+  await slider.fill("0");
+  await expect(slider).toHaveAttribute("aria-valuetext", /^12:00\s*AM E[SD]T$/);
+  await controls.getByRole("button", { name: "Play day preview" }).click();
+  await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(0);
+  await controls.getByRole("button", { name: "Pause day preview" }).click();
+  await expect(controls.getByRole("button", { name: "Play day preview" })).toBeVisible();
+  expect(await weather.innerText()).toBe(currentReading);
+  expect(await transit.getAttribute("aria-label")).toBe(routeLabel);
+  await expect(transit).toHaveAttribute("href", "/transit");
+  await controls.getByRole("button", { name: "Return to now" }).click();
+  await expect(phase).not.toContainText("Preview");
+  await expect(controls.getByRole("button", { name: "Return to now" })).toHaveCount(0);
+  await dashboardPhoto(page);
+  expect(evidence.errors).toEqual([]);
+});
+
 test("Today retains the photo and 44px controls within one native scroll at 320px and 200% root text", async ({ context, page, baseURL }, info) => {
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 320, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const { evidence } = await prepare(context, page, baseURL);
   await todayReady(page);
-  const image = page.locator("[data-today-photo-lead] img");
+  await dashboardPhoto(page);
+  const image = page.locator("[data-today-feature-photo] img");
   await decoded(image, walkingPhoto);
   const hours = page.getByRole("group", { name: "Quick needs", exact: true })
     .getByRole("link", { name: "Open now", exact: true });
@@ -355,7 +433,7 @@ test("Today retains the photo and 44px controls within one native scroll at 320p
   }, { message: "The actual16px root and control text settle before recording a100% baseline" }).toBe(true);
   // The area label shares the 0.875rem type of the other header controls.
   expect(normal, "Actual visible labels at the default 16px root").toEqual([
-    { name: "Daypart heading", px: 22 },
+    { name: "Daypart heading", px: 32 },
     { name: "Area picker", px: 14 },
     { name: "Quick action title", px: 16 },
     { name: "Quick action description", px: 13 },
@@ -401,7 +479,7 @@ test("Today retains the photo and 44px controls within one native scroll at 320p
   expect(startY).toBe(0);
   expect(await page.evaluate(() => document.activeElement === document.body || document.activeElement === document.documentElement)).toBe(true);
   const read = () => page.evaluate((start) => {
-    const photo = document.querySelector("[data-today-photo-lead]")!.getBoundingClientRect();
+    const photo = document.querySelector("[data-today-masthead] img")!.getBoundingClientRect();
     const nav = document.querySelector('[data-bottom-nav-shell] nav[aria-label="Primary"]')!.getBoundingClientRect();
     const header = document.querySelector("header")!.getBoundingClientRect();
     return { scrollY, distance: scrollY - start, top: photo.top, bottom: photo.bottom,
@@ -446,7 +524,11 @@ test("Today retains the photo and 44px controls within one native scroll at 320p
   const targets = receipt.targets;
   const quick = page.getByRole("group", { name: "Quick needs", exact: true });
   await expect(quick.getByRole("link")).toHaveCount(4);
-  for (const control of [page.getByRole("link", { name: "Find a place, service, event, or answer", exact: true }), todayArea(page), ...await quick.getByRole("link").all()]) targets.push(await target44(control));
+  for (const control of [page.getByRole("link", { name: "Find a place, service, event, or answer", exact: true }), todayArea(page),
+    page.getByRole("button", { name: "Play day preview" }),
+    page.getByRole("slider", { name: "Preview time in Frederick" }),
+    ...await page.locator("[data-daylight-scale] button").all(),
+    ...await quick.getByRole("link").all()]) targets.push(await target44(control));
   await assertWidth(page);
   expect(evidence.errors).toEqual([]);
   } finally {
@@ -460,7 +542,9 @@ test("Today keeps Brunswick facts and actions through a scope round trip without
   await page.emulateMedia({ reducedMotion: "reduce" });
   const healthy = await prepare(context, page, baseURL);
   await todayReady(page);
-  await decoded(page.locator(`[data-today-geographic-place="${primarySlug}"] img`), primaryPhoto.src);
+  const countyPhoto = (target: Page) => target.locator(`[data-today-geographic-place="${primarySlug}"] img`);
+  await countyPhoto(page).scrollIntoViewIfNeeded();
+  await decoded(countyPhoto(page), primaryPhoto.src);
   const cardForLock = (targetPage: Page) => targetPage.locator("article[data-today-place-preview]")
     .filter({ has: targetPage.locator(`[data-today-place-lead][data-decision-id="${lockSlug}"]`) });
   const lockCard = cardForLock(page);
@@ -483,7 +567,9 @@ test("Today keeps Brunswick facts and actions through a scope round trip without
   await expect(lockCard).not.toContainText("Carroll Creek");
   await chooseTodayArea(page, "county");
   await expect(lockCard).toHaveCount(0);
-  await expect(page.locator(`[data-today-geographic-place="${primarySlug}"]`)).toHaveAttribute("data-photo-state", "loaded");
+  const restoredPhoto = page.locator(`[data-today-geographic-place="${primarySlug}"]`);
+  await restoredPhoto.scrollIntoViewIfNeeded();
+  await expect(restoredPhoto).toHaveAttribute("data-photo-state", "loaded");
   await attach(info, "unreviewed-town-photo-held-roundtrip", { heldSource: lockPhoto.src, slug: lockSlug,
     appearanceReview: "absent", sequence: ["county", "brunswick", "county"],
     wantScopes: healthy.evidence.wantScopes, widths: await assertWidth(page) });
@@ -501,7 +587,8 @@ test("Today keeps Brunswick facts and actions through a scope round trip without
   failure.failLock();
   try {
     await todayReady(failurePage);
-    await decoded(failurePage.locator(`[data-today-geographic-place="${primarySlug}"] img`), primaryPhoto.src);
+    await countyPhoto(failurePage).scrollIntoViewIfNeeded();
+    await decoded(countyPhoto(failurePage), primaryPhoto.src);
     await chooseTodayArea(failurePage, "town:brunswick");
     await expect(failurePage.getByTestId("today-scope-status")).toContainText("Brunswick picks · Weather for the whole county");
     const failedCard = cardForLock(failurePage);
@@ -536,6 +623,7 @@ test("Today keeps exact local discovery and scoped tasks after its owner-approve
   const { evidence } = await prepare(context, page, baseURL, { failDiscovery: true });
   await todayReady(page);
   const doorway = page.locator(`[data-today-geographic-place="${primarySlug}"]`);
+  await doorway.scrollIntoViewIfNeeded();
   await expect(doorway).toHaveAttribute("data-photo-state", "failed");
   await expect(doorway.locator("figure, img")).toHaveCount(0);
   await expect(doorway).toHaveAttribute("href", `/places/${primarySlug}?${new URLSearchParams({ in: "county", returnTo: "/today?in=county" })}`);

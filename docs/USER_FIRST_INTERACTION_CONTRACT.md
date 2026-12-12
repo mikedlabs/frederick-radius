@@ -114,20 +114,26 @@ and a map camera remembered under a different area is not restored.
 The map must not expose two controls that change the same location state.
 Recenter, scope, and the location readout must agree.
 
-Today opens with the local date and daypart beside Frederick's forecast. The
-daily high, low, sunrise and sunset are visible. Missing values have an explicit
-unavailable state. Forecast source and issuance expand in place. Active safety
-warnings stay visible. Find and area selection live in the header. Area selection
-keeps the native town picker, location opt-in and permission fallback.
+Today keeps active civic warnings first. The dashboard pairs a Frederick archive
+photograph with the Eastern date and the actual forecast. Daily highs and lows
+use available NWS data, with the source and issue time behind the forecast
+control. Calculated sunrise and sunset remain usable during a forecast outage.
+The time slider previews light and choices for this Eastern day. It handles
+both clock changes, has a keyboard equivalent and returns to now in one tap.
+It never advances vehicle reports, weather, opening hours or saved event clocks.
 
-Today's arrival uses a small, explicit selection of reviewed local places,
-with a dominant photograph, readable place name and actual town. County and Frederick
-lenses can show the reviewed Frederick choices. Named town lenses show only
-places from that exact town; Near me and towns without reviewed imagery retain
-the two scoped task actions without borrowing another town's photograph.
-Eat & drink and Get outside lead to their selected-area directories. The layout
-reflows at enlarged text sizes and never rotates or hides the choices in a rail.
-Scenic photographs establish place identity, not current weather or activity.
+The transit inset shows four downtown routes. Each route opens its own view,
+and a recent vehicle position can open that exact bus. The full map and list
+show the wider network. A phone keeps the map separate from route details.
+A tablet or desktop with enough room places the related views side by side.
+
+Picks use the existing event snapshot and approved place imagery. A town
+gets only matching results. A missing recommendation leaves the area actions
+available. The Frederick cover is county context, never a claim of current
+conditions or of the visitor's location. The local guides below the dashboard
+retain the named destinations, verified photographs and scoped actions.
+Find and area selection stay in the header with the native town picker,
+location opt-in and permission fallback.
 
 Photo choices, the current recommendation and saved places share one connected
 Today journey before the event list. Save is a separate control beside the
@@ -195,20 +201,22 @@ Opening a place keeps the map in position for the return to the list.
 
 ## Transit
 
-The rider's selected stop and next arrival lead the screen. Saved stops remain
-easy to switch; changing a stop is a deliberate disclosure once one is selected.
-Following departures stay compact, with bus-specific actions available inline.
+Transit opens with the Frederick route map and a direct path to My stop.
+The official route shapes remain useful if live reports fail. A route preview
+follows the selected published pattern and never substitutes for a GPS fix.
+The selected route and vehicle can be shared in the URL. Vehicle positions
+use one shared poller. An expired report cannot support a live marker.
 
-The stop shell uses the committed official GTFS network and does not wait for
-secondary train information. Arrival detail shares the selected-stop snapshot.
-Freshness expires against the source clock even while a refresh is pending;
-stale estimates cannot imply that a bus is catchable.
+The stop view keeps the rider's selected stop and arrival first, with a way
+to change or save a stop. Arrival detail shares the same selected-stop
+snapshot. The detailed bus and MARC map opens by request or through a
+validated Track or Show stop action. The latest exact intent survives a
+deferred map load when device storage is unavailable.
 
-The live map opens deliberately or through a validated Track, Show stop, or
-route action. Its static preview is clearly a route diagram, without invented
-vehicles. The latest exact intent survives a deferred map load when device
-storage is unavailable. Opening the map does not alter the rider's URL or
-history. Other existing map consumers keep their normal loading policy.
+Getting there opens the City's walking infrastructure at the Transit Center,
+regional bikeways, Maryland commuter lots or traffic information. These are
+agency inventories and reports. Check closures separately with the publishing
+jurisdiction. A mapped path alone cannot establish step-free travel.
 
 On a phone, a stop preview uses the shared bottom sheet and one arrival reader
 instead of a bubble clipped by the map. Its presentation stays stable through

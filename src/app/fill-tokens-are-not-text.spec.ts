@@ -30,7 +30,7 @@ describe("coral and Creek fill tokens", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("gives the transit holiday links, the route map link and the park actions the link token", () => {
+  it("gives the transit holiday links, the map's stop finder link and the park actions the link token", () => {
     const color = (file: string, selector: string) => {
       let value: string | undefined;
       postcss.parse(readFileSync(file, "utf8")).walkRules((rule) => {
@@ -41,7 +41,7 @@ describe("coral and Creek fill tokens", () => {
     };
     expect(color("src/components/transit/TransitHolidayNotice.module.css", ".sources a")).toBe("var(--app-link)");
     expect(color("src/components/transit/TransitHolidayNotice.module.css", ".railLink")).toBe("var(--app-link)");
-    expect(color("src/components/transit/TransitExperience.module.css", ".mastheadGraphic")).toBe("var(--app-link)");
+    expect(color("src/components/transit/TransitExperience.module.css", ".masthead a")).toBe("var(--app-link)");
     expect(color("src/components/parks/ParkGuide.module.css", ".actions a")).toBe("var(--app-link)");
   });
 

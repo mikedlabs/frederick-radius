@@ -29,7 +29,6 @@ import EventSheetBoundary from "@/components/event/EventSheetBoundary";
 import PlaceSheetBoundary from "@/components/place/PlaceSheetBoundary";
 import { TodayQuickNeeds } from "@/components/today/TodayAsk";
 import LocalNewsBrief, { LocalNewsLoading } from "@/components/news/LocalNewsBrief";
-import { todayFrame } from "@/lib/today/masthead";
 import { formatEasternDateline } from "@/lib/format/easternClock";
 import DaypartNeeds from "@/components/today/DaypartNeeds";
 import CravingStrip from "@/components/now/CravingStrip";
@@ -39,11 +38,20 @@ import {
   selectTodayEvents,
 } from "@/lib/today-events";
 import { eventCardVisual, parseRecoveryEventVisual } from "@/components/event/eventVisuals";
+import LocalMapGuide from "@/components/today/LocalMapGuide";
+import DashboardPicks from "@/components/today/DashboardPicks";
+import DashboardPlan from "@/components/today/DashboardPlan";
+import DayPreview from "@/components/today/DayPreview";
+import { DayPhoto, DayPhase, DayControls } from "@/components/today/DayScenes";
+import TodayTransit from "@/components/transit/TodayTransit";
+import dashboard from "@/components/today/Dashboard.module.css";
 import TodayMasthead from "@/components/today/TodayMasthead";
 import TodayGeographicDoorway from "@/components/today/TodayGeographicDoorway";
 import TodayOutingAndUpdates from "@/components/today/TodayOutingAndUpdates";
 import TodaysHappyHours from "@/components/today/TodaysHappyHours";
-import { getOpenNowSnapshot } from "@/lib/loaders/places";
+import { getOpenNowSnapshot, publicPlaceBySlug, isOperationalPlaceSlug } from "@/lib/loaders/places";
+import { isDestinationCategory, isRecommendable } from "@/lib/relevance";
+import { LOCAL_DISCOVERY_IDENTITIES } from "@/lib/today/discovery-places";
 import { publicDataSnapshot } from "@/lib/public-data-snapshot";
 import { downtownFeatureForToday, weekendGuideDateLabel } from "@/lib/today/local-outing-guides";
 import { buildSwappableOutingCatalog } from "@/lib/today/swappable-outings";
@@ -135,7 +143,6 @@ export default async function HomePage({ searchParams }: {
   const now = new Date();
   const downtown = downtownFeatureForToday(now);
   const outingCatalog = buildSwappableOutingCatalog(now);
-  const frame = todayFrame(easternStartHour(now.toISOString()));
 
   // ONE bounded snapshot read, created here but intentionally NOT awaited.
   // The expensive live-feed fan-out belongs to the warm/archive crons, never a
@@ -158,6 +165,13 @@ export default async function HomePage({ searchParams }: {
   ]);
   const baseDaypartRows = buildDaypartRows(now, null);
   const countyConfirmedOpenCount = getOpenNowSnapshot(now).count;
+  // The route builder can only be seeded by a real, eligible destination.
+  // Resolve those identities here so the catalog stays off the client.
+  const starters = LOCAL_DISCOVERY_IDENTITIES.flatMap(({ slug }) => {
+    const place = publicPlaceBySlug(slug);
+    return place && isDestinationCategory(place.category) && isRecommendable(place)
+      && isOperationalPlaceSlug(slug, now) ? [slug] : [];
+  });
 
   // Keep the location-aware answer mounted on every render. LocationChip's
   // shared town lens is applied by DaypartNeeds through /api/want; replacing
@@ -223,28 +237,38 @@ export default async function HomePage({ searchParams }: {
         </div>
       </Suspense>
 
-      {/* The daily heading is separate from the evergreen archive scene.
-          Current conditions belong to the forecast, not the scenic photograph. */}
-      {/* ── TITLE — a TIME-AWARE masthead (owner call, 2026-07-20: make /today
-          "time-aware"). The page already reorders itself across the day (the
-          evening gear below flips the lead to tonight at 17:00), but the title
-          used to read a static "Today in Frederick" at every hour, so the shift
-          was invisible. The h1 + one-line frame now change with the Eastern
-          daypart (todayFrame, pinned to the same 17:00 boundary), so the page
-          NAMES the moment it is leading with. Server-computed on the Eastern
-          clock for this request.
-          This is the real document h1. Sits below an active civic alert (alerts
-          still lead) and above the weather. */}
-      <TodayMasthead
-        title={frame.title}
-        shortTitle={frame.shortTitle}
-        dateline={formatEasternDateline(now)}
-        weather={
-          <Suspense fallback={<WeatherPending />}>
-            <TodayCard density="masthead" />
-          </Suspense>
-        }
-      />
+      {/* Only the photograph, daylight and picks follow the preview clock.
+          Reports retain their own clocks and scope. */}
+      <DayPreview initial={now.getTime()}>
+        <div className={dashboard.frame}>
+          <div className={dashboard.grid} data-today-dashboard>
+            <TodayMasthead
+              title="Frederick County"
+              shortTitle="Frederick"
+              dateline={formatEasternDateline(now)}
+              photo={<DayPhoto />}
+              phase={<DayPhase />}
+              controls={<DayControls />}
+              weather={
+                <Suspense fallback={<WeatherPending />}>
+                  <TodayCard density="masthead" />
+                </Suspense>
+              }
+            />
+            <div className={dashboard.picks}>
+              <Suspense fallback={null}>
+                <DashboardPicks eventsPromise={eventsPromise} now={now} initialScope={initialScope} />
+              </Suspense>
+            </div>
+            <div className={dashboard.transit}><TodayTransit /></div>
+            <div className={dashboard.plan}>
+              <Suspense fallback={null}>
+                <DashboardPlan starters={starters} eventsPromise={eventsPromise} now={now} initialScope={initialScope} />
+              </Suspense>
+            </div>
+          </div>
+        </div>
+      </DayPreview>
 
       <div data-today-briefing className={styles.briefing}>
       {/* Reviewed local photographs lead to their actual places. Task links
@@ -289,6 +313,7 @@ export default async function HomePage({ searchParams }: {
           <Suspense fallback={null}><TodayPlanTonightLink /></Suspense>
         </div>
       </section>
+      <LocalMapGuide />
 
       </div>
 

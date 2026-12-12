@@ -66,6 +66,31 @@ export function projectToShape(shape: Shape, p: Pt): { s: number; d: number } {
   return { s: bestS, d: bestD };
 }
 
+/** Compass bearing (0 = N, 90 = E) from a -> b. */
+export function bearingOf(a: Pt, b: Pt): number {
+  const k = Math.cos(((a.lat + b.lat) / 2) * D2R);
+  const east = (b.lng - a.lng) * k;
+  const north = b.lat - a.lat;
+  return (Math.atan2(east, north) * (180 / Math.PI) + 360) % 360;
+}
+
+/** Coordinate + local heading at arc-length `s` along the polyline. */
+export function pointAtArc(shape: Shape, s: number): Pt & { bearing: number } {
+  const { pts, cum, total } = shape;
+  const clamped = s < 0 ? 0 : s > total ? total : s;
+  let i = 1;
+  while (i < cum.length && cum[i] < clamped) i++;
+  const a = pts[i - 1];
+  const b = pts[Math.min(i, pts.length - 1)];
+  const seg = cum[i] - cum[i - 1] || 1;
+  const t = (clamped - cum[i - 1]) / seg;
+  return {
+    lat: a.lat + (b.lat - a.lat) * t,
+    lng: a.lng + (b.lng - a.lng) * t,
+    bearing: bearingOf(a, b),
+  };
+}
+
 const SHAPE_BY_ROUTE: Record<string, Shape> = Object.fromEntries(
   Object.entries(TRANSIT.shapes as Record<string, number[][]>).map(([id, raw]) => [id, buildShape(raw)]),
 );
