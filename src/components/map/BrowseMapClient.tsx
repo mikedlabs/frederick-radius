@@ -702,6 +702,7 @@ export default function BrowseMapClient({
         adapter={adapter}
         mapReadyVersion={mapReadyVersion}
         externalSelectedSlug={canvasPickedSlug}
+        onPlacePickConsumed={() => setCanvasPickedSlug(null)}
         externalClusterPick={canvasPickedCluster}
         onClearClusterPick={() => setCanvasPickedCluster(null)}
         externalLandmarkId={canvasPickedLandmark}

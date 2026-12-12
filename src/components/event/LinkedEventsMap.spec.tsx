@@ -95,6 +95,40 @@ describe("the linked event selection", () => {
     expect(selected().querySelector("a")!.pathname).toBe("/events/online");
   });
 
+  it("shows a reviewed venue once in the agenda and carries its credit into the selected card", () => {
+    const church = { ...matinee, slug: "recital", venue_name: "Evangelical Lutheran Church",
+      venue_place_slug: "evangelical-lutheran-church", geom: { lng: -77.409, lat: 39.4154 } };
+    render([church, matinee, evening, { ...evening, slug: "webinar", attendance_mode: "online" }]);
+    expect(selected().querySelector("img")?.getAttribute("src")).toContain("016.jpg");
+    expect(host.querySelectorAll("[data-agenda-venue]")).toHaveLength(1);
+    expect(host.querySelector("[data-agenda-venue]")?.textContent).toContain("Bohemian Baltimore");
+    expect(host.querySelector("li button a")).toBeNull();
+    choose("li:nth-child(2) button");
+    expect(selected().textContent).toContain("Bohemian Baltimore");
+    expect(host.querySelectorAll("[data-agenda-venue]")).toHaveLength(1);
+    const image = host.querySelector("[data-agenda-venue] img")!;
+    act(() => { image.dispatchEvent(new Event("error")); });
+    expect(host.querySelector("[data-agenda-venue]")).toBeNull();
+    expect(host.querySelectorAll("li button")).toHaveLength(4);
+  });
+
+  it("keeps the venue preview beside the selected show until its artwork falls back to that photo", () => {
+    render([
+      { ...matinee, source: "ticketmaster", source_url: "https://www.ticketmaster.com/event/01020304",
+        hero_image: "https://s1.ticketm.net/dam/a/example.jpg" },
+      { ...evening, slug: "another", venue_place_slug: undefined },
+    ]);
+    const art = selected().querySelector('[data-event-map-image="artwork"] img')!;
+    expect(art).toBeTruthy();
+    const preview = host.querySelector("li:first-child [data-agenda-venue]");
+    expect(preview?.querySelector("img")).toBeTruthy();
+    expect(preview?.textContent).toContain("Bohemian Baltimore");
+    act(() => { art.dispatchEvent(new Event("error")); });
+    expect(selected().querySelector('[data-event-map-image="photo"] img')).toBeTruthy();
+    expect(host.querySelector("[data-agenda-venue]")).toBeNull();
+    expect(selected().textContent).toContain("Bohemian Baltimore");
+  });
+
   it("shows a credited venue photo, drops its credit on failure and preserves the facts", () => {
     const noPhoto = { ...matinee, slug: "another", venue_place_slug: undefined };
     render([noPhoto, evening]);
@@ -103,6 +137,7 @@ describe("the linked event selection", () => {
     expect(selected().querySelector("[data-event-photo-credit]")?.textContent).toMatch(/Venue.*Weinberg/);
     act(() => { image.dispatchEvent(new Event("error")); });
     expect(selected().querySelector("[data-event-photo-credit]")).toBeNull();
+    expect(host.querySelector("[data-agenda-venue]")).toBeNull();
     expect(selected().textContent).toContain("7:00 PM");
     expect(selected().querySelector("a")!.pathname).toBe("/events/winter-concert");
   });

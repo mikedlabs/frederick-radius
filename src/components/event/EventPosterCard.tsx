@@ -12,8 +12,8 @@ import { formatDistance } from "@/lib/geo";
 import { eventDisplayTitle } from "@/lib/events/display-title";
 import type { EventWithMeta } from "@/lib/loaders/events";
 import { statusLabel } from "@/lib/event-status";
-import { eventCardVisual, reviewedEventVenuePhoto, sameEventPhotoLicense, type EventCardVisual } from "./eventVisuals";
-import { useEventVisualLifecycle } from "./useEventVisualLifecycle";
+import { eventCardVisual, eventVenuePhotoSlug, reviewedEventVenuePhoto, sameEventPhotoLicense, type EventCardVisual } from "./eventVisuals";
+import { useEventVisualWithVenueFallback } from "./useEventVisualWithVenueFallback";
 import EventVisualCredit from "./EventVisualCredit";
 import EventArtwork from "./EventArtwork";
 import ItineraryButton from "@/components/saved/ItineraryButton";
@@ -55,7 +55,7 @@ export type EventPosterCardProps = {
 export function posterVisualForEvent(event: EventWithMeta, explicit?: EventCardVisual | null, venuePhotos: EventPosterCardProps["venuePhotos"] = "all-approved"): EventCardVisual | null {
   if (explicit === null) return null;
   const approved = venuePhotos === "free-reviewed" && explicit?.presentation === "photo"
-    ? reviewedEventVenuePhoto(event.venue_place_slug)
+    ? reviewedEventVenuePhoto(eventVenuePhotoSlug(event))
     : eventCardVisual(event, { venuePhotos });
   if (!approved?.caption.trim()) return null;
   if (explicit && (explicit.key !== approved.key || explicit.src !== approved.src
@@ -88,11 +88,8 @@ export default function EventPosterCard({ event, visual, venuePhotos, allowVenue
   live = false, nowISO, layout = "hero", headingLevel = 2, schedule, saveControl = false }: EventPosterCardProps) {
   const cardNow = nowISO ? new Date(nowISO) : null;
   const approved = posterVisualForEvent(event, visual, venuePhotos);
-  const preferred = useEventVisualLifecycle(approved);
-  const useVenueFallback = !preferred.visibleVisual && approved?.presentation === "artwork" &&
-    venuePhotos === "free-reviewed" && allowVenueFallback;
-  const venueFallback = useEventVisualLifecycle(useVenueFallback ? reviewedEventVenuePhoto(event.venue_place_slug) : null);
-  const { identity, visibleVisual, failImage, inspectLoadedImage } = useVenueFallback ? venueFallback : preferred;
+  const fallbackSlug = venuePhotos === "free-reviewed" && allowVenueFallback ? eventVenuePhotoSlug(event) : undefined;
+  const { identity, visibleVisual, failImage, inspectLoadedImage } = useEventVisualWithVenueFallback(approved, fallbackSlug);
   const photo = visibleVisual?.presentation === "photo" ? visibleVisual : null;
   const artwork = visibleVisual?.presentation === "artwork" ? visibleVisual : null;
   const photoSrc = photo ? eventPosterPhotoSrc(photo.src) : null;

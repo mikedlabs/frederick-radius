@@ -471,7 +471,18 @@ if (!LIVE) {
     test.setTimeout(90_000);
     await page.setViewportSize({ width: 390, height: 844 });
     const events = offlineEvents();
-    const { evidence, goto } = await prepare(context, page, baseURL, events);
+    const { evidence, goto, origin } = await prepare(context, page, baseURL, events);
+    expect(["localhost", "127.0.0.1", "[::1]"]).toContain(origin.hostname);
+    const detailPrefetches: string[] = [];
+    const otherTabPrefetches: string[] = [];
+    const fixturePaths = new Set(events.map(event => `/events/${event.slug}`));
+    page.on("request", request => {
+      const url = new URL(request.url());
+      if (url.origin === origin.origin && ["/today", "/my-radius"].includes(url.pathname)
+        && request.headers()["next-router-prefetch"] === "1") otherTabPrefetches.push(url.pathname);
+      if (url.origin === origin.origin && fixturePaths.has(url.pathname)
+        && request.headers()["next-router-prefetch"] === "1") detailPrefetches.push(url.pathname);
+    });
     await goto(EVENTS_PATH);
     await expect(page.locator("[data-events-interaction-ready]")).toHaveAttribute("data-events-interaction-ready", "true");
     const shortlist = page.locator("[data-events-visual-shortlist]");
@@ -520,7 +531,9 @@ if (!LIVE) {
     expect(await discovery.locator('a[href^="/events/"]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href")))).toEqual(recommended);
     await assertPageWidth(page);
     expect(evidence.errors).toEqual([]);
-    await info.attach("recommendations-roundtrip", { contentType: "application/json", body: JSON.stringify({ fixture: true, recommended, query: new URL(page.url()).search, ...evidence }) });
+    expect(otherTabPrefetches, "Visiting Events alone must not stream Today or Saved").toEqual([]);
+    expect(detailPrefetches, "The Agenda must not load every visible event detail without a choice").toEqual([]);
+    await info.attach("recommendations-roundtrip", { contentType: "application/json", body: JSON.stringify({ fixture: true, recommended, otherTabPrefetches, detailPrefetches, query: new URL(page.url()).search, ...evidence }) });
   });
 
   test("declared fixture: failed venue images keep useful facts, event details and Save at 320px with 200% text", async ({ page, context, baseURL }, info) => {

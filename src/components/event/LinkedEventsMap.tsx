@@ -19,9 +19,10 @@ import type { EventWithMeta } from "@/lib/loaders/events";
 import EventsMap from "./EventsMap";
 import type { EventPin } from "./EventsMapInner";
 import EventVisualCredit from "./EventVisualCredit";
-import { eventCardVisual } from "./eventVisuals";
+import { eventCardVisual, eventVenuePhotoSlug, reviewedEventVenuePhoto, type EventCardVisual } from "./eventVisuals";
 import { linkedEventReturnTo } from "./linkedEventLocation";
 import { useEventVisualLifecycle } from "./useEventVisualLifecycle";
+import { useEventVisualWithVenueFallback } from "./useEventVisualWithVenueFallback";
 import styles from "./LinkedEventsMap.module.css";
 
 interface Props {
@@ -51,6 +52,21 @@ function when(event: EventWithMeta, now: Date) {
 
 const visualFor = (event: EventWithMeta) => eventCardVisual(event, { venuePhotos: "free-reviewed" });
 
+function AgendaVenue({ visual }: { visual: EventCardVisual }) {
+  const { identity, visibleVisual, failImage, inspectLoadedImage } = useEventVisualLifecycle(visual);
+  if (!visibleVisual) return null;
+  return (
+    <div className={styles.preview} data-agenda-venue>
+      <span className={styles.thumb}>
+        <Image key={identity} src={visibleVisual.src} alt="" fill sizes="72px"
+          style={{ objectFit: "cover", objectPosition: visibleVisual.objectPosition }}
+          onLoad={event => inspectLoadedImage(event.currentTarget)} onError={failImage} />
+      </span>
+      <EventVisualCredit visual={visibleVisual} compact discloseLicense className={styles.credit} />
+    </div>
+  );
+}
+
 /** One occurrence list owns order and numbers. Only the precise subset gets pins. */
 export function LinkedEventsMap({ events, nowISO, selectedId, onSelect, returnTo }: Props) {
   const surface = useRef<HTMLElement>(null);
@@ -64,9 +80,14 @@ export function LinkedEventsMap({ events, nowISO, selectedId, onSelect, returnTo
   }, []);
   const now = useMemo(() => new Date(nowISO), [nowISO]);
   const { rows, pins, initial } = useMemo(() => {
-    const rows = events.map((event, i) => ({
-      event, id: eventIdentity(event), pin: pinFor(event, i + 1), title: eventDisplayTitle(event),
-    }));
+    const used = new Set<string>();
+    const rows = events.map((event, i) => {
+      // A venue appears once in the agenda, even with a run of performances.
+      const photo = reviewedEventVenuePhoto(eventVenuePhotoSlug(event));
+      const preview = photo && !used.has(photo.src) ? photo : null;
+      if (preview) used.add(preview.src);
+      return { event, id: eventIdentity(event), pin: pinFor(event, i + 1), title: eventDisplayTitle(event), preview, venueSrc: photo?.src };
+    });
     const pins = rows.flatMap(row => row.pin ? [row.pin] : []);
     // Prefer a photograph on the first available day. Never reorder results,
     // change the requested occurrence or promote a cancelled performance.
@@ -80,8 +101,9 @@ export function LinkedEventsMap({ events, nowISO, selectedId, onSelect, returnTo
     return { rows, pins, initial };
   }, [events]);
   const selected = rows.find(row => row.id === selectedId) ?? initial;
-  const { identity, visibleVisual, inspectLoadedImage, failImage } = useEventVisualLifecycle(
+  const { identity, visibleVisual, inspectLoadedImage, failImage } = useEventVisualWithVenueFallback(
     selected ? visualFor(selected.event) : null,
+    selected ? eventVenuePhotoSlug(selected.event) : undefined,
   );
   // Formatting the whole county board on every marker press is costly on
   // phones. Keep the time strings for this clock and this result set.
@@ -96,6 +118,9 @@ export function LinkedEventsMap({ events, nowISO, selectedId, onSelect, returnTo
     list.scrollTop = item.offsetTop - (list.clientHeight - item.offsetHeight) / 2;
   }, [index]);
   if (!selected) return null;
+  // Keep the venue preview alongside artwork. If the venue image itself
+  // failed on the card, avoid requesting the same bytes again in the list.
+  const cardPhoto = visibleVisual ? visibleVisual.src : selected.venueSrc;
   const { event, title, id, pin } = selected;
   const status = statusLabel(event.status ?? "scheduled");
   const destination = withBrowseReturnTo("/events/" + encodeURIComponent(event.slug), linkedEventReturnTo(returnTo, id));
@@ -138,7 +163,7 @@ export function LinkedEventsMap({ events, nowISO, selectedId, onSelect, returnTo
             <Link ref={opener} href={destination} prefetch={false} className={styles.open}>
               {visibleVisual && (
                 <span className={styles.picture} data-event-map-image={visibleVisual.presentation}>
-                  <Image key={identity} src={visibleVisual.src} alt="" fill
+                  <Image key={identity} src={visibleVisual.src} alt="" fill loading="eager"
                     sizes="(min-width: 1200px) 480px, (min-width: 720px) 44vw, 100vw"
                     style={{ objectFit: visibleVisual.presentation === "photo" ? "cover" : "contain",
                       objectPosition: visibleVisual.objectPosition }}
@@ -176,6 +201,8 @@ export function LinkedEventsMap({ events, nowISO, selectedId, onSelect, returnTo
                       <span className={styles.location}>{eventDecisionLocation(row.event)}{!row.pin && pins.length > 0 && " · No pin"}</span>
                     </span>
                   </button>
+                  {row.preview && row.preview.src !== cardPhoto &&
+                    <AgendaVenue visual={row.preview} />}
                 </li>
               ))}
             </ol>

@@ -43,7 +43,7 @@ describe("BottomNav destination truth", () => {
   // The area did not change while away, so the shared link's own view returns whole.
   expect(state.push).toHaveBeenLastCalledWith("/map?in=frederick&c=-77.4105%2C39.4143%2C13.40", { scroll: false });
   // Once the area changes, tab memory opens the new area and drops the old camera.
-  setScope("town:thurmont");
+  await act(async () => { setScope("town:thurmont"); });
   await act(async () => link("/map").click());
   expect(state.push).toHaveBeenLastCalledWith("/map?in=thurmont", { scroll: false });
  });
@@ -91,7 +91,7 @@ describe("BottomNav destination truth", () => {
   expect(link("/map").getAttribute("data-pending")).toBe("true");
   expect(selected()).toEqual(["Today"]);
  });
- it.each([["mobile", BottomNav], ["desktop", SideRail]] as const)("does not prefetch the exact current %s tab and preserves other destinations", async (_name, Component) => {
+ it.each([["mobile", BottomNav], ["desktop", SideRail]] as const)("keeps the current %s tab cold and respects the Events loading policy", async (_name, Component) => {
   Object.defineProperty(document, "startViewTransition", { configurable:true, value:(callback:()=>void)=>callback() });
   for (const pathname of ["/today", "/events", "/my-radius"]) {
    sessionStorage.clear(); cancelPrimaryTabResume(); history.replaceState({}, "", pathname);
@@ -100,7 +100,7 @@ describe("BottomNav destination truth", () => {
    expect(link(pathname).getAttribute("href")).toBe(pathname);
    expect(link(pathname).getAttribute("aria-current")).toBe("page");
    expect(state.prefetches.get(pathname)).toBe(false);
-   for (const destination of ["/today", "/events", "/my-radius"].filter(href => href !== pathname)) expect(state.prefetches.get(destination)).toBe("auto");
+   for (const destination of ["/today", "/events", "/my-radius"].filter(href => href !== pathname)) expect(state.prefetches.get(destination)).toBe(pathname === "/events" ? false : "auto");
    expect(state.prefetches.get("/map")).toBe(false);
    const destination = pathname === "/my-radius" ? "/today" : "/my-radius";
    await act(async () => link(destination).click());
@@ -109,6 +109,26 @@ describe("BottomNav destination truth", () => {
   state.pathname="/today/tonight"; state.prefetches.clear();
   await act(async () => root.render(<Component />));
   expect(state.prefetches.get("/today")).toBe("auto");
+ });
+ it.each([["mobile", BottomNav], ["desktop", SideRail]] as const)("warms only the intended %s destination from Events or Calendar", async (_name, Component) => {
+  for (const pathname of ["/events", "/events/calendar"]) {
+   state.pathname = pathname;
+   history.replaceState({}, "", pathname);
+   state.prefetches.clear();
+   await act(async () => root.render(<Component />));
+   for (const href of ["/today", "/my-radius", "/map", "/events"]) expect(state.prefetches.get(href)).toBe(false);
+   await act(async () => link("/today").focus());
+   expect(state.prefetches.get("/today")).toBe("auto");
+   expect(state.prefetches.get("/my-radius")).toBe(false);
+   await act(async () => link("/my-radius").dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, button: 0 })));
+   expect(state.prefetches.get("/my-radius")).toBe("auto");
+   expect(state.prefetches.get("/today")).toBe(false);
+   await act(async () => link("/map").focus());
+   expect(state.prefetches.get("/map")).toBe(false);
+   state.pathname = "/my-radius";
+   await act(async () => root.render(<Component />));
+   expect(state.prefetches.get("/today")).toBe("auto");
+  }
  });
  it.each([["mobile", BottomNav], ["desktop", SideRail]] as const)("keeps %s detail tabs navigable without automatically warming destinations", async (_name, Component) => {
   Object.defineProperty(document, "startViewTransition", { configurable:true, value:(callback:()=>void)=>callback() });
@@ -123,8 +143,13 @@ describe("BottomNav destination truth", () => {
   }
   state.pathname = "/events/calendar"; state.prefetches.clear();
   await act(async () => root.render(<Component />));
+  expect(state.prefetches.get("/today")).toBe(false);
+  expect(state.prefetches.get("/events")).toBe(false);
+  await act(async () => link("/today").focus());
   expect(state.prefetches.get("/today")).toBe("auto");
+  await act(async () => link("/events").dispatchEvent(new MouseEvent("pointerover", { bubbles: true })));
   expect(state.prefetches.get("/events")).toBe("auto");
+  expect(state.prefetches.get("/today")).toBe(false);
   expect(state.prefetches.get("/map")).toBe(false);
  });
 
