@@ -1,3 +1,4 @@
+import { useId } from "react";
 import TRANSIT from "@/data/transit.json";
 import type { LineFC } from "@/lib/integrations/transitFrederick";
 
@@ -5,6 +6,13 @@ const COLORS = new Map(TRANSIT.routes.map((route) => [route.id, route.color]));
 const WIDTH = 640;
 const HEIGHT = 220;
 const PADDING = 18;
+// Sub-pixel GTFS shape vertices (<0.75 SVG units apart on a 220px-tall diagram)
+// inflate /transit HTML without adding visible detail.
+const MIN_STEP_SQ = 0.75 * 0.75;
+
+function fmtCoord(value: number): string {
+  return String(Number(value.toFixed(1)));
+}
 
 type PreviewLine = { routeId: string; color: string; path: string };
 
@@ -42,21 +50,53 @@ export function buildTransitNetworkPreview(shapes: LineFC, width = WIDTH): Previ
   const scale = Math.min((width - PADDING * 2) / (spanX || Number.MIN_VALUE), (HEIGHT - PADDING * 2) / (spanY || Number.MIN_VALUE));
   const centerX = (west + east) / 2;
   const centerY = (south + north) / 2;
-  return lines.map(({ routeId, color, points }) => ({
-    routeId, color,
-    path: points.map(([lng, lat], index) => `${index === 0 ? "M" : "L"}${((lng - centerX) * longitudeScale * scale + width / 2).toFixed(2)},${((centerY - lat) * scale + HEIGHT / 2).toFixed(2)}`).join(" "),
-  }));
+  return lines.map(({ routeId, color, points }) => {
+    const segments: string[] = [];
+    let lastX = 0;
+    let lastY = 0;
+    const lastIndex = points.length - 1;
+    for (let index = 0; index <= lastIndex; index += 1) {
+      const [lng, lat] = points[index];
+      const x = (lng - centerX) * longitudeScale * scale + width / 2;
+      const y = (centerY - lat) * scale + HEIGHT / 2;
+      if (index === 0) {
+        segments.push(`M${fmtCoord(x)},${fmtCoord(y)}`);
+        lastX = x;
+        lastY = y;
+        continue;
+      }
+      const dx = x - lastX;
+      const dy = y - lastY;
+      if (index === lastIndex || dx * dx + dy * dy >= MIN_STEP_SQ) {
+        segments.push(`L${fmtCoord(x)},${fmtCoord(y)}`);
+        lastX = x;
+        lastY = y;
+      }
+    }
+    return { routeId, color, path: segments.join(" ") };
+  });
 }
 
 export default function TransitNetworkPreview({ shapes, compact = false }: { shapes: LineFC; compact?: boolean }) {
+  const idPrefix = useId();
   const width = compact ? HEIGHT : WIDTH;
   const lines = buildTransitNetworkPreview(shapes, width);
   if (lines.length === 0) return null;
   return <div className="w-full">
     <svg aria-hidden="true" focusable="false" viewBox={`0 0 ${width} ${HEIGHT}`} className={compact ? "block h-full w-full" : "mx-auto block h-44 w-full max-w-xl"} data-transit-static-network={compact ? undefined : true}>
+      <defs>
+        {lines.map((line, index) => (
+          <path
+            key={`${line.routeId}:${index}`}
+            id={`${idPrefix}-${index}`}
+            d={line.path}
+            vectorEffect={compact ? "non-scaling-stroke" : undefined}
+          />
+        ))}
+      </defs>
       {lines.map((line, index) => <g key={`${line.routeId}:${index}`} fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <path d={line.path} stroke="var(--app-ink)" strokeOpacity=".12" strokeWidth={compact ? 2.5 : 5} vectorEffect={compact ? "non-scaling-stroke" : undefined} />
-        <path d={line.path} stroke={line.color} strokeWidth={compact ? 1.4 : 3} vectorEffect={compact ? "non-scaling-stroke" : undefined} />
+        <use href={`#${idPrefix}-${index}`} stroke="var(--app-ink)" strokeOpacity=".12" strokeWidth={compact ? 2.5 : 5} />
+        <use href={`#${idPrefix}-${index}`} stroke={line.color} strokeWidth={compact ? 1.4 : 3} />
       </g>)}
     </svg>
     {!compact && <p className="text-[11px] font-medium" style={{ color: "var(--app-ink-2)" }}>Official route diagram · not live</p>}
