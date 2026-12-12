@@ -7,7 +7,7 @@ currently allowed to support an open-now claim. Regenerate with
 `npm run coverage:scorecard`. The Downtown-Frederick centre of gravity
 (BACKLOG Cluster A) is the share of the dataset in the first row.
 
-_Generated 2026-12-12 — 1570 places._
+_Generated 2026-12-12 — 1569 places._
 
 Current checked schedules: 276. Current qualified schedules: 5.
 Qualified venue or service tables retain their conditions and expiry. They
@@ -15,7 +15,7 @@ are counted separately and cannot support generic Open now claims.
 
 | Municipality | Places | Stored schedule | Published fresh hours | With rating | Publishable photo | Field-notes | Local favorites |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Frederick | 854 | 679 (80%) | 163 (19%) | 711 (83%) | 714 (84%) | 49 | 297 |
+| Frederick | 853 | 679 (80%) | 163 (19%) | 711 (83%) | 714 (84%) | 49 | 297 |
 | Thurmont | 110 | 75 (68%) | 17 (15%) | 100 (91%) | 99 (90%) | 3 | 30 |
 | Brunswick | 97 | 65 (67%) | 10 (10%) | 84 (87%) | 78 (80%) | 2 | 24 |
 | Walkersville | 86 | 66 (77%) | 19 (22%) | 81 (94%) | 78 (91%) | 2 | 29 |
@@ -28,7 +28,7 @@ are counted separately and cannot support generic Open now claims.
 | Urbana | 30 | 21 (70%) | 8 (27%) | 24 (80%) | 25 (83%) | 2 | 10 |
 | Burkittsville | 30 | 15 (50%) | 3 (10%) | 28 (93%) | 30 (100%) | 2 | 8 |
 | Rosemont | 2 | 0 (0%) | 0 (0%) | 1 (50%) | 1 (50%) | 0 | 1 |
-| **Total** | **1570** | 1163 (74%) | 271 (17%) | 1342 (85%) | 1333 (85%) | **78** | **502** |
+| **Total** | **1569** | 1163 (74%) | 271 (17%) | 1342 (86%) | 1333 (85%) | **78** | **502** |
 
 ## Coverage by category
 
@@ -79,7 +79,7 @@ successful image loading is a separate browser check.
 | Coffee | 37 | 10 (27%) | 33 (89.2%) | 12 (32.4%) | 31 (83.8%) |
 | Pizza | 18 | 5 (27.8%) | 18 (100%) | 7 (38.9%) | 16 (88.9%) |
 | Restaurants | 177 | 75 (42.4%) | 162 (91.5%) | 48 (27.1%) | 170 (96%) |
-| Markets | 57 | 20 (35.1%) | 53 (93%) | 23 (40.4%) | 56 (98.2%) |
+| Markets | 56 | 20 (35.7%) | 53 (94.6%) | 23 (41.1%) | 55 (98.2%) |
 | Auto care | 16 | 7 (43.8%) | 9 (56.3%) | 11 (68.8%) | 16 (100%) |
 
 ## Hours refresh artifact

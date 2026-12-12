@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social-metadata";
 import CompassHub from "@/components/nav/CompassHub";
 import { PRODUCT_NAMES } from "@/lib/product-names";
 
@@ -6,6 +7,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/compass" },
   title: PRODUCT_NAMES.allTools.pageTitle,
   description: PRODUCT_NAMES.allTools.description,
+  ...socialMetadata({
+    title: PRODUCT_NAMES.allTools.shareTitle,
+    description: PRODUCT_NAMES.allTools.description,
+    url: "/compass",
+  }),
 };
 
 /**

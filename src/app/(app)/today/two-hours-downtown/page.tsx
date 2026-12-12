@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social-metadata";
 import LocalOutingGuide from "@/components/today/LocalOutingGuide";
 import { downtownGuideForVisit } from "@/lib/today/local-outing-guides";
 
@@ -9,10 +10,16 @@ type DowntownPageProps = {
 export async function generateMetadata({ searchParams }: DowntownPageProps): Promise<Metadata> {
   const { day } = await searchParams;
   const guide = downtownGuideForVisit(new Date(), day);
+  const description = guide.summary ?? "A walkable downtown Frederick route along Carroll Creek.";
   return {
     title: `${guide.title} in Frederick`,
-    description: guide.summary,
+    description,
     alternates: { canonical: "/today/two-hours-downtown" },
+    ...socialMetadata({
+      title: `${guide.title} in Frederick`,
+      description,
+      url: "/today/two-hours-downtown",
+    }),
   };
 }
 

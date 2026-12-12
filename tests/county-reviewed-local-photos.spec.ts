@@ -80,7 +80,7 @@ const accepted = [
   {
     "slug": "middletown-park-middletown",
     "name": "Middletown Park",
-    "street": "CFWC+8P, 7628 Coblentz Rd, Middletown, MD 21769",
+    "street": "7628 Coblentz Rd",
     "sourceObject": 240,
     "attachment": 12,
     "sha256": "130e058963bcc74c0842919b06751ee751aeafd678d9c9202d01c46247114d1e",

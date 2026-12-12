@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social-metadata";
 import Link from "next/link";
 import { Trees, ExternalLink } from "lucide-react";
 import { getFrederickParks, type Park } from "@/lib/integrations/fcParks";
@@ -34,6 +35,12 @@ export const metadata: Metadata = {
   title: "Parks",
   description:
     "Browse Radius's reviewed park and open-space guide for Frederick County.",
+  ...socialMetadata({
+    title: "Parks in Frederick County",
+    description:
+      "Browse Radius's reviewed park and open-space guide for Frederick County.",
+    url: "/parks",
+  }),
 };
 
 // Parks change rarely; the integration revalidates weekly.

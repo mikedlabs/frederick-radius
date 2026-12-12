@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social-metadata";
 import { cookies } from "next/headers";
 import { parseScope, SCOPE_COOKIE, type Scope } from "@/lib/scope";
 import { Suspense } from "react";
@@ -111,18 +112,13 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: { canonical: "/today" },
     title: "Today in Frederick County",
     description,
-    openGraph: {
+    ...socialMetadata({
       title: "Today in Frederick County",
       description,
-      images: [
-        {
-          url: `/api/og?type=almanac&day=${day}`,
-          width: 1200,
-          height: 630,
-          alt: `The Frederick County almanac for ${day}`,
-        },
-      ],
-    },
+      url: "/today",
+      image: `/api/og?type=almanac&day=${day}`,
+      imageAlt: `The Frederick County almanac for ${day}`,
+    }),
   };
 }
 

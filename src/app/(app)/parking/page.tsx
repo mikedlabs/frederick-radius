@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social-metadata";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { easternDayKey } from "@/lib/tz";
@@ -32,6 +33,12 @@ export const metadata: Metadata = {
   title: "Parking",
   description:
     "Downtown Frederick parking: compare the five City garages, see current rates and payment procedures, and understand where ParkMobile applies on the street.",
+  ...socialMetadata({
+    title: "Parking in Downtown Frederick",
+    description:
+      "Compare the five City garages, see current rates and payment procedures, and understand where ParkMobile applies on the street.",
+    url: "/parking",
+  }),
 };
 
 function SourceLink({ href, children }: { href: string; children: ReactNode }) {

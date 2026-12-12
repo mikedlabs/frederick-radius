@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { eventDisplayTitle } from "@/lib/events/display-title";
 import MapReturnLink from "@/components/place/MapReturnLink";
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social-metadata";
 import { notFound, redirect } from "next/navigation";
 import { unstable_noStore as noStore } from "next/cache";
 import Link from "next/link";
@@ -181,12 +182,12 @@ export async function generateMetadata(
       description:
         "Check event timing, location, and source information for Frederick County.",
       robots: { index: false, follow: false },
-      openGraph: {
+      ...socialMetadata({
         title: "Event in Frederick County",
         description:
           "Check event timing, location, and source information for Frederick County.",
         type: "article",
-      },
+      }),
     };
   }
   const event = resolution.event;
@@ -195,6 +196,12 @@ export async function generateMetadata(
       title: JOJOS_WINE_SPECIAL.title,
       description: JOJOS_WINE_SPECIAL.terms,
       robots: { index: false, follow: true },
+      ...socialMetadata({
+        title: JOJOS_WINE_SPECIAL.title,
+        description: JOJOS_WINE_SPECIAL.terms,
+        url: `/events/${JOJOS_WINE_SPECIAL.slug}`,
+        type: "article",
+      }),
     };
   }
   const rawBlurb = eventBlurb(event);
@@ -221,12 +228,13 @@ export async function generateMetadata(
     title: event.title,
     description: blurb,
     alternates: { canonical: `/events/${canonicalSlug}` },
-    openGraph: {
+    ...socialMetadata({
       title: event.title,
       description: blurb,
+      url: `/events/${canonicalSlug}`,
       type: "article",
-      images: [{ url: `/api/og?type=event&slug=${canonicalSlug}`, width: 1200, height: 630 }],
-    },
+      image: `/api/og?type=event&slug=${canonicalSlug}`,
+    }),
   };
 }
 

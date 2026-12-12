@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social-metadata";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -16,6 +17,12 @@ export const metadata: Metadata = {
   description:
     "Find Deaf-community places, communication-access event details, text-based emergency help, transit assistance, and official accessibility information in Frederick County.",
   alternates: { canonical: "/access" },
+  ...socialMetadata({
+    title: "Communication access",
+    description:
+      "Find Deaf-community places, communication-access event details, text-based emergency help, transit assistance, and official accessibility information in Frederick County.",
+    url: "/access",
+  }),
 };
 
 const COMMUNITY_LINKS = [

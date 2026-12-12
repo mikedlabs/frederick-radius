@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social-metadata";
 import Link from "next/link";
 import { ArrowRight, Bookmark, Wifi } from "lucide-react";
 import RippleMark from "@/components/brand/RippleMark";
@@ -9,6 +10,12 @@ export const metadata: Metadata = {
   description:
     "Add Frederick Radius to your Home Screen for quick access to Frederick County places, events, and your saved plans. Set up directly from the website.",
   alternates: { canonical: "/install" },
+  ...socialMetadata({
+    title: "Add Radius to your Home Screen",
+    description:
+      "Add Frederick Radius to your Home Screen for quick access to Frederick County places, events, and your saved plans.",
+    url: "/install",
+  }),
 };
 
 /** The app shell owns the one install prompt. This page is a deliberate doorway. */

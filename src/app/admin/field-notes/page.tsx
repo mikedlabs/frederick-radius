@@ -16,7 +16,10 @@ import {
   EmptyState,
 } from "@/components/admin/kit";
 
-export const metadata: Metadata = { title: "Field notes editor" };
+export const metadata: Metadata = {
+  title: "Field notes editor",
+  robots: { index: false, follow: false },
+};
 export const dynamic = "force-dynamic";
 
 const KINDS = ["deal", "parking", "insider", "happy_hour"] as const;

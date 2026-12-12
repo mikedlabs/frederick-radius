@@ -33,7 +33,8 @@
     "food-lion-bakery-thurmont": "food-lion-thurmont",
     "safeway-bakery-middletown": "safeway-middletown",
     "enforme-interactive": "celerate",
-    "cvs-thurmont": "cvs-pharmacy-thurmont"
+    "cvs-thurmont": "cvs-pharmacy-thurmont",
+    "north-market-farmers-market": "frederick-city-market"
   },
   "remove": [
     "brunswick-crossing-brunswick",
@@ -361,16 +362,6 @@
       },
       "short_blurb": ""
     },
-    "north-market-farmers-market": {
-      "name": "Frederick City Market",
-      "category": "market",
-      "address": "622 N Market St",
-      "website": "http://frederickcitymarket.com/",
-      "geom": {
-        "lng": -77.4097129,
-        "lat": 39.4222301
-      }
-    },
     "frederick-station": {
       "category": "transit"
     },
@@ -446,7 +437,8 @@
           "last_verified_at": "2026-07-17",
           "notes": "OpenTable profile checked 2026-07-17: bookable, address matches 9 E Patrick St."
         }
-      ]
+      ],
+      "website": "https://sabordecubarestaurant.com/"
     },
     "firebirds-wood-fired-grill-frederick": {
       "commerce_links": [
@@ -466,7 +458,8 @@
       "category": "market"
     },
     "urbana-district-park-new-market": {
-      "city": "Urbana"
+      "city": "Urbana",
+      "website": "https://www.recreater.com/272/Urbana-District-Park"
     },
     "pumpernickel-rye-urbana": {
       "subcategories": [
@@ -479,22 +472,26 @@
       ]
     },
     "musket-ridge-golf-club-myersville": {
-      "category": "golf"
+      "category": "golf",
+      "website": "https://www.musketridge.com/"
     },
     "green-meadows-petting-farm-ijamsville": {
       "category": "agritourism"
     },
     "catoctin-mountain-orchard-thurmont": {
-      "category": "agritourism"
+      "category": "agritourism",
+      "website": "https://www.catoctinmountainorchard.com/"
     },
     "scenic-view-orchard-thurmont": {
       "category": "agritourism"
     },
     "pryors-orchards-thurmont": {
-      "category": "agritourism"
+      "category": "agritourism",
+      "website": "https://www.pryorsorchards.com/"
     },
     "gaver-farm-new-market": {
-      "category": "agritourism"
+      "category": "agritourism",
+      "website": "https://gaverfarm.com/"
     },
     "england-acres-farm-and-market-new-market": {
       "category": "agritourism"
@@ -503,49 +500,58 @@
       "category": "agritourism",
       "subcategories": [
         "bakery"
-      ]
+      ],
+      "website": "https://boldlovebakery.com/"
     },
     "pleasant-hill-produce-walkersville": {
-      "category": "agritourism"
+      "category": "agritourism",
+      "website": "https://pleasanthillproduce.com/"
     },
     "grape-creek-farm-llc-walkersville": {
       "category": "agritourism"
     },
     "sycamore-spring-farm-frederick": {
-      "category": "agritourism"
+      "category": "agritourism",
+      "website": "https://www.sycamorespringfarm.org/"
     },
     "take-root-frederick": {
-      "category": "agritourism"
+      "category": "agritourism",
+      "website": "https://takerootplants.com/"
     },
     "moon-valley-farm-woodsboro": {
       "category": "agritourism"
     },
     "good-hope-farmstead-woodsboro": {
-      "category": "agritourism"
+      "category": "agritourism",
+      "website": "https://goodhopefarmstead.com/"
     },
     "rocky-glade-farms-woodsboro": {
       "category": "agritourism"
     },
     "groffs-content-farm-emmitsburg": {
-      "category": "agritourism"
+      "category": "agritourism",
+      "website": "https://groffscontentfarm.com/"
     },
     "good-soil-farm-llc-emmitsburg": {
       "category": "agritourism"
     },
     "needwood-farms-burkittsville": {
-      "category": "agritourism"
+      "category": "agritourism",
+      "website": "https://www.needwoodfarms.com/"
     },
     "country-pleasures-farm-burkittsville": {
       "category": "agritourism"
     },
     "plant-path-nursery-burkittsville": {
-      "category": "agritourism"
+      "category": "agritourism",
+      "website": "https://www.plantpath.org/"
     },
     "dahlia-den-and-gardens-middletown": {
       "category": "agritourism"
     },
     "valley-view-acres-middletown": {
-      "category": "agritourism"
+      "category": "agritourism",
+      "website": "https://www.valleyviewacresmd.com/"
     },
     "valley-ho-farm-middletown": {
       "category": "agritourism"
@@ -575,10 +581,12 @@
       "category": "ice-cream"
     },
     "abbraccio-gelato-middletown": {
-      "category": "ice-cream"
+      "category": "ice-cream",
+      "website": "https://www.abbracciogelato.com/"
     },
     "jimmie-cone-mount-airy": {
-      "category": "ice-cream"
+      "category": "ice-cream",
+      "website": "https://www.jimmiecone.com/"
     },
     "jessicas-snowballs-mount-airy": {
       "category": "ice-cream"
@@ -605,7 +613,8 @@
       "category": "ice-cream"
     },
     "sweet-babes-creamery-new-market": {
-      "category": "ice-cream"
+      "category": "ice-cream",
+      "website": "https://sweetbabescreamery.com/"
     },
     "glamourview-creamery-woodsboro": {
       "category": "ice-cream"
@@ -620,7 +629,8 @@
       "category": "ice-cream"
     },
     "little-red-barn-ice-cream-cafe-burkittsville": {
-      "category": "ice-cream"
+      "category": "ice-cream",
+      "website": "https://www.littleredbarnicecream.com/"
     },
     "sweethaus-treats-walkersville": {
       "category": "ice-cream"
@@ -706,7 +716,8 @@
       "category": "distillery"
     },
     "fordham-lee-distillery-middletown": {
-      "category": "distillery"
+      "category": "distillery",
+      "website": "https://fordhamleedistillery.com/"
     },
     "crown-rose-estate-weddings-and-distillery-brunswick": {
       "category": "distillery"
@@ -823,7 +834,8 @@
             "close": "16:00"
           }
         ]
-      }
+      },
+      "website": "https://happinessisbalance.net/"
     },
     "community-bridge": {
       "clearEnrichment": true,
@@ -901,7 +913,8 @@
       "category": "wellness"
     },
     "allied-counseling-group": {
-      "category": "wellness"
+      "category": "wellness",
+      "website": "https://alliedcounselinggroup.com/"
     },
     "authentic-barber-company": {
       "category": "services"
@@ -1064,7 +1077,8 @@
       "name": "Skip's Auto Repair"
     },
     "soft-images-salon-frederick-maryland": {
-      "category": "services"
+      "category": "services",
+      "website": "https://softimagessalon.com/"
     },
     "structures-salon-and-spa": {
       "category": "services"
@@ -1179,7 +1193,8 @@
       "category": "distillery"
     },
     "pj-gilligan-dry-goods-mercantile-co-burkittsville": {
-      "category": "shopping"
+      "category": "shopping",
+      "website": "https://pjgilligan.com/"
     },
     "celerate": {
       "category": "services"
@@ -1194,7 +1209,8 @@
       "clearPhoto": true
     },
     "memorial-grounds": {
-      "category": "park"
+      "category": "park",
+      "website": "https://www.cityoffrederickmd.gov/Facilities/Facility/Details/Memorial-Park-124"
     },
     "edward-p-thomas-memorial-pool-playground": {
       "category": "playground"
@@ -1384,7 +1400,8 @@
       "subcategories": [
         "cafe",
         "coffee"
-      ]
+      ],
+      "website": "https://www.cafe-nola.com/"
     },
     "frederick-health-hospital": {
       "category": "wellness",
@@ -1405,7 +1422,8 @@
     "bollingers-restaurant-and-uncle-dirtys-brew-works-thurmont": {
       "subcategories": [
         "brewery"
-      ]
+      ],
+      "website": "https://bollingersrestaurant.com/"
     },
     "10tavern-thurmont": {
       "subcategories": [
@@ -1415,22 +1433,26 @@
     "habanero-mexican-food-bar-grill-new-market": {
       "subcategories": [
         "bar"
-      ]
+      ],
+      "website": "https://habaneromexicanfoodfrederick.com/"
     },
     "vesuvius-italian-wine-bar-urbana": {
       "subcategories": [
         "bar"
-      ]
+      ],
+      "website": "https://vesuviusitalianwinebar.com/"
     },
     "jubilee-foods-emmitsburg": {
       "subcategories": [
         "grocery"
-      ]
+      ],
+      "website": "https://shopjubileefoods.com/"
     },
     "trouts-market-woodsboro": {
       "subcategories": [
         "grocery"
-      ]
+      ],
+      "website": "https://www.troutsmarket.com/"
     },
     "superfoods-cafe-market-mount-airy": {
       "subcategories": [
@@ -1461,7 +1483,8 @@
       "name": "Rockwell Brewery"
     },
     "rockwell-brewery-frederick-2": {
-      "name": "Rockwell Brewery Riverside"
+      "name": "Rockwell Brewery Riverside",
+      "website": "https://www.rockwellbrewery.com/"
     },
     "pistarros": {
       "name": "Pistarro's",
@@ -1483,7 +1506,8 @@
     "moo-cow-creamerywalnut-ridge-farm-middletown": {
       "subcategories": [
         "ice-cream"
-      ]
+      ],
+      "website": "https://www.moocowcreameryllc.com/"
     },
     "roggenart-european-bakery-bistro-cafe-frederick": {
       "subcategories": [
@@ -1717,13 +1741,759 @@
       "phone": "(240) 457-4232"
     },
     "ceresville-mansion-walkersville": {
-      "category": "community"
+      "category": "community",
+      "website": "https://www.ceresville.com/"
     },
     "caboose-farm-thurmont": {
-      "category": "agritourism"
+      "category": "agritourism",
+      "website": "https://www.caboosefarm.net/"
     },
     "emmitsburg-tattoo-company-emmitsburg": {
-      "category": "shopping"
+      "category": "shopping",
+      "website": "https://www.emmitsburgtattoocompany.com/"
+    },
+    "trompe-loeil-bridge-mural": {
+      "address": "S Carroll St & Carroll Creek Park"
+    },
+    "middletown-park-middletown": {
+      "address": "7628 Coblentz Rd",
+      "website": "https://www.recreater.com/240/Middletown-Park"
+    },
+    "middletown-park-field-5-middletown": {
+      "address": "7628 Coblentz Rd"
+    },
+    "coldstream-little-free-library-new-market": {
+      "address": "Coldstream Dr"
+    },
+    "carroll-creek-linear-park-frederick": {
+      "website": "https://www.businessinfrederick.com/220/Carroll-Creek-Linear-Park"
+    },
+    "william-r-diggs-memorial-swimming-pool": {
+      "website": "https://www.cityoffrederickmd.gov/260/Pools"
+    },
+    "joseph-dill-baker-memorial-carillon-bell-tower": {
+      "website": "https://www.cityoffrederickmd.gov/1844/The-Joseph-Dill-Baker-Memorial-Carillon"
+    },
+    "east-3rd-street-park": {
+      "website": "https://www.cityoffrederickmd.gov/Facilities/Facility/Details/East-3rd-Street-Park-101"
+    },
+    "baker-park-bandshell": {
+      "website": "https://www.cityoffrederickmd.gov/Facilities/Facility/Details/Baker-Park-Bandshell-82"
+    },
+    "carrollton-park-frederick": {
+      "website": "https://www.cityoffrederickmd.gov/Facilities/Facility/Details/Carrollton-Park-87"
+    },
+    "willowdale-park-frederick": {
+      "website": "https://www.cityoffrederickmd.gov/Facilities/Facility/Details/Willowdale-Park-156"
+    },
+    "wonder-book-warehouse-frederick": {
+      "website": "https://www.wonderbk.com/"
+    },
+    "green-haven-on-main-previously-fit2shine-studio-new-market": {
+      "website": "https://www.greenhavenonmain.com/"
+    },
+    "toned-studio-pilates-frederick": {
+      "website": "https://www.thetonedstudio.com/"
+    },
+    "perennial-clay-garden": {
+      "website": "https://perennialhomeandgarden.com/"
+    },
+    "mount-airy-commons-mount-airy": {
+      "website": "https://mt-airy-commons.square.site/"
+    },
+    "pioneer-baptist-church-thurmont": {
+      "website": "https://www.pioneerbaptistthurmont.com/"
+    },
+    "christ-reformed-united-church-of-christ-middletown": {
+      "website": "https://crucc.org/"
+    },
+    "middletown-valley-sda-church-burkittsville": {
+      "website": "https://mvsdachurch.org/"
+    },
+    "nha-tho-mount-st-marys-university-emmitsburg": {
+      "website": "https://www.nsgrotto.org/"
+    },
+    "gravel-and-grind-frederick": {
+      "website": "https://www.gravelandgrind.com/"
+    },
+    "magoos-frederick": {
+      "website": "https://magoosfrederick.com/"
+    },
+    "i-made-this-pottery-frederick": {
+      "website": "https://imadethispottery.com/"
+    },
+    "dancing-bear-toys-and-games": {
+      "website": "https://dbeartoys.com/"
+    },
+    "10-clarke": {
+      "website": "https://www.10clarke.com/"
+    },
+    "odin-crossfit": {
+      "website": "https://www.odincrossfit.com/"
+    },
+    "spinners-pinball-arcade": {
+      "website": "https://www.spinnerspinball.org/"
+    },
+    "frederick-arts-council-sky-stage": {
+      "website": "https://www.skystagefrederick.com/"
+    },
+    "dr-elise": {
+      "website": "https://doctorelise.com/"
+    },
+    "coreims": {
+      "website": "https://coreims.com/"
+    },
+    "ibiza-cafe": {
+      "website": "https://www.theibizacafe.com/"
+    },
+    "jess-albright": {
+      "website": "https://www.counselingwithjess.com/"
+    },
+    "calley-szarnicki": {
+      "website": "https://www.thebeautycompanysalonandspa.com/"
+    },
+    "145-west-by-elizabeth-bull": {
+      "website": "https://elizabethbull.glossgenius.com/"
+    },
+    "raven-rest-aesthetic-parlor": {
+      "website": "https://www.ravenrestaestheticparlor.com/"
+    },
+    "a-different-blend": {
+      "website": "https://adifferentblend.com/"
+    },
+    "acnb-bank": {
+      "website": "https://www.acnb.com/"
+    },
+    "quartermasters-cigars": {
+      "website": "https://www.qc-cigars.com/"
+    },
+    "the-center-for-empowerment-and-resilience-llc": {
+      "website": "https://cercounseling.com/"
+    },
+    "bettes-creations": {
+      "website": "https://bettescreations.com/"
+    },
+    "alan-p-linton-jr-emergency-shelter": {
+      "website": "https://bsfred.org/"
+    },
+    "frederick-county-permits-and-inspections": {
+      "website": "https://www.frederickcountymd.gov/"
+    },
+    "everedy-square-and-shab-row": {
+      "website": "https://www.everedysquare.com/"
+    },
+    "iglesia-la-luz-del-mundo": {
+      "website": "https://www.bereainternacional.com/"
+    },
+    "vintage-mc-frederick": {
+      "website": "https://vintage-mc.com/"
+    },
+    "elegant-forever-bridal-boutique": {
+      "website": "https://elegantforever.com/"
+    },
+    "classic-electric-tattoo": {
+      "website": "https://www.classicelectrictattoos.com/"
+    },
+    "glo-by-b-spray-tans": {
+      "website": "https://www.instagram.com/globybspraytans"
+    },
+    "mark-palmquist-design": {
+      "website": "https://www.markpalmquistdesign.com/"
+    },
+    "baltimore-coffee-and-tea-co-inc-frederick": {
+      "website": "https://baltcoffee.com/"
+    },
+    "market-cafe-frederick": {
+      "website": "https://www.wegmans.com/"
+    },
+    "maple-rye-bakery-brunswick": {
+      "website": "https://www.mapleandryebakery.com/"
+    },
+    "boxcar-burgers-brunswick": {
+      "website": "https://boxcarburgers.com/"
+    },
+    "potomac-street-grill-brunswick": {
+      "website": "https://www.potomacstreetgrill.com/"
+    },
+    "mountain-gate-family-restaurant-thurmont": {
+      "website": "https://mountaingatefamilyrestaurant.com/"
+    },
+    "debs-artisan-bakehouse-middletown": {
+      "website": "https://www.debsartisanbakehouse.com/"
+    },
+    "italia-new-york-pizza-walkersville": {
+      "website": "https://italianewyorkpizza.com/"
+    },
+    "azteca-bar-and-grill-walkersville": {
+      "website": "https://www.aztecasbarandgrill.com/"
+    },
+    "village-tavern-walkersville": {
+      "website": "https://villagetavern-walkersville.com/"
+    },
+    "prospect-pantry-new-market": {
+      "website": "https://www.prospectpantry.com/"
+    },
+    "nana-b-sweets-new-market": {
+      "website": "https://www.nanabsweets.com/"
+    },
+    "olde-town-restaurant-mount-airy": {
+      "website": "https://oldetownrestaurant.com/"
+    },
+    "woodsboro-american-legion-woodsboro": {
+      "website": "https://www.alpost282.org/"
+    },
+    "roy-rogers-brunswick": {
+      "website": "https://www.royrogersrestaurants.com/"
+    },
+    "the-sauced-savage-bbq-thurmont": {
+      "website": "https://www.thesaucedsavage.com/"
+    },
+    "middletown-valley-pizzeria-middletown": {
+      "website": "https://www.middletownvalleypizza.com/"
+    },
+    "dempseys-grille-middletown": {
+      "website": "https://dempseysgrille.com/"
+    },
+    "black-hog-bbq-bar-middletown": {
+      "website": "https://blackhogbbq.com/"
+    },
+    "motherland-kitchen-walkersville": {
+      "website": "https://www.motherlandkitchen.com/"
+    },
+    "rutters-75-walkersville": {
+      "website": "https://www.rutters.com/"
+    },
+    "rubes-crab-shack-llc-emmitsburg": {
+      "website": "https://rubescrabshack.com/"
+    },
+    "kings-pasquale-new-market": {
+      "website": "https://kingspasqualesmd.com/"
+    },
+    "lighthouse-seafood-new-market": {
+      "website": "https://www.lighthouseseafoodanddeli.com/"
+    },
+    "morgans-american-grill-new-market": {
+      "website": "https://morgansmd.square.site/"
+    },
+    "asian-bistro-new-market": {
+      "website": "https://www.goasianbistromd.com/"
+    },
+    "carterque-bbq-grilling-co-mount-airy": {
+      "website": "https://www.carterque.com/"
+    },
+    "tony-pazzo-italian-ristorante-and-bar-mount-airy": {
+      "website": "https://www.tonypazzo.com/"
+    },
+    "jb-seafood-myersville": {
+      "website": "https://www.jbseafood.com/"
+    },
+    "pho-an-loi-frederick": {
+      "website": "https://phoanloi.com/"
+    },
+    "the-garage-frederick": {
+      "website": "https://www.thegaragemd.com/"
+    },
+    "averys-maryland-grille-frederick": {
+      "website": "https://averysmarylandgrille.com/"
+    },
+    "los-aztecas-ii-mount-airy": {
+      "website": "https://losaztecasmd.com/"
+    },
+    "burkittsville-ruritan-club-burkittsville": {
+      "website": "https://www.burkittsvilleruritanclub.org/"
+    },
+    "big-bellys-brunswick": {
+      "website": "https://bigbellysmenu.com/"
+    },
+    "mays-seafood-restaurant-frederick": {
+      "website": "https://maysrestaurant.com/"
+    },
+    "santa-rosa-restaurant-frederick": {
+      "website": "https://www.santarosarestaurante.com/"
+    },
+    "sandbox-brewhouse-frederick": {
+      "website": "https://www.sandboxbrewhouse.com/"
+    },
+    "steinhardt-brewing-company-frederick": {
+      "website": "https://www.steinhardtbrewing.com/"
+    },
+    "prospect-point-brewing-frederick": {
+      "website": "https://www.prospectpointbrewing.com/"
+    },
+    "gateway-liquors-thurmont": {
+      "website": "https://www.gatewayliquors.org/"
+    },
+    "liquidity-aleworks-mount-airy": {
+      "website": "https://liquidityaleworks.com/"
+    },
+    "freys-farm-mount-airy": {
+      "website": "https://www.freys.farm/"
+    },
+    "walkers-overlook-walkersville": {
+      "website": "https://www.theoverlooks.com/"
+    },
+    "olde-towne-tavern-frederick": {
+      "website": "https://www.ottfrederick.com/"
+    },
+    "belles-sports-bar-grill-frederick": {
+      "website": "https://www.bellessportsbar.com/"
+    },
+    "mount-airy-bowling-lanes-mount-airy": {
+      "website": "https://www.mtairylanes.com/"
+    },
+    "ostertag-vistas-myersville": {
+      "website": "https://ostertagvistas.com/"
+    },
+    "orioles-nest-331-frederick": {
+      "website": "https://oriolesnest331.com/"
+    },
+    "gwenies-pastries-frederick": {
+      "website": "https://www.gweniespastries.com/"
+    },
+    "sage-cakery-new-market": {
+      "website": "https://www.sagecakery.com/"
+    },
+    "bakery-de-france-frederick": {
+      "website": "https://bakerydefrance.com/"
+    },
+    "the-buzz-new-market": {
+      "website": "https://www.thebuzzgreenvalley.com/"
+    },
+    "mommy-magic-cakes-mount-airy": {
+      "website": "https://www.mommymagiccakes.com/"
+    },
+    "myersville-farmers-market-year-round-myersville": {
+      "website": "https://www.myersvillefarmersmarket.com/"
+    },
+    "natty-cakes-bakery-llc-middletown": {
+      "website": "https://nattycakesbakeryllc.com/"
+    },
+    "highs-woodsboro": {
+      "website": "https://highs.com/"
+    },
+    "daisy-cakes-bakery-jefferson-md-burkittsville": {
+      "website": "https://www.daisycakesjefferson.com/"
+    },
+    "a-plus-myersville": {
+      "website": "https://www.sunoco.com:443/"
+    },
+    "dutch-plant-farm-frederick": {
+      "website": "https://dutchplantfarm.com/"
+    },
+    "glade-link-farms-woodsboro": {
+      "website": "https://www.gladelink.com/"
+    },
+    "prys-deer-processing-burkittsville": {
+      "website": "https://www.needwoodfarms.com/"
+    },
+    "frog-hollow-schoolmasters-homestead-myersville": {
+      "website": "https://www.froghollowhomestead.com/"
+    },
+    "schifferstadt-architectural-museum-frederick": {
+      "website": "https://www.fredericklandmarks.org/"
+    },
+    "thurmont-historical-society-thurmont": {
+      "website": "https://www.thurmonthistoricalsociety.org/"
+    },
+    "walkersville-train-station-walkersville": {
+      "website": "https://wsrr.org/events/"
+    },
+    "frederick-county-fire-rescue-museum-emmitsburg": {
+      "website": "https://www.frederickmdfiremuseum.org/"
+    },
+    "south-mountain-heritage-society-burkittsville": {
+      "website": "https://www.southmountainheritage.org/"
+    },
+    "woodsboro-historical-society-woodsboro": {
+      "website": "https://woodsborohistoricalsociety.org/"
+    },
+    "tagthe-artists-gallery-frederick": {
+      "website": "https://www.theartistsgalleryfrederick.com/"
+    },
+    "dream-free-art-frederick": {
+      "website": "https://www.dreamfreeart.com/"
+    },
+    "frederick-arts-council-frederick": {
+      "website": "https://frederickartscouncil.org/"
+    },
+    "carroll-creek-kinetic-art-promenade-frederick": {
+      "website": "https://carrollcreekkineticart.org/"
+    },
+    "cowgirl-clay-studio-llc-walkersville": {
+      "website": "https://www.cowgirlclaypottery.com/"
+    },
+    "urbana-art-soul-studios-new-market": {
+      "website": "https://www.urbanaartandsoul.com/"
+    },
+    "mmpac-mid-maryland-performing-arts-center-new-market-new-market": {
+      "website": "https://mmpac.com/"
+    },
+    "leslie-home-gallery-mount-airy": {
+      "website": "https://lesliehomegallery.com/"
+    },
+    "swetcharnik-art-studio-open-by-appointment-mount-airy": {
+      "website": "https://www.swetcharnik.com/"
+    },
+    "sozra-gallery-woodsboro": {
+      "website": "https://sozra.com/"
+    },
+    "jayme-marshall-jewelry-llc-burkittsville": {
+      "website": "https://jaymemarshalldesign.com/"
+    },
+    "thurmont-event-complex-thurmont": {
+      "website": "https://thurmonteventcomplex.com/index.php/complex-info/directions"
+    },
+    "walkersville-social-hall-events-walkersville": {
+      "website": "https://www.walkersvillefire.com/"
+    },
+    "dulanys-overlook-walkersville": {
+      "website": "https://theoverlooks.com/"
+    },
+    "attaboy-barrel-house-frederick": {
+      "website": "https://www.attaboybarrelhouse.com/"
+    },
+    "woodsboro-volunteer-fire-company-woodsboro": {
+      "website": "https://woodsborovfc.org/"
+    },
+    "way-off-broadway-dinner-theatre-frederick": {
+      "website": "https://www.wayoffbroadway.com/"
+    },
+    "other-voices-theatre-frederick": {
+      "website": "https://www.othervoicestheatre.org/"
+    },
+    "the-performing-arts-factory-frederick": {
+      "website": "https://performingartsfactory.com/"
+    },
+    "frederick-fairgrounds-home-of-the-great-frederick-fair-frederick": {
+      "website": "https://thegreatfrederickfair.com/"
+    },
+    "catoctin-wildlife-preserve-thurmont": {
+      "website": "https://catoctinwildlifepreserve.com/"
+    },
+    "middletown-valley-family-medicine-middletown": {
+      "website": "https://www.middletownvalleyfamilymedicine.com/"
+    },
+    "dee-buchanan-studio-of-dance-middletown": {
+      "website": "https://www.dbdance.com/"
+    },
+    "classic-barber-shop-middletown": {
+      "website": "https://www.classic-barbershop.com/"
+    },
+    "walkersville-recreation-center-walkersville": {
+      "website": "https://www.recreater.com/274/Walkersville-Recreation-Center"
+    },
+    "town-hall-of-new-market-maryland-new-market": {
+      "website": "https://www.townofnewmarket.org/"
+    },
+    "mmpac-mid-maryland-performing-arts-center-frederick": {
+      "website": "https://mmpac.com/"
+    },
+    "woodsboro-evangelical-lutheran-church-woodsboro": {
+      "website": "https://woodsborolutheranchurch.com/"
+    },
+    "sophie-madigans-playground-frederick": {
+      "website": "https://sophieandmadigansplayground.com/"
+    },
+    "utica-park-walkersville": {
+      "website": "https://www.recreater.com/276/Utica-District-Park"
+    },
+    "brunswick-boat-ramp-brunswick": {
+      "website": "https://www.riverexplorer.com/details.php?id=656"
+    },
+    "wiles-branch-dog-park-middletown": {
+      "website": "https://www.middletown.md.us/index.asp?SEC=4EC4A43B-102F-4ACB-A7AF-655F170B4C0D&DE=9E6424A6-D8C1-4E91-AD19-0A9711EF3D56&Type=B_BASIC"
+    },
+    "fountaindale-park-middletown": {
+      "website": "https://www.recreater.com/221/Fountaindale-Park"
+    },
+    "fountain-rock-nature-center-walkersville": {
+      "website": "https://www.recreater.com/294/Fountain-Rock-Park-Nature-Center"
+    },
+    "louyaa-fields-new-market": {
+      "website": "https://www.louyaasports.org/"
+    },
+    "fred-j-archibald-audubon-sanctuary-new-market": {
+      "website": "https://www.centralmdaudubon.org/"
+    },
+    "audrey-carroll-audubon-sanctuary-mount-airy": {
+      "website": "https://www.centralmdaudubon.org/"
+    },
+    "grindstone-run-park-myersville": {
+      "website": "https://myersville.org/"
+    },
+    "buckeystown-park-frederick": {
+      "website": "https://recreater.com/204/Buckeystown-Park"
+    },
+    "bullivant-park-treeland-trail-myersville": {
+      "website": "https://myersville.org/"
+    },
+    "woodsboro-dental-amaris-m-little-dds-woodsboro": {
+      "website": "https://woodsborodental.com/"
+    },
+    "wonder-book-video-frederick": {
+      "website": "https://www.wonderbk.com/"
+    },
+    "beyond-comics-frederick": {
+      "website": "https://beyondcomics.com/"
+    },
+    "the-simple-life-metaphysical-marketplace-frederick": {
+      "website": "https://www.shopthesimplelife.com/"
+    },
+    "creme-de-la-creme-frederick": {
+      "website": "https://www.shopcremedelacreme.com/"
+    },
+    "the-record-exchange-frederick": {
+      "website": "https://www.recordexchangeofmd.com/"
+    },
+    "oddbelle-formerly-the-muse-frederick": {
+      "website": "https://www.oddbelle.com/"
+    },
+    "brandartyoga-frederick": {
+      "website": "https://www.brandartyoga.com/"
+    },
+    "studio-24e-thurmont": {
+      "website": "https://www.studio24e.com/"
+    },
+    "key-city-hobby-brunswick": {
+      "website": "https://keycityhobby.com/"
+    },
+    "hearth-and-home-mercantile-frederick": {
+      "website": "https://hearthandhomemercantile.com/"
+    },
+    "vintage-lumber-woodsboro": {
+      "website": "https://vintagelumber.com/"
+    },
+    "sol-yoga-frederick": {
+      "website": "https://sol.yoga/"
+    },
+    "mountain-spirit-yoga-middletown": {
+      "website": "https://mountainspirityoga.com/"
+    },
+    "strong-by-nature-frederick": {
+      "website": "https://strongbynaturewellness.com/"
+    },
+    "roots-river-yoga-brunswick": {
+      "website": "https://www.rootsandriveryoga.com/"
+    },
+    "blacks-mill-center-thurmont": {
+      "website": "https://www.blacksmillcenter.org/"
+    },
+    "elixir-school-of-dance-walkersville": {
+      "website": "https://elixirdance.com/"
+    },
+    "core-yoga-mount-airy": {
+      "website": "https://thecoreyoga.com/"
+    },
+    "harmony-lodge-massage-wellness-studio-myersville": {
+      "website": "https://harmonylodgemassage.com/"
+    },
+    "goat-for-the-soul-goat-yoga-woodsboro": {
+      "website": "https://goatforthesoul.com/"
+    },
+    "fire-water-fitness-frederick": {
+      "website": "https://www.fireandwaterfitness.com/"
+    },
+    "unrivaled-iron-gym-frederick": {
+      "website": "https://unrivaledirongym.com/"
+    },
+    "peak-performance-and-fitness-center-frederick": {
+      "website": "https://peakperformancefitcenter.com/"
+    },
+    "the-x-frederick": {
+      "website": "https://xprojectfitness.com/"
+    },
+    "players-fitness-and-performance-frederick": {
+      "website": "https://playersfitnessandperformance.com/"
+    },
+    "brunswick-physical-therapy-brunswick": {
+      "website": "https://www.ineedphysicaltherapy.com/"
+    },
+    "freezone-fitness-new-market": {
+      "website": "https://www.freezonefitness.com/"
+    },
+    "pillar2wellness-mount-airy": {
+      "website": "https://www.pillar2wellness.com/"
+    },
+    "squadstyle-frederick": {
+      "website": "https://www.worknwellness.com/"
+    },
+    "ole-mink-farm-recreation-resort-thurmont": {
+      "website": "https://oleminkfarm.com/"
+    },
+    "china-garden-frederick": {
+      "website": "https://www.frederickchinagarden.com/"
+    },
+    "frederick-county-master-gardeners-demonstration-gardens-frederick": {
+      "website": "https://extension.umd.edu/locations/frederick-county"
+    },
+    "town-limit-gardens-middletown": {
+      "website": "https://www.townlimitgardens.com/"
+    },
+    "barrick-garden-center-walkersville": {
+      "website": "https://www.barrickgardencenter.com/"
+    },
+    "abloom-ltd-flowers-and-events-walkersville": {
+      "website": "https://abloomltd.com/"
+    },
+    "thanksgiving-farms-unique-garden-brunswick": {
+      "website": "https://thanksgivingfarmandgarden.com/"
+    },
+    "promise-land-feed-seed-myersville": {
+      "website": "https://promiselandfeed.com/"
+    },
+    "fox-haven-farm-and-learning-center-burkittsville": {
+      "website": "https://foxhavenfarm.org/"
+    },
+    "church-of-the-redeemer-frederick-campus-frederick": {
+      "website": "https://church-redeemer.org/"
+    },
+    "collective-church-frederick": {
+      "website": "https://www.mycollective.church/"
+    },
+    "international-community-church-frederick": {
+      "website": "https://www.iccog.org/"
+    },
+    "frederick-church-of-the-brethren-frederick": {
+      "website": "https://fcob.net/"
+    },
+    "cornerstone-fellowship-church-frederick": {
+      "website": "https://www.cornerstonefrederick.com/"
+    },
+    "calvary-chapel-frederick-frederick": {
+      "website": "https://www.calvaryfrederick.com/"
+    },
+    "grace-united-church-of-christ-frederick": {
+      "website": "https://www.grucc.com/"
+    },
+    "grace-fellowship-church-brunswick": {
+      "website": "https://www.gracefellowship.church/"
+    },
+    "grace-episcopal-church-brunswick": {
+      "website": "https://www.gracebrunswick.org/index.html"
+    },
+    "catoctin-church-of-christ-thurmont": {
+      "website": "https://catoctinchurchofchrist.com/"
+    },
+    "our-lady-of-mount-carmel-catholic-church-thurmont": {
+      "website": "https://www.sasolmc.org/"
+    },
+    "apples-united-church-of-christ-thurmont": {
+      "website": "https://applesucc.org/"
+    },
+    "weller-united-methodist-church-thurmont": {
+      "website": "https://wellerchurch.com/"
+    },
+    "st-john-lutheran-church-thurmont": {
+      "website": "https://www.stjohnlutheran.org/"
+    },
+    "the-thurmont-ministerium-thurmont": {
+      "website": "https://www.theministerium.org/"
+    },
+    "grace-bible-church-woodsboro": {
+      "website": "https://www.gbcfrederick.org/"
+    },
+    "middletown-united-methodist-church-middletown": {
+      "website": "https://www.mtownumc.org/"
+    },
+    "holy-family-catholic-church-middletown": {
+      "website": "https://www.thepastorate.com/"
+    },
+    "zion-lutheran-church-middletown": {
+      "website": "https://www.zionmiddletown.org/"
+    },
+    "locust-valley-bible-church-burkittsville": {
+      "website": "https://biblechurchmd.org/"
+    },
+    "locust-valley-first-church-of-god-burkittsville": {
+      "website": "https://www.locustvalleycog.org/"
+    },
+    "christ-church-childrens-center-middletown": {
+      "website": "https://christchurchchildrenscenter.net/"
+    },
+    "walkersville-community-church-walkersville": {
+      "website": "https://walkersvillecc.org/"
+    },
+    "st-timothy-catholic-church-walkersville": {
+      "website": "https://stimothys.org/"
+    },
+    "glade-united-church-of-christ-walkersville": {
+      "website": "https://gladechurch.org/"
+    },
+    "ministry-little-david-walkersville": {
+      "website": "https://www.ministrylittledavid.org/"
+    },
+    "emmitsburg-community-baptist-church-emmitsburg": {
+      "website": "https://emmitsburgcbc.org/"
+    },
+    "the-orthodox-mission-of-the-entrance-of-the-theotokos-into-t-emmitsburg": {
+      "website": "https://entrancemission.org/"
+    },
+    "toms-creek-united-methodist-church-emmitsburg": {
+      "website": "https://www.tomscreekumc.com/"
+    },
+    "st-anthony-shrine-emmitsburg": {
+      "website": "https://www.sasolmc.org/"
+    },
+    "dorsey-christian-chapel-new-market": {
+      "website": "https://www.dorseychristianchapel.com/"
+    },
+    "new-beginning-nazarene-church-new-market": {
+      "website": "https://www.newbeginningnazarenechurch.org/"
+    },
+    "deep-waters-tabernacle-new-market": {
+      "website": "https://www.deepwaterstabernacle.org/"
+    },
+    "damascus-road-community-church-new-market": {
+      "website": "https://www.damascus.com/"
+    },
+    "north-valley-church-myersville": {
+      "website": "https://nvcmd.org/"
+    },
+    "grossnickle-church-of-the-brethren-myersville": {
+      "website": "https://www.gcob.org/"
+    },
+    "saint-john-the-baptist-orthodox-church-myersville": {
+      "website": "https://www.stjohnbaptistorthodox.org/"
+    },
+    "st-paul-lutheran-church-burkittsville": {
+      "website": "https://www.stpaulsburkittsville.org/"
+    },
+    "saint-michael-the-archangel-anglican-church-brunswick": {
+      "website": "https://www.stmichaelacc.org/"
+    },
+    "que-chivo-pupuseria-restaurant-frederick": {
+      "website": "https://quechivopupuseria.com/"
+    },
+    "akira-ramen-sushi-izakaya-ijamsville": {
+      "website": "https://www.akiraramenurbana.com/"
+    },
+    "tropix-pots-cuisines-bar-grill-caribbean-authentic-cuisine-frederick": {
+      "website": "https://tropixpotscuisines.com/"
+    },
+    "dutchs-daughter-frederick": {
+      "website": "https://www.dutchsdaughter.com/"
+    },
+    "westview-promenade-frederick": {
+      "website": "https://shopwestview.com/"
+    },
+    "middletown-goodwill-retail-store-donation-center-middletown": {
+      "website": "https://www.gimv.org/"
+    },
+    "goodwill-retail-store-and-donation-center-thurmont": {
+      "website": "https://www.gimv.org/"
+    },
+    "brunswick-marc-train-parking-lot-brunswick": {
+      "website": "https://www.mta.maryland.gov/marc-parking-details"
+    },
+    "frederick-city-market": {
+      "name": "Frederick City Market",
+      "category": "market",
+      "address": "622 N Market St",
+      "website": "http://frederickcitymarket.com/",
+      "geom": {
+        "lng": -77.4097129,
+        "lat": 39.4222301
+      }
     }
   }
 }

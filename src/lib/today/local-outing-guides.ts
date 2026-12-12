@@ -245,7 +245,9 @@ export function seasonalDowntownHero(now: Date): SeasonalDowntownHero {
 }
 
 export function downtownFeatureForToday(now: Date) {
-  const tomorrow = easternParts(now).hour >= 15;
+  const { hour } = easternParts(now);
+  const tomorrow = hour >= 15;
+  const lateNight = hour < 6;
   const visit = tomorrow ? nextFrederickDay(now) : now;
   const guide = downtownGuideForDate(visit);
   const hero = seasonalDowntownHero(visit);
@@ -256,7 +258,7 @@ export function downtownFeatureForToday(now: Date) {
     downtownTitle: guide.title,
     routePreview: routeTimePreview(guide.stops, guide.route.allowanceMinutes),
     downtownTeaser: guide.route.teaser,
-    downtownWhen: tomorrow ? "Tomorrow" : "Daytime walk",
+    downtownWhen: tomorrow ? "Tomorrow" : lateNight ? "Later today" : "Daytime walk",
     downtownHref: tomorrow ? `/today/two-hours-downtown?day=${easternDayKey(visit)}` : "/today/two-hours-downtown",
   };
 }

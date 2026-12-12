@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social-metadata";
 import { cookies } from "next/headers";
 import {
   publicPlaces,
@@ -27,14 +28,15 @@ export async function generateMetadata({
     : craving
       ? `${craving.label} nearby`
       : "Nearby";
+  const canonical = craving && c ? `/nearby?c=${encodeURIComponent(c)}` : "/nearby";
+  const description = craving
+    ? `Find ${craving.label.toLowerCase()} across Frederick County, ranked from your location when available.`
+    : "Find useful places across Frederick County, with location-aware ranking and recently confirmed hours when available.";
   return {
-    alternates: {
-      canonical: craving && c ? `/nearby?c=${encodeURIComponent(c)}` : "/nearby",
-    },
+    alternates: { canonical },
     title,
-    description: craving
-      ? `Find ${craving.label.toLowerCase()} across Frederick County, ranked from your location when available.`
-      : "Find useful places across Frederick County, with location-aware ranking and recently confirmed hours when available.",
+    description,
+    ...socialMetadata({ title, description, url: canonical }),
   };
 }
 

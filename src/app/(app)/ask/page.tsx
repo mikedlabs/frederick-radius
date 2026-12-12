@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social-metadata";
 import AskFrederick from "@/components/ask/AskFrederick";
 import { parseScope } from "@/lib/scope";
 
@@ -7,12 +8,12 @@ export const metadata: Metadata = {
   title: "Ask Radius",
   description:
     "Ask for a Frederick County place, event, plan, civic answer, or useful public resource.",
-  openGraph: {
+  ...socialMetadata({
     title: "Ask Radius",
     description:
       "Get a short, source-backed answer from the Frederick Radius local guide.",
-    images: [{ url: "/api/og", width: 1200, height: 630 }],
-  },
+    url: "/ask",
+  }),
 };
 
 export default async function AskPage({
