@@ -34,8 +34,10 @@ import {
 import type { UnderlyingGLMap } from "@/lib/spatial/MapAdapter";
 import { isDateOnlyEventAnchor } from "@/lib/eventWhenLabel";
 import {
+  PLACE_CLUSTER_OPTIONS,
   SOVEREIGN_PIN_LAYERS,
   TOUCH_PIN_RADIUS,
+  clusterTapPlan,
   sovereignPinKey,
   sovereignPinLabel,
   sovereignTapChoices,
@@ -449,9 +451,7 @@ function installPlaceClusterLayers(
     map.addSource(SOURCE_PLACES, {
       type: "geojson",
       data,
-      cluster: true,
-      clusterMaxZoom: 13,
-      clusterRadius: 46,
+      ...PLACE_CLUSTER_OPTIONS,
       clusterProperties: buildClusterProperties() as Record<string, unknown>,
     });
 
@@ -983,8 +983,8 @@ export default function SovereignCountyCanvas({
       mountOverlays();
     });
 
-    // Clicking a cluster ALWAYS zooms strictly IN (never out) AND opens a
-    // numbered 5-8 place mini-index with the town name pinned on top.
+    // Zoom into a group and open its place list. At the zoom limit a
+    // shared address still has a single tappable count and a complete list.
     let tapGeneration = 0;
     async function openCluster(pin: Extract<SovereignPin, { kind: "cluster" }>, generation: number) {
       const clusterId = pin.id;
@@ -994,21 +994,18 @@ export default function SovereignCountyCanvas({
         const currentZoom = map.getZoom();
         const expansionZoom = await src.getClusterExpansionZoom(clusterId);
         if (generation !== tapGeneration) return;
-        const targetZoom = Math.min(
-          16,
-          Math.max(currentZoom + 1.6, Number.isFinite(expansionZoom) ? expansionZoom : currentZoom + 1.6),
-        );
+        const plan = clusterTapPlan(currentZoom, expansionZoom, map.getMaxZoom(), pin.count);
         const reducedMotion =
           typeof window !== "undefined" &&
           typeof window.matchMedia === "function" &&
           window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         map.easeTo({
           center: pin.coordinates,
-          zoom: targetZoom,
+          zoom: plan.targetZoom,
           duration: reducedMotion ? 0 : 380,
         });
 
-        const leaves = await src.getClusterLeaves(clusterId, 32, 0);
+        const leaves = await src.getClusterLeaves(clusterId, plan.leaves, 0);
         if (generation !== tapGeneration) return;
         const muniCounts = new Map<string, number>();
         for (const leaf of leaves) {
@@ -1031,7 +1028,7 @@ export default function SovereignCountyCanvas({
           })
           .map((leaf) => leaf.properties?.slug)
           .filter((slug): slug is string => typeof slug === "string" && slug.length > 0)
-          .slice(0, 8);
+          .slice(0, plan.rows);
         if (slugs.length > 0) {
           onPickClusterRef.current?.({
             count: Math.max(pin.count, slugs.length),
@@ -1079,7 +1076,7 @@ export default function SovereignCountyCanvas({
         choose(pins[0]);
         return;
       }
-      // The existing numbered place sheet holds eight rows. Keep all choices
+      // Use the short place sheet for up to eight nearby pins. Keep all choices
       // accessible in the native chooser when a denser block exceeds it.
       if (onPickClusterRef.current && pins.length <= 8 && pins.every(pin => pin.kind === "place")) {
         const firstTown = pins[0].town;

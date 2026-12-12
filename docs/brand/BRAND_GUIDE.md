@@ -373,6 +373,7 @@ The map is part of the identity because Radius is about place.
 - Use category colors to organize data, but keep the product shell in the core palette.
 - A selected marker must show a name and useful context. A bare pin is not an answer.
 - In Events, a number with a plus sign counts nearby performances. A tap zooms in. Plain numbers match agenda rows. Keep neighboring touch targets separate at every zoom. At a shared address, let people cycle through individual showtimes.
+- On Map, a numbered circle opens a list of places on that block. Keep the street visible when someone picks a place. Bring its photo into view inside the panel and keep the current zoom if the visitor already zoomed closer. At maximum zoom, list every place in the group.
 - Use exact venue photographs in the agenda and map choices. Keep the venue caption and credit with the image. If artwork fails, only use the photograph of a confirmed single venue. Keep online and multi-site entries usable without it.
 - Live layers need a timestamp and source. Stale or unavailable data must say so.
 - Countywide views should include Frederick City without making downtown the automatic center of every answer.

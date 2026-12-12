@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -210,8 +210,19 @@ export function SpatialIntelligenceContent({
   const townBannerSrc = townPhoto ? curatedPhotoUrl(townPhoto, 480) : null;
   const selectedPhoto = useSpatialPlacePhoto(selectedPlace?.slug, 720);
 
+  const feed = useRef<HTMLDivElement>(null);
+  const placeSlug = selectedPlace?.slug;
+  const landmarkId = selectedLandmark?.id;
+  useLayoutEffect(() => {
+    // Reveal the newly chosen group or photograph inside the panel. Do
+    // not move the page, the map or a list that is just refreshing.
+    if (!activeClusterIndex && !placeSlug && !landmarkId) return;
+    const panel = feed.current?.closest<HTMLElement>("[data-sheet-scroll-body], [data-command-deck-scroll]");
+    if (panel) panel.scrollTop = 0;
+  }, [activeClusterIndex, placeSlug, landmarkId]);
+
   return (
-    <div className="min-w-0 max-w-full space-y-3.5 pb-4" data-spatial-intelligence-feed>
+    <div ref={feed} className="min-w-0 max-w-full space-y-3.5 pb-4" data-spatial-intelligence-feed>
       {(returnToHref && returnToLabel) || searchQuery.trim() ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
           {returnToHref && returnToLabel && (

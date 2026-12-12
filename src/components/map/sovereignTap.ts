@@ -10,6 +10,22 @@ export const SOVEREIGN_PIN_LAYERS = {
 
 export const TOUCH_PIN_RADIUS = 22;
 
+// Keep grouping at street scale. Individual addresses on Market Street can be
+// just a few metres apart even when the camera is already at zoom 15.
+export const PLACE_CLUSTER_OPTIONS = {
+  cluster: true,
+  clusterMaxZoom: 17,
+  clusterRadius: 60,
+} as const;
+
+export function clusterTapPlan(current: number, expansion: number, maximum: number, count: number) {
+  const targetZoom = Math.min(maximum, Math.max(current + 1.6, Number.isFinite(expansion) ? expansion : current));
+  // Once zoom can no longer separate these doors, keep every place in the
+  // list. Large, lower-zoom clusters still get a short preview.
+  const atLimit = targetZoom >= maximum;
+  return { targetZoom, leaves: atLimit ? count : Math.min(count, 32), rows: atLimit ? count : 8 };
+}
+
 type Coordinates = [number, number];
 type Pixel = { x: number; y: number };
 type RenderedPin = {

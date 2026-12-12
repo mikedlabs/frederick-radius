@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  PLACE_CLUSTER_OPTIONS,
   SOVEREIGN_PIN_LAYERS,
+  clusterTapPlan,
   sovereignPinKey,
   sovereignPinLabel,
   sovereignTapChoices,
@@ -64,5 +66,23 @@ describe("standalone county map pin selection", () => {
     const malformed = feature("event", 0, 0, { slug: "show", title: "Repertory show" });
     const line = { ...place(0, 0, "line"), geometry: { type: "LineString" as const, coordinates: [[0, 0], [1, 1]] } };
     expect(sovereignTapChoices([malformed, line], origin, project, true)).toEqual([]);
+  });
+});
+
+describe("downtown place groups", () => {
+  it("still groups the street-scale camera used by a place deep link", () => {
+    expect(PLACE_CLUSTER_OPTIONS.cluster).toBe(true);
+    expect(PLACE_CLUSTER_OPTIONS.clusterMaxZoom).toBeGreaterThanOrEqual(Math.floor(15.2));
+    expect(PLACE_CLUSTER_OPTIONS.clusterRadius).toBeGreaterThanOrEqual(44);
+  });
+
+  it("keeps a county preview short and never pulls back at street scale", () => {
+    expect(clusterTapPlan(10, 13, 17.5, 220)).toEqual({ targetZoom: 13, leaves: 32, rows: 8 });
+    expect(clusterTapPlan(16.7, 15, 17.5, 4).targetZoom).toBe(17.5);
+    expect(clusterTapPlan(14, NaN, 17.5, 4).targetZoom).toBeGreaterThan(14);
+  });
+
+  it("offers every business sharing a final address, even past the usual preview limit", () => {
+    expect(clusterTapPlan(17.5, 18, 17.5, 38)).toEqual({ targetZoom: 17.5, leaves: 38, rows: 38 });
   });
 });
