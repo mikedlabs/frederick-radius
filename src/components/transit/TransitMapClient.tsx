@@ -1,7 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState, type ComponentProps, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { ArrowLeft, Route, TrainFront } from "lucide-react";
+import styles from "./TransitExplorer.module.css";
 import TransitNetworkPreview from "./TransitNetworkPreview";
 import { useMounted } from "@/hooks/useSaved";
 import { isCurrentTransitStop } from "@/lib/transit-static";
@@ -13,7 +15,7 @@ import {
 } from "@/lib/transit-focus";
 
 type TransitMapProps = ComponentProps<typeof import("./TransitMap").default>;
-type Props = TransitMapProps & { deferUntilRequested?: boolean };
+type Props = TransitMapProps & { deferUntilRequested?: boolean; explorer?: ReactNode; networkSummary?: string };
 
 // The renderer remains client-only and split. On /transit its component is not
 // mounted until requested, so closed-map visitors do not initialize Mapbox or
@@ -38,7 +40,7 @@ function isMapRequest(intent: PendingTransitFocus, props: Pick<TransitMapProps, 
   return true;
 }
 
-export default function TransitMapClient({ deferUntilRequested = false, ...props }: Props) {
+export default function TransitMapClient({ deferUntilRequested = false, explorer, networkSummary, ...props }: Props) {
   const interactionReady = useMounted();
   const [requested, setRequested] = useState(false);
   const regionRef = useRef<HTMLDivElement>(null);
@@ -87,7 +89,30 @@ export default function TransitMapClient({ deferUntilRequested = false, ...props
   return <div ref={regionRef} tabIndex={-1} role="region"
     aria-label="Transit network map" data-transit-map-state={deferUntilRequested && !requested ? "closed" : "open"}
     style={{ "--transit-map-placeholder-height": typeof height === "number" ? `${height}px` : height } as CSSProperties}>
-    {!deferUntilRequested || requested ? <TransitMap {...props} onFocusReady={onFocusReady} /> :
+    {!deferUntilRequested || requested ? <>
+      {explorer && <button className={styles.back} type="button"
+        onClick={() => {
+          setRequested(false);
+          regionRef.current?.focus({ preventScroll: true });
+        }}><ArrowLeft size={16} aria-hidden />Back to routes</button>}
+      <TransitMap {...props} onFocusReady={onFocusReady} />
+    </> : explorer ? <>
+      {explorer}
+      <div className={styles.legend}>
+        <div>
+          <span><Route size={16} aria-hidden />Published TransIT routes</span>
+          <span>{networkSummary}</span>
+        </div>
+        <div>
+          <button type="button" disabled={!interactionReady} onClick={() => {
+            setRequested(true);
+            const region = regionRef.current;
+            region?.focus({ preventScroll: true });
+            document.getElementById("live-network-heading")?.scrollIntoView({ block: "start" });
+          }}><TrainFront size={16} aria-hidden />Bus + MARC map</button>
+        </div>
+      </div>
+    </> :
       <div className="grid place-items-center rounded-[var(--app-radius-lg)] border p-5 text-center"
         style={{ minHeight: height, gap: ".875rem", borderColor: "var(--app-border)", background: "var(--app-bg-sunken)" }}>
         <TransitNetworkPreview shapes={shapes} />

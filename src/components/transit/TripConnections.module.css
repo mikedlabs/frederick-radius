@@ -1,0 +1,111 @@
+.connections {
+  container: trip-connections / inline-size;
+  scroll-margin-top: calc(var(--app-topbar-h, 56px) + env(safe-area-inset-top, 0px) + 1rem);
+  overflow-wrap: anywhere;
+}
+
+.views {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 1.25rem;
+  margin-top: .5rem;
+  border-bottom: 1px solid var(--app-border);
+}
+
+.view {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem;
+  min-height: 56px;
+  height: 100%;
+  padding: .875rem 0;
+  color: var(--app-ink);
+}
+
+.label,
+.detail {
+  display: block;
+  line-height: 1.35;
+}
+
+.label {
+  font-size: 1.0625rem;
+  font-weight: 650;
+  letter-spacing: -.015em;
+}
+
+.detail {
+  margin-top: .125rem;
+  color: var(--app-ink-2);
+  font-size: .875rem;
+}
+
+.arrow {
+  color: var(--app-ink-3);
+}
+
+.notices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  padding-top: .25rem;
+}
+
+.notices a {
+  display: inline-flex;
+  align-items: center;
+  gap: .1875rem;
+  min-height: 44px;
+  min-width: 44px;
+  color: var(--app-link);
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+.connections a:focus-visible {
+  outline: 2px solid var(--app-focus);
+  outline-offset: 2px;
+  border-radius: var(--app-radius-sm);
+}
+
+.view:active {
+  background: var(--app-bg-sunken);
+}
+
+@media (hover: hover) {
+  .view:hover .label,
+  .view:hover .arrow {
+    color: var(--app-link);
+  }
+
+  .notices a:hover {
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+}
+
+@container trip-connections (min-width: 19rem) {
+  .views {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container trip-connections (19rem <= width < 36rem) or (min-width: 54rem) {
+  .view {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    gap: .625rem;
+  }
+
+  .copy {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@container trip-connections (min-width: 54rem) {
+  .views {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

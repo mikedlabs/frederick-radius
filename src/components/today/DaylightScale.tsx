@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { FREDERICK_CENTER } from "@/lib/geo";
 import { sunTimes } from "@/lib/sun";
+import { useHasDayPreview } from "./DayPreview";
 import styles from "./DaylightScale.module.css";
 
 const clock = new Intl.DateTimeFormat("en-US", {
@@ -18,6 +19,11 @@ function duration(milliseconds: number) {
 
 /** The dot tracks elapsed daylight time. The arc is schematic, not an elevation measurement. */
 export default function DaylightScale({ initialNow }: { initialNow: number }) {
+  // The dashboard timeline already owns the solar times and clock.
+  return useHasDayPreview() ? null : <StandaloneScale initialNow={initialNow} />;
+}
+
+function StandaloneScale({ initialNow }: { initialNow: number }) {
   const [now, setNow] = useState(initialNow);
   useEffect(() => {
     const update = () => setNow(Date.now());

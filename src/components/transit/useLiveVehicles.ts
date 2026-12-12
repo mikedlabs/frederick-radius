@@ -1,6 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { findCurrentTransitVehicle, TRANSIT_VEHICLE_POSITION_FRESH_MS } from "@/lib/transit-focus";
+import { isInsideFrederickCounty } from "@/lib/geo";
 import { countyServiceCancelled } from "@/lib/transit-service-calendar";
 
 /**
@@ -12,9 +14,7 @@ import { countyServiceCancelled } from "@/lib/transit-service-calendar";
  * its own 15 s setInterval — identical requests, tripled. This is a
  * module-level store behind useSyncExternalStore: the first subscriber
  * starts the poll loop, the last one leaving stops it, and every consumer
- * re-renders off the same snapshot. (The map's LiveBuses overlay still owns
- * its poll — it lives outside src/components/transit and carries its own
- * tween machinery keyed to poll arrival.)
+ * re-renders off the same snapshot, including the map overlay.
  *
  * Failure posture matches the boards it replaced: a failed poll keeps the
  * last known vehicles (stale beats blank briefly), and `loaded` only flips
@@ -65,7 +65,7 @@ export type LiveVehiclesSnap = {
 const POLL_MS = 15_000;
 // Two missed polls plus slack: past this, the frozen snapshot is no longer
 // "live" and its countdowns must not keep ticking toward "due".
-const STALE_MS = 40_000;
+const STALE_MS = TRANSIT_VEHICLE_POSITION_FRESH_MS;
 
 const EMPTY: LiveVehiclesSnap = {
   vehicles: [],
@@ -97,7 +97,7 @@ function refreshStaleness() {
   }
   const nextStale =
     (!snap.available && snap.vehicles.length > 0) ||
-    (snap.fetchedAt > 0 && Date.now() - snap.fetchedAt > STALE_MS);
+    (snap.fetchedAt > 0 && Math.abs(Date.now() - snap.fetchedAt) > STALE_MS);
   if (nextStale !== snap.stale) {
     snap = { ...snap, stale: nextStale };
     emit();
@@ -148,7 +148,7 @@ async function load() {
         typeof d.feedTimestamp === "number" && d.feedTimestamp > 0
           ? d.feedTimestamp * 1000
           : Date.now();
-      const stale = Date.now() - providerTime > STALE_MS;
+      const stale = Math.abs(Date.now() - providerTime) > STALE_MS;
       snap = {
         vehicles: countyServiceCancelled(Date.now()) ? [] : d.vehicles,
         loaded: true,
@@ -207,15 +207,16 @@ function onVisibilityChange() {
   }
   if (listeners.size > 0) {
     refreshStaleness();
-    startPolling();
+    if (timer) void load();
+    else startPolling();
   }
 }
 
 function subscribe(l: () => void): () => void {
   listeners.add(l);
   if (listeners.size === 1) {
-    if (typeof window !== "undefined") {
-      window.addEventListener("visibilitychange", onVisibilityChange);
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", onVisibilityChange);
     }
     startPolling();
   }
@@ -223,8 +224,9 @@ function subscribe(l: () => void): () => void {
     listeners.delete(l);
     if (listeners.size === 0) {
       stopPolling();
-      if (typeof window !== "undefined") {
-        window.removeEventListener("visibilitychange", onVisibilityChange);
+      snap = EMPTY;
+      if (typeof document !== "undefined") {
+        document.removeEventListener("visibilitychange", onVisibilityChange);
       }
     }
   };
@@ -236,4 +238,20 @@ const getServerSnapshot = () => EMPTY;
 
 export function useLiveVehicles(): LiveVehiclesSnap {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+}
+
+/** Position markers require an actual agency clock. A healthy HTTP response
+ * alone cannot date a bus, and mixed-age fixes cannot inherit a fresh header. */
+export function currentTransitVehicles(snapshot: LiveVehiclesSnap, nowMs: number): LiveVehicle[] {
+  const { loaded, available, status, stale, vehicles, feedTimestamp } = snapshot;
+  if (!loaded || !available || (status !== "ok" && status !== "degraded")
+    || stale || !Number.isFinite(nowMs) || nowMs <= 0 || countyServiceCancelled(nowMs)) return [];
+  if (feedTimestamp != null && (!Number.isFinite(feedTimestamp)
+    || Math.abs(nowMs - feedTimestamp * 1000) > STALE_MS)) return [];
+  return vehicles.filter((bus) => bus && typeof bus.vehicleId === "string"
+    && (feedTimestamp != null || bus.timestamp != null)
+    && isInsideFrederickCounty(bus.lat, bus.lng)
+    && findCurrentTransitVehicle({
+      vehicles: [bus], vehicleId: bus.vehicleId, feedCurrent: true, nowMs,
+    }));
 }

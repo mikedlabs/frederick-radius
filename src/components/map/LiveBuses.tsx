@@ -1,6 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useLiveVehicles } from "@/components/transit/useLiveVehicles";
+import {
+  bearingOf, buildShape, planarDist, pointAtArc, projectToShape, type Pt, type Shape,
+} from "@/components/transit/routeGeometry";
 import { countyServiceCancelled } from "@/lib/transit-service-calendar";
 import { useLiveLayerGate, type LiveLayerGate } from "./liveLayerGate";
 import { Marker, Popup, Source, Layer } from "react-map-gl/mapbox";
@@ -10,7 +14,7 @@ import TRANSIT_NETWORK from "@/data/transit-network.json";
 import { readableTextOn } from "@/lib/color/readableText";
 import { haptic } from "@/lib/haptics";
 import { shouldLimitLiveEffects } from "@/lib/motion";
-import { findCurrentTransitVehicle } from "@/lib/transit-focus";
+import { findCurrentTransitVehicle, TRANSIT_VEHICLE_POSITION_FRESH_MS } from "@/lib/transit-focus";
 import { CURRENT_TRANSIT_STOPS } from "@/lib/transit-static";
 import {
   MAX_SAVED_TRANSIT_BUSES,
@@ -45,19 +49,6 @@ import { exposeMarkerChild } from "./markerA11y";
  * fake activity on a quiet evening). Reduced-motion users get instant
  * position updates, no glide, ripple, streak, or pop.
  */
-
-type NextStop = { id: string; name: string; lat: number; lng: number; etaEpoch?: number };
-type LiveVehicle = {
-  vehicleId: string;
-  routeId?: string;
-  tripId?: string;
-  lat: number;
-  lng: number;
-  bearing?: number;
-  timestamp?: number;
-  /** Resolved server-side (join to TripUpdates + the static stop table). */
-  nextStop?: NextStop;
-};
 
 type FeedStatus =
   | "loading"
@@ -122,9 +113,6 @@ const SELECTABLE_STOP_BY_ID = new Map(
   CURRENT_TRANSIT_STOPS.map((stop) => [String(stop.id), stop]),
 );
 
-const POLL_MS = 15_000;
-const PROVIDER_STALE_MS = 40_000;
-const CLIENT_TIMEOUT_MS = 8_000;
 // The county-level bus summary and the device-location action can share almost
 // the same coordinate at Frederick's center. Lift the ambient summary above
 // that point so both 44px controls remain visible and independently tappable.
@@ -163,33 +151,6 @@ export function shouldCommitLiveBusGlideFrame({
 // --- Route-polyline geometry (snap-to-route glide) --------------------------
 // Distances are in lat-corrected degrees: cheap, and only ever compared to
 // each other or to small fixed thresholds, so no need for true meters.
-type Pt = { lat: number; lng: number };
-type Shape = { pts: Pt[]; cum: number[]; total: number };
-
-const D2R = Math.PI / 180;
-function planarDist(a: Pt, b: Pt): number {
-  const k = Math.cos(((a.lat + b.lat) / 2) * D2R);
-  const dx = (b.lng - a.lng) * k;
-  const dy = b.lat - a.lat;
-  return Math.sqrt(dx * dx + dy * dy);
-}
-/** Compass bearing (0 = N, 90 = E) from a -> b. */
-function bearingOf(a: Pt, b: Pt): number {
-  const k = Math.cos(((a.lat + b.lat) / 2) * D2R);
-  const east = (b.lng - a.lng) * k;
-  const north = b.lat - a.lat;
-  return (Math.atan2(east, north) * (180 / Math.PI) + 360) % 360;
-}
-
-function buildShape(raw: number[][]): Shape {
-  const pts: Pt[] = raw.map((p) => ({ lat: p[0], lng: p[1] }));
-  const cum: number[] = [0];
-  for (let i = 1; i < pts.length; i++) {
-    cum[i] = cum[i - 1] + planarDist(pts[i - 1], pts[i]);
-  }
-  return { pts, cum, total: cum[cum.length - 1] ?? 0 };
-}
-
 const NETWORK_SHAPES = (
   TRANSIT_NETWORK as {
     shapeVariants?: Record<string, Array<{ points: number[][] }>>;
@@ -210,47 +171,6 @@ const SHAPES_BY_ROUTE: Record<string, Shape[]> = Object.fromEntries(
     },
   ),
 );
-
-/** Nearest point on the polyline: arc-length `s` + perpendicular distance `d`. */
-function projectToShape(shape: Shape, p: Pt): { s: number; d: number } {
-  let bestD = Infinity;
-  let bestS = 0;
-  for (let i = 0; i < shape.pts.length - 1; i++) {
-    const a = shape.pts[i];
-    const b = shape.pts[i + 1];
-    const k = Math.cos(((a.lat + b.lat) / 2) * D2R);
-    const ax = a.lng * k, ay = a.lat;
-    const vx = b.lng * k - ax, vy = b.lat - ay;
-    const wx = p.lng * k - ax, wy = p.lat - ay;
-    const len2 = vx * vx + vy * vy;
-    let t = len2 === 0 ? 0 : (wx * vx + wy * vy) / len2;
-    t = t < 0 ? 0 : t > 1 ? 1 : t;
-    const cx = ax + t * vx, cy = ay + t * vy;
-    const dd = Math.hypot(p.lng * k - cx, p.lat - cy);
-    if (dd < bestD) {
-      bestD = dd;
-      bestS = shape.cum[i] + t * (shape.cum[i + 1] - shape.cum[i]);
-    }
-  }
-  return { s: bestS, d: bestD };
-}
-
-/** Coordinate + local heading at arc-length `s` along the polyline. */
-function pointAtArc(shape: Shape, s: number): Pt & { bearing: number } {
-  const { pts, cum, total } = shape;
-  const clamped = s < 0 ? 0 : s > total ? total : s;
-  let i = 1;
-  while (i < cum.length && cum[i] < clamped) i++;
-  const a = pts[i - 1];
-  const b = pts[Math.min(i, pts.length - 1)];
-  const seg = cum[i] - cum[i - 1] || 1;
-  const t = (clamped - cum[i - 1]) / seg;
-  return {
-    lat: a.lat + (b.lat - a.lat) * t,
-    lng: a.lng + (b.lng - a.lng) * t,
-    bearing: bearingOf(a, b),
-  };
-}
 
 // A report farther than this from its route's shape is treated as off-route
 // (detour / GPS drift) and glides in a straight line instead. ~165 m.
@@ -361,8 +281,8 @@ function VisibleLiveBuses({
   gate?: LiveLayerGate;
   onHealthChange?: (snapshot: LiveBusLayerSnapshot) => void;
 }) {
-  const [reportedVehicles, setVehicles] = useState<LiveVehicle[]>([]);
-  const [feedStatus, setFeedStatus] = useState<FeedStatus>("loading");
+  const feed = useLiveVehicles();
+  const reportedVehicles = feed.vehicles;
   const [pos, setPos] = useState<Record<string, Pos>>({});
   const [selected, setSelected] = useState<string | null>(null);
   const [dismissedFocusKey, setDismissedFocusKey] =
@@ -374,22 +294,18 @@ function VisibleLiveBuses({
   } | null>(null);
   const { buses: savedBuses, toggle: toggleSavedBus } =
     useSavedTransitBuses();
-  const [ago, setAgo] = useState(0);
-  const effectiveFeedStatus: FeedStatus =
-    (feedStatus === "ready" ||
-      feedStatus === "degraded" ||
-      feedStatus === "empty") &&
-    ago * 1000 > PROVIDER_STALE_MS
-      ? "stale"
-      : feedStatus;
-  // Wall-clock now (ms), refreshed on the 1s tick — drives the next-stop ETA
-  // ("· 4 min") WITHOUT a Date.now() in render (react-hooks/purity). Starts 0
-  // until the first poll/tick stamps it; etaLabel() suppresses ETAs at 0.
+  // The same-origin poller is shared with Today, the route explorer and
+  // the stop boards. This local clock only ages labels and arrival estimates.
   const [nowMs, setNowMs] = useState(0);
+  const ago = feed.fetchedAt ? Math.max(0, Math.floor((nowMs - feed.fetchedAt) / 1000)) : 0;
+  const delayed = feed.stale || (feed.fetchedAt > 0 && nowMs > 0
+    && Math.abs(nowMs - feed.fetchedAt) > TRANSIT_VEHICLE_POSITION_FRESH_MS);
+  const effectiveFeedStatus: FeedStatus = !feed.loaded ? "loading"
+    : delayed ? "stale" : !feed.available ? "error"
+      : !reportedVehicles.length ? "empty" : feed.status === "degraded" ? "degraded" : "ready";
   const cancelled = countyServiceCancelled(nowMs);
   const vehicles = useMemo(() => cancelled ? [] : reportedVehicles, [cancelled, reportedVehicles]);
-  // Increments on each successful poll; drives the one-shot ripple + badge pop.
-  const [pollSeq, setPollSeq] = useState(0);
+  const pollSeq = feed.fetchedAt;
   // Computed once on the client; never changes, so no effect/ref needed.
   // (Markers only render after a poll, so there's no hydration mismatch.)
   const [reduced] = useState(() => shouldLimitLiveEffects());
@@ -464,88 +380,16 @@ function VisibleLiveBuses({
     });
   }, [ago, effectiveFeedStatus, onHealthChange, vehicles]);
 
-  // The wrapper mounts this session only while Transit is on. Poll only while
-  // the document is visible, and refresh immediately when the rider returns.
   useEffect(() => {
-    let alive = true;
-    let inFlight = false;
-    let controller: AbortController | null = null;
-    const load = async () => {
-      if (inFlight) return;
-      inFlight = true;
-      controller = new AbortController();
-      const timeout = window.setTimeout(
-        () => controller?.abort(),
-        CLIENT_TIMEOUT_MS,
-      );
-      try {
-        const r = await fetch("/api/transit/vehicles", {
-          cache: "no-store",
-          signal: controller.signal,
-        });
-        if (!r.ok) throw new Error(`Transit feed returned ${r.status}`);
-        const d = (await r.json()) as {
-          vehicles?: LiveVehicle[];
-          available?: boolean;
-          status?: "ok" | "degraded" | "unavailable";
-          feedTimestamp?: number;
-        };
-        if (alive && Array.isArray(d.vehicles)) {
-          if (d.available === false || d.status === "unavailable") {
-            setVehicles([]);
-            setFeedStatus("error");
-            return;
-          }
-          const providerTime =
-            typeof d.feedTimestamp === "number" && d.feedTimestamp > 0
-              ? d.feedTimestamp * 1000
-              : Date.now();
-          const providerAge = Math.max(0, Date.now() - providerTime);
-          const delayed = providerAge > PROVIDER_STALE_MS;
-          setVehicles(d.vehicles);
-          setFeedStatus(
-            delayed
-              ? "stale"
-              : d.vehicles.length === 0
-                ? "empty"
-                : d.status === "degraded"
-                  ? "degraded"
-                  : "ready",
-          );
-          setAgo(Math.floor(providerAge / 1000));
-          setNowMs(Date.now());
-          setPollSeq((s) => s + 1);
-        }
-      } catch {
-        if (alive) {
-          setFeedStatus((current) =>
-            current === "ready" || current === "degraded" || current === "stale"
-              ? "stale"
-              : "error",
-          );
-        }
-      } finally {
-        window.clearTimeout(timeout);
-        inFlight = false;
-      }
+    const tick = () => {
+      if (document.visibilityState === "visible") setNowMs(Date.now());
     };
-    const loadWhileVisible = () => {
-      if (document.visibilityState === "visible") void load();
-    };
-    loadWhileVisible();
-    const poll = window.setInterval(loadWhileVisible, POLL_MS);
-    const tick = window.setInterval(() => {
-      if (document.visibilityState !== "visible") return;
-      setAgo((a) => a + 1);
-      setNowMs(Date.now());
-    }, 1000);
-    document.addEventListener("visibilitychange", loadWhileVisible);
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    document.addEventListener("visibilitychange", tick);
     return () => {
-      alive = false;
-      controller?.abort();
-      window.clearInterval(poll);
-      window.clearInterval(tick);
-      document.removeEventListener("visibilitychange", loadWhileVisible);
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
     };
   }, []);
 
@@ -569,7 +413,6 @@ function VisibleLiveBuses({
         next[v.vehicleId] = { lng: v.lng, lat: v.lat, bearing: v.bearing, moving: false, len: 0 };
       }
       posRef.current = next;
-      setPos(next);
       if (rafRef.current !== null) {
         cancelAnimationFrame(rafRef.current);
         rafRef.current = null;

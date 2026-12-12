@@ -94,7 +94,7 @@ vi.mock("@/lib/motion", () => ({ shouldLimitLiveEffects: () => true }));
 vi.mock("@/hooks/useGeolocation", () => ({ useGeolocation: () => ({ state: { status: "idle" }, request: vi.fn() }) }));
 vi.mock("./useSavedTransitStops", () => ({ useSavedTransitStops: () => ({ stops: mocked.savedStops, toggle: vi.fn() }) }));
 vi.mock("./useSavedTransitBuses", () => ({ useSavedTransitBuses: () => ({ buses: mocked.savedBuses, toggle: vi.fn() }) }));
-vi.mock("./useLiveVehicles", () => ({ useLiveVehicles: () => ({ vehicles: [], loaded: true, available: false, status: "unavailable", stale: false }) }));
+// The finder and map now subscribe to the same mocked HTTP response.
 vi.mock("./useStopArrivals", async (importOriginal) => ({
   ...await importOriginal<typeof import("./useStopArrivals")>(),
   useStopArrivals: () => ({ snapshot: { predictions: mocked.arrivalPredictions, status: mocked.arrivalsStatus, providerUpdatedAt: mocked.arrivalObservedAt, checkedAt: mocked.arrivalObservedAt }, nowMs: mocked.nowMs || Date.now() }),

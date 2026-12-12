@@ -190,7 +190,11 @@ for (const appearance of ["light", "dark"] as const) {
           expect(Math.round(entryBox.height * 100) / 100).toBeGreaterThanOrEqual(44);
           expect(entryBox.width).toBeGreaterThanOrEqual(44);
           await expect.poll(() => fivePointForecastProbe(entryControl)).toEqual([true, true, true, true, true]);
-          const dailyFacts = renderedWeather.locator('[data-weather-stats] [data-weather-fact]:not([data-weather-fact="air-quality"])');
+          const dailyFacts = page.locator('[data-today-masthead] [data-weather-fact]:not([data-weather-fact="air-quality"])');
+          const solar = page.locator("[data-daylight-scale] button");
+          await expect(solar).toHaveCount(2);
+          await expect(solar.first()).toHaveAccessibleName(/^Sunrise\s+\d{1,2}:\d{2}\s*AM/i);
+          await expect(solar.last()).toHaveAccessibleName(/^Sunset\s+\d{1,2}:\d{2}\s*PM/i);
           const factCount = await dailyFacts.count();
           if (weatherState === "available") {
             // TodayWeatherView intentionally omits today's High after sunset once
