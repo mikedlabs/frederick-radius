@@ -96,6 +96,9 @@ describe("local outing guides", () => {
 
   it("offers the correct day after the last daytime start and opens the same dated holiday route", () => {
     const afternoon = new Date("2026-11-25T20:05:00Z");
+    const preDawn = downtownFeatureForToday(new Date("2026-11-25T06:20:00Z"));
+    expect(preDawn).toMatchObject({ downtownWhen: "Later today", downtownHref: "/today/two-hours-downtown" });
+    expect(downtownFeatureForToday(new Date("2026-11-25T11:00:00Z")).downtownWhen).toBe("Daytime walk");
     expect(downtownFeatureForToday(new Date("2026-11-25T19:59:59Z")).downtownWhen).toBe("Daytime walk");
     const feature = downtownFeatureForToday(afternoon);
     expect(feature).toMatchObject({ downtownWhen: "Tomorrow", downtownTitle: "Thanksgiving Creek Walk" });
