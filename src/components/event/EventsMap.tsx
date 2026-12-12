@@ -1,18 +1,19 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import type { ComponentProps } from "react";
+import ErrorBoundary from "@/components/ui/ErrorBoundary";
+import type { EventsMapProps } from "./EventsMapInner";
+import styles from "./EventsMap.module.css";
 
 const Map = dynamic(() => import("./EventsMapInner"), {
   ssr: false,
-  loading: () => (
-    <div
-      className="h-[460px] w-full animate-pulse rounded-[var(--app-radius-lg)] border bg-[var(--app-bg-sunken)]"
-      style={{ borderColor: "var(--app-border)" }}
-    />
-  ),
+  loading: () => <div className={styles.message} role="status">Loading the event map…</div>,
 });
 
-export default function EventsMap(props: ComponentProps<typeof Map>) {
-  return <Map {...props} />;
+export default function EventsMap(props: EventsMapProps) {
+  return (
+    <div className={styles.frame} data-events-map>
+      <ErrorBoundary><Map {...props} /></ErrorBoundary>
+    </div>
+  );
 }

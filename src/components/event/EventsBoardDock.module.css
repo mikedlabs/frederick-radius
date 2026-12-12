@@ -61,7 +61,7 @@
   .overview :global(.eb-whenribbon) { grid-area: dates; }
   .overview:global(.eb-dock) :global(.eb-filterbar) { grid-area: filters; border: 0; }
   .overview :global(.eb-subbar) { display: contents; }
-  .overview :global(.eb-display-options) { grid-area: display; justify-self: end; }
+  .overview .mobileModes { grid-area: display; justify-self: end; }
   .overview :global(.eb-partial) { grid-area: count; }
   .overview :global(.eb-subbar[data-filter-paused="true"]) { visibility: hidden; }
   .overview .context:not([data-scope-selected]) {
@@ -116,4 +116,34 @@
 @media (max-width: 640px) {
   .actions button { width: 100%; }
   .views:global(.eb-lensseg) svg { display: none; }
+}
+
+/* The filters can occupy half a short phone with enlarged text. Keep them
+   in document flow while exploring the map, even with reduced motion. */
+.linked:global(.eb-dock) {
+  position: relative;
+  top: auto;
+  transition: none;
+}
+.mobileModes { display: none; }
+@media (max-width: 480px) {
+  .mobileModes {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--app-space-2);
+  }
+  .mapToggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 4px;
+    color: var(--app-ink);
+    font-size: 0.8125rem;
+    font-weight: 650;
+  }
 }

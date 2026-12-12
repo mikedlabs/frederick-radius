@@ -25,13 +25,21 @@
 }
 
 /* Alerts keep every fact and action, without a second chapter divider. */
-.alerts:not(:empty) {
-  margin-bottom: var(--app-space-2);
-}
-
 .alerts > section {
   padding-bottom: 0;
   border-bottom: 0;
+}
+
+@media (width < 640px) {
+  /* The app header already stays visible. At enlarged text a second pinned
+     weather header leaves too little room to reach links above the tab bar. */
+  .masthead[data-today-masthead] {
+    animation: none;
+  }
+
+  .alerts:not(:empty) + .masthead {
+    margin-block: var(--spacing) var(--app-space-2);
+  }
 }
 
 .briefing {
@@ -868,6 +876,10 @@
 }
 
 @media (min-width: 640px) {
+  .alerts:not(:empty) {
+    margin-bottom: var(--app-space-2);
+  }
+
   .context {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--app-space-5);

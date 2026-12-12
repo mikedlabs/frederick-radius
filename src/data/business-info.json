@@ -3366,15 +3366,7 @@
     "commerce_source": {
       "url": "https://whistlepunkfarm.com/",
       "checkedAt": "2026-12-07T12:44:05.053Z"
-    },
-    "commerce_links": [
-      {
-        "type": "catering",
-        "url": "https://whistlepunkfarm.com/home/",
-        "anchor_text": "Permalink to Whistle Punk Farm Food Truck & Catering",
-        "source_url": "https://whistlepunkfarm.com/"
-      }
-    ]
+    }
   },
   "willow-oaks-craft-cider-and-wine-burkittsville": {
     "name": "Willow Oaks Craft Cider and Wine",
@@ -3440,12 +3432,6 @@
         "url": "https://www.wyeoaktavern.com/menu",
         "anchor_text": "MENU",
         "source_url": "https://www.wyeoaktavern.com/"
-      },
-      {
-        "type": "menu",
-        "url": "https://www.wyeoaktavern.com/thanksgiving-menu",
-        "anchor_text": "THANKSGIVING",
-        "source_url": "https://www.wyeoaktavern.com/"
       }
     ]
   },
@@ -3488,6 +3474,42 @@
         "url": "https://app.squareup.com/gift/ML4E4YSP8R2SZ/order",
         "anchor_text": "Gift Cards",
         "source_url": "https://beansinthebelfry.com/"
+      }
+    ]
+  },
+  "cafe-bueno-frederick": {
+    "name": "Cafe Bueno",
+    "commerce_source": {
+      "url": "https://cafebuenofrederick.com/?utm_source=google",
+      "checkedAt": "2026-12-08T12:43:59.749Z"
+    },
+    "commerce_links": [
+      {
+        "type": "gift_card",
+        "url": "https://cafebuenofrederick.com/gift-cards",
+        "anchor_text": "Gift Cards",
+        "source_url": "https://cafebuenofrederick.com/?utm_source=google"
+      },
+      {
+        "type": "order",
+        "url": "https://cafebuenofrederick.com/menu",
+        "anchor_text": "Order online",
+        "source_url": "https://cafebuenofrederick.com/?utm_source=google"
+      }
+    ]
+  },
+  "fratellis-italian-seafood-middletown": {
+    "name": "Fratelli's Italian & Seafood",
+    "commerce_source": {
+      "url": "https://www.fratellispasta.com/location/fratellis-middletown/",
+      "checkedAt": "2026-12-09T12:48:52.732Z"
+    },
+    "commerce_links": [
+      {
+        "type": "reservation",
+        "url": "https://www.fratellispasta.com/reservations",
+        "anchor_text": "Reservations",
+        "source_url": "https://www.fratellispasta.com/location/fratellis-middletown/"
       }
     ]
   }

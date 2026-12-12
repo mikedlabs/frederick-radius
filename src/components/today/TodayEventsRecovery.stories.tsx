@@ -277,7 +277,7 @@ export const OwnedPhotoFullView390: Story = {
     const source = new URL(image.currentSrc || image.src, document.baseURI);
     await expect(decodeURIComponent(source.searchParams.get("url") ?? source.pathname)).toBe(ownedPhoto.src);
     await expect(canvas.getByText(ownedPhoto.caption, { exact: true })).toBeVisible();
-    await expect(canvas.getByRole("link", { name: "See all: Events today" })).toHaveAttribute("href", "/events");
+    await expect(canvas.getByRole("link", { name: "See all: Events today" })).toHaveAttribute("href", "/events?lens=today");
     await expect(canvasElement.querySelectorAll("[data-event-photo-credit]")).toHaveLength(1);
     await assertReadable(canvasElement, ownedEvent);
     await assertControls(canvasElement);
@@ -371,7 +371,7 @@ export const EnlargedTextOnlyRelative320: Story = {
     await expect(canvas.getByText("Offline current fixture", { exact: true })).toBeVisible();
     await expect(canvas.getByText("Offline all-day fixture", { exact: true })).toBeVisible();
     await waitFor(() => expect(canvas.getByText(/Partial coverage/)).toBeVisible());
-    await expect(canvas.getByRole("link", { name: "See all: Events today" })).toHaveAttribute("href", "/events");
+    await expect(canvas.getByRole("link", { name: "See all: Events today" })).toHaveAttribute("href", "/events?lens=today");
     await assertReadable(canvasElement);
     await assertControls(canvasElement);
   },
@@ -381,10 +381,21 @@ export const WeekendAcrossMonths: Story = {
   globals: { viewport: { value: "radiusMobileNarrow", isRotated: false } },
   args: { response: { partial: false, events: [] }, weekendFriday: "2026-10-30", eventsHref: "/events?in=brunswick" },
   play: async ({ canvasElement }) => {
-    const calendar = within(canvasElement).getByRole("link", { name: /Browse weekend events from Friday, October 30, 2026/ });
-    await expect(calendar).toHaveAttribute("href", "/events?in=brunswick&when=weekend");
-    await expect(calendar).toBeVisible();
+    const calendar = within(canvasElement).getByRole("navigation", { name: "Weekend events" });
+    const nav = within(calendar);
+    const links = [
+      [nav.getByRole("link", { name: "Events on Friday, October 30, 2026" }), "d=2026-10-30"],
+      [nav.getByRole("link", { name: "Events on Saturday, October 31, 2026" }), "d=2026-10-31"],
+      [nav.getByRole("link", { name: "Events on Sunday, November 1, 2026" }), "d=2026-11-01"],
+      [nav.getByRole("link", { name: /All weekend events from Friday/ }), "when=weekend"],
+    ] as const;
     document.documentElement.style.fontSize = "200%";
+    for (const [link, filter] of links) {
+      await expect(link).toHaveAttribute("href", `/events?in=brunswick&${filter}`);
+      await expect(link).toBeVisible();
+      await expect(link.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+      await expect(link.getBoundingClientRect().width).toBeGreaterThanOrEqual(44);
+    }
     const heading = canvasElement.querySelector('[data-today-event-shortlist] header')!;
     const title = heading.querySelector('h2')!.getBoundingClientRect();
     const board = heading.querySelector('a')!.getBoundingClientRect();

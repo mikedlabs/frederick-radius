@@ -82,6 +82,17 @@ describe("MapAdapter", () => {
     ]);
   });
 
+  it("can focus a place without zooming back out of a group the visitor just opened", () => {
+    const map = createMockMap();
+    const adapter = new MapAdapter(map, "maplibre-pmtiles");
+    const point = { center: [-77.41, 39.415] as [number, number], minZoom: 15.2 };
+    adapter.flyTo(point);
+    expect(map.flyTo).toHaveBeenLastCalledWith(expect.objectContaining({ zoom: 15.2 }));
+    map.getZoom = () => 17.5;
+    adapter.flyTo(point);
+    expect(map.flyTo).toHaveBeenLastCalledWith(expect.objectContaining({ zoom: 17.5 }));
+  });
+
   it("syncs viewport padding and forwards unobstructed padding to flyTo and fitBounds", () => {
     const map = createMockMap();
     const adapter = new MapAdapter(map, "mapbox");

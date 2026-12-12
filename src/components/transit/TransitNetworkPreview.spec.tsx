@@ -42,12 +42,23 @@ describe("Static official transit route preview", () => {
       const features = Object.entries(NETWORK.shapeVariants).flatMap(([routeId, variants]) => variants.map((variant) => ({
         type: "Feature" as const, properties: { routeId }, geometry: { type: "LineString", coordinates: variant.points.map(([lat, lng]) => [lng, lat]) },
       })));
-      expect(buildTransitNetworkPreview({ type: "FeatureCollection", source: "official-gtfs", features })).toHaveLength(features.length);
+      const committedShapes: LineFC = { type: "FeatureCollection", source: "official-gtfs", features };
+      const preview = buildTransitNetworkPreview(committedShapes);
+      expect(preview).toHaveLength(features.length);
       expect(features.length).toBeGreaterThan(0);
+      expect(preview.reduce((sum, line) => sum + line.path.length, 0)).toBeLessThan(28_000);
       expect(fetcher).not.toHaveBeenCalled();
-      const html = renderToStaticMarkup(<TransitNetworkPreview shapes={source()} />);
+      const html = renderToStaticMarkup(<TransitNetworkPreview shapes={committedShapes} />);
       expect(html).toContain("Official route diagram · not live");
       expect(html).toContain('aria-hidden="true"');
+      expect(html).toContain("<defs>");
+      const pathIds = [...html.matchAll(/<path id="([^"]+)"/g)].map((match) => match[1]);
+      const useHrefs = [...html.matchAll(/<use href="#([^"]+)"/g)].map((match) => match[1]);
+      expect(pathIds).toHaveLength(features.length);
+      expect(new Set(pathIds).size).toBe(features.length);
+      expect((html.match(/<path /g) ?? []).length).toBe(features.length);
+      expect(useHrefs).toHaveLength(features.length * 2);
+      expect(useHrefs).toEqual(pathIds.flatMap((id) => [id, id]));
       expect(html).not.toMatch(/<image|<foreignObject|<circle|https?:\/\//);
     } finally { vi.unstubAllGlobals(); }
   });

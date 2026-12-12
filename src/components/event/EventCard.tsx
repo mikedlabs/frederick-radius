@@ -15,7 +15,7 @@ import { formatDistance } from "@/lib/geo";
 import { statusLabel } from "@/lib/event-status";
 import { eventDecisionLocation, eventDecisionTime } from "@/lib/events/decision-facts";
 import { communicationAccessLabels } from "@/lib/events/communication-access";
-import { eventCardVisual, type EventCardVisual } from "@/components/event/eventVisuals";
+import { eventCardVisual, eventVenuePhotoSlug, type EventCardVisual } from "@/components/event/eventVisuals";
 import EventRowMedia from "@/components/event/EventRowMedia";
 import EventPosterCard from "@/components/event/EventPosterCard";
 import EventRow from "@/components/event/EventRow";
@@ -270,7 +270,8 @@ export default function EventCard({
       ) : null,
     };
     return cardVisual
-      ? <EventRowMedia {...row} visual={cardVisual} compactCredit={variant !== "discovery"} />
+      ? <EventRowMedia {...row} visual={cardVisual} compactCredit={variant !== "discovery"}
+          fallbackVenueSlug={cardVisual.presentation === "artwork" ? eventVenuePhotoSlug(event) : undefined} />
       : <EventRow {...row} mediaKind="none" />;
   }
 

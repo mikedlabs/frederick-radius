@@ -8,30 +8,48 @@ import type { NwsForecast } from "@/lib/integrations/nws";
  *            beat sits down (there is no golden hour in a thunderstorm).
  *   "hot"  — 92°F and up: cool-down picks (ice cream) join the shelf.
  *   "cold" — 38°F and below: warm coffee and indoor picks lead the shelf.
+ *   "mild" — clear or partly cloudy 62°F–80°F evening (4–8 PM Eastern) with
+ *            low rain risk: creek walks and outdoor picks join dinner.
  *   null   — an ordinary day; the page composes as usual.
  *
  * Pure + unit-tested; the page derives it from the cached NWS forecast.
  */
 
-export type WeatherLean = "wet" | "hot" | "cold" | null;
+export type WeatherLean = "wet" | "hot" | "cold" | "mild" | null;
 
 const WET_RE = /thunder|storm|rain|shower|drizzle|snow|sleet|ice\b/i;
+const MILD_SKY_RE = /\b(clear|sunny|fair|partly cloudy)\b/i;
 
 export function weatherLean(
   shortForecast: string | null | undefined,
   tempF: number | null | undefined,
   precipChance?: number | null,
+  easternHour?: number | null,
 ): WeatherLean {
   if (shortForecast && WET_RE.test(shortForecast)) return "wet";
   if (typeof precipChance === "number" && precipChance >= 60) return "wet";
   if (typeof tempF === "number" && tempF >= 92) return "hot";
   if (typeof tempF === "number" && tempF <= 38) return "cold";
+  if (
+    typeof easternHour === "number" &&
+    easternHour >= 16 &&
+    easternHour <= 20 &&
+    typeof tempF === "number" &&
+    tempF >= 62 &&
+    tempF <= 80 &&
+    typeof precipChance === "number" &&
+    precipChance <= 20 &&
+    shortForecast &&
+    MILD_SKY_RE.test(shortForecast)
+  ) {
+    return "mild";
+  }
   return null;
 }
 
 type HourlyPeriod = NwsForecast["hourly"][number];
 
-function periodLean(period: HourlyPeriod): WeatherLean {
+function periodLean(period: HourlyPeriod, easternHour?: number): WeatherLean {
   const temp =
     period.temperatureUnit === "C"
       ? (period.temperature * 9) / 5 + 32
@@ -40,6 +58,17 @@ function periodLean(period: HourlyPeriod): WeatherLean {
     period.shortForecast,
     temp,
     period.probabilityOfPrecipitation ?? null,
+    easternHour,
+  );
+}
+
+function easternHourOf(d: Date): number {
+  return Number(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/New_York",
+      hour: "numeric",
+      hourCycle: "h23",
+    }).format(d),
   );
 }
 
@@ -59,7 +88,7 @@ function currentPeriodIndex(forecast: NwsForecast, now: Date): number {
  *  a data failure must never masquerade as a weather read. */
 export function leanFromForecast(forecast: NwsForecast | null, now: Date): WeatherLean {
   if (!forecast || forecast.hourly.length === 0) return null;
-  return periodLean(forecast.hourly[currentPeriodIndex(forecast, now)]);
+  return periodLean(forecast.hourly[currentPeriodIndex(forecast, now)], easternHourOf(now));
 }
 
 /**

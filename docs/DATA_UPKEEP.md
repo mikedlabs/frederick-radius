@@ -349,9 +349,15 @@ Weekdays have separate lunch and dinner periods with a closed interval between
 them. Saturday and Sunday each have one continuous period. A second location, an incomplete week,
 competing hours or changed reservation conditions require fresh review.
 
+K-town TakeOut publishes its full week beside the address at 325 W. 7th St.
+Its native adapter checks the canonical homepage, business name, address and
+merchant-specific ordering link. The page explicitly lists Sunday as closed.
+A second location, conflicting schedule or special-hours notice sends the
+observation to review. Telephone verification requires separate evidence.
+
 ### Qualified venue, dinner and taproom schedules
 
-The National Museum of Civil War Medicine, The Tasting Room, Hootch & Banter and Monocacy Brewing Company
+The National Museum of Civil War Medicine, The Tasting Room, Hootch & Banter, Isabella’s Taverna & Tapas Bar and Monocacy Brewing Company
 have exact daily source owners in the same native collector. Their complete
 weeks carry `qualification` with an explicit `scope`, readable `label` and
 condition `note`, and `usage: display_only`. These schedules are useful visit
@@ -370,6 +376,14 @@ that its whole venue is open or closed. Monocacy's exact labeled taproom week
 also remains display-only; it cannot establish brewery operations, tour
 availability or generic Open now. Its shared-PM typography is enabled only
 by the reviewed contact-cohort declaration, never by page text or a CLI flag.
+
+Isabella’s lists dining hours at 44 N Market Street. Its bar stays open later
+on Friday and Saturday, and its separate weekend brunch ends at 3 p.m. The
+dining table preserves Monday’s closure and each service’s stated limits.
+The canonical page, restaurant name and full street address identify the
+location independently of any ordering links. A dining week that reaches
+Thanksgiving, Christmas Eve, Christmas Day or New Year’s Day requires a
+dated review. That check does not establish a holiday closure.
 
 Mamma Angela's complete primary week uses the same contact-cohort parser with
 explicitly reviewed word ranges. Both new owners require exact street, town,
@@ -452,6 +466,43 @@ Native commerce observations also have a separate 30-day artifact with selected
 slugs, successes, failures and held candidates. It contains no secrets or raw
 page bodies. The public publisher accepts only its established allowlist;
 diagnostics never become a public fact by being uploaded.
+
+The official-hours publisher compares generic website and OpenStreetMap records
+with the commit used for collection. A changed source identity, weekly schedule,
+coverage, or per-listing observation or expiry requires review even if catalog
+counts are unchanged. A file generation timestamp alone can change without
+renewing any listing.
+
+The scheduled website collector carries forward the complete previous record
+and its original timestamps for skipped listings, unsuccessful attempts, and
+matches that exceed the evidence budget. An expired record carried forward this
+way keeps its original expiry. When the collector captures a fresh matching
+page, it can propose a renewal with a new observation time and expiry. The
+renewal requires review before publication. Writers share a collection lock
+and compare the exact input file before replacing it.
+
+For new runs, the private `website-hours-review-evidence-<run>-<attempt>`
+artifact lasts seven days. It uses the existing page requests. The collector
+retains up to 16 MiB of gzip-compressed original bodies for established
+schedules, ordered by earliest expiry and slug, and another 2 MiB for new
+matches. Each response is still bounded at 3 MiB before compression.
+The request journal records fetch failures, non-HTML responses, incomplete
+reads, invalid UTF-8, unmatched pages and exhausted storage. Each successful
+capture pins the listing identity, requested and reported final URLs, redirect
+flag, status, observation time, raw byte length, SHA-256 and proposed schedule.
+Credential-bearing or unrecognized query URLs are withheld. Interrupted runs
+can leave a journal and bodies before the complete index exists.
+
+For offline review, verify the Actions run, attempt, revision and archive
+digest. Require the completed index, its `index.sha256` checksum, the recorded
+journal checksum and the exact official-hours output whose website file
+matches `proposed_output_sha256`. The index seals the proposed bytes before
+the collector compares and writes the source file. A sealed proposal alone
+cannot establish that the write succeeded. Decompress the selected original and compare
+its bytes and digest before replaying the parser. Review the location, all seven
+days, notices and any service conditions before accepting the observation.
+Earlier captures keep their original evidence limits.
+
 
 ### Reviewing scheduled OpenStreetMap hours
 

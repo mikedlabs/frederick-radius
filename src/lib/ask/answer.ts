@@ -17,6 +17,10 @@ import {
 } from "@/lib/ask/intent";
 import { buildAskPlanPreview } from "@/lib/ask/plan-preview";
 import { askPlanContext, buildAskPlanRecovery } from "@/lib/ask/plan-recovery";
+import { namedDinnerRequest, matchesPlainDinnerTarget, namedPerformances, describeDinner, dinnerAction, performanceSource } from "@/lib/ask/before-show";
+import { interpretBeforeShowAstra, isBeforeShowAstraPreviewRequest } from "@/lib/ask/before-show-astra";
+import type { EventWithMeta } from "@/lib/loaders/events";
+import { beforeShowEventEligibility, buildBeforeShowPlan, type BeforeShowInputs } from "@/lib/plan/before-show";
 import { runRadiusAgent, shouldUseRadiusAgent } from "@/lib/ask/intelligence";
 import {
   askAgentRuntimeConfigured,
@@ -2337,6 +2341,55 @@ async function wantContextBlock(
   };
 }
 
+async function answerBeforeShowRequest(q: string, context: QualifiedSearchContext, intent: AskIntent, now: Date): Promise<AskResult | null> {
+  const request = namedDinnerRequest(q);
+  const preview = isBeforeShowAstraPreviewRequest(q);
+  if (!request && !preview) return null;
+  const town = municipalityNamedInQuery(request?.target ?? q)?.slug ?? context.municipality;
+  const snapshot = await loadAskEventSnapshot(now);
+  const events = scopeAskEvents(snapshot.publicEvents, town);
+  const base = { configured: hasKey(), usedModel: false, intent, context: context.contextLabel };
+  const answer = (result: AskResult) => withAskEventCoverage(result, snapshot.sourceHealth, town);
+  const itinerary = (event: EventWithMeta, inputs: BeforeShowInputs, usedModel: boolean) => {
+    const plan = buildBeforeShowPlan(event, inputs, { now });
+    return answer({
+      ...base, usedModel, ...describeDinner(event, plan), status: plan.status === "ready" ? "matches" : "empty",
+      actions: [dinnerAction(event, inputs)],
+    });
+  };
+  const eligible = namedPerformances(request?.target ?? q, events, now)
+    .filter(event => beforeShowEventEligibility(event, { now }).eligible);
+  if (eligible.length > 1) {
+    const options = eligible.slice(0, 3);
+    return answer({
+      ...base, status: "matches", answer: "Which performance are you attending? Choose its date and time to check dinner options.",
+      sources: options.map(performanceSource), actions: options.map(event => ({
+        ...dinnerAction(event, request?.inputs), label: `${event.title} · ${performanceSource(event).eyebrow}`,
+      })),
+    });
+  }
+  const event = eligible[0];
+  if (event && request && matchesPlainDinnerTarget(request.target, event)) return itinerary(event, request.inputs, false);
+
+  // Interpret only wording the local path could not handle. A preview failure
+  // recovers here instead of passing the same request to another provider.
+  if (event && preview) {
+    const interpreted = await interpretBeforeShowAstra(q, events, now, { complete: !snapshot.sourceHealth.degraded });
+    if (interpreted?.event.slug === event.slug) return itinerary(event, interpreted.inputs, true);
+  }
+  if (event) {
+    return answer({
+      ...base, status: "matches", answer: "I found the performance. Choose your timing in the dinner planner and confirm any other requirements with the restaurant.",
+      sources: [performanceSource(event)], actions: [dinnerAction(event, request?.inputs)],
+    });
+  }
+  return answer({
+    ...base, status: "empty",
+    answer: "I couldn’t confirm a performance with that title and time. Choose the event from the calendar to plan dinner around it.",
+    sources: [], actions: [{ kind: "open", label: "Open the event calendar", href: town ? `/events?in=${encodeURIComponent(town)}` : "/events" }],
+  });
+}
+
 export async function askFrederick(
   query: string,
   context: QualifiedSearchContext = {},
@@ -2396,6 +2449,11 @@ export async function askFrederick(
         },
       ],
     };
+  }
+  if (!fixedAppointment?.timeLabel && !intent.dietary.length && !intent.budget && !intent.reservation
+    && !intent.travelMode && !intent.partySize && !Object.keys(fit).length) {
+    const dinner = await answerBeforeShowRequest(q, context, intent, now);
+    if (dinner) return dinner;
   }
   const strictUtilityPlaceRequest = requestedStrictUtilityPlace(q);
   if (strictUtilityPlaceRequest) {

@@ -2514,6 +2514,28 @@ sources:
       Exact 5 Ridgeside Court, Mount Airy MD 21771 identity and telephone 3018291575.
       Reviewed visible contact cohort preserves the complete primary week, including the source's explicit thru/to wording. Existing native owner, ordinary 512000-byte cap and seven-day evidence limit. No credentials, redirects, retries or additional provider. Registration and parser replay do not accept facts or renew an observation. Contacts and images have separate review and reuse requirements.
 
+  - id: k_town_takeout_hours
+    name: K-town TakeOut - First-party Hours
+    owner: K-town TakeOut
+    url: https://k-towntakeout.com/
+    endpoint_type: html
+    format: html
+    refresh_cadence: daily
+    snapshot_cadence: daily
+    license: public first-party business hours facts; no page or image reuse
+    contact: K-town TakeOut
+    status: active
+    collection: workflow
+    evidence_aliases: [k_town_takeout_hours, https://k-towntakeout.com/]
+    last_validated: 2026-12-10
+    last_success: null
+    schema_file: src/lib/merchant-hours.ts
+    transform_file: scripts/lib/merchant-official-hours.ts
+    notes: >-
+      The restaurant identifies its Frederick location by the canonical homepage, business
+      name, 325 W. 7th St. address and branded order link. The address and complete week
+      appear together. The retained page has no published phone number.
+
   - id: matsutake_hours
     name: Matsutake Sushi & Steak - First-party Hours
     owner: Matsutake Sushi & Steak
@@ -3287,6 +3309,27 @@ sources:
       Exact restaurant at 101 N. Market Street, Frederick MD 21701, phone 240-379-7772. The contact section labels dinner separately from happy hour and bar times; Sunday is explicitly closed. Other promotional clocks do not supply restaurant weekdays.
       The complete dinner week is qualified scope kitchen, label Dinner hours, usage display_only. It never establishes generic Open now or SEO openingHoursSpecification. Bar or happy-hour times cannot extend dinner or become whole-venue hours.
       One bounded 512000-byte native GET per daily run, no credentials, provider, redirect or retry. Seven-day expiry and exact original evidence remain mandatory. Changed service qualifiers, notices, identities, missing days or additional schedules require review. No page or image reuse is licensed.
+
+  - id: isabellas_taverna_hours
+    name: "Isabella's Taverna & Tapas Bar - Dining Hours"
+    owner: Isabella's Taverna & Tapas Bar
+    url: https://isabellas-tavern.com/
+    endpoint_type: html
+    format: html
+    refresh_cadence: daily
+    snapshot_cadence: daily
+    license: public first-party dining hours facts; no page or image reuse
+    contact: Isabella's Taverna & Tapas Bar
+    status: active
+    collection: workflow
+    evidence_aliases: [isabellas_taverna_hours, https://isabellas-tavern.com/]
+    last_validated: 2026-12-11
+    last_success: null
+    schema_file: src/lib/merchant-hours.ts
+    transform_file: scripts/lib/qualified-merchant-hours.ts
+    notes: >-
+      The canonical homepage and the restaurant’s named footer identify 44 N Market Street, Frederick, MD 21701. The footer gives a complete dining week with a later bar close on Friday and Saturday. A separate section gives the weekend brunch period. No telephone is verified by this source.
+      Dining hours are display_only. New service conditions, competing locations, closure notices or structured hours require review. Native collection uses one bounded 512000-byte GET with no redirect or retry. The original observation expires after seven days.
 
   - id: hootch_banter_hours
     name: "Hootch & Banter - First-party Qualified Dinner Hours"

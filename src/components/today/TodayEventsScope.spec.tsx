@@ -41,7 +41,7 @@ it("replaces a county brief with the explicit town and keeps the board link in t
     await vi.waitFor(() => expect(container.textContent).toContain("Brunswick fixture"));
     expect(container.textContent).not.toContain("County fixture");
     expect(container.textContent).toContain("Brunswick");
-    expect(container.querySelector('a[href="/events?in=brunswick"]')).not.toBeNull();
+    expect(container.querySelector('a[href="/events?in=brunswick&returnTo=%2Ftoday%3Fin%3Dbrunswick%23whats-on&lens=today"]')).not.toBeNull();
     const url = new URL(fetchMock.mock.calls[0][0], "https://example.test");
     expect(url.searchParams.get("in")).toBe("brunswick");
     expect(url.searchParams.get("v")).toBe("visual-choices-1");
@@ -64,7 +64,7 @@ it("aborts a former town read and ignores its late response when scope changes",
     expect(formerSignal.aborted).toBe(true);
     await act(async () => release({ ok: true, json: async () => countyResponse }));
     expect(container.textContent).not.toContain("County fixture");
-    expect(container.querySelector('a[href="/events?in=brunswick"]')).not.toBeNull();
+    expect(container.querySelector('a[href="/events?in=brunswick&returnTo=%2Ftoday%3Fin%3Dbrunswick%23whats-on&lens=today"]')).not.toBeNull();
   } finally { await act(async () => root.unmount()); }
 });
 
@@ -89,4 +89,32 @@ it("keeps a truthful county brief in initial HTML while the URL hook waits for h
   expect(html).toContain("County fixture");
   expect(html).toContain("Whole county");
   expect(html).not.toContain("Brunswick");
+});
+
+
+it("retains the canonical town and exact return section in server links while the URL hook is suspended", () => {
+  navigation.suspend = true;
+  const html = renderToString(<TodayEventsRecovery scoped initialScope="town:brunswick" weekendFriday="2026-12-11"
+    initialResponse={countyResponse} evening />);
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const scoped = "/events?in=brunswick&returnTo=%2Ftoday%3Fin%3Dbrunswick%23whats-on";
+  expect(doc.querySelector("header a")?.getAttribute("href")).toBe(scoped);
+  expect(doc.querySelector('a[aria-label="Events on Saturday, December 12, 2026"]')?.getAttribute("href"))
+    .toBe(scoped + "&d=2026-12-12");
+  expect(doc.body.textContent).not.toContain("County fixture");
+});
+
+it("keeps explicit whole-county selection over a remembered town and restores the Today query at its events section", async () => {
+  setScope("town:brunswick");
+  navigation.query = "in=county&intent=arts";
+  const host = document.createElement("div"), root = createRoot(host);
+  const fetchMock = vi.fn();
+  vi.stubGlobal("fetch", fetchMock);
+  try {
+    await act(async () => root.render(<TodayEventsRecovery scoped initialResponse={countyResponse}
+      weekendFriday="2026-12-11" evening />));
+    const link = host.querySelector('a[aria-label="See all events tonight"]')!;
+    expect(link.getAttribute("href")).toBe("/events?in=county&returnTo=%2Ftoday%3Fin%3Dcounty%26intent%3Darts%23whats-on&lens=today&tod=evening");
+    expect(fetchMock).not.toHaveBeenCalled();
+  } finally { await act(async () => root.unmount()); }
 });

@@ -11,7 +11,8 @@ import { boardEveningStart, selectEventHighlights, eventMatchesTonight, eventMat
 import EventsRestorePreview from "@/components/event/EventsRestorePreview";
 import EventSheetBoundary from "@/components/event/EventSheetBoundary";
 import EventAgenda from "@/components/event/EventAgenda";
-import EventsMap from "@/components/event/EventsMap";
+import { LinkedEventsMap } from "./LinkedEventsMap";
+import { linkedEventReturnTo, readLinkedEventMap } from "./linkedEventLocation";
 import EventsBoardDock, { type ViewKey, type EventSortKey, type EventBoardFilters } from "@/components/event/EventsBoardDock";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { easternDayKey } from "@/lib/tz";
@@ -38,6 +39,7 @@ import { parseViewState, toQuery, type ViewState, type When } from "@/lib/view-s
 import type { EventWithMeta } from "@/lib/loaders/events";
 import type { EventSourceHealth } from "@/lib/loaders/unifiedEvents";
 import { getEventsTown, setEventsTown } from "@/lib/personalize";
+import { normalizeBrowseReturnTo } from "@/lib/browse-return";
 import { readResumedEventsTabView, rememberEventsTabView } from "@/lib/primary-tab-session";
 import {
   getScope,
@@ -51,7 +53,6 @@ import {
 } from "@/lib/scope";
 import { isEventEnded, isEventLiveNow } from "@/lib/eventWhenLabel";
 import { MUNICIPALITY_BY_SLUG } from "@/data/municipalities";
-import { hasPhysicalAttendance } from "@/lib/events/attendance";
 import { eventCardVisual, type EventCardVisual } from "@/components/event/eventVisuals";
 import {
   horizonLeadVariant,
@@ -78,6 +79,10 @@ import {
 import { HISTORY_LAYER_URL_RESTORED, replaceHistoryLayerUrl } from "@/hooks/useReversibleHistoryLayer";
 
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+// Only a deliberate same-tab departure from the map can restore private search.
+// The matching public destination still works in a fresh tab without this value.
+let pendingMapReturn: { href: string; q: string } | null = null;
 
 export type TimeKey = "all" | "today" | "weekend" | "week";
 
@@ -576,6 +581,8 @@ export default function EventsExplorer({
   const [currentSourceHealth, setCurrentSourceHealth] = useState(sourceHealth);
   const [q, setQ] = useState("");
   const [view, setView] = useState<ViewKey>("list");
+  const [wantedOccurrence, setWantedOccurrence] = useState<string | null>(null);
+  const [boardPath, setBoardPath] = useState("/events");
   const [freeOnly, setFreeOnly] = useState(false);
   // Happy-hour-only toggle — URL-synced via ?happy=1. Predicate is a
   // title/venue regex (no formal "happy hour" category in the schema).
@@ -622,6 +629,9 @@ export default function EventsExplorer({
 
   const applyBrowserState = useCallback(() => {
     const params = new URLSearchParams(window.location.search);
+    const map = readLinkedEventMap(window.location.hash);
+    setWantedOccurrence(map?.selectedId ?? null);
+    setView(previous => map ? "map" : previous === "map" ? "list" : previous);
     const parsed = parseViewState(params);
     const lens = params.get("lens");
     const intentParam = params.get("intent");
@@ -698,10 +708,11 @@ export default function EventsExplorer({
       `${window.location.pathname}${window.location.search}${window.location.hash}`,
     );
     applyBrowserState();
-    if (resumedView) {
-      setQ(resumedView.q);
-      setView(resumedView.view);
-    }
+    const entry = window.location.pathname + window.location.search + window.location.hash;
+    if (pendingMapReturn?.href === entry) setQ(pendingMapReturn.q);
+    else if (resumedView) setQ(resumedView.q);
+    pendingMapReturn = null;
+    if (resumedView && !readLinkedEventMap(window.location.hash)) setView(resumedView.view);
     const cachedBrowse = readCachedEventsBrowse();
     if (cachedBrowse) {
       applyBrowsePayload(cachedBrowse as BrowseResponse);
@@ -829,6 +840,7 @@ export default function EventsExplorer({
     dataComplete && !currentSourceHealth.degraded ? filterBoardEvents(decisionEventPool, draft, bounds).length : null,
     [bounds, currentSourceHealth.degraded, dataComplete, decisionEventPool]);
   const applyFilters = (next: EventBoardFilters, changeTown: boolean) => {
+    setWantedOccurrence(null);
     setIntent(next.intent);
     setSub(next.sub);
     setCat(next.cat);
@@ -988,23 +1000,11 @@ export default function EventsExplorer({
     [crowdFiltered, bounds, sort, featured],
   );
 
-  const mapPins = useMemo(
-    () =>
-      filtered
-        .filter(
-          (e) =>
-            hasPhysicalAttendance(e) &&
-            (e.geo_confidence === "venue_match" || e.geo_confidence === "exact_address"),
-        )
-        .map((e) => ({
-        slug: e.slug,
-        title: e.title,
-        geom: e.geom,
-        category: e.category,
-        venue_name: e.venue_name,
-      })),
-    [filtered],
-  );
+  const selectedOccurrence = wantedOccurrence && filtered.some(event => eventIdentity(event) === wantedOccurrence)
+    ? wantedOccurrence : null;
+  // Keep a requested occurrence through continuation. When coverage is complete,
+  // explain an older link even if the rest of the board still has current events.
+  const missingLinkedOccurrence = Boolean(wantedOccurrence && dataComplete && !selectedOccurrence);
 
   const viewState = useMemo<ViewState>(
     () => ({
@@ -1017,10 +1017,17 @@ export default function EventsExplorer({
   // Mirror the complete shareable filter state into the URL. This uses the
   // History API directly so the page remains a static, server-rendered route;
   // browser back/forward is restored by applyBrowserState's popstate listener.
-  // Search text and the visual mode stay local by design.
-  useEffect(() => {
+  // Only the linked map advertises its view and selected occurrence. Search stays local.
+  useIsomorphicLayoutEffect(() => {
     if (!urlReady) return;
-    const sp = new URLSearchParams(window.location.search);
+    const incoming = new URLSearchParams(window.location.search);
+    const sp = view === "map" ? new URLSearchParams() : incoming;
+    if (view === "map") {
+      // Build new shareable map links only from accepted controls. Unknown
+      // inbound fields and private free text must not travel to detail pages.
+      const origin = normalizeBrowseReturnTo(incoming.get("returnTo"));
+      if (origin) sp.set("returnTo", origin);
+    }
     for (const key of [
       "cats", "m", SCOPE_PARAM, "when", "d", "lens", "tod", "intent", "sub",
       "free", "happy", "kids", "lgbtq", "access", "recurring", "sort",
@@ -1042,8 +1049,11 @@ export default function EventsExplorer({
     if (sort !== "recommended") sp.set("sort", sort);
     const full = sp.toString();
     const url = full ? `${window.location.pathname}?${full}` : window.location.pathname;
-    replaceHistoryLayerUrl(url);
-  }, [viewState, activeScope, day, time, tod, intent, sub, freeOnly, happyOnly, kidsOnly, lgbtqOnly, communicationAccessOnly, recurringOnly, sort, urlReady]);
+    const hash = readLinkedEventMap(window.location.hash) ? "" : window.location.hash;
+    const next = view === "map" ? linkedEventReturnTo(url, wantedOccurrence ?? "") : url + hash;
+    if (next !== window.location.pathname + window.location.search + window.location.hash) replaceHistoryLayerUrl(next);
+    setBoardPath(url);
+  }, [view, wantedOccurrence, viewState, activeScope, day, time, tod, intent, sub, freeOnly, happyOnly, kidsOnly, lgbtqOnly, communicationAccessOnly, recurringOnly, sort, urlReady]);
 
   // Capture after the URL mirror above has committed the current filters.
   // This small in-document handoff keeps private search/view state through a
@@ -1068,6 +1078,7 @@ export default function EventsExplorer({
   }, [anyActiveControl, dataComplete, ensureAllEvents, openGroups, sort, urlReady, view]);
 
   const clear = () => {
+    setWantedOccurrence(null);
     setCat(null);
     setIntent(null);
     setSub(null);
@@ -1202,7 +1213,24 @@ export default function EventsExplorer({
           Turn on JavaScript to restore local event filters and browse the interactive calendar.
         </p>
       </noscript>
-      <div data-events-personalized-view hidden={!urlReady}>
+      <div data-events-personalized-view hidden={!urlReady} onClickCapture={event => {
+        if (view !== "map" || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
+        if (!link || (link.target && link.target !== "_self")) return;
+        const destination = new URL(link.href);
+        if (destination.origin !== window.location.origin) return;
+        const origin = destination.searchParams.get("returnTo");
+        if (!origin || origin.split("#", 1)[0] !== boardPath) return;
+        const map = readLinkedEventMap(new URL(origin, window.location.origin).hash);
+        if (!map) return;
+        // The shared sheet captures the address bar before opening. A default
+        // card's first action must carry its own occurrence there as well.
+        if (map.selectedId && filtered.some(row => eventIdentity(row) === map.selectedId)) {
+          replaceHistoryLayerUrl(origin);
+          setWantedOccurrence(map.selectedId);
+        }
+        pendingMapReturn = { href: origin, q };
+      }}>
       <EventSheetBoundary events={eventPool} fetchFull className="space-y-3">
       {/* The masthead-dock — the almanac nameplate, one filter doorway, the
           mono count line, and the display controls. What, When, and Where stay
@@ -1237,7 +1265,10 @@ export default function EventsExplorer({
         anyFilter={anyActiveControl}
         clear={clear}
         view={view}
-        setView={setView}
+        setView={next => {
+          setView(next);
+          if (next !== "map") setWantedOccurrence(null);
+        }}
         sort={sort}
         setSort={setSort}
       />
@@ -1387,12 +1418,20 @@ export default function EventsExplorer({
         </div>
       )}
 
+      {view === "map" && missingLinkedOccurrence && (
+        <p role="status" className="text-sm" style={{ color: "var(--app-ink-2)" }}>
+          {filtered.length ? "The linked event is no longer in these results. Other events are shown below."
+            : "The linked event is no longer in these results."}
+        </p>
+      )}
+
       {/* Results */}
       <div aria-busy={loadingAll} className="space-y-3">
       {view === "calendar" && filtered.length > 0 ? (
         <EventAgenda events={filtered} nowMs={now} />
       ) : view === "map" && filtered.length > 0 ? (
-        <EventsMap events={mapPins} />
+        <LinkedEventsMap events={filtered} nowISO={nowISO} selectedId={selectedOccurrence}
+          onSelect={setWantedOccurrence} returnTo={linkedEventReturnTo(boardPath, wantedOccurrence ?? "")} />
       ) : view === "compact" && filtered.length > 0 ? (
         // Compact "Rolodex" mode — flat list of 48px rows, no horizon
         // grouping, no feature card. Capped at 200 since each row is
@@ -1475,7 +1514,7 @@ export default function EventsExplorer({
                 <button
                   key={r.key}
                   type="button"
-                  onClick={r.drop}
+                  onClick={() => { setWantedOccurrence(null); r.drop(); }}
                   aria-label={`Remove ${r.label} filter`}
                   className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border bg-[var(--app-bg-elevated-solid)] px-4 text-[13px] font-semibold transition-colors hover:bg-[var(--app-bg-sunken)]"
                   style={{ borderColor: "var(--app-control-border)", color: "var(--app-ink)" }}

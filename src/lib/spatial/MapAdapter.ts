@@ -14,6 +14,7 @@ export interface ViewportPadding {
 interface FlyToCommand {
   center: [number, number];
   zoom?: number;
+  minZoom?: number;
   pitch?: number;
   bearing?: number;
   duration?: number;
@@ -230,7 +231,7 @@ export class MapAdapter {
     const duration = prefersReducedMotion() ? 0 : (command.duration ?? 680);
     this.map.flyTo({
       center: command.center,
-      zoom: command.zoom ?? Math.max(this.map.getZoom(), 13.5),
+      zoom: command.zoom ?? Math.max(this.map.getZoom(), command.minZoom ?? 13.5),
       pitch: command.pitch ?? 0,
       bearing: command.bearing ?? 0,
       padding: { ...this.padding },

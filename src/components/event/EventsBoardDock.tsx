@@ -300,7 +300,8 @@ export default function EventsBoardDock(props: EventsBoardDockProps) {
   const draft = useMemo(() => ({ ...filters, ...edits }), [filters, edits]);
   const edit = (patch: Partial<EventBoardFilters>) => setEdits((previous) => ({ ...previous, ...patch }));
   const [pane, setPane] = useState<Pane | null>(null);
-  const [collapsed, setCollapsed] = useState(false);
+  const [folded, setCollapsed] = useState(false);
+  const collapsed = view !== "map" && folded;
   const paneRef = useRef<HTMLDivElement>(null);
   const scrimRef = useRef<HTMLDivElement>(null);
   const filterTriggerRef = useRef<HTMLButtonElement>(null);
@@ -600,7 +601,7 @@ export default function EventsBoardDock(props: EventsBoardDockProps) {
   const sortLabel = SORT_OPTIONS.find((item) => item.key === sort)?.label ?? "Recommended";
 
   return (
-    <div data-events-scoped={Boolean(town || whereLabel) || undefined} className={`eb-dock ${props.photoOverview ? styles.overview : ""}${collapsed ? " eb-collapsed" : ""}${pane ? " eb-open" : ""}`}>
+    <div data-events-scoped={Boolean(town || whereLabel) || undefined} className={`eb-dock ${view === "map" ? styles.linked : ""} ${props.photoOverview ? styles.overview : ""}${collapsed ? " eb-collapsed" : ""}${pane ? " eb-open" : ""}`}>
       <h1 className="sr-only">Events in Frederick County</h1>
       <div className="eb-head backdrop-blur-xl supports-[backdrop-filter]:bg-[var(--app-bg-elevated)]/85" style={{ background: "var(--app-bg-elevated-solid)" }}>
         {/* The almanac nameplate — collapses to zero on scroll. */}
@@ -702,38 +703,53 @@ export default function EventsBoardDock(props: EventsBoardDockProps) {
           {countComplete === false && (
             <span className="eb-partial" data-events-partial aria-hidden="true">Partial results</span>
           )}
-          <details
-            ref={mobileDisplayRef}
-            className="eb-display-options"
-            onToggle={(event) => setDisplayOpen(event.currentTarget.open)}
-            // Focus moving on to another control closes the panel, as it does
-            // for the Order menu. Safari does not focus a button on press; it
-            // reports no target, or parks focus on the focusable <main> around
-            // this dock. Neither is a reason to close.
-            onBlur={(event) => {
-              const next = event.relatedTarget;
-              if (next instanceof Node && !event.currentTarget.contains(next) && !next.contains(event.currentTarget)) closeDisplay(event.currentTarget, false);
-            }}
-          >
-            <summary
-              className="tap-44"
-              style={{ minHeight: 44 }}
-              aria-label={`Change event display. ${viewLabel} view, ${sortLabel} order.`}
+          <div className={styles.mobileModes}>
+            <button
+              type="button"
+              data-events-map-toggle
+              className={styles.mapToggle}
+              aria-label={view === "map" ? "Show event list" : "Show events on map"}
+              onClick={() => {
+                haptic("light");
+                setView(view === "map" ? "list" : "map");
+              }}
             >
-              <span>Display</span>
-              <ChevronDown className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden />
-            </summary>
-            <div className="eb-display-panel">
-              <EventDisplayControls
-                view={view}
-                setView={setView}
-                sort={sort}
-                setSort={setSort}
-                onSelect={closeMobileDisplay}
-                align="left"
-              />
-            </div>
-          </details>
+              {view === "map" ? <ListIcon aria-hidden size={16} /> : <MapIcon aria-hidden size={16} />}
+              {view === "map" ? "List" : "Map"}
+            </button>
+            <details
+              ref={mobileDisplayRef}
+              className="eb-display-options"
+              onToggle={(event) => setDisplayOpen(event.currentTarget.open)}
+              // Focus moving on to another control closes the panel, as it does
+              // for the Order menu. Safari does not focus a button on press; it
+              // reports no target, or parks focus on the focusable <main> around
+              // this dock. Neither is a reason to close.
+              onBlur={(event) => {
+                const next = event.relatedTarget;
+                if (next instanceof Node && !event.currentTarget.contains(next) && !next.contains(event.currentTarget)) closeDisplay(event.currentTarget, false);
+              }}
+            >
+              <summary
+                className="tap-44"
+                style={{ minHeight: 44 }}
+                aria-label={`Change event display. ${viewLabel} view, ${sortLabel} order.`}
+              >
+                <span>Display</span>
+                <ChevronDown className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden />
+              </summary>
+              <div className="eb-display-panel">
+                <EventDisplayControls
+                  view={view}
+                  setView={setView}
+                  sort={sort}
+                  setSort={setSort}
+                  onSelect={closeMobileDisplay}
+                  align="left"
+                />
+              </div>
+            </details>
+          </div>
           <div className="eb-display-desktop">
             <EventDisplayControls
               view={view}
