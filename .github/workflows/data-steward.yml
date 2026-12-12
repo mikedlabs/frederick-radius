@@ -350,11 +350,21 @@ jobs:
         id: refresh
         run: npm run refresh:official-hours -- --review-evidence-dir="${{ runner.temp }}/official-hours-review-evidence"
       - name: Refresh verified first-party website hours
+        env:
+          WEBSITE_HOURS_REVIEW_EVIDENCE_DIR: ${{ runner.temp }}/website-hours-review-evidence
         run: npm run refresh:website-hours
       - name: Refresh verified OpenStreetMap opening hours
         env:
           OSM_HOURS_REVIEW_EVIDENCE_DIR: ${{ runner.temp }}/osm-hours-review-evidence
         run: npm run refresh:osm-hours
+      - name: Preserve original matched website pages for offline review
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: website-hours-review-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/website-hours-review-evidence
+          if-no-files-found: warn
+          retention-days: 7
       - name: Preserve the original Overpass response for offline review
         if: ${{ always() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -373,14 +383,14 @@ jobs:
           retention-days: 7
       - name: Rebuild the public place snapshot
         run: npm run build:client-places
-      - name: Check catalog status changes
+      - name: Check catalog status and generic source records against the pinned checkout
         id: catalog-review
-        run: npm run review:hours-refresh
+        run: npm run review:hours-refresh -- --include-generic-hours
       - name: Validate the reviewed read models
         run: |
           npm run coverage:scorecard
           npm run gates
-          npx vitest run tests/food-lion-cohort.spec.ts src/lib/merchant-hours.spec.ts src/lib/merchant-hours.expansion.spec.ts src/lib/merchant-hours.manual.spec.ts src/lib/merchant-hours.cohorts.spec.ts src/lib/merchant-hours.visible-cohort.spec.ts src/lib/merchant-hours.common-market.spec.ts src/lib/quality/source-artifact-evidence.spec.ts src/lib/quality/source-ledger.spec.ts src/lib/official-hours.spec.ts src/lib/quality/fcpl-official-hours.spec.ts src/lib/official-hours-integration.spec.ts src/lib/website-hours.spec.ts src/lib/osm-hours.spec.ts tests/osm-hours-review-evidence.spec.ts tests/website-jsonld-hours.spec.ts tests/official-hours-workflow.spec.ts tests/official-hours-batch-review.spec.ts tests/official-hours-review-evidence.spec.ts tests/merchant-hours-commit.spec.ts tests/client-place-parity.spec.ts
+          npx vitest run tests/food-lion-cohort.spec.ts src/lib/merchant-hours.spec.ts src/lib/merchant-hours.expansion.spec.ts src/lib/merchant-hours.manual.spec.ts src/lib/merchant-hours.cohorts.spec.ts src/lib/merchant-hours.visible-cohort.spec.ts src/lib/merchant-hours.common-market.spec.ts src/lib/quality/source-artifact-evidence.spec.ts src/lib/quality/source-ledger.spec.ts src/lib/official-hours.spec.ts src/lib/quality/fcpl-official-hours.spec.ts src/lib/official-hours-integration.spec.ts src/lib/website-hours.spec.ts src/lib/osm-hours.spec.ts tests/osm-hours-review-evidence.spec.ts tests/website-jsonld-hours.spec.ts tests/website-hours-review-evidence.spec.ts tests/official-hours-workflow.spec.ts tests/official-hours-batch-review.spec.ts tests/official-hours-review-evidence.spec.ts tests/merchant-hours-commit.spec.ts tests/client-place-parity.spec.ts
           npm run data:release:write -- --stream places
       - name: Stage bounded hours outputs
         env:
@@ -475,8 +485,8 @@ jobs:
         original hash and observation before applying a group. Approve an exact candidate in a separate reviewed change to
         restore only that source. No new or changed public hours auto-promote.
         Semantic source changes require review: ${{ needs.official-hours.outputs.review_required }}.
-        Only unchanged approved facts, fresh observations and restrictive
-        source-specific holds may auto-merge after normal required checks.
+        Generic website and OpenStreetMap changes, including per-listing
+        observation and expiry dates, require review before publication.
         Removing a hold or changing an accepted schedule still needs review. Collection success
         alone is not production freshness: merge and verify the published
         artifact and exact production deployment before reporting coverage.

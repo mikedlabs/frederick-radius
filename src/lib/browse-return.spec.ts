@@ -17,6 +17,16 @@ describe("connected browsing returns", () => {
     expect(withBrowseReturnTo("/plan", "/events/prototype")).toBe("/plan");
   });
 
+  it("returns from a restaurant to its exact dinner timing and original event list", () => {
+    const plan = withBrowseReturnTo("/events/night-show/before-the-show?meal=45&margin=20", "/events?lens=weekend");
+    const restaurant = new URL(withBrowseReturnTo("/places/cafe", plan), "https://example.test");
+    expect(restaurant.searchParams.get("returnTo")).toBe(plan);
+    expect(browseReturnLabel(plan)).toBe("Back to dinner options");
+    for (const bad of ["/events/constructor/before-the-show", "/events/foo/before-the-show/private", "/events/foo/%2fbefore-the-show"]) {
+      expect(normalizeBrowseReturnTo(bad)).toBeNull();
+    }
+  });
+
   it("returns to Nearby with its complete filtered answer", () => {
     const nearby = "/nearby?c=shops&facet=book-store&sort=rated&in=county#results";
     const detail = withBrowseReturnTo("/places/books", nearby);

@@ -51,12 +51,18 @@ describe("optional calendar exits", () => {
     expect(dismiss).toHaveBeenCalledOnce();
   });
 
-  it.each([false, true])("does not prefetch the Today board exit with loaded=%s", (loaded) => {
-    act(() => root.render(<TodayEventsRecoveryView eventsHref="/events?in=frederick" response={loaded ? { partial: false, events: [{ slug: "declared-event", title: "Declared event", venue: "Declared hall", municipality: "frederick", time: "5:00 PM", moment: "Tonight", image: null, free: true }] } : null} />));
-    const exit = host.querySelector<HTMLAnchorElement>('a[href="/events?in=frederick"]')!;
-    expect(exit).not.toBeNull();
-    expect(exit.textContent).toContain(loaded ? "See all" : "Full board");
-    expect(observed.get("/events?in=frederick")).toBe(false);
+  it.each([
+    { loaded: false, evening: false, href: "/events?in=frederick", label: "Full board" },
+    { loaded: true, evening: false, href: "/events?in=frederick&lens=today", label: "See all" },
+    { loaded: true, evening: true, href: "/events?in=frederick&lens=today&tod=evening", label: "See all tonight" },
+  ])("keeps the scoped Today exit available without prefetching $href", ({ loaded, evening, href, label }) => {
+    const response = loaded ? { partial: false, events: [{ slug: "declared-event", title: "Declared event",
+      venue: "Declared hall", municipality: "frederick", time: "5:00 PM", moment: "Tonight" as const, image: null, free: true }] } : null;
+    act(() => root.render(<TodayEventsRecoveryView eventsHref="/events?in=frederick" evening={evening} response={response} />));
+    const exit = host.querySelector<HTMLAnchorElement>("header a");
+    expect(exit?.textContent).toBe(label);
+    expect(exit?.getAttribute("href")).toBe(href);
+    expect(observed.get(href)).toBe(false);
   });
 
   it("preserves the existing default for unrelated headings", () => {

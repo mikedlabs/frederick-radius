@@ -26,6 +26,27 @@ describe("bounded first-party source adapter", () => {
     const dates = parseFcplOfficialHours(weekly, { ...closures, html }, now).closures.exceptions.map((entry) => entry.date);
     expect(dates).toEqual(["2026-10-12", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02", "2027-11-25"]);
   });
+  it("maps all nine branches when FCPL uses the updated -public-library branch URL paths", () => {
+    const renamedHtml = weekly.html
+      .replaceAll("/branches-hours/brunswick-branch-library", "/branches-hours/brunswick-public-library")
+      .replaceAll("/branches-hours/emmitsburg-branch-library", "/branches-hours/emmitsburg-public-library")
+      .replaceAll("/branches-hours/middletown-branch-library", "/branches-hours/middletown-public-library")
+      .replaceAll("/branches-hours/myersville-community-library", "/branches-hours/myersville-public-library")
+      .replaceAll("/branches-hours/walkersville-branch-library", "/branches-hours/walkersville-public-library");
+    const artifact = parseFcplOfficialHours({ ...weekly, html: renamedHtml }, closures, now);
+    expect(artifact.places).toHaveLength(9);
+    expect(artifact.places.find((p) => p.slug === "brunswick-branch-library-brunswick")?.source_url).toBe(
+      "https://www.fcpl.org/branches-hours/brunswick-public-library",
+    );
+    expect(artifact.places.find((p) => p.slug === "walkersville-public-library-walkersville")?.source_url).toBe(
+      "https://www.fcpl.org/branches-hours/walkersville-public-library",
+    );
+    const ambiguousRow = weekly.html.replace(
+      '<a href="/branches-hours/brunswick-branch-library"',
+      '<a href="/branches-hours/brunswick-public-library">Brunswick</a><a href="/branches-hours/brunswick-branch-library"',
+    );
+    expect(() => parseFcplOfficialHours({ ...weekly, html: ambiguousRow }, closures, now)).toThrow(/Ambiguous branch links/);
+  });
   it("rejects a missing branch/day, duplicate branch, and contradictory weekly hours", () => {
     for (const html of [weekly.html.replaceAll('/branches-hours/walkersville-branch-library', '/branches-hours/unrecognized'), weekly.html.replace('Monday - Thursday:', 'Maybe Monday:'), weekly.html + weekly.html, weekly.html.replace('10:00 am-8:00 pm', '10:00 pm-8:00 am')]) {
       expect(() => parseFcplOfficialHours({ ...weekly, html }, closures, now)).toThrow();

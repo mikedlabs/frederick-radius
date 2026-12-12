@@ -3,6 +3,7 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import * as maplibregl from "maplibre-gl";
+import { X } from "lucide-react";
 import type { FeatureCollection, Point } from "geojson";
 import {
   FREDERICK_BROWSE_MAX_BOUNDS,
@@ -31,6 +32,17 @@ import {
   MAP_LABEL_FONT_MEDIUM,
 } from "@/lib/map/frederickFlavorStyle";
 import type { UnderlyingGLMap } from "@/lib/spatial/MapAdapter";
+import { isDateOnlyEventAnchor } from "@/lib/eventWhenLabel";
+import {
+  PLACE_CLUSTER_OPTIONS,
+  SOVEREIGN_PIN_LAYERS,
+  TOUCH_PIN_RADIUS,
+  clusterTapPlan,
+  sovereignPinKey,
+  sovereignPinLabel,
+  sovereignTapChoices,
+  type SovereignPin,
+} from "./sovereignTap";
 
 const SOURCE_PLACES = "fr-sovereign-places";
 const SOURCE_EVENTS = "fr-sovereign-events-src";
@@ -311,7 +323,7 @@ function buildEventsGeoJSON(events: ReadonlyArray<EventPin>): FeatureCollection<
       .slice(0, 80)
       .map((ev) => ({
         type: "Feature" as const,
-        id: ev.slug,
+        id: ev.slug + "@@" + ev.starts_at,
         geometry: {
           type: "Point" as const,
           coordinates: [ev.lng, ev.lat],
@@ -319,7 +331,8 @@ function buildEventsGeoJSON(events: ReadonlyArray<EventPin>): FeatureCollection<
         properties: {
           slug: ev.slug,
           title: ev.title,
-          venueSlug: ev.venue_place_slug ?? "",
+          startsAt: ev.starts_at,
+          dateOnly: Boolean(ev.is_all_day || isDateOnlyEventAnchor(ev)),
         },
       })),
   };
@@ -438,9 +451,7 @@ function installPlaceClusterLayers(
     map.addSource(SOURCE_PLACES, {
       type: "geojson",
       data,
-      cluster: true,
-      clusterMaxZoom: 13,
-      clusterRadius: 46,
+      ...PLACE_CLUSTER_OPTIONS,
       clusterProperties: buildClusterProperties() as Record<string, unknown>,
     });
 
@@ -668,14 +679,29 @@ export default function SovereignCountyCanvas({
   showPhotosLayer?: boolean;
   onMapInstance?: (map: UnderlyingGLMap) => void;
   onPickPlaceSlug?: (slug: string) => void;
-  onPickEventSlug?: (slug: string, venueSlug?: string) => void;
+  onPickEventSlug?: (slug: string, startsAt: string) => void;
   onPickCluster?: (cluster: SovereignClusterPick) => void;
   onPickLandmark?: (landmarkId: string) => void;
   onWebglUnavailable?: () => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<maplibregl.Map | null>(null);
+  const appliedAppearance = useRef<Appearance | null>(null);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
+  const [pinMenu, setPinMenu] = useState<{
+    generation: number;
+    pins: SovereignPin[];
+    choose: (pin: SovereignPin) => void;
+  } | null>(null);
+  const pinSelectRef = useRef<HTMLSelectElement>(null);
+  useEffect(() => {
+    if (pinMenu) pinSelectRef.current?.focus({ preventScroll: true });
+  }, [pinMenu]);
+
+  function dismissPinMenu() {
+    setPinMenu(null);
+    mapInstanceRef.current?.getCanvas().focus({ preventScroll: true });
+  }
   const onPickRef = useRef(onPickPlaceSlug);
   const onPickEventRef = useRef(onPickEventSlug);
   const onPickClusterRef = useRef(onPickCluster);
@@ -784,7 +810,8 @@ export default function SovereignCountyCanvas({
 
     const origin = window.location.origin;
     installFrederickMapLibreGlobals(origin);
-    const initialDark = getAppearance() === "dark";
+    appliedAppearance.current = getAppearance();
+    const initialDark = appliedAppearance.current === "dark";
 
     let webglOk = false;
     try {
@@ -949,39 +976,37 @@ export default function SovereignCountyCanvas({
         });
       }
       mountOverlays();
+      el.dataset.mapLoaded = "true";
     });
 
     map.on("style.load", () => {
       mountOverlays();
     });
 
-    // Clicking a cluster ALWAYS zooms strictly IN (never out) AND opens a
-    // numbered 5-8 place mini-index with the town name pinned on top.
-    map.on("click", "fr-sovereign-clusters", async (e) => {
-      const feature = e.features?.[0];
-      if (!feature || feature.geometry.type !== "Point") return;
-      const clusterId = feature.properties?.cluster_id as number | undefined;
-      const count = Number(feature.properties?.point_count ?? 0);
+    // Zoom into a group and open its place list. At the zoom limit a
+    // shared address still has a single tappable count and a complete list.
+    let tapGeneration = 0;
+    async function openCluster(pin: Extract<SovereignPin, { kind: "cluster" }>, generation: number) {
+      const clusterId = pin.id;
       const src = map.getSource(SOURCE_PLACES) as maplibregl.GeoJSONSource | undefined;
-      if (!src || clusterId === undefined) return;
+      if (!src) return;
       try {
         const currentZoom = map.getZoom();
         const expansionZoom = await src.getClusterExpansionZoom(clusterId);
-        const targetZoom = Math.min(
-          16,
-          Math.max(currentZoom + 1.6, Number.isFinite(expansionZoom) ? expansionZoom : currentZoom + 1.6),
-        );
+        if (generation !== tapGeneration) return;
+        const plan = clusterTapPlan(currentZoom, expansionZoom, map.getMaxZoom(), pin.count);
         const reducedMotion =
           typeof window !== "undefined" &&
           typeof window.matchMedia === "function" &&
           window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         map.easeTo({
-          center: feature.geometry.coordinates as [number, number],
-          zoom: targetZoom,
+          center: pin.coordinates,
+          zoom: plan.targetZoom,
           duration: reducedMotion ? 0 : 380,
         });
 
-        const leaves = await src.getClusterLeaves(clusterId, 32, 0);
+        const leaves = await src.getClusterLeaves(clusterId, plan.leaves, 0);
+        if (generation !== tapGeneration) return;
         const muniCounts = new Map<string, number>();
         for (const leaf of leaves) {
           const muni = leaf.properties?.municipality;
@@ -1003,10 +1028,10 @@ export default function SovereignCountyCanvas({
           })
           .map((leaf) => leaf.properties?.slug)
           .filter((slug): slug is string => typeof slug === "string" && slug.length > 0)
-          .slice(0, 8);
+          .slice(0, plan.rows);
         if (slugs.length > 0) {
           onPickClusterRef.current?.({
-            count: Math.max(count, slugs.length),
+            count: Math.max(pin.count, slugs.length),
             slugs,
             townLabel,
           });
@@ -1014,30 +1039,59 @@ export default function SovereignCountyCanvas({
       } catch {
         // Ignore transient cluster zoom error
       }
-    });
+    }
 
-    map.on("click", "fr-sovereign-pins", (e) => {
-      const slug = e.features?.[0]?.properties?.slug;
-      if (typeof slug === "string" && slug.length > 0) {
-        onPickRef.current?.(slug);
+    map.on("click", e => {
+      const generation = ++tapGeneration;
+      setPinMenu(null);
+      const layers: string[] = [SOVEREIGN_PIN_LAYERS.cluster];
+      if (onPickRef.current) layers.push(SOVEREIGN_PIN_LAYERS.place);
+      if (onPickEventRef.current) layers.push(SOVEREIGN_PIN_LAYERS.event);
+      if (onPickLandmarkRef.current) layers.push(SOVEREIGN_PIN_LAYERS.landmark);
+      const options = { layers: layers.filter(id => map.getLayer(id)) };
+      if (options.layers.length === 0) return;
+      const project = (coordinates: [number, number]) => map.project(coordinates);
+      const direct = map.queryRenderedFeatures(e.point, options);
+      let pins = sovereignTapChoices(direct, e.point, project, true);
+      if (!pins.length && window.matchMedia("(any-pointer: coarse)").matches) {
+        const { x, y } = e.point;
+        const nearby = map.queryRenderedFeatures([
+          [x - TOUCH_PIN_RADIUS, y - TOUCH_PIN_RADIUS],
+          [x + TOUCH_PIN_RADIUS, y + TOUCH_PIN_RADIUS],
+        ], options);
+        pins = sovereignTapChoices(nearby, e.point, project, false);
       }
-    });
+      if (!pins.length) return;
 
-    map.on("click", "fr-sovereign-events", (e) => {
-      const props = e.features?.[0]?.properties;
-      const slug = props?.slug;
-      const venueSlug = typeof props?.venueSlug === "string" && props.venueSlug.length > 0 ? props.venueSlug : undefined;
-      if (typeof slug === "string" && slug.length > 0) {
-        onPickEventRef.current?.(slug, venueSlug);
+      function choose(pin: SovereignPin) {
+        if (generation !== tapGeneration) return;
+        switch (pin.kind) {
+          case "cluster": void openCluster(pin, generation); break;
+          case "place": onPickRef.current?.(pin.slug); break;
+          case "event": onPickEventRef.current?.(pin.slug, pin.startsAt); break;
+          case "landmark": onPickLandmarkRef.current?.(pin.id); break;
+        }
       }
-    });
-
-    map.on("click", "fr-sovereign-landmarks", (e) => {
-      const id = e.features?.[0]?.properties?.id;
-      if (typeof id === "string" && id.length > 0) {
-        onPickLandmarkRef.current?.(id);
+      if (pins.length === 1) {
+        choose(pins[0]);
+        return;
       }
+      // Use the short place sheet for up to eight nearby pins. Keep all choices
+      // accessible in the native chooser when a denser block exceeds it.
+      if (onPickClusterRef.current && pins.length <= 8 && pins.every(pin => pin.kind === "place")) {
+        const firstTown = pins[0].town;
+        const town = pins.every(pin => pin.town === firstTown) ? firstTown : "";
+        onPickClusterRef.current({
+          count: pins.length,
+          slugs: pins.map(pin => pin.slug),
+          townLabel: MUNICIPALITY_BY_SLUG[town]?.name ?? "Frederick County",
+        });
+        return;
+      }
+      setPinMenu({ generation, pins, choose });
     });
+    map.on("movestart", () => setPinMenu(null));
+    map.on("dragstart", () => { tapGeneration++; });
 
     for (const layerId of [
       "fr-sovereign-clusters",
@@ -1055,6 +1109,8 @@ export default function SovereignCountyCanvas({
 
     mapInstanceRef.current = map;
     return () => {
+      tapGeneration++;
+      delete el.dataset.mapLoaded;
       mapInstanceRef.current = null;
       map.remove();
     };
@@ -1062,14 +1118,12 @@ export default function SovereignCountyCanvas({
   }, []);
 
   // Dynamically swap Obsidian Dark <-> Editorial Daylight vector basemap style
-  const mountedRef = useRef(false);
+  // A development remount or hydration can replay the initial snapshot
+  // while the first vector style is loading. Only change an actual theme.
   useEffect(() => {
-    if (!mountedRef.current) {
-      mountedRef.current = true;
-      return;
-    }
     const map = mapInstanceRef.current;
-    if (!map || typeof window === "undefined") return;
+    if (!map || appearance !== getAppearance() || appliedAppearance.current === appearance) return;
+    appliedAppearance.current = appearance;
     map.setStyle(
       buildFrederickFlavorStyle(window.location.origin, {
         pois: false,
@@ -1079,11 +1133,47 @@ export default function SovereignCountyCanvas({
   }, [appearance]);
 
   return (
-    <div
-      ref={containerRef}
-      data-sovereign-webgl-map={webglUnavailable ? "unavailable" : "active"}
-      className="h-full w-full"
-      style={{ background: "var(--app-bg)" }}
-    />
+    <div className="relative h-full w-full">
+      <div
+        ref={containerRef}
+        data-sovereign-webgl-map={webglUnavailable ? "unavailable" : "active"}
+        className="h-full w-full"
+        style={{ background: "var(--app-bg)" }}
+      />
+      {pinMenu && (
+        <form
+          key={pinMenu.generation}
+          aria-label="Overlapping map pins"
+          className="absolute right-2 top-20 flex max-w-[calc(100%-1rem)] items-center gap-1 rounded-[var(--app-radius-md)] border border-[var(--app-control-border)] bg-[var(--app-bg-elevated-solid)] p-1 text-[var(--app-ink)] shadow-md lg:top-3"
+          onKeyDown={e => {
+            if (e.key === "Escape") dismissPinMenu();
+          }}
+          onSubmit={e => {
+            e.preventDefault();
+            const pin = pinMenu.pins.find(item => sovereignPinKey(item) === pinSelectRef.current?.value);
+            if (!pin) return;
+            dismissPinMenu();
+            pinMenu.choose(pin);
+          }}
+        >
+          <select
+            ref={pinSelectRef}
+            aria-label="Choose a map pin"
+            required
+            defaultValue=""
+            className="min-h-11 min-w-0 max-w-64 flex-1 bg-[var(--app-bg-elevated-solid)] px-1 text-base"
+          >
+            <option value="">Choose a pin ({pinMenu.pins.length})</option>
+            {pinMenu.pins.map(pin => (
+              <option key={sovereignPinKey(pin)} value={sovereignPinKey(pin)}>{sovereignPinLabel(pin)}</option>
+            ))}
+          </select>
+          <button type="submit" className="min-h-11 min-w-11 px-1 font-semibold text-[var(--app-link)]">Open</button>
+          <button type="button" aria-label="Close pin choices" onClick={dismissPinMenu} className="grid h-11 w-11 shrink-0 place-items-center">
+            <X size={18} aria-hidden="true" />
+          </button>
+        </form>
+      )}
+    </div>
   );
 }

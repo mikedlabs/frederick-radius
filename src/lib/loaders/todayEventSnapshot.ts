@@ -332,15 +332,29 @@ const VENUE_NAME_PREFIX_TO_SLUG: ReadonlyArray<readonly [RegExp, string]> = [
   [/^knott\s+arena(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "knott-athletic-recreation-convocation-complex-emmitsburg"],
   [/^(?:knott\s+)?arcc(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "knott-athletic-recreation-convocation-complex-emmitsburg"],
   [/^(?:patriot\s+dining\s+hall|phillips\s+library|john\s+paul\s+plaza)(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "mount-st-marys-university-emmitsburg"],
-  [/^(?:key\s+stage\s*@\s*)?maryland\s+ensemble\s+theatre(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "maryland-ensemble-theatre"],
+  [/(?:^|(?:\bat\s+|@\s*))maryland\s+ensemble\s+theatre(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "maryland-ensemble-theatre"],
 ];
 
-function resolveVenuePlaceSlugByName(venueName: string | undefined): string | undefined {
+const MOUNT_ST_MARYS_VENUE_TO_SLUG: ReadonlyArray<readonly [RegExp, string]> = [
+  [/\b(?:knott\s+)?arcc(?:'s)?(?![\p{L}\p{N}\p{M}'’\p{Pd}])|\bgroup\s+exercise\s+studio(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "knott-athletic-recreation-convocation-complex-emmitsburg"],
+  [/\b16[36]30\s+grotto\s+rd(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "national-shrine-grotto-of-our-lady-of-lourdes-emmitsburg"],
+  [/\b(?:patriot\s+(?:dining\s+)?hall|phillips\s+library|john\s+paul\s+plaza|mcgowan(?:\s+\d+)?|makers\s+house|(?:the\s+)?pac|coad(?:\s+\d+)?|ac\s+room\s+\d+|donovan\s+room|campus\s+ministry|frassati\s+room|ic\s+chapel|kane\s+chapel|mount\s+cafe)(?![\p{L}\p{N}\p{M}'’\p{Pd}])/iu, "mount-st-marys-university-emmitsburg"],
+];
+
+function resolveVenuePlaceSlugByName(
+  venueName: string | undefined,
+  source?: string,
+): string | undefined {
   const clean = venueName?.trim();
   if (!clean) return undefined;
   const primary = clean.split(",")[0]?.trim() ?? clean;
   for (const [pattern, slug] of VENUE_NAME_PREFIX_TO_SLUG) {
     if (pattern.test(primary) || pattern.test(clean)) return slug;
+  }
+  if (source === "mount-st-marys") {
+    for (const [pattern, slug] of MOUNT_ST_MARYS_VENUE_TO_SLUG) {
+      if (pattern.test(primary) || pattern.test(clean)) return slug;
+    }
   }
   return undefined;
 }
@@ -369,7 +383,7 @@ function hydrateArchiveEvent(
     : undefined;
   const matchedSlug = storedPlace
     ? event.venue_place_slug
-    : resolveVenuePlaceSlugByName(event.venue_name);
+    : resolveVenuePlaceSlugByName(event.venue_name, event.source);
   if (!matchedSlug) return event;
   const place = storedPlace ?? clientPlaceBySlug(matchedSlug, now);
   if (!place) return event;

@@ -117,6 +117,7 @@ export default function SpatialInstrumentOverlay({
   adapter,
   mapReadyVersion,
   externalSelectedSlug,
+  onPlacePickConsumed,
   externalClusterPick,
   onClearClusterPick,
   externalLandmarkId,
@@ -135,6 +136,7 @@ export default function SpatialInstrumentOverlay({
   adapter: MapAdapter;
   mapReadyVersion: number;
   externalSelectedSlug?: string | null;
+  onPlacePickConsumed?: () => void;
   externalClusterPick?: SovereignClusterPick | null;
   onClearClusterPick?: () => void;
   externalLandmarkId?: string | null;
@@ -392,10 +394,10 @@ export default function SpatialInstrumentOverlay({
     if (!externalClusterPick || externalClusterPick.slugs.length === 0) return null;
     const items = externalClusterPick.slugs
       .map((slug) => placeBySlug.get(slug))
-      .filter((p): p is MapPinPlace => Boolean(p))
-      .slice(0, 8);
+      .filter((p): p is MapPinPlace => Boolean(p));
     if (items.length === 0) return null;
     return {
+      pickedSlugs: externalClusterPick.slugs,
       townLabel: externalClusterPick.townLabel,
       totalCount: externalClusterPick.count,
       places: items,
@@ -708,7 +710,7 @@ export default function SpatialInstrumentOverlay({
         adapter.setViewportPadding(pad, false);
         adapter.flyTo({
           center: [target.geom.lng, target.geom.lat],
-          zoom: 15.2,
+          minZoom: 15.2,
         });
       }
     },
@@ -738,9 +740,12 @@ export default function SpatialInstrumentOverlay({
 
   useEffect(() => {
     if (externalSelectedSlug) {
+      // This is a tap, not a persistent selection override. A later group
+      // or a change in sheet height must not replay this fly-to.
       handleSelectPlaceSlug(externalSelectedSlug);
+      onPlacePickConsumed?.();
     }
-  }, [externalSelectedSlug, handleSelectPlaceSlug]);
+  }, [externalSelectedSlug, handleSelectPlaceSlug, onPlacePickConsumed]);
 
   const handleSnapChange = useCallback(
     (next: SheetSnapPoint) => {
@@ -863,7 +868,7 @@ export default function SpatialInstrumentOverlay({
     elasticBannerCopy: elasticEnvelope.bannerCopy,
     usedElasticFallback: elasticEnvelope.usedElasticFallback,
     corridorResults: elasticEnvelope.results,
-    selectedPlace,
+    selectedPlace: activeClusterIndex ? null : selectedPlace,
     onSelectPlaceSlug: handleSelectPlaceSlug,
     onClearSelectedPlace: handleClearSelectedPlace,
     onOpenPlaceDetails: handleOpenPlaceDetails,
@@ -934,9 +939,10 @@ export default function SpatialInstrumentOverlay({
               className="editorial-heading truncate text-[14px] font-extrabold"
               style={{ color: "var(--app-ink)" }}
             >
-              {selectedPlace
-                ? selectedPlace.name
-                : `${scopeTitle} · ${elasticEnvelope.results.length} ${elasticEnvelope.results.length === 1 ? "place shown" : "places shown"}`}
+              {activeClusterIndex
+                ? `${activeClusterIndex.totalCount} places · ${activeClusterIndex.townLabel}`
+                : selectedLandmark?.title ?? selectedPlace?.name
+                  ?? `${scopeTitle} · ${elasticEnvelope.results.length} ${elasticEnvelope.results.length === 1 ? "place shown" : "places shown"}`}
             </p>
           </div>
         }

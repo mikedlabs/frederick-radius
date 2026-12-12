@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { parseScope, SCOPE_COOKIE } from "@/lib/scope";
+import { parseScope, SCOPE_COOKIE, type Scope } from "@/lib/scope";
 import { Suspense } from "react";
 import TodayCard from "@/components/today/TodayCard";
 import { WeatherPending } from "@/components/today/TodayWeatherView";
@@ -194,7 +194,7 @@ export default async function HomePage({ searchParams }: {
   const whatsOn = (
     <div id="whats-on" style={{ scrollMarginTop: "calc(var(--app-topbar-h, 56px) + 12px)" }}>
       <Suspense fallback={null}>
-        <WhatsOn eventsPromise={eventsPromise} now={now} />
+        <WhatsOn eventsPromise={eventsPromise} now={now} initialScope={initialScope} />
       </Suspense>
     </div>
   );
@@ -389,7 +389,14 @@ async function WeatherAwareOpenPlaceLead({
   // morning before the museums unlock, coffee leads and the ordering half of
   // the sentence would be false. The weather fact itself is always true and
   // always worth a line.
-  const leadCategory = rows.find((row) => row.picks.length > 0)?.category ?? null;
+  const leadCategory =
+    rows.find(
+      (row) =>
+        row.picks.some((place) => place.confidence !== "unconfirmed") ||
+        Boolean(row.openingSoon),
+    )?.category ??
+    rows.find((row) => row.picks.length > 0)?.category ??
+    null;
   const leanLeads =
     lean != null &&
     leadCategory != null &&
@@ -409,7 +416,11 @@ async function WeatherAwareOpenPlaceLead({
           ? leanLeads
             ? "It is cold out, so warm indoor picks lead."
             : "Bundle up, it is cold out there."
-          : null;
+          : lean === "mild"
+            ? leanLeads
+              ? "Mild evening out there, so ice cream and stroll stops lead alongside dinner."
+              : "Mild evening out there. Good weather for a creek walk or patio dinner."
+            : null;
   return <OpenPlaceLead rows={rows} note={note} countyConfirmedOpenCount={countyConfirmedOpenCount} />;
 }
 
@@ -423,14 +434,14 @@ function easternStartHour(iso: string): number {
 }
 
 /** The same bounded, source-verified shortlist powers server paint and client recovery. */
-async function WhatsOn({ eventsPromise, now }: { eventsPromise: EventsPromise; now: Date }) {
+async function WhatsOn({ eventsPromise, now, initialScope }: { eventsPromise: EventsPromise; now: Date; initialScope: Scope }) {
   const snapshot = await eventsPromise;
   const events = selectTodayEvents(snapshot.publicEvents, now, 4, (event) =>
     parseRecoveryEventVisual(eventCardVisual(event, { venuePhotos: "free-reviewed" })),
   );
   const initialResponse = snapshot.sourceHealth.degraded && events.length === 0 ? undefined : { events, partial: snapshot.sourceHealth.degraded };
   const weekendFriday = easternDayKey(new Date(buildHorizonBounds(now).weekendStart));
-  return <TodayEventsRecovery initialResponse={initialResponse} scoped weekendFriday={weekendFriday} />;
+  return <TodayEventsRecovery initialResponse={initialResponse} scoped initialScope={initialScope} weekendFriday={weekendFriday} evening={easternStartHour(now.toISOString()) >= 17} />;
 }
 
 async function TodayDailyReturnSignals({

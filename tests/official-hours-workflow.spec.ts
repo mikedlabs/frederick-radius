@@ -21,7 +21,7 @@ describe("official library hours delivery boundary", () => {
     expect(evidence.with.path).toBe("${{ runner.temp }}/official-hours-review-evidence");
     expect(refresh["continue-on-error"]).toBeUndefined();
     expect(producer.outputs.review_required).toBe("${{ steps.refresh.outputs.review_required != 'false' || steps.catalog-review.outputs.review_required != 'false' }}");
-    expect(producer.steps.find((step: { id?: string }) => step.id === "catalog-review").run).toBe("npm run review:hours-refresh");
+    expect(producer.steps.find((step: { id?: string }) => step.id === "catalog-review").run).toBe("npm run review:hours-refresh -- --include-generic-hours");
     const publisher = workflow.jobs["official-hours-publish"];
     expect(publisher.needs).toBe("official-hours");
     expect(publisher.uses).toBe("./.github/workflows/publish-automated-pr.yml");

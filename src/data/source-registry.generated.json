@@ -1937,6 +1937,27 @@
     "publicationApplicability": "required"
   },
   {
+    "id": "isabellas_taverna_hours",
+    "name": "Isabella's Taverna & Tapas Bar - Dining Hours",
+    "owner": "Isabella's Taverna & Tapas Bar",
+    "url": "https://isabellas-tavern.com/",
+    "license": "public first-party dining hours facts; no page or image reuse",
+    "status": "active",
+    "collection": "workflow",
+    "refreshCadence": "daily",
+    "snapshotCadence": "daily",
+    "changeCadence": null,
+    "manifestLastSuccess": null,
+    "schemaFile": "src/lib/merchant-hours.ts",
+    "transformFile": "scripts/lib/qualified-merchant-hours.ts",
+    "evidenceAliases": [
+      "https://isabellas-tavern.com/",
+      "isabellas_taverna_hours"
+    ],
+    "rowsRequired": false,
+    "publicationApplicability": "required"
+  },
+  {
     "id": "islamic_society_frederick_calendar",
     "name": "Islamic Society of Frederick Calendar",
     "owner": "Islamic Society of Frederick",
@@ -1973,6 +1994,27 @@
     "evidenceAliases": [
       "https://jojosrestauranttaphouse.com/",
       "jojos_hours"
+    ],
+    "rowsRequired": false,
+    "publicationApplicability": "required"
+  },
+  {
+    "id": "k_town_takeout_hours",
+    "name": "K-town TakeOut - First-party Hours",
+    "owner": "K-town TakeOut",
+    "url": "https://k-towntakeout.com/",
+    "license": "public first-party business hours facts; no page or image reuse",
+    "status": "active",
+    "collection": "workflow",
+    "refreshCadence": "daily",
+    "snapshotCadence": "daily",
+    "changeCadence": null,
+    "manifestLastSuccess": null,
+    "schemaFile": "src/lib/merchant-hours.ts",
+    "transformFile": "scripts/lib/merchant-official-hours.ts",
+    "evidenceAliases": [
+      "https://k-towntakeout.com/",
+      "k_town_takeout_hours"
     ],
     "rowsRequired": false,
     "publicationApplicability": "required"

@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { EventWithMeta } from "@/lib/loaders/events";
-const mocks = vi.hoisted(() => ({ snapshot: vi.fn(), assemble: vi.fn() }));
+const mocks = vi.hoisted(() => ({ snapshot: vi.fn(), assemble: vi.fn(), previewGate: vi.fn(), interpret: vi.fn() }));
 vi.mock("@/lib/loaders/todayEventSnapshot", async (importOriginal) => ({
   ...await importOriginal<typeof import("@/lib/loaders/todayEventSnapshot")>(), loadEventArchiveSnapshot: mocks.snapshot,
 }));
+vi.mock("./before-show-astra", () => ({ isBeforeShowAstraPreviewRequest: mocks.previewGate, interpretBeforeShowAstra: mocks.interpret }));
 vi.mock("@/lib/loaders/unifiedEvents", () => ({ assembleUnifiedEvents: mocks.assemble }));
 import { askFrederick } from "./answer";
 import { withAskResponsePresentation } from "./presentation";
@@ -27,6 +28,82 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 describe("ordinary Ask durable calendar integration", () => {
+  it("opens dinner planning only for a matching, eligible performance", async () => {
+    const performance = { ...event, source_url: "https://www.cityoffrederickmd.gov/events/quasarion", published_time: "time" };
+    mocks.snapshot.mockResolvedValue({ publicEvents: [performance], sourceHealth: { degraded: false, unavailable: [], issues: [] } });
+    const result = await askFrederick("Where can we get dinner before Quasarion tonight?", context);
+    expect(result.actions).toContainEqual({ kind: "open", label: "Compare dinner options", href: `/events/${event.slug}/before-the-show` });
+    expect(result.sources.some(source => source.slug === event.slug)).toBe(true);
+    expect(result.usedModel).toBe(false);
+    expect(mocks.snapshot).toHaveBeenCalledOnce();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("carries requested meal, margin and delay into the comparison", async () => {
+    const performance = { ...event, source_url: "https://www.cityoffrederickmd.gov/events/quasarion" };
+    mocks.snapshot.mockResolvedValue({ publicEvents: [performance], sourceHealth: { degraded: false, unavailable: [], issues: [] } });
+    const result = await askFrederick("Dinner before Quasarion tonight, a 45-minute meal, arrive 20 minutes early and start 10 minutes later", context);
+    expect(result.actions?.[0].href).toBe(`/events/${event.slug}/before-the-show?meal=45&margin=20&delay=10`);
+    expect(result.usedModel).toBe(false);
+  });
+
+  it("does not promise that timing evidence satisfies an extra dining request", async () => {
+    const performance = { ...event, source_url: "https://www.cityoffrederickmd.gov/events/quasarion" };
+    mocks.snapshot.mockResolvedValue({ publicEvents: [performance], sourceHealth: { degraded: false, unavailable: [], issues: [] } });
+    const result = await askFrederick("Dinner before Quasarion tonight with outdoor seating", context);
+    expect(result.sources.map(source => source.slug)).toEqual([event.slug]);
+    expect(result.answer).toContain("confirm any other requirements");
+  });
+
+  it("resolves a ticket-holder’s question even when the title starts with Play", async () => {
+    const performance = { ...event, title: "The Play That Goes Wrong", source_url: "https://www.cityoffrederickmd.gov/events/quasarion" };
+    mocks.snapshot.mockResolvedValue({ publicEvents: [performance], sourceHealth: { degraded: false, unavailable: [], issues: [] } });
+    const result = await askFrederick("We have tickets to The Play That Goes Wrong tonight. Can we fit dinner in first?", context);
+    expect(result.actions?.[0].href).toBe(`/events/${event.slug}/before-the-show`);
+    expect(result.usedModel).toBe(false);
+  });
+
+  it("uses the optional interpreter for wording the direct parser missed and keeps calculations local", async () => {
+    const performance = { ...event, source_url: "https://www.cityoffrederickmd.gov/events/quasarion" };
+    mocks.snapshot.mockResolvedValue({ publicEvents: [performance], sourceHealth: { degraded: false, unavailable: [], issues: [] } });
+    mocks.previewGate.mockReturnValueOnce(true);
+    mocks.interpret.mockResolvedValueOnce({ event: performance, inputs: { mealMinutes: 40, arrivalBufferMinutes: 10 } });
+    const result = await askFrederick("Could we squeeze a 40-minute dinner in ahead of Quasarion and reach the venue 10 minutes early?", context);
+    expect(result.usedModel).toBe(true);
+    expect(result.actions?.[0].href).toBe(`/events/${event.slug}/before-the-show?meal=40&margin=10`);
+    expect(mocks.interpret).toHaveBeenCalledOnce();
+  });
+
+  it("recovers from an unavailable interpreter without cascading into another provider", async () => {
+    const performance = { ...event, source_url: "https://www.cityoffrederickmd.gov/events/quasarion" };
+    mocks.snapshot.mockResolvedValue({ publicEvents: [performance], sourceHealth: { degraded: false, unavailable: [], issues: [] } });
+    mocks.previewGate.mockReturnValueOnce(true);
+    mocks.interpret.mockResolvedValueOnce(null);
+    const result = await askFrederick("Could we squeeze dinner in ahead of Quasarion?", context);
+    expect(result.usedModel).toBe(false);
+    expect(result.sources.map(row => row.slug)).toEqual([event.slug]);
+    expect(result.actions?.[0].href).toBe(`/events/${event.slug}/before-the-show`);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("offers distinct showtimes when the same title has two performances", async () => {
+    const first = { ...event, source_url: "https://www.cityoffrederickmd.gov/events/quasarion" };
+    const second = { ...first, slug: "quasar-late", starts_at: "2026-08-01T00:00:00Z", ends_at: "2026-08-01T02:00:00Z" };
+    mocks.snapshot.mockResolvedValue({ publicEvents: [first, second], sourceHealth: { degraded: false, unavailable: [], issues: [] } });
+    const result = await askFrederick("Dinner before Quasarion tonight", context);
+    expect(result.answer).toContain("Which performance");
+    expect(result.actions?.map(action => action.href)).toEqual([first, second].map(show => `/events/${show.slug}/before-the-show`));
+    expect(new Set(result.actions?.map(action => action.label)).size).toBe(2);
+  });
+
+  it("keeps a missing or cancelled named show out of dinner results and carries partial calendar coverage", async () => {
+    mocks.snapshot.mockResolvedValue({ publicEvents: [{ ...event, status: "cancelled" }], sourceHealth: { degraded: true, unavailable: [], issues: [] } });
+    const result = await askFrederick("Dinner before Quasarion tonight", context);
+    expect(result.sources).toEqual([]);
+    expect(result.answer).toContain("could not fully verify");
+    expect(result.actions).toContainEqual(expect.objectContaining({ href: "/events?in=frederick" }));
+  });
+
   it("grounds a normal event answer in the archive without assembling publishers", async () => {
     const result = await askFrederick("What concerts are happening tonight?", context);
     expect(result.sources).toContainEqual(expect.objectContaining({ slug: event.slug }));

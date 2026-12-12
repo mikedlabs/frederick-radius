@@ -13,6 +13,8 @@ import {
   requestedOptionCount,
   scopeAskEvents,
 } from "@/lib/ask/context";
+import { BEFORE_SHOW_LIMITS, buildBeforeShowPlan, type BeforeShowInputs, type BeforeShowPlan } from "@/lib/plan/before-show";
+import { describeDinner, dinnerAction, matchesPlainDinnerTarget, namedDinnerRequest, namedPerformances } from "@/lib/ask/before-show";
 import { buildAskPlanPreview } from "@/lib/ask/plan-preview";
 import type { AskAction, AskPlanPreview, AskSource } from "@/lib/ask/contracts";
 import { filterCitedSources, sourceIsCited } from "@/lib/ask/citations";
@@ -439,7 +441,7 @@ export function validAskAgentLead({
 
 const INSTRUCTIONS = `You are the decision engine inside Frederick Radius, a current local information service for Frederick County, Maryland.
 
-Use tools before answering. Use the fewest tools that fully answer the request, normally 1 to 3. Build a plan for multi-stop requests. Check weather or parking only when it changes the decision.
+Use tools before answering. Use the fewest tools that fully answer the request, normally 1 to 3. For dinner before a named performance, search events to confirm which performance the visitor means, then use planBeforeShow. Ask which performance if there are multiple dates or ambiguous choices. The tool checks dining and travel time only; do not infer dietary, price or accessibility guarantees. Build a plan for other multi-stop requests. Check weather or parking only when it changes the decision.
 
 Truth rules:
 - Use only facts returned by tools in this run.
@@ -579,6 +581,40 @@ export async function runRadiusAgent(
     },
   });
 
+  const dinnerPlans = new Map<string, { event: EventWithMeta; inputs: BeforeShowInputs; schedule: BeforeShowPlan }>();
+  const minutes = (limit: { min: number; max: number }) => z.number().int().min(limit.min).max(limit.max).optional();
+  const planBeforeShow = tool({
+    description: "Work backward from one performance already identified by searchEvents. Check whether a whole dinner and the estimated trip fit before it. Defaults are a 60-minute meal and arriving 15 minutes early.",
+    inputSchema: z.object({
+      eventSlug: z.string().min(1).max(160),
+      mealMinutes: minutes(BEFORE_SHOW_LIMITS.mealMinutes),
+      arrivalBufferMinutes: minutes(BEFORE_SHOW_LIMITS.arrivalBufferMinutes),
+      delayMinutes: minutes(BEFORE_SHOW_LIMITS.delayMinutes),
+    }),
+    execute: ({ eventSlug, ...inputs }) => {
+      const request = namedDinnerRequest(query);
+      const match = eventEvidence.get(eventSlug);
+      if (!request || Object.keys(fit).length) return { status: "unavailable", reason: "Use the visitor’s requested search and preferences." };
+      const named = namedPerformances(request.target, scopeAskEvents(eventSnapshot?.publicEvents ?? [], context.municipality), now);
+      if (!match?.trust.eligibleAsLead || named.length !== 1 || named[0].slug !== eventSlug) {
+        return { status: "unavailable", reason: "Ask which performance the visitor means. A verified event title and an unambiguous date are required." };
+      }
+      if (!matchesPlainDinnerTarget(request.target, match.event)) {
+        return { status: "unavailable", reason: "This tool only verifies meal, travel and arrival timing. Check the other requested constraints separately." };
+      }
+      for (const key of ["mealMinutes", "arrivalBufferMinutes", "delayMinutes"] as const) {
+        const requested = request.inputs[key] ?? BEFORE_SHOW_LIMITS[key].default;
+        if (inputs[key] !== undefined && inputs[key] !== requested) {
+          return { status: "unavailable", reason: "Use the meal and arrival settings the visitor requested." };
+        }
+      }
+      toolsUsed.add("before-show");
+      const schedule = buildBeforeShowPlan(match.event, request.inputs, { now });
+      dinnerPlans.set(eventSlug, { event: match.event, inputs: request.inputs, schedule });
+      return { title: match.event.title, ...schedule };
+    },
+  });
+
   const checkWeather = tool({
     description: "Check the official NWS hourly forecast when weather changes a recommendation or plan.",
     inputSchema: z.object({ hours: z.number().int().min(1).max(12).default(8) }),
@@ -653,7 +689,7 @@ export async function runRadiusAgent(
   const agent = new ToolLoopAgent({
     model: AGENT_MODEL,
     instructions: INSTRUCTIONS,
-    tools: { searchPlaces, searchEvents, checkWeather, checkParking, civicHelp, buildLocalPlan },
+    tools: { searchPlaces, searchEvents, checkWeather, checkParking, civicHelp, buildLocalPlan, planBeforeShow },
     output: Output.object({ schema: outputSchema }),
     stopWhen: stepCountIs(5),
     // prepareStep runs immediately before every provider turn. Each turn must
@@ -676,6 +712,19 @@ export async function runRadiusAgent(
       timeout: { totalMs: AGENT_TOTAL_TIMEOUT_MS, stepMs: AGENT_STEP_TIMEOUT_MS },
     });
     if (!output) return null;
+    // Only a selected, cited performance may hand off to the grounded schedule.
+    // Render the actual times from the solver even if generated prose differs.
+    const mealEvent = output.eventSlugs.length === 1 ? dinnerPlans.get(output.eventSlugs[0]) : undefined;
+    if (mealEvent && output.leadSlug === mealEvent.event.slug && sourceIsCited({ name: mealEvent.event.title }, output.answer)) {
+      const result = describeDinner(mealEvent.event, mealEvent.schedule);
+      return withAskEventCoverage<RadiusAgentAnswer>({
+        ...result, actions: [dinnerAction(mealEvent.event, mealEvent.inputs)], plan: null,
+        tools: [...toolsUsed], retrieval: usedHybrid ? "hybrid" : "keyword", confidence: "high",
+      }, eventSnapshot?.sourceHealth, context.municipality);
+    }
+    // Once a meal was calculated, generic generated prose cannot replace a
+    // missing or mismatched citation with an unsupported restaurant or time.
+    if (dinnerPlans.size) return null;
     const requested = requestedOptionCount(query);
     const maxWords = typeof requested === "number"
       ? Math.min(120, Math.max(80, requested * 22))

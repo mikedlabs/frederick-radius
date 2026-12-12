@@ -28,8 +28,7 @@
   }
 }
 
-/* This is a link to the actual Friday-evening through Sunday window. Its
-   calendar leaves show dates without inventing bookings or available seats. */
+/* Each calendar date and the full weekend are separate navigation targets. */
 .weekend {
   display: flex;
   flex-wrap: wrap;
@@ -42,9 +41,9 @@
 }
 .weekendDates {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  flex: 0 1 8.25rem;
-  min-width: min(8.25rem, 100%);
+  grid-template-columns: repeat(3, minmax(44px, 1fr));
+  flex: 0 1 10rem;
+  min-width: 134px;
   border: 1px solid color-mix(in srgb, var(--app-cool-text) 55%, var(--app-bg));
   color: var(--app-cool-text);
   background: color-mix(in srgb, var(--app-cool-text) 5%, var(--app-bg));
@@ -59,16 +58,16 @@
   letter-spacing: .08em;
   text-transform: uppercase;
 }
-.dateLeaf { display: grid; justify-items: center; padding: .26rem .12rem .3rem; }
+.dateLeaf { display: grid; min-height: 44px; align-content: center; justify-items: center; padding: .26rem .12rem .3rem; color: var(--app-link); }
 .dateLeaf + .dateLeaf { border-left: 1px solid var(--app-border); }
 .dateLeaf > span { font-size: .65rem; font-weight: 650; line-height: 1.4; text-transform: uppercase; letter-spacing: .06em; }
-.dateLeaf b { font-size: 1.45rem; font-weight: 650; letter-spacing: -.04em; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.weekendText { display: grid; gap: .15rem; flex: 1 1 9rem; line-height: 1.3; min-width: 0; overflow-wrap: anywhere; }
+.dateLeaf time { font-size: 1.45rem; font-weight: 650; letter-spacing: -.04em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.weekendText { display: grid; align-content: center; min-height: 44px; gap: .15rem; flex: 1 1 9rem; line-height: 1.3; min-width: 0; overflow-wrap: anywhere; }
 .weekendText strong { font-size: 1rem; color: var(--app-link); }
 .weekendText svg { display: inline-block; width: 1rem; height: 1rem; vertical-align: text-bottom; }
 .weekendText > span { font-size: .8rem; color: var(--app-ink-2); }
-.weekend:hover strong { text-decoration: underline; text-underline-offset: 3px; }
-.weekend:focus-visible { outline: 2px solid var(--app-focus); outline-offset: -2px; }
+.weekendText:hover strong, .dateLeaf:hover time { text-decoration: underline; text-underline-offset: 3px; }
+.weekend a:focus-visible { outline: 2px solid var(--app-focus); outline-offset: -2px; }
 .timeScale { margin-top: .85rem; color: var(--app-cool-text); padding-inline: .2rem; }
 .scaleTrack { position: relative; display: flex; align-items: end; justify-content: space-between; height: .7rem; border-bottom: 1px solid currentColor; }
 .scaleTrack i { width: 1px; height: .24rem; background: currentColor; }

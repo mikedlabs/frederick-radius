@@ -7,8 +7,12 @@ import { isGenericEventVenueName } from "./venue-name";
 // performances or exhibiting work from other museums is still a single stop.
 const MULTIPLE_SITES = /\b(?:multiple|various|several|participating)\s+(?:historic\s+)?(?:sites|locations|venues|museums)\b|\bmulti[- ](?:site|venue)\b/i;
 
+export function eventHasMultipleSites(event: Partial<Pick<Event, "title" | "venue_name" | "address" | "description">>): boolean {
+  return [event.title, event.venue_name, event.address, event.description].some(value => MULTIPLE_SITES.test(value ?? ""));
+}
+
 export function eventDetailDestinations(event: Pick<Event, "source_url" | "venue_name" | "address" | "description" | "title">, resolvedVenue?: string) {
-  const multipleSites = [event.title, event.venue_name, event.description].some(value => MULTIPLE_SITES.test(value ?? ""));
+  const multipleSites = eventHasMultipleSites(event);
   const venueName = [resolvedVenue, event.venue_name].find(value =>
     value?.trim() && !isGenericEventVenueName(value) && !MULTIPLE_SITES.test(value));
   const destination = venueName || event.address?.trim();
@@ -29,4 +33,8 @@ export function eventDetailDestinations(event: Pick<Event, "source_url" | "venue
 export function eventPlanLink(eventSlug: string, browseOrigin: unknown): string {
   const slug = encodeURIComponent(eventSlug);
   return withBrowseReturnTo(`/plan?event=${slug}`, withBrowseReturnTo(`/events/${slug}`, browseOrigin));
+}
+
+export function eventBeforeShowLink(eventSlug: string, browseOrigin?: unknown): string {
+  return withBrowseReturnTo(`/events/${encodeURIComponent(eventSlug)}/before-the-show`, browseOrigin);
 }

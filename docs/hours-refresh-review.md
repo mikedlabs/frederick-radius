@@ -3,15 +3,15 @@
 Compared committed baseline with the current artifacts. Provider snapshot timestamp: 2026-08-22T17:16:36.471Z; this does not redate retained observations or first-party evidence.
 This report is a review aid. It does not approve, reject, or change a place status.
 
-**No unreviewed public catalog or public closure transition requires manual review.**
+**Manual review required:** src/data/places-website-hours.json contains changed schedule evidence.
 
 ## Coverage delta
 
 | Metric | Before | After | Change |
 | --- | ---: | ---: | ---: |
-| Public places | 1571 | 1571 | 0 |
-| Public places with publishable verified hours | 344 | 343 | -1 |
-| Public places with qualified schedules | 4 | 3 | -1 |
+| Public places | 1570 | 1570 | 0 |
+| Public places with publishable verified hours | 94 | 271 | +177 |
+| Public places with qualified schedules | 5 | 5 | 0 |
 | Hours snapshot rows | 1522 | 1522 | 0 |
 | Fresh schedule rows in snapshot | 1160 | 1160 | 0 |
 | Unmatched database rows ignored | — | 14 | — |

@@ -17,13 +17,12 @@ import {
 } from "lucide-react";
 import { MUNICIPALITIES } from "@/data/municipalities";
 import { haptic } from "@/lib/haptics";
-import { warmEventsBrowse } from "@/lib/events/fetchBrowse";
-import { warmSavedHydration } from "@/lib/saved/hydration-cache";
+import { usePrimaryTabLoading } from "./usePrimaryTabLoading";
 import { cancelPrimaryTabResume, preparePrimaryTabResume, rememberPrimaryTab } from "@/lib/primary-tab-session";
 import { getScope, scopeTownSlug, subscribeScopeChange, type Scope } from "@/lib/scope";
 import { commitLocationScope } from "./locationScopeNavigation";
 import { isPlainPrimaryNavigation } from "./BottomNav";
-import { TABS, shouldPrefetchGlobalNavigation, tabIndexForPath } from "./tabs";
+import { TABS, tabIndexForPath } from "./tabs";
 import styles from "./NavChrome.module.css";
 
 const RAIL_COLLAPSE_KEY = "fr:sidebar-collapsed:v1";
@@ -58,11 +57,6 @@ const UTILITY_LINKS = [
   { href: "/transit", label: "Transit", icon: BusFront },
 ] as const;
 
-function warmPrimaryTabDestination(href: string) {
-  if (href === "/events") warmEventsBrowse();
-  else if (href === "/my-radius") warmSavedHydration();
-}
-
 /**
  * Responsive left navigation rail and collapsible desktop field-guide sidebar.
  *
@@ -76,7 +70,7 @@ export default function SideRail() {
   const pathname = canonicalRoutePathname(usePathname());
   const router = useRouter();
   const realIdx = tabIndexForPath(pathname);
-  const allowPrefetch = shouldPrefetchGlobalNavigation(pathname);
+  const { linkPrefetch, warm } = usePrimaryTabLoading(pathname);
   const [pendingIdx, setPendingIdx] = useState<number | null>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [showAllTowns, setShowAllTowns] = useState(false);
@@ -183,16 +177,12 @@ export default function SideRail() {
                 <li key={href} className="flex">
                   <Link
                     href={href}
-                    prefetch={allowPrefetch && pathname !== href ? prefetch : false}
-                    onPointerEnter={() => {
-                      if (allowPrefetch && !isAtDestination) warmPrimaryTabDestination(href);
-                    }}
-                    onFocus={() => {
-                      if (allowPrefetch && !isAtDestination) warmPrimaryTabDestination(href);
-                    }}
+                    prefetch={linkPrefetch(href, prefetch)}
+                    onPointerEnter={() => warm(href)}
+                    onFocus={() => warm(href)}
                     onPointerDown={event => {
                       if (!isAtDestination && isPlainPrimaryNavigation(event.nativeEvent)) {
-                        if (allowPrefetch) warmPrimaryTabDestination(href);
+                        warm(href);
                         setPendingIdx(idx);
                       }
                     }}

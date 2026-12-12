@@ -6,6 +6,7 @@ import AppMapClient, {
   type EventPin,
   type MapLineFC,
 } from "@/components/map/AppMapClient";
+import { mapEventDestination } from "./mapEventDestination";
 import AmenityFallbackList from "./AmenityFallbackList";
 import CountyLocator from "./CountyLocator";
 import type { MapPinPlace, MarcStationPin, TransitStopPin } from "@/components/map/types";
@@ -682,12 +683,11 @@ export default function BrowseMapClient({
       cameraMaxBounds={FREDERICK_BROWSE_MAX_BOUNDS}
       fallbackTown={scopeTownSlug(explicitScope ?? activeScope)}
       initialAmenityGroups={initialAmenityGroups}
-      onPickEventSlug={(slug, venueSlug) => {
-        if (venueSlug) {
-          setCanvasPickedSlug(venueSlug);
-        } else {
-          router.push(`/events/${encodeURIComponent(slug)}`);
-        }
+      onPickEventSlug={(slug, startsAt) => {
+        const occurrence = events.find(e => e.slug === slug && e.starts_at === startsAt);
+        if (!occurrence) return;
+        const href = mapEventDestination(occurrence, explicitScope ?? activeScope);
+        if (href) router.push(href);
       }}
     >
       <SpatialInstrumentOverlay
@@ -702,6 +702,7 @@ export default function BrowseMapClient({
         adapter={adapter}
         mapReadyVersion={mapReadyVersion}
         externalSelectedSlug={canvasPickedSlug}
+        onPlacePickConsumed={() => setCanvasPickedSlug(null)}
         externalClusterPick={canvasPickedCluster}
         onClearClusterPick={() => setCanvasPickedCluster(null)}
         externalLandmarkId={canvasPickedLandmark}

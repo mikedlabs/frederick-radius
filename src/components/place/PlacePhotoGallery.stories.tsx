@@ -118,6 +118,9 @@ export const LateThumbnailFailureKeepsViewerAndNativeBack: Story = {
       await userEvent.click(opener);
       viewer = await body.findByRole("dialog", { name: "Photo viewer" });
       await waitFor(() => expect(viewer).toHaveFocus());
+      // Focus moves before the entry animation paints. Deliver the late
+      // thumbnail error only once the user can see the open viewer.
+      await waitFor(() => expect(viewer).toBeVisible());
       const viewerState = window.history.state;
       await expect(viewerState?.__frederickRadiusLayer).toMatch(/^photo:/);
       await expect(document.documentElement.style.overflowY).toBe("hidden");
@@ -125,7 +128,8 @@ export const LateThumbnailFailureKeepsViewerAndNativeBack: Story = {
       thumbnail.dispatchEvent(new Event("error"));
       await waitFor(() => expect(canvas.queryByRole("heading", { name: "Photos" })).toBeNull());
       await expect(canvas.queryByRole("button", { name: `View ${name} photo 2` })).toBeNull();
-      await expect(body.getByRole("dialog", { name: "Photo viewer" })).toBeVisible();
+      await expect(body.getByRole("dialog", { name: "Photo viewer" })).toBe(viewer);
+      await expect(viewer).toBeVisible();
       await expect(window.history.state).toEqual(viewerState);
       await expect(canvas.getByRole("heading", { name })).toBeVisible();
       await expect(canvas.getByText("Carroll Creek, Frederick, MD")).toBeVisible();

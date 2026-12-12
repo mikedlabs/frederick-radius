@@ -950,9 +950,9 @@ describe("scheduled data workflow contracts", () => {
         expect(privateHoursArtifacts?.sort()).toEqual([
           "official-hours-review-evidence-${{ github.run_id }}-${{ github.run_attempt }}",
           "osm-hours-review-evidence-${{ github.run_id }}-${{ github.run_attempt }}",
+          "website-hours-review-evidence-${{ github.run_id }}-${{ github.run_attempt }}",
         ]);
-        expect(artifactUploads).toHaveLength(publishers.length + 2);
-        expect(text).not.toMatch(/artifact:\s+(?:official|osm)-hours-review-evidence/);
+        expect(artifactUploads).toHaveLength(publishers.length + 3);
       } else if (name !== "ingest-venues.yml") {
         expect(
           artifactUploads.length,
@@ -1030,8 +1030,8 @@ describe("scheduled data workflow contracts", () => {
         expect(text).not.toMatch(/allowed_paths:[\s\S]*?\n\s+native-commerce-evidence\//);
       }
       if (name === "data-steward.yml") {
-        expect(text).not.toMatch(/artifact:\s+official-hours-review-evidence/);
-        expect(text).not.toMatch(/allowed_paths:[\s\S]*?\n\s+official-hours-review-evidence\//);
+        expect(text).not.toMatch(/artifact:\s+(?:official|osm|website)-hours-review-evidence/);
+        expect(text).not.toMatch(/allowed_paths:[\s\S]*?\n\s+(?:official|osm|website)-hours-review-evidence\//);
       }
       expect(
         exactHeads.length,

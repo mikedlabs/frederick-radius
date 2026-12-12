@@ -6,7 +6,7 @@ import { ArrowRight } from "lucide-react";
 import { isEventLiveNow } from "@/lib/eventWhenLabel";
 import type { EventWithMeta } from "@/lib/loaders/events";
 import EventPosterCard from "./EventPosterCard";
-import { eventCardVisual, reviewedEventVenuePhoto, type EventCardVisual } from "./eventVisuals";
+import { eventCardVisual, eventVenuePhotoSlug, reviewedEventVenuePhoto, type EventCardVisual } from "./eventVisuals";
 import styles from "./EventsOverview.module.css";
 
 type OverviewWindow = "tonight" | "weekend";
@@ -93,7 +93,7 @@ export default function EventsOverview({
     if (!reserved && preferred?.presentation === "artwork") sharedArtwork.push(event);
   }
   for (const event of sharedArtwork) {
-    primary.set(event, reserve(reviewedEventVenuePhoto(event.venue_place_slug)));
+    primary.set(event, reserve(reviewedEventVenuePhoto(eventVenuePhotoSlug(event))));
   }
   // Start with a real, illustrated pick when there is one. When photography
   // is unavailable, the occurrence itself remains the lead; time and place
@@ -122,7 +122,7 @@ export default function EventsOverview({
   function pick(event: EventWithMeta) {
     const isLead = event === lead;
     const visual = primary.get(event) ?? null;
-    const allowVenueFallback = visual?.presentation === "artwork" && Boolean(reserve(reviewedEventVenuePhoto(event.venue_place_slug)));
+    const allowVenueFallback = visual?.presentation === "artwork" && Boolean(reserve(reviewedEventVenuePhoto(eventVenuePhotoSlug(event))));
     return <div key={`${event.slug}:${event.starts_at}`} className={isLead ? styles.lead : styles.supporting} data-events-overview-pick={isLead ? "lead" : "supporting"}>
       <EventPosterCard event={event} visual={visual} schedule={event === leadTonight && tonightWindow === "tonight" ? timed.get(event) : undefined} venuePhotos="free-reviewed" allowVenueFallback={allowVenueFallback}
         concise headingLevel={3} priorityImage={isLead} layout={isLead ? "hero" : "shelf"} nowISO={nowISO} live={isEventLiveNow(event, now)} saveControl={!isLead} />

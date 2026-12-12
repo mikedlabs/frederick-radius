@@ -1626,11 +1626,21 @@ function visitorScore(p: PlaceCardData, now: Date): number {
  * Radius page regressed by consuming the raw PLACES array directly.
  */
 export function isOperational(p: Place): boolean {
+  return isOperationalAt(p);
+}
+
+/** Resolve links from editorial guides using the same closure rules as discovery. */
+export function isOperationalPlaceSlug(slug: string, now: Date): boolean {
+  const place = BASE_BY_SLUG[slug];
+  return Boolean(place && isOperationalAt(place, now));
+}
+
+function isOperationalAt(p: Place, now?: Date): boolean {
   // A slug-keyed, source-backed human decision wins over Google during its
   // reviewed window. Safety closures stay active after a missed review;
   // operational corrections expire instead of asserting that a place is open
   // forever. Exact slugs prevent either decision affecting a same-name place.
-  const manualStatus = activeManualPlaceStatusOverride(p.slug);
+  const manualStatus = activeManualPlaceStatusOverride(p.slug, now);
   if (manualStatus?.status === "operational") return true;
   if (isManualPlaceClosureOverride(manualStatus)) return false;
   const status = acceptedBaseOperationalStatus(p);
