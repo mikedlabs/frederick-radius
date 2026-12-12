@@ -397,6 +397,7 @@ export default function SpatialInstrumentOverlay({
       .filter((p): p is MapPinPlace => Boolean(p));
     if (items.length === 0) return null;
     return {
+      pickedSlugs: externalClusterPick.slugs,
       townLabel: externalClusterPick.townLabel,
       totalCount: externalClusterPick.count,
       places: items,

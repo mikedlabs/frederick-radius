@@ -79,6 +79,8 @@ describe("downtown place groups", () => {
   it("keeps a county preview short and never pulls back at street scale", () => {
     expect(clusterTapPlan(10, 13, 17.5, 220)).toEqual({ targetZoom: 13, leaves: 32, rows: 8 });
     expect(clusterTapPlan(16.7, 15, 17.5, 4).targetZoom).toBe(17.5);
+    expect(clusterTapPlan(16.2, 17, 17.5, 120)).toEqual({ targetZoom: 17.5, leaves: 32, rows: 8 });
+    expect(clusterTapPlan(16.2, 18, 17.5, 120)).toEqual({ targetZoom: 17.5, leaves: 120, rows: 120 });
     expect(clusterTapPlan(14, NaN, 17.5, 4).targetZoom).toBeGreaterThan(14);
   });
 

@@ -21,7 +21,8 @@ import type { EventPin } from "./EventsMapInner";
 import EventVisualCredit from "./EventVisualCredit";
 import { eventCardVisual, eventVenuePhotoSlug, reviewedEventVenuePhoto, type EventCardVisual } from "./eventVisuals";
 import { linkedEventReturnTo } from "./linkedEventLocation";
-import { useEventVisualLifecycle, useEventVisualWithVenueFallback } from "./useEventVisualLifecycle";
+import { useEventVisualLifecycle } from "./useEventVisualLifecycle";
+import { useEventVisualWithVenueFallback } from "./useEventVisualWithVenueFallback";
 import styles from "./LinkedEventsMap.module.css";
 
 interface Props {
@@ -85,7 +86,7 @@ export function LinkedEventsMap({ events, nowISO, selectedId, onSelect, returnTo
       const photo = reviewedEventVenuePhoto(eventVenuePhotoSlug(event));
       const preview = photo && !used.has(photo.src) ? photo : null;
       if (preview) used.add(preview.src);
-      return { event, id: eventIdentity(event), pin: pinFor(event, i + 1), title: eventDisplayTitle(event), preview };
+      return { event, id: eventIdentity(event), pin: pinFor(event, i + 1), title: eventDisplayTitle(event), preview, venueSrc: photo?.src };
     });
     const pins = rows.flatMap(row => row.pin ? [row.pin] : []);
     // Prefer a photograph on the first available day. Never reorder results,
@@ -117,6 +118,9 @@ export function LinkedEventsMap({ events, nowISO, selectedId, onSelect, returnTo
     list.scrollTop = item.offsetTop - (list.clientHeight - item.offsetHeight) / 2;
   }, [index]);
   if (!selected) return null;
+  // Keep the venue preview alongside artwork. If the venue image itself
+  // failed on the card, avoid requesting the same bytes again in the list.
+  const cardPhoto = visibleVisual ? visibleVisual.src : selected.venueSrc;
   const { event, title, id, pin } = selected;
   const status = statusLabel(event.status ?? "scheduled");
   const destination = withBrowseReturnTo("/events/" + encodeURIComponent(event.slug), linkedEventReturnTo(returnTo, id));
@@ -197,7 +201,7 @@ export function LinkedEventsMap({ events, nowISO, selectedId, onSelect, returnTo
                       <span className={styles.location}>{eventDecisionLocation(row.event)}{!row.pin && pins.length > 0 && " · No pin"}</span>
                     </span>
                   </button>
-                  {row.preview && row.preview.src !== visibleVisual?.src && row.id !== id &&
+                  {row.preview && row.preview.src !== cardPhoto &&
                     <AgendaVenue visual={row.preview} />}
                 </li>
               ))}

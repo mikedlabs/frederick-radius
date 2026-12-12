@@ -33,6 +33,27 @@ describe("Frederick event marker geometry", () => {
     }
   });
 
+  it.each([0, 31, 45, -63, 90])("keeps the whole rotated group inside a short phone map at %i degrees", bearing => {
+    const initialZoom = 13;
+    const [group] = layoutEventPins(block, initialZoom, "43", bearing);
+    const { center, zoom, offset } = groupCamera(group, initialZoom, 288, 210, bearing);
+    const origin = MercatorCoordinate.fromLngLat(center);
+    const angle = bearing * Math.PI / 180;
+    expect(zoom).toBeGreaterThan(initialZoom);
+    expect(group.locations.length).toBeGreaterThan(1);
+    for (const location of group.locations) {
+      const point = MercatorCoordinate.fromLngLat(location.pins[0].geom);
+      const dx = (point.x - origin.x) * 512 * 2 ** zoom;
+      const dy = (point.y - origin.y) * 512 * 2 ** zoom;
+      const x = 144 + offset[0] + dx * Math.cos(angle) + dy * Math.sin(angle);
+      const y = 105 + offset[1] + dy * Math.cos(angle) - dx * Math.sin(angle);
+      expect(x - 26).toBeGreaterThanOrEqual(0);
+      expect(x + 26).toBeLessThanOrEqual(288 - 44);
+      expect(y - 24).toBeGreaterThanOrEqual(0);
+      expect(y + 24).toBeLessThanOrEqual(210 - 20);
+    }
+  });
+
   it("reaches each street address on a small phone and leaves the original order intact", () => {
     let zoom = 10;
     const original = block.map(item => item.key);

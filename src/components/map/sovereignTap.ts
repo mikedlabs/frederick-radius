@@ -22,7 +22,8 @@ export function clusterTapPlan(current: number, expansion: number, maximum: numb
   const targetZoom = Math.min(maximum, Math.max(current + 1.6, Number.isFinite(expansion) ? expansion : current));
   // Once zoom can no longer separate these doors, keep every place in the
   // list. Large, lower-zoom clusters still get a short preview.
-  const atLimit = targetZoom >= maximum;
+  // The camera step can reach the limit even if this group splits sooner.
+  const atLimit = Number.isFinite(expansion) ? expansion >= maximum : current >= maximum;
   return { targetZoom, leaves: atLimit ? count : Math.min(count, 32), rows: atLimit ? count : 8 };
 }
 

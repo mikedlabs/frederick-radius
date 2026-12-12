@@ -98,7 +98,7 @@ function Canvas({ locations, selectedId, onSelect, onFailure }: Pick<EventsMapPr
     const { clientWidth, clientHeight } = map.getCanvas();
     // Give the top-right zoom buttons and bottom attribution room even
     // when the group fills a shallow phone. The offset is not persistent.
-    map.easeTo({ ...groupCamera(group, zoom, clientWidth, clientHeight), duration: 0, offset: [-26, -26] });
+    map.easeTo({ ...groupCamera(group, zoom, clientWidth, clientHeight, bearing), duration: 0 });
   };
   const appearance = useSyncExternalStore(subscribeAppearance, getAppearance, () => "dark");
   const style = useMemo(() => {

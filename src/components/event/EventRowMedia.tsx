@@ -7,7 +7,7 @@ import { placePhotoFailureSignalSrc } from "@/lib/place-card-photo";
 import EventRow, { type EventRowProps } from "./EventRow";
 import EventVisualCredit from "./EventVisualCredit";
 import type { EventCardVisual } from "./eventVisuals";
-import { useEventVisualWithVenueFallback } from "./useEventVisualLifecycle";
+import { useEventVisualWithVenueFallback } from "./useEventVisualWithVenueFallback";
 import styles from "./EventRow.module.css";
 
 /** An event row with an approved picture: a square thumbnail at the right

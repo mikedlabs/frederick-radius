@@ -13,7 +13,7 @@ import { eventDisplayTitle } from "@/lib/events/display-title";
 import type { EventWithMeta } from "@/lib/loaders/events";
 import { statusLabel } from "@/lib/event-status";
 import { eventCardVisual, eventVenuePhotoSlug, reviewedEventVenuePhoto, sameEventPhotoLicense, type EventCardVisual } from "./eventVisuals";
-import { useEventVisualWithVenueFallback } from "./useEventVisualLifecycle";
+import { useEventVisualWithVenueFallback } from "./useEventVisualWithVenueFallback";
 import EventVisualCredit from "./EventVisualCredit";
 import EventArtwork from "./EventArtwork";
 import ItineraryButton from "@/components/saved/ItineraryButton";

@@ -67,6 +67,8 @@ export interface SpatialTelemetryState {
 }
 
 export type SpatialClusterIndex = {
+  /** Retains the original tap identity when refreshed place data rebuilds the rows. */
+  pickedSlugs: readonly string[];
   townLabel: string;
   totalCount: number;
   places: MapPinPlace[];
@@ -212,16 +214,17 @@ export function SpatialIntelligenceContent({
 
   const feed = useRef<HTMLDivElement>(null);
   const selectedVenueCard = useRef<HTMLElement>(null);
+  const pickedSlugs = activeClusterIndex?.pickedSlugs;
   const placeSlug = selectedPlace?.slug;
   const landmarkId = selectedLandmark?.id;
   useLayoutEffect(() => {
     // Reveal the newly chosen group or photograph inside the panel. Do
     // not move the page, the map or a list that is just refreshing.
-    if (!activeClusterIndex && !placeSlug && !landmarkId) return;
+    if (!pickedSlugs && !placeSlug && !landmarkId) return;
     const panel = feed.current?.closest<HTMLElement>("[data-sheet-scroll-body], [data-command-deck-scroll]");
     if (!panel) return;
     const card = selectedVenueCard.current;
-    if (placeSlug && card && !activeClusterIndex && !landmarkId) {
+    if (placeSlug && card && !pickedSlugs && !landmarkId) {
       // Return/search controls can wrap above this card on a narrow phone.
       // Reveal the card itself so its photograph and actions start inside
       // the scrollable panel, clear of the fixed navigation below.
@@ -230,7 +233,7 @@ export function SpatialIntelligenceContent({
     } else {
       panel.scrollTop = 0;
     }
-  }, [activeClusterIndex, placeSlug, landmarkId]);
+  }, [pickedSlugs, placeSlug, landmarkId]);
 
   return (
     <div ref={feed} className="min-w-0 max-w-full space-y-3.5 pb-4" data-spatial-intelligence-feed>
