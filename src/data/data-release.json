@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "data_version": "sha256:d57723c04d4c4843d855d6a10db97da4377b2e6feb19dab275badc199dfaf708",
+  "data_version": "sha256:ee9012ca92283d724992bce132b2c6d88b752fa0c74d61004d1f23d1ee9a2d8c",
   "streams": {
     "basemap": {
       "promoted_at": "2026-12-03T21:08:32.561Z",
@@ -14,7 +14,7 @@
       ]
     },
     "places": {
-      "promoted_at": "2026-12-11T21:18:37.968Z",
+      "promoted_at": "2026-12-12T09:28:48.955Z",
       "artifacts": [
         {
           "path": "src/data/places.ts",
@@ -66,21 +66,21 @@
         },
         {
           "path": "src/data/places-official-hours.json",
-          "sha256": "d0730ffb1b1d65e44a2bc49fd606f54a4e25686ceaf1e87cf123390fb515a313",
+          "sha256": "2c69c1dd40f7457b8099d13743695a1c00be3227792dc52882ac8c79ede40f0e",
           "records": 9,
-          "bytes": 11689
+          "bytes": 11683
         },
         {
           "path": "src/data/places-merchant-hours.json",
-          "sha256": "2eddab26d65b8272baad5e08ebccf0f9638bd4644e06cf34612a4c4e0c06b0fb",
+          "sha256": "b6b359a1226dd65d730484fdd2abe33d26425ef6c600740199fd143dc3ff864e",
           "records": 38,
           "bytes": 49833
         },
         {
           "path": "src/data/places-website-hours.json",
-          "sha256": "7bbb63c96ea999eb21255a8fb08905d2f70d2a3c6dd9995aa58cc070a25f9b7b",
-          "records": 230,
-          "bytes": 304498
+          "sha256": "b05c0d1b6b979b83f78eac6b8a955a4059e8f17d79729abdd58e09db03b0b3e3",
+          "records": 231,
+          "bytes": 306478
         },
         {
           "path": "src/data/places-osm-hours.json",
@@ -630,9 +630,9 @@
         },
         {
           "path": "src/data/places-client.json",
-          "sha256": "09b17c6950c3cc9dddb231a140966b5785ab6efa18bd8684ab7d4e0eeff81955",
+          "sha256": "85eabbdf44993406451762991f797713c744825237ed6c6fd55e75fa341fd125",
           "records": 1570,
-          "bytes": 2352905
+          "bytes": 2482170
         },
         {
           "path": "src/data/copy-scores.json",
@@ -642,9 +642,9 @@
         },
         {
           "path": "src/data/places-client-hours.json",
-          "sha256": "06dcb7e25fbeb573138017e618a066a52a363a93692446731fec0cfe67c4fa4f",
-          "records": 99,
-          "bytes": 64756
+          "sha256": "b49729f7b9d9afbdfa1306ffd45e41d1e862472a49cd8649281be5c1fb90f45c",
+          "records": 276,
+          "bytes": 212436
         },
         {
           "path": "src/data/event-venue-photo-credits.json",
