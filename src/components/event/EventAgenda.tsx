@@ -175,6 +175,7 @@ export default function EventAgenda({
                 >
                   <Link
                     href={`/events/${e.slug}`}
+                    prefetch={false}
                     aria-describedby={mark ? scheduleId : undefined}
                     className="block px-3 py-2.5 transition-colors hover:bg-[var(--app-bg-sunken)]"
                   >

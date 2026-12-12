@@ -211,6 +211,7 @@ export function SpatialIntelligenceContent({
   const selectedPhoto = useSpatialPlacePhoto(selectedPlace?.slug, 720);
 
   const feed = useRef<HTMLDivElement>(null);
+  const selectedVenueCard = useRef<HTMLElement>(null);
   const placeSlug = selectedPlace?.slug;
   const landmarkId = selectedLandmark?.id;
   useLayoutEffect(() => {
@@ -218,7 +219,17 @@ export function SpatialIntelligenceContent({
     // not move the page, the map or a list that is just refreshing.
     if (!activeClusterIndex && !placeSlug && !landmarkId) return;
     const panel = feed.current?.closest<HTMLElement>("[data-sheet-scroll-body], [data-command-deck-scroll]");
-    if (panel) panel.scrollTop = 0;
+    if (!panel) return;
+    const card = selectedVenueCard.current;
+    if (placeSlug && card && !activeClusterIndex && !landmarkId) {
+      // Return/search controls can wrap above this card on a narrow phone.
+      // Reveal the card itself so its photograph and actions start inside
+      // the scrollable panel, clear of the fixed navigation below.
+      const inset = parseFloat(getComputedStyle(panel).paddingTop) || 0;
+      panel.scrollTop += card.getBoundingClientRect().top - panel.getBoundingClientRect().top - inset;
+    } else {
+      panel.scrollTop = 0;
+    }
   }, [activeClusterIndex, placeSlug, landmarkId]);
 
   return (
@@ -481,6 +492,7 @@ export function SpatialIntelligenceContent({
       {/* Selected Venue Visual Card + 1-Tap Field Pulses (always surfaces cleanly on selection) */}
       {selectedPlace && (
         <section
+          ref={selectedVenueCard}
           data-spatial-selected-venue={selectedPlace.slug}
           className="overflow-hidden rounded-[var(--app-radius-lg)] border p-3.5"
           style={{
