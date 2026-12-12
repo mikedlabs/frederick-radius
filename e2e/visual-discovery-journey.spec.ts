@@ -474,31 +474,14 @@ if (!LIVE) {
     const { evidence, goto, origin } = await prepare(context, page, baseURL, events);
     expect(["localhost", "127.0.0.1", "[::1]"]).toContain(origin.hostname);
     const detailPrefetches: string[] = [];
-    const resetResponses: { path: string; status: number; bytes: number }[] = [];
+    const otherTabPrefetches: string[] = [];
     const fixturePaths = new Set(events.map(event => `/events/${event.slug}`));
     page.on("request", request => {
       const url = new URL(request.url());
+      if (url.origin === origin.origin && ["/today", "/my-radius"].includes(url.pathname)
+        && request.headers()["next-router-prefetch"] === "1") otherTabPrefetches.push(url.pathname);
       if (url.origin === origin.origin && fixturePaths.has(url.pathname)
         && request.headers()["next-router-prefetch"] === "1") detailPrefetches.push(url.pathname);
-    });
-    // The tab bar speculatively requests the same null modal reset on two
-    // routes. Chromium can leave one chunked response open after receiving
-    // HTTP 200. Read the real local reset to completion before forwarding it.
-    // Never substitute a page, intercept a navigation or relax networkidle.
-    await page.route(url => url.origin === origin.origin && ["/today", "/my-radius"].includes(url.pathname), async route => {
-      const request = route.request();
-      const headers = request.headers();
-      const segment = headers["next-router-segment-prefetch"] ?? "";
-      if (request.isNavigationRequest() || request.method() !== "GET" || headers["next-router-prefetch"] !== "1"
-        || !segment.includes("/@modal/") || !segment.includes("catchAll") || !segment.endsWith("/__PAGE__")) {
-        return route.fallback();
-      }
-      const response = await route.fetch({ maxRedirects: 0, maxRetries: 0, timeout: 10_000 });
-      const bytes = (await response.body()).length;
-      resetResponses.push({ path: new URL(request.url()).pathname, status: response.status(), bytes });
-      expect(response.ok()).toBe(true);
-      if (response.status() !== 204) expect(bytes).toBeGreaterThan(0);
-      await route.fulfill({ response });
     });
     await goto(EVENTS_PATH);
     await expect(page.locator("[data-events-interaction-ready]")).toHaveAttribute("data-events-interaction-ready", "true");
@@ -548,8 +531,9 @@ if (!LIVE) {
     expect(await discovery.locator('a[href^="/events/"]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href")))).toEqual(recommended);
     await assertPageWidth(page);
     expect(evidence.errors).toEqual([]);
+    expect(otherTabPrefetches, "Visiting Events alone must not stream Today or Saved").toEqual([]);
     expect(detailPrefetches, "The Agenda must not load every visible event detail without a choice").toEqual([]);
-    await info.attach("recommendations-roundtrip", { contentType: "application/json", body: JSON.stringify({ fixture: true, recommended, resetResponses, detailPrefetches, query: new URL(page.url()).search, ...evidence }) });
+    await info.attach("recommendations-roundtrip", { contentType: "application/json", body: JSON.stringify({ fixture: true, recommended, otherTabPrefetches, detailPrefetches, query: new URL(page.url()).search, ...evidence }) });
   });
 
   test("declared fixture: failed venue images keep useful facts, event details and Save at 320px with 200% text", async ({ page, context, baseURL }, info) => {

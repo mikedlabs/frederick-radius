@@ -5,16 +5,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { canonicalRoutePathname } from "@/lib/canonical-pathname";
 import { useEffect, useState } from "react";
 import { haptic } from "@/lib/haptics";
-import { warmEventsBrowse } from "@/lib/events/fetchBrowse";
-import { warmSavedHydration } from "@/lib/saved/hydration-cache";
+import { usePrimaryTabLoading } from "./usePrimaryTabLoading";
 import { cancelPrimaryTabResume, preparePrimaryTabResume, rememberPrimaryTab } from "@/lib/primary-tab-session";
-import { TABS, shouldPrefetchGlobalNavigation, tabIndexForPath } from "./tabs";
+import { TABS, tabIndexForPath } from "./tabs";
 import styles from "./NavChrome.module.css";
-
-function warmPrimaryTabDestination(href: string) {
-  if (href === "/events") warmEventsBrowse();
-  else if (href === "/my-radius") warmSavedHydration();
-}
 
 type NavigationGesture = Pick<
   MouseEvent,
@@ -48,7 +42,7 @@ export default function BottomNav() {
   const pathname = canonicalRoutePathname(usePathname());
   const router = useRouter();
   const realIdx = tabIndexForPath(pathname);
-  const allowPrefetch = shouldPrefetchGlobalNavigation(pathname);
+  const { linkPrefetch, warm } = usePrimaryTabLoading(pathname);
   const [pendingIdx, setPendingIdx] = useState<number | null>(null);
 
   useEffect(() => {
@@ -129,19 +123,15 @@ export default function BottomNav() {
                 <li key={href} className="flex">
                   <Link
                     href={href}
-                    prefetch={allowPrefetch && pathname !== href ? prefetch : false}
-                    onPointerEnter={() => {
-                      if (allowPrefetch && !isAtDestination) warmPrimaryTabDestination(href);
-                    }}
-                    onFocus={() => {
-                      if (allowPrefetch && !isAtDestination) warmPrimaryTabDestination(href);
-                    }}
+                    prefetch={linkPrefetch(href, prefetch)}
+                    onPointerEnter={() => warm(href)}
+                    onFocus={() => warm(href)}
                     onPointerDown={(event) => {
                       if (
                         !isAtDestination
                         && isPlainPrimaryNavigation(event.nativeEvent)
                       ) {
-                        if (allowPrefetch) warmPrimaryTabDestination(href);
+                        warm(href);
                         setPendingIdx(idx);
                       }
                     }}
