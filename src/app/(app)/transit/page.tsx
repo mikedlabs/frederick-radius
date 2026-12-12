@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social-metadata";
 import { Suspense } from "react";
 import Link from "next/link";
 import {
@@ -123,6 +124,12 @@ export const metadata: Metadata = {
   title: "Transit",
   description:
     "Live Frederick County TransIT arrivals, route maps, and MARC departures.",
+  ...socialMetadata({
+    title: "Transit in Frederick County",
+    description:
+      "Live Frederick County TransIT arrivals, route maps, and MARC departures.",
+    url: "/transit",
+  }),
 };
 
 // 60s so the live MARC next-train board and the schedule-derived hero

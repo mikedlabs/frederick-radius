@@ -77,7 +77,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: PLATFORM_BRAND.name,
+    title: PLATFORM_BRAND.title,
     // Match the OpenGraph description rather than the old generic
     // marketing line, so the share card says what the product does.
     description: PLATFORM_BRAND.description,
@@ -148,6 +148,28 @@ export default function RootLayout({
       style={{ "--season-accent": seasonAccent, "--season-depth": seasonAccent } as React.CSSProperties}
     >
       <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              name: PLATFORM_BRAND.name,
+              url: BASE,
+              description: PLATFORM_BRAND.description,
+              publisher: {
+                "@type": "Organization",
+                name: "MAD Productions",
+                url: BASE,
+              },
+              potentialAction: {
+                "@type": "SearchAction",
+                target: `${BASE}/search?q={search_term_string}`,
+                "query-input": "required name=search_term_string",
+              },
+            }).replace(/</g, "\\u003c"),
+          }}
+        />
         <Script id="fr-appearance" strategy="beforeInteractive">{APPEARANCE_BOOTSTRAP}</Script>
         {/* Capture Chromium's one-shot install event before React hydrates.
             The visible prompt still owns when to ask; this only prevents a

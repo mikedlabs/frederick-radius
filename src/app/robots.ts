@@ -48,9 +48,12 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
+        // Explicitly allow /api/og so Googlebot and social link-preview crawlers
+        // (including facebookexternalhit, Twitterbot, Slackbot, and iMessage) can
+        // fetch dynamic share cards while JSON API routes under /api/ stay blocked.
+        allow: ["/", "/api/og"],
         // Keep crawlers out of:
-        //   /api/            — JSON endpoints, not pages
+        //   /api/            - JSON endpoints, not pages (except /api/og above)
         //   /admin/          — Basic-Auth-gated moderation surfaces
         //   /business/manage/ — token-gated owner surface (no auth wall, so we MUST robots-block)
         //   /settings/       — per-device preferences (no content)

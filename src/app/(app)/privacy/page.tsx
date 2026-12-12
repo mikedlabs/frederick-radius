@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social-metadata";
 import Link from "next/link";
 import AnalyticsOptOut from "@/components/privacy/AnalyticsOptOut";
 
@@ -7,6 +8,12 @@ export const metadata: Metadata = {
   title: "Privacy policy",
   description:
     "How Frederick Radius collects, uses, shares, retains, and protects information.",
+  ...socialMetadata({
+    title: "Privacy policy",
+    description:
+      "How Frederick Radius collects, uses, shares, retains, and protects information.",
+    url: "/privacy",
+  }),
 };
 
 const headingClass = "font-serif text-[20px] font-semibold tracking-tight";

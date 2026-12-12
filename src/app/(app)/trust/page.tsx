@@ -1,6 +1,7 @@
 import { eventSourceStatement, ticketingSourcesOn } from "@/lib/events/source-statement";
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social-metadata";
 import { connection } from "next/server";
 import Link from "next/link";
 import { AlertCircle, type LucideIcon } from "lucide-react";
@@ -29,6 +30,12 @@ export const metadata: Metadata = {
   title: "Trust & data",
   description:
     "See where Frederick Radius data comes from and what its source labels mean.",
+  ...socialMetadata({
+    title: "Trust & data",
+    description:
+      "See where Frederick Radius data comes from and what its source labels mean.",
+    url: "/trust",
+  }),
 };
 
 // The public counts are immutable for a promoted data version. Revalidation

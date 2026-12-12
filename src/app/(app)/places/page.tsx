@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social-metadata";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -44,11 +45,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/places" },
   title: "All places",
   description: "Browse Frederick County places by need, category, town, or map.",
-  openGraph: {
+  ...socialMetadata({
     title: "All places",
     description: "Browse Frederick County places by need, category, town, or map.",
-    images: [{ url: "/api/og", width: 1200, height: 630 }],
-  },
+    url: "/places",
+  }),
 };
 
 export default function PlacesIndexPage() {
