@@ -41,8 +41,8 @@ describe("Today decision hierarchy", () => {
     expect(photo).toBeGreaterThan(weather);
     expect(lead).toBeGreaterThan(photo);
     expect(lead).toBeGreaterThan(weather);
-    expect(events).toBeGreaterThan(photo);
-    expect(events).toBeGreaterThan(lead);
+    expect(events).toBeLessThan(photo);
+    expect(events).toBeLessThan(lead);
     expect(events).toBeGreaterThan(weather);
   });
 
@@ -56,9 +56,9 @@ describe("Today decision hierarchy", () => {
 
     expect(doorway).toBeGreaterThan(-1);
     expect(doorway).toBeLessThan(shortcuts);
-    expect(doorway).toBeLessThan(events);
+    expect(doorway).toBeGreaterThan(events);
     expect(doorway).toBeLessThan(lead);
-    expect(events).toBeGreaterThan(lead);
+    expect(events).toBeLessThan(lead);
     expect(news).toBeGreaterThan(lead);
     expect(explore).toBeGreaterThan(news);
     expect(shortcuts).toBeGreaterThan(explore);
@@ -141,13 +141,13 @@ describe("Today decision hierarchy", () => {
     expect(renderedPage.match(/<TodayPlanTonightLink\b/g)).toHaveLength(1);
   });
 
-  it("keeps confirmed saved choices visible with the recommendation before events", () => {
+  it("keeps confirmed saved choices visible with the recommendation after events", () => {
     const lead = renderedPage.indexOf("{decisionLead}");
     const saved = renderedPage.indexOf("<FromYourSaved />");
     const events = renderedPage.indexOf("{whatsOn}");
     const planRest = renderedPage.indexOf('title="Plan the rest"');
     expect(saved).toBeGreaterThan(lead);
-    expect(saved).toBeLessThan(events);
+    expect(saved).toBeGreaterThan(events);
     expect(saved).toBeLessThan(planRest);
     expect(renderedPage.match(/<FromYourSaved\b/g)).toHaveLength(1);
     expect(renderedPage.slice(planRest)).not.toContain("<FromYourSaved");
@@ -177,7 +177,11 @@ describe("Today decision hierarchy", () => {
     const plan = renderedPage.indexOf('title="Plan the rest"');
 
     expect(decide).toBeGreaterThan(-1);
-    expect(follow).toBeGreaterThan(decide);
+    expect(follow).toBeGreaterThan(-1);
+    expect(follow).toBeLessThan(decide);
+    expect(renderedPage.match(/\{whatsOn\}/g)).toHaveLength(1);
+    expect(renderedPage).not.toContain("<DashboardPicks");
+    expect(renderedPage).toMatch(/<details [^>]*data-today-transport>[^]*<TodayTransit \/>[^]*<\/details>/);
     expect(renderedPage).not.toContain('label="Follow the day"');
     expect(plan).toBeGreaterThan(follow);
   });
@@ -206,7 +210,8 @@ describe("Today decision hierarchy", () => {
     const events = todayPage.slice(eventsStart);
 
     expect(eventsStart).toBeGreaterThan(-1);
-    expect(events).toContain("selectTodayEvents(snapshot.publicEvents, now, 4");
+    expect(events).toContain("selectTodayEvents(snapshot.publicEvents, now, 1");
+    expect(events).toContain("selectTomorrowEvent(snapshot.publicEvents, now, events)");
     expect(events).toContain('venuePhotos: "free-reviewed"');
     expect(events).toContain("initialResponse={initialResponse} scoped");
     expect(events).not.toContain("Some event sources are still updating.");

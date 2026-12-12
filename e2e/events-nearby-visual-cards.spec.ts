@@ -359,7 +359,7 @@ for (const width of [390, 320]) {
     await page.emulateMedia({ reducedMotion: width === 320 ? "reduce" : "no-preference" });
     const events = declaredEvents();
     const evidence = await prepare(context, page, baseURL, { events });
-    await page.goto("/events?in=frederick&lens=today", { waitUntil: "domcontentloaded" });
+    await page.goto("/events?in=frederick&lens=today&sort=recommended", { waitUntil: "domcontentloaded" });
     await expect(page.locator("[data-events-interaction-ready]")).toHaveAttribute("data-events-interaction-ready", "true");
     await eventFilters(page);
     const cards = page.locator('[data-events-discovery-grid] article[data-event-card-layout="discovery"]');
@@ -652,7 +652,7 @@ test("declared Events image failure keeps the real card facts and actions at 320
   await page.emulateMedia({ reducedMotion: "reduce" });
   const events = declaredEvents();
   const evidence = await prepare(context, page, baseURL, { events, failImages: VENUES.map((venue) => venue.image) });
-  await page.goto("/events?in=frederick&lens=today", { waitUntil: "domcontentloaded" });
+  await page.goto("/events?in=frederick&lens=today&sort=recommended", { waitUntil: "domcontentloaded" });
   await expect(page.locator("[data-events-interaction-ready]")).toHaveAttribute("data-events-interaction-ready", "true");
   const card = page.locator('[data-events-discovery-grid] article[data-event-card-layout="discovery"]').first();
   await card.scrollIntoViewIfNeeded();
@@ -828,7 +828,12 @@ test("native Event full-document Back restores its actual opener after a BFCache
   const response = await page.goto("/today?in=frederick", { waitUntil: "domcontentloaded" });
   expect(response?.status()).toBe(200);
   const open = page.locator(`[data-today-event-shortlist] a[href="/events/${seed.slug}"]`);
-  await expect(open).toHaveCount(1); await target(open);
+  await expect(open).toHaveCount(1);
+  const brief = page.locator("[data-today-event-shortlist]");
+  await expect(brief.locator("[data-today-event-row]")).toHaveCount(1);
+  await expect(brief.getByRole("region", { name: "Tomorrow", exact: true })).toHaveCount(0);
+  await expect(brief.locator("[data-events-weekend-calendar] a")).toHaveCount(4);
+  await target(open);
   const before = await documentReturnGeometry(open); evidence.measurements.beforeHistoricalEventDocument = before;
   const initialDocument = await documentPrefetchState(page);
   expect(initialDocument.timeOrigin).toBe(before.timeOrigin);

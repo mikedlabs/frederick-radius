@@ -5,7 +5,7 @@ import {
   publicEventArchiveSourceHealth,
 } from "@/lib/loaders/todayEventSnapshot";
 import { allUpcoming } from "@/lib/loaders/events";
-import { selectTodayEvents } from "@/lib/today-events";
+import { selectTodayEvents, selectTomorrowEvent } from "@/lib/today-events";
 import { eventCardVisual, parseRecoveryEventVisual } from "@/components/event/eventVisuals";
 import { parseScope, scopeTownSlug } from "@/lib/scope";
 import { isRateLimited, isSameOriginRequest } from "@/lib/origin-check";
@@ -62,7 +62,7 @@ export async function GET(request: Request) {
   });
   const town = scopeTownSlug(parseScope(new URL(request.url).searchParams.get("in")));
   const pool = (snapshot?.publicEvents ?? allUpcoming(now)).filter((event) => !town || event.municipality === town);
-  const events = selectTodayEvents(pool, now, 4,
+  const events = selectTodayEvents(pool, now, 1,
     (event) => parseRecoveryEventVisual(eventCardVisual(event, { venuePhotos: "free-reviewed" })),
   );
   const sourceHealth = publicEventArchiveSourceHealth(snapshot?.sourceHealth);
@@ -71,6 +71,7 @@ export async function GET(request: Request) {
   return NextResponse.json(
     {
       events,
+      tomorrow: selectTomorrowEvent(pool, now, events),
       partial: degraded,
       // Stable public codes keep a timeout distinguishable from stale data
       // without leaking an arbitrary database or driver message.

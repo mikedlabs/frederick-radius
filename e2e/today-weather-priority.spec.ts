@@ -101,7 +101,7 @@ for (const appearance of ["light", "dark"] as const) {
           hasTouch: viewport.width < 640,
         });
 
-        test("resolved weather follows header controls and leads local photography", async ({ page }, testInfo) => {
+        test("the weather strip follows the cover and precedes local events and discovery", async ({ page }, testInfo) => {
           test.setTimeout(60_000);
           const providerMode = testInfo.config.metadata.weatherProviderMode ?? "actual";
           expect(["actual", "guarded-unavailable"]).toContain(providerMode);
@@ -115,7 +115,9 @@ for (const appearance of ["light", "dark"] as const) {
           const weather = page.locator("[data-today-weather]");
           const renderedWeather = weather.locator("[data-weather-state]");
           const forecast = weather.locator('a[href*="open=weather"]');
-          const find = page.locator('[data-surface-row="find"]');
+          const header = page.locator("[data-today-header]");
+          const find = header.locator('[data-surface-row="find"]');
+          await expect(page.locator("[data-today-masthead] [data-today-area-trigger]")).toBeVisible();
           const places = page.locator('[data-today-current-content] > [aria-label="Places for your area"]');
           const events = page.locator("#whats-on");
           await expect(weather).toHaveCount(1);
@@ -153,22 +155,24 @@ for (const appearance of ["light", "dark"] as const) {
             return {
               afterHeading: heading !== null && Boolean(heading.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING),
               inMasthead: element.closest("[data-today-masthead]") !== null,
-              beforePhoto: before("[data-today-local-discovery]"),
+              beforeDiscovery: before("[data-today-local-discovery]"),
               beforePlaces: before('[data-today-current-content] > [aria-label="Places for your area"]'),
               beforeEvents: before("#whats-on"),
             };
           });
-          expect(order).toEqual({ afterHeading: true, inMasthead: true, beforePhoto: true, beforePlaces: true, beforeEvents: true });
+          expect(order).toEqual({ afterHeading: true, inMasthead: true, beforeDiscovery: true, beforePlaces: true, beforeEvents: true });
 
           const weatherBox = (await weather.boundingBox())!;
           const headingBox = (await page.locator("main .scroll-masthead h1").boundingBox())!;
-          const findBox = (await find.boundingBox())!;
+          const headerBox = (await header.boundingBox())!;
+          const coverBottom = await weather.evaluate((element) => element.previousElementSibling!.getBoundingClientRect().bottom);
           expect(await page.evaluate(() => window.scrollY)).toBe(0);
           expect(weatherBox.height).toBeGreaterThan(0);
-          expect(headingBox.y).toBeGreaterThanOrEqual(findBox.y + findBox.height - 1);
+          expect(headingBox.y).toBeGreaterThanOrEqual(headerBox.y + headerBox.height - 1);
+          expect(headingBox.y + headingBox.height).toBeLessThanOrEqual(coverBottom + 1);
+          expect(weatherBox.y).toBeGreaterThanOrEqual(coverBottom - 1);
           await expect(renderedWeather).toHaveAttribute("data-weather-density", "masthead");
           expect(weatherBox.y + weatherBox.height).toBeLessThanOrEqual(viewport.height);
-          expect(findBox.y + findBox.height).toBeLessThanOrEqual(weatherBox.y + 1);
           expect(weatherBox.x).toBeGreaterThanOrEqual(0);
           expect(weatherBox.x + weatherBox.width).toBeLessThanOrEqual(viewport.width);
           await expect.poll(() => page.evaluate(() =>
@@ -181,7 +185,8 @@ for (const appearance of ["light", "dark"] as const) {
           if (weatherState === "available") {
             await expect(details).toHaveCount(1);
             await expect(details).not.toHaveAttribute("open");
-            await expect(summary).toHaveAccessibleName(/Forecast details for Frederick/);
+            await expect(summary).toHaveAccessibleName(/Forecast details for Frederick.*Sunrise.*Sunset/);
+            await expect(summary.locator("[data-daylight-scale] time")).toHaveCount(2);
             await expect(forecast).not.toBeVisible();
             await expect(summary.locator("a, button, input, select, textarea, div")).toHaveCount(0);
           }
@@ -191,10 +196,17 @@ for (const appearance of ["light", "dark"] as const) {
           expect(entryBox.width).toBeGreaterThanOrEqual(44);
           await expect.poll(() => fivePointForecastProbe(entryControl)).toEqual([true, true, true, true, true]);
           const dailyFacts = page.locator('[data-today-masthead] [data-weather-fact]:not([data-weather-fact="air-quality"])');
-          const solar = page.locator("[data-daylight-scale] button");
+          const daylight = renderedWeather.locator("[data-daylight-scale]");
+          await expect(daylight.locator("button, a, input")).toHaveCount(0);
+          const solar = daylight.locator("[data-weather-fact]");
           await expect(solar).toHaveCount(2);
-          await expect(solar.first()).toHaveAccessibleName(/^Sunrise\s+\d{1,2}:\d{2}\s*AM/i);
-          await expect(solar.last()).toHaveAccessibleName(/^Sunset\s+\d{1,2}:\d{2}\s*PM/i);
+          await expect(solar.first()).toHaveText(/^Sunrise\s+\d{1,2}:\d{2}\s*AM/i);
+          await expect(solar.last()).toHaveText(/^Sunset\s+\d{1,2}:\d{2}\s*PM/i);
+          await expect(daylight.locator("time")).toHaveCount(2);
+          for (const time of await daylight.locator("time").all()) {
+            await expect(time).toBeVisible();
+            expect(Number.isFinite(Date.parse((await time.getAttribute("datetime")) ?? ""))).toBe(true);
+          }
           const factCount = await dailyFacts.count();
           if (weatherState === "available") {
             // TodayWeatherView intentionally omits today's High after sunset once
@@ -249,6 +261,9 @@ for (const appearance of ["light", "dark"] as const) {
               await page.keyboard.press("Enter");
               await expect(details).toHaveAttribute("open", "");
               await expect(details.getByText("NWS forecast · Frederick", { exact: true })).toBeVisible();
+              await expect(daylight).toBeVisible();
+              const condition = details.locator("[data-weather-condition]");
+              if (await condition.count()) await expect(condition).toBeVisible();
               const issued = details.locator("[data-weather-issuance] time");
               if (await issued.count()) {
                 await expect(issued).toBeVisible();

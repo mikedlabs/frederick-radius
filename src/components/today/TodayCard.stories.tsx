@@ -46,10 +46,11 @@ export const MastheadReading: Story = {
   args: { density: "masthead", headline: "Mostly sunny", safetyNote: "The air-quality reading is unavailable.", safetyNoteRoutine: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    for (const fact of ["Mostly sunny", "High 76°", "Low 51°", "Sunrise 7:12 AM", "Sunset 6:42 PM"]) {
+    for (const fact of ["76°", "51°", "7:12 AM", "6:42 PM"]) {
       await expect(canvas.getByText(fact)).toBeVisible();
     }
     await expect(canvas.getByText("NWS forecast · Frederick")).not.toBeVisible();
+    await expect(canvasElement.querySelector("[data-weather-condition]")).not.toBeVisible();
     // The missing air-quality reading waits behind the forecast details, off the first screen.
     await expect(canvas.getByText("The air-quality reading is unavailable.")).not.toBeVisible();
     const summary = canvasElement.querySelector<HTMLElement>("summary[data-today-weather-summary]")!;
@@ -58,7 +59,8 @@ export const MastheadReading: Story = {
     await expect(forecast).not.toBeVisible();
     await userEvent.click(summary);
     await expect(forecast).toBeVisible();
-    await expect(canvas.getByText("High 76°")).toBeVisible();
+    await expect(canvasElement.querySelector("[data-weather-condition]")).toBeVisible();
+    await expect(canvas.getByText("76°")).toBeVisible();
     await expect(canvas.getByText("NWS forecast · Frederick")).toBeVisible();
     await expect(canvas.getByText(/^Oct 8, 2026(?:,| at) 7:35 AM EDT$/)).toHaveAttribute("datetime", "2026-10-08T11:35:00.000Z");
     await expect(canvas.getByText("5h 40m of daylight left", { exact: false })).toBeVisible();
@@ -118,7 +120,7 @@ export const MastheadAlertFeedMiss: Story = {
     const alertNote = canvas.getByText("The weather-alert feed is unavailable.");
     await expect(alertNote).toBeVisible();
     await expect(alertNote.closest("details")).toBeNull();
-    await expect(canvas.getByText("High 76°")).toBeVisible();
+    await expect(canvas.getByText("76°")).toBeVisible();
     await expect(canvas.getByText("NWS forecast · Frederick")).not.toBeVisible();
   },
 };
@@ -250,7 +252,7 @@ async function exerciseNarrowMasthead({ canvasElement }: Parameters<NonNullable<
     const previousPriority = root.style.getPropertyPriority("font-size");
     const probes = [
       summary.querySelector<HTMLElement>("[data-weather-temperature]")!,
-      summary.querySelector<HTMLElement>("[data-weather-condition]")!,
+      canvasElement.querySelector<HTMLElement>("[data-weather-condition]")!,
       summary.querySelector<HTMLElement>("[data-weather-disclosure-cue]")!,
       canvasElement.querySelector<HTMLElement>("[data-weather-source]")!,
       canvasElement.querySelector<HTMLElement>("[data-weather-issuance]")!,
@@ -304,7 +306,7 @@ async function exerciseNarrowMasthead({ canvasElement }: Parameters<NonNullable<
         await userEvent.click(summary);
       }
       await expect(details).toHaveAttribute("open", "");
-      await expect(canvas.getByText("High 76°")).toBeVisible();
+      await expect(canvas.getByText("76°")).toBeVisible();
       await expect(canvas.getByText("NWS forecast · Frederick")).toBeVisible();
       await expect(canvas.getByText(/^Oct 8, 2026(?:,| at) 7:35 AM EDT$/)).toHaveAttribute("datetime", "2026-10-08T11:35:00.000Z");
       await expect(forecast).toBeVisible();

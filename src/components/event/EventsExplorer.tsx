@@ -10,6 +10,8 @@ import EventsOverview from "@/components/event/EventsOverview";
 import { boardEveningStart, selectEventHighlights, eventMatchesTonight, eventMatchesHighlightWeekend } from "@/lib/events/highlights";
 import EventsRestorePreview from "@/components/event/EventsRestorePreview";
 import EventSheetBoundary from "@/components/event/EventSheetBoundary";
+import EventsSchedule, { CalendarPanorama } from "./EventsSchedule";
+import { chronoKey } from "./scheduleOrder";
 import EventAgenda from "@/components/event/EventAgenda";
 import { LinkedEventsMap } from "./LinkedEventsMap";
 import { linkedEventReturnTo, readLinkedEventMap } from "./linkedEventLocation";
@@ -461,16 +463,6 @@ export function eventMatchesTimeWindow(
   );
 }
 
-// Chronological sort key. An IN-PROGRESS date-range listing (isRangeListing —
-// an exhibit, a series a feed flattened to one long window) sorts by its
-// CLOSING date, not its months-old starts_at anchor: "through Jul 5" sits
-// beside July 5's dated events (closing-soonest is the honest urgency)
-// instead of a 2022 first-day anchor dragging it to the top of every list.
-function chronoKey(e: EventWithMeta, nowISO: string): number {
-  const t = +new Date(e.starts_at);
-  return isRangeListing(e) && t <= Date.parse(nowISO) ? +new Date(e.ends_at) : t;
-}
-
 function filterBoardEvents(pool: EventWithMeta[], filters: EventBoardFilters, bounds: ReturnType<typeof buildHorizonBounds>) {
   const { intent, sub, cat, lens, tod, day, town, q, freeOnly, happyOnly, kidsOnly, lgbtqOnly, communicationAccessOnly, recurringOnly } = filters;
   const term = q.trim().toLowerCase();
@@ -610,10 +602,10 @@ export default function EventsExplorer({
   const [communicationAccessOnly, setCommunicationAccessOnly] = useState(false);
   // Recurring (?recurring=1) — repeats on a schedule (weekly series, etc.).
   const [recurringOnly, setRecurringOnly] = useState(false);
-  // Recommended is the discovery-first default: distinctive draws lead each
-  // human time window, while Soonest remains one tap away for strict agenda
-  // order. A→Z and Venue switch to a flat directory view.
-  const [sort, setSort] = useState<EventSortKey>("recommended");
+  // A plain visit opens the dated schedule. Near Me retains its consented
+  // distance ranking. An explicit choice survives view changes and Back.
+  const [order, setSort] = useState<EventSortKey | null>(null);
+  const sort = order ?? (activeScope === "nearme" ? "recommended" : "time");
   const geolocation = useGeolocation();
   const [deviceOrigin, setDeviceOrigin] = useState<LngLat | null>(null);
 
@@ -679,9 +671,9 @@ export default function EventsExplorer({
     setCommunicationAccessOnly(bool("access"));
     setRecurringOnly(bool("recurring"));
     setSort(
-      sortParam === "time" || sortParam === "az" || sortParam === "venue"
+      sortParam === "time" || sortParam === "az" || sortParam === "venue" || sortParam === "recommended"
         ? sortParam
-        : "recommended",
+        : null,
     );
   }, []);
 
@@ -857,7 +849,7 @@ export default function EventsExplorer({
     if (changeTown) chooseTown(next.town);
   };
   // The filtered list and the draft preview use the same matches.
-  // Recommended and Soonest both retain the human time horizons. A→Z and
+  // Soonest groups by day, Recommended by time horizon. A→Z and
   // Venue are deliberate directory modes and render as flat lists below.
   // Owner-featured slugs float to the top of Recommended. Resolved once per
   // mount; the JSON is tiny and day-keyed, so a session never needs to poll.
@@ -877,10 +869,10 @@ export default function EventsExplorer({
         // cluster reads top-to-bottom as a venue schedule.
         if (va !== vb) return va.localeCompare(vb);
       }
-      return chronoKey(a, nowISO) - chronoKey(b, nowISO);
+      return chronoKey(a, bounds.now) - chronoKey(b, bounds.now);
     };
     return filterBoardEvents(decisionEventPool, filters, bounds).sort(sortFn);
-  }, [decisionEventPool, filters, bounds, sort, nowISO, featured]);
+  }, [decisionEventPool, filters, bounds, sort, featured]);
 
   // A healthy server snapshot knows the complete unfiltered totals even
   // though the first React payload contains only a bounded preview. Once a
@@ -1046,14 +1038,14 @@ export default function EventsExplorer({
     if (lgbtqOnly) sp.set("lgbtq", "true");
     if (communicationAccessOnly) sp.set("access", "true");
     if (recurringOnly) sp.set("recurring", "true");
-    if (sort !== "recommended") sp.set("sort", sort);
+    if (order) sp.set("sort", order);
     const full = sp.toString();
     const url = full ? `${window.location.pathname}?${full}` : window.location.pathname;
     const hash = readLinkedEventMap(window.location.hash) ? "" : window.location.hash;
     const next = view === "map" ? linkedEventReturnTo(url, wantedOccurrence ?? "") : url + hash;
     if (next !== window.location.pathname + window.location.search + window.location.hash) replaceHistoryLayerUrl(next);
     setBoardPath(url);
-  }, [view, wantedOccurrence, viewState, activeScope, day, time, tod, intent, sub, freeOnly, happyOnly, kidsOnly, lgbtqOnly, communicationAccessOnly, recurringOnly, sort, urlReady]);
+  }, [view, wantedOccurrence, viewState, activeScope, day, time, tod, intent, sub, freeOnly, happyOnly, kidsOnly, lgbtqOnly, communicationAccessOnly, recurringOnly, order, urlReady]);
 
   // Capture after the URL mirror above has committed the current filters.
   // This small in-document handoff keeps private search/view state through a
@@ -1072,10 +1064,10 @@ export default function EventsExplorer({
   // once. Fetch is deduplicated by requestRef.
   useEffect(() => {
     if (!urlReady || dataComplete) return;
-    if (anyActiveControl || view !== "list" || sort !== "recommended" || openGroups.size > 0) {
+    if (anyActiveControl || view !== "list" || (order && order !== "recommended") || openGroups.size > 0) {
       queueMicrotask(() => void ensureAllEvents());
     }
-  }, [anyActiveControl, dataComplete, ensureAllEvents, openGroups, sort, urlReady, view]);
+  }, [anyActiveControl, dataComplete, ensureAllEvents, openGroups, order, urlReady, view]);
 
   const clear = () => {
     setWantedOccurrence(null);
@@ -1129,14 +1121,15 @@ export default function EventsExplorer({
 
   const primaryHorizon = horizonGroups[0];
   const primaryLead = primaryHorizon ? splitHorizonLead(primaryHorizon.events, sort).lead : null;
-  const showPrimaryLeadBeforeRail = highlighted.size === 0 && Boolean(primaryLead) && primaryLeadPrecedesInterestRail({
+  const showPrimaryLeadBeforeRail = sort === "recommended" && highlighted.size === 0 && Boolean(primaryLead) && primaryLeadPrecedesInterestRail({
     view,
     sort,
     resultCount: filtered.length,
     horizonCount: horizonGroups.length,
   });
 
-  const groupedList = view === "list" && (sort === "recommended" || sort === "time");
+  const scheduleView = view === "list" && sort === "time";
+  const groupedList = view === "list" && sort === "recommended";
   const visibleGroups = (groupedList ? horizonGroups : []).map((g, groupIdx) => {
     const isOpen = openGroups.has(g.key);
     const EXPANDED_CAP = 40;
@@ -1241,6 +1234,7 @@ export default function EventsExplorer({
           no saved rail above the first event — the board leads with events. */}
       <EventsBoardDock
         photoOverview={showOverview}
+        scheduleView={scheduleView}
         nowISO={nowISO}
         dayCounts={summary.dayCounts}
         filteredCount={mastheadCount.eventCount}
@@ -1272,6 +1266,8 @@ export default function EventsExplorer({
         sort={sort}
         setSort={setSort}
       />
+
+      {scheduleView && filtered.length > 0 && <CalendarPanorama nowMs={now} />}
 
       {nearMeActive && !deviceOrigin ? (
         <section
@@ -1572,6 +1568,19 @@ export default function EventsExplorer({
         // a 400-row chronological scroll. Each group shows a scannable
         // peek and expands in place; nothing is hidden.
         <div className="space-y-4">
+          {scheduleView && (
+            <EventsSchedule
+              events={crowdFiltered}
+              nowMs={now}
+              tomorrowMs={bounds.next24}
+              live={live}
+              expanded={openGroups.has("schedule")}
+              hasContinuation={!dataComplete && !contentFilterActive && summary.totalCount > eventPool.length}
+              loading={loadingAll}
+              onToggle={() => toggleGroup("schedule")}
+              onRetry={() => void ensureAllEvents()}
+            />
+          )}
           {visibleGroups.map(({ g, remaining, lead, leadVariant, leadMovedBeforeRail, leadVisual, groupCount, totalRest,
             canExpand, isOpen, preview, expanded, overflow, showGroup }) => {
             if (!showGroup) return null;

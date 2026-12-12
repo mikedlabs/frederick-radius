@@ -232,43 +232,27 @@ export default function SideRail() {
         </nav>
 
         {/* Quick town scope chapter switcher (expanded desktop only) */}
-        <div className={styles.railSection} data-rail-expanded-only>
-          <p className={styles.railSectionLabel}>Town scope</p>
-          <div className={styles.railTownList} role="group" aria-label="Quick town scope">
-            <button
-              type="button"
-              onClick={() => applyScopeChoice("nearme")}
-              aria-pressed={activeScope === "nearme"}
-              data-active={activeScope === "nearme" ? "true" : "false"}
-              className={styles.railTownBtn}
-            >
-              <LocateFixed width={13} height={13} strokeWidth={1.8} aria-hidden className="shrink-0 opacity-70" />
-              <span className="truncate">Near me</span>
-            </button>
-            {QUICK_TOWNS.map((town) => {
-              const isCurrent = town.slug === null
-                ? !activeTown && activeScope !== "nearme"
-                : activeTown === town.slug;
-              return (
-                <button
-                  key={town.slug ?? "county"}
-                  type="button"
-                  onClick={() => applyTown(town.slug)}
-                  aria-pressed={isCurrent}
-                  data-active={isCurrent ? "true" : "false"}
-                  className={styles.railTownBtn}
-                >
-                  <MapPin width={13} height={13} strokeWidth={1.8} aria-hidden className="shrink-0 opacity-70" />
-                  <span className="truncate">{town.label}</span>
-                </button>
-              );
-            })}
-            {(showAllTowns || activeInMoreTowns) &&
-              MORE_TOWNS.map((town) => {
-                const isCurrent = activeTown === town.slug;
+        {pathname !== "/today" && pathname !== "/events" && (
+          <div className={styles.railSection} data-rail-expanded-only>
+            <p className={styles.railSectionLabel}>Town scope</p>
+            <div className={styles.railTownList} role="group" aria-label="Quick town scope">
+              <button
+                type="button"
+                onClick={() => applyScopeChoice("nearme")}
+                aria-pressed={activeScope === "nearme"}
+                data-active={activeScope === "nearme" ? "true" : "false"}
+                className={styles.railTownBtn}
+              >
+                <LocateFixed width={13} height={13} strokeWidth={1.8} aria-hidden className="shrink-0 opacity-70" />
+                <span className="truncate">Near me</span>
+              </button>
+              {QUICK_TOWNS.map((town) => {
+                const isCurrent = town.slug === null
+                  ? !activeTown && activeScope !== "nearme"
+                  : activeTown === town.slug;
                 return (
                   <button
-                    key={town.slug}
+                    key={town.slug ?? "county"}
                     type="button"
                     onClick={() => applyTown(town.slug)}
                     aria-pressed={isCurrent}
@@ -280,23 +264,41 @@ export default function SideRail() {
                   </button>
                 );
               })}
-            {!activeInMoreTowns && (
-              <button
-                type="button"
-                onClick={() => setShowAllTowns((v) => !v)}
-                aria-expanded={showAllTowns}
-                className={styles.railTownBtn}
-              >
-                {showAllTowns ? (
-                  <ChevronUp width={13} height={13} strokeWidth={1.8} aria-hidden className="shrink-0 opacity-70" />
-                ) : (
-                  <ChevronDown width={13} height={13} strokeWidth={1.8} aria-hidden className="shrink-0 opacity-70" />
-                )}
-                <span className="truncate">{showAllTowns ? "Fewer towns" : `All ${MUNICIPALITIES.length} towns`}</span>
-              </button>
-            )}
+              {(showAllTowns || activeInMoreTowns) &&
+                MORE_TOWNS.map((town) => {
+                  const isCurrent = activeTown === town.slug;
+                  return (
+                    <button
+                      key={town.slug}
+                      type="button"
+                      onClick={() => applyTown(town.slug)}
+                      aria-pressed={isCurrent}
+                      data-active={isCurrent ? "true" : "false"}
+                      className={styles.railTownBtn}
+                    >
+                      <MapPin width={13} height={13} strokeWidth={1.8} aria-hidden className="shrink-0 opacity-70" />
+                      <span className="truncate">{town.label}</span>
+                    </button>
+                  );
+                })}
+              {!activeInMoreTowns && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllTowns((v) => !v)}
+                  aria-expanded={showAllTowns}
+                  className={styles.railTownBtn}
+                >
+                  {showAllTowns ? (
+                    <ChevronUp width={13} height={13} strokeWidth={1.8} aria-hidden className="shrink-0 opacity-70" />
+                  ) : (
+                    <ChevronDown width={13} height={13} strokeWidth={1.8} aria-hidden className="shrink-0 opacity-70" />
+                  )}
+                  <span className="truncate">{showAllTowns ? "Fewer towns" : `All ${MUNICIPALITIES.length} towns`}</span>
+                </button>
+              )}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Footer utilities (expanded desktop only; keeps More menu canonical on smaller screens) */}
         <div className={styles.railFooter} data-rail-expanded-only>

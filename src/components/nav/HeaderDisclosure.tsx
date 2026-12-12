@@ -22,6 +22,12 @@ export default function HeaderDisclosure({ name, label, trigger, children }: {
   }, []);
   return (
     <details ref={ref} name="today-header-controls" data-today-header-disclosure={name} className={styles.todayDisclosure}
+      onToggle={event => {
+        if (name !== "area" || !event.currentTarget.open) return;
+        // Unlike More, the title scrolls with the page. Bring its panel clear
+        // of the fixed phone tabs, even with enlarged text on a short screen.
+        event.currentTarget.querySelector("summary + div")?.scrollIntoView({ block: "nearest", behavior: "instant" });
+      }}
       onBlur={event => {
         const next = event.relatedTarget;
         if (next instanceof Node && !event.currentTarget.contains(next)) event.currentTarget.open = false;

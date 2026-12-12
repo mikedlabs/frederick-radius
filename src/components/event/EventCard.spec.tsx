@@ -33,10 +33,32 @@ function card(props: Partial<ComponentProps<typeof EventCard>> & { event?: Event
   return host;
 }
 
+describe("dated schedule rows", () => {
+  const concert = fixture({ slug: "evening-concert", starts_at: "2026-11-25T23:00:00.000Z", ends_at: "2026-11-26T01:00:00.000Z" });
+
+  it("keeps one date-aware link, venue and separate bookmark with no repeated artwork or leading label", () => {
+    const row = card({ event: concert, variant: "schedule", showDate: false, saveControl: true });
+    expect(row.querySelectorAll("a")).toHaveLength(1);
+    expect(row.querySelector("a")?.getAttribute("href")).toBe("/events/evening-concert");
+    expect(row.querySelector("[data-event-card-venue]")?.textContent).toContain("Delaplaine Arts Center");
+    expect(row.querySelector("[data-event-row-when]")?.textContent).toMatch(/6:00\s*PM/);
+    expect(row.querySelector("[data-event-card-time]")?.className).toBe("sr-only");
+    expect(row.querySelector("[data-event-row-action] [data-save-ref]")?.getAttribute("data-save-ref")).toBe("event:evening-concert");
+    expect(row.querySelector("img, [data-event-row-glyph], [data-event-what-happens], a button")).toBeNull();
+  });
+
+  it("keeps status and uncertain end times visible", () => {
+    const row = card({ event: { ...concert, status: "cancelled", ends_at: concert.starts_at }, variant: "schedule" });
+    expect(row.textContent).toMatch(/cancelled/i);
+    expect(row.querySelector("[data-event-card-time]")?.textContent).toMatch(/end time not listed/i);
+    expect(row.querySelector("[data-event-card-time]")?.className).not.toBe("sr-only");
+  });
+});
+
 describe("a date-range listing in its run", () => {
   // Site audit, November 25, 2026: "Open Abstract Studio" read "through Dec 8"
   // over a "TUE SEP 8" date plate at the top of Coming up.
-  it.each(["glance", "discovery", "tile", "row"] as const)("prints the closing date without the first-day plate on the %s row", (variant) => {
+  it.each(["glance", "discovery", "tile", "row", "schedule"] as const)("prints the closing date without the first-day plate on the %s row", (variant) => {
     const host = card({ variant });
     const when = host.querySelector("[data-event-row-when]")!;
     expect(when.textContent).toContain("through Dec 8");

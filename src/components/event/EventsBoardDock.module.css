@@ -147,3 +147,130 @@
     font-weight: 650;
   }
 }
+
+
+/* Keep the period, quick dates and controls on two lines. The town and
+   period already appear above. Bring the summary back for an additional
+   search/filter, and when scrolling collapses the title. */
+.modeIcon { display: none; }
+.schedule:global(.eb-dock) :global(.eb-head) {
+  container: eventbar / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "title display" "dates filters";
+  column-gap: 6px;
+  align-items: center;
+}
+.schedule :global(.eb-masthead) { grid-area: title; }
+.schedule:global(.eb-dock) :global(.eb-title) {
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: clamp(2.125rem, 4vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.schedule:global(.eb-dock) :global(.eb-whenribbon) {
+  grid-area: dates;
+  gap: 0.625rem;
+}
+.schedule:global(.eb-dock) :global(.eb-whenribbon) :global(.eb-chip) {
+  min-width: 44px;
+  padding-inline: 0;
+  color: var(--app-ink-2);
+}
+.schedule:global(.eb-dock) :global(.eb-whenribbon) :global(.eb-chip)::before {
+  content: none;
+}
+.schedule:global(.eb-dock) :global(.eb-whenribbon) :global(.eb-chip[data-on]) {
+  color: var(--app-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.45em;
+  text-decoration-color: var(--app-link);
+  text-decoration-thickness: 2px;
+}
+.schedule:global(.eb-dock) :global(.eb-filterbar) {
+  grid-area: filters;
+  border: 0;
+  min-width: 0;
+  justify-self: end;
+}
+.schedule:global(.eb-dock) :global(.eb-subbar) {
+  grid-area: display;
+  border: 0;
+  padding-block: 0;
+  min-width: 0;
+}
+.schedule .pane:global(.eb-pane) { top: 100%; }
+.schedule :global(.eb-display-options) > summary { min-width: 44px; }
+.schedule :global(.eb-filter-trigger) { gap: 5px; }
+.schedule .copy:global(.eb-filter-copy) { flex: 0 1 auto; }
+.schedule .context { overflow-wrap: anywhere; }
+.schedule:global(.eb-dock) :global(.eb-filter-count),
+.schedule:global(.eb-dock) :global(.eb-filter-trigger) > svg:last-child,
+.schedule:global(.eb-dock):not([data-events-narrowed]):not(:global(.eb-collapsed)) .context {
+  display: none;
+}
+.schedule:global(.eb-dock.eb-collapsed) :global(.eb-head),
+.schedule:global(.eb-dock.eb-open) :global(.eb-head) {
+  grid-template-areas: "title title" "dates dates" "filters display";
+}
+.schedule:global(.eb-dock.eb-collapsed) :global(.eb-filterbar) { justify-self: start; }
+@media (max-width: 55.999rem) {
+  .schedule:global(.eb-dock)[data-events-narrowed] :global(.eb-head) {
+    grid-template-areas: "title title" "dates dates" "filters display";
+  }
+  .schedule:global(.eb-dock)[data-events-narrowed] :global(.eb-filterbar) { justify-self: start; }
+}
+@media (max-width: 55.999rem) and (min-width: 481px) {
+  .schedule:global(.eb-dock):is([data-events-narrowed], :global(.eb-collapsed), :global(.eb-open)) :global(.eb-head) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "title" "dates" "filters" "display";
+  }
+}
+@media (min-width: 481px) and (max-width: 48rem) {
+  .schedule:global(.eb-dock) :global(.eb-head) {
+    grid-template-areas: "title title" "dates filters" "display display";
+  }
+}
+@media (max-width: 480px) {
+  .schedule:global(.eb-dock) :global(.eb-title) {
+    font-size: clamp(1.65rem, 8.7vw, 2.125rem);
+    white-space: normal;
+  }
+  .schedule:global(.eb-dock) :global(.eb-display-panel) { width: max-content; }
+  .schedule:global(.eb-dock) :global(.eb-subbar) { flex-wrap: wrap; max-width: 135px; }
+  .schedule:global(.eb-dock) :global(.eb-partial) { margin-inline: auto 0; }
+  .schedule:global(.eb-dock) :global(.eb-filter-label),
+  .schedule .mapToggle { font-size: 13px; }
+  .schedule:global(.eb-dock) :global(.eb-whenribbon) { gap: 9px; }
+}
+@media (max-width: 380px) {
+  .schedule .mapToggle span,
+  .schedule :global(.eb-display-options) > summary > :not(.modeIcon),
+  .schedule:global(.eb-dock):not([data-events-narrowed]):not(:global(.eb-collapsed)) .copy {
+    display: none;
+  }
+  .schedule .modeIcon { display: block; }
+  .schedule:global(.eb-dock) :global(.eb-filter-trigger) { justify-content: center; min-width: 44px; }
+  .schedule:global(.eb-dock) :global(.eb-whenribbon) { gap: 6px; }
+  .schedule:global(.eb-dock) :global(.eb-whenribbon) :global(.eb-chip) { font-size: 12px; }
+  .schedule:global(.eb-dock) :global(.eb-filterbar),
+  .schedule .mobileModes { gap: 0; }
+}
+
+/* With a large system font, the period takes its own full-width line.
+   Keep the date shortcuts in one row and both controls below them. */
+@container eventbar (max-width: 17.5rem) {
+  .schedule:global(.eb-dock) :global(.eb-masthead) { grid-area: 1 / 1 / 2 / -1; }
+  .schedule:global(.eb-dock) :global(.eb-whenribbon) { grid-area: 2 / 1 / 3 / -1; }
+  .schedule:global(.eb-dock) :global(.eb-filterbar) {
+    grid-area: 3 / 1 / 4 / 2;
+    justify-self: start;
+  }
+  .schedule:global(.eb-dock) :global(.eb-subbar) {
+    grid-area: 3 / 2 / 4 / 3;
+  }
+  .schedule :global(.eb-display-options) > summary > svg { width: 16px; }
+  .schedule .mobileModes { gap: 2px; }
+}

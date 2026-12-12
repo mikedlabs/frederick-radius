@@ -1,3 +1,4 @@
+import { seasonalPanorama } from "./seasonal-panorama";
 import { describe, expect, it } from "vitest";
 import type { EventWithMeta } from "@/lib/loaders/events";
 import { projectWalkSite, walkSites, WALK_VIEW } from "@/data/downtown-walk-map";
@@ -46,8 +47,12 @@ describe("local outing guides", () => {
     ]);
     expect(downtownGuide.photo).toMatchObject({ src: "/history-photos/carroll-creek-park.jpg", credit: { creator: "Art Anderson", capturedYear: 2015, license: { label: "CC BY-SA 3.0" } } });
     expect(downtownFeatureForToday(new Date("2026-11-24T15:00:00Z")).downtown).toBe("/images/seasons/fall/FALL COLORS.jpg");
-    expect(downtownFeatureForToday(new Date("2026-12-02T15:00:00Z")).downtown).toBe("/images/seasons/winter/WINTER BOATS.jpg");
+    expect(downtownFeatureForToday(new Date("2026-12-02T15:00:00Z")).downtown).toBe("/images/seasons/winter/WINTER 3.jpg");
     expect(downtownFeatureForToday(new Date("2026-07-15T15:00:00Z")).downtown).toBe("/images/seasons/summer/SUMMER CARROL CREEK.jpg");
+    for (const season of ["01", "04", "07", "10"]) {
+      const day = new Date(`2026-${season}-12T16:00:00Z`);
+      expect(downtownFeatureForToday(day).downtown).not.toEqual(seasonalPanorama(day));
+    }
     expect(new Set(downtownGuide.stops.map(stop => stop.anchor)).size).toBe(4);
     expect(downtownGuide.stops.every(stop => stop.anchor && stop.routeName)).toBe(true);
     expect(downtownGuide.stops[1].detail).toContain("accessible restroom");

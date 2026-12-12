@@ -22,7 +22,7 @@ const FAIR_VENUE = "frederick-fairgrounds-home-of-the-great-frederick-fair-frede
 const FAIR_IMAGE = "/images/fair/fairgrounds-night-mike-d-1920.jpg";
 const MCCURDY_IMAGE = "/images/seasons/spring/aerial-view-baseball-field.jpg";
 const TODAY_PATH = "/today?in=frederick";
-const EVENTS_PATH = "/events?in=frederick&lens=today";
+const EVENTS_PATH = "/events?in=frederick&lens=today&sort=recommended";
 
 // Live HTTPS verification must exercise the real production security policy.
 // The local compiled fixture server retains its HTTP-only transport allowance.
@@ -63,6 +63,16 @@ function offlineEvents(): EventWithMeta[] {
     // Earlier low-quality venue evidence must not take the prime visual slot.
     { ...event("offline-discovery-generic", "Offline broad-location fixture", "Frederick County", "", "arts", -60_000), geom: { lat: 39.4, lng: -77.4 }, geo_confidence: "area" },
   ];
+}
+
+function todayAndTomorrowFixtures() {
+  const [today, next] = offlineEvents();
+  const { next24 } = buildHorizonBounds(new Date());
+  return [today, {
+    ...next,
+    starts_at: new Date(next24 + 14 * 3_600_000).toISOString(),
+    ends_at: new Date(next24 + 16 * 3_600_000).toISOString(),
+  }];
 }
 
 async function prepare(context: BrowserContext, page: Page, baseURL: string | undefined, fixtures?: EventWithMeta[], imageFailure = false) {
@@ -131,13 +141,19 @@ async function prepare(context: BrowserContext, page: Page, baseURL: string | un
     if (request.method() === "GET" && url.pathname === "/api/today/events") {
       evidence.todayReads += 1;
       evidence.todayScopes.push(url.searchParams.get("in"));
-      if (fixtures) return route.fulfill({ status: 200, json: { partial: false, events: fixtures.slice(0, 2).map((event) => ({
-        slug: event.slug, title: event.title, venue: event.venue_name, municipality: event.municipality,
-        time: new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }).format(new Date(event.starts_at)),
-        endTime: new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }).format(new Date(event.ends_at)),
-        price: event.price_text, moment: "Now", image: null, free: false,
-        visual: eventCardVisual(event, { venuePhotos: "free-reviewed" }),
-      })) } });
+      if (fixtures) {
+        const summary = (event: EventWithMeta, moment: "Now" | "Later") => ({
+          slug: event.slug, title: event.title, venue: event.venue_name, municipality: event.municipality,
+          time: new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }).format(new Date(event.starts_at)),
+          endTime: new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }).format(new Date(event.ends_at)),
+          price: event.price_text, moment, image: null, free: false,
+          visual: eventCardVisual(event, { venuePhotos: "free-reviewed" }),
+        });
+        return route.fulfill({ status: 200, json: {
+          partial: false, events: [summary(fixtures[0], "Now")],
+          tomorrow: fixtures[1] ? summary(fixtures[1], "Later") : undefined,
+        } });
+      }
       return route.continue();
     }
     const savedRead = request.method() === "POST" && url.pathname === "/api/events/by-slugs";
@@ -258,6 +274,70 @@ async function eventDisplay(page: Page, name: "Agenda" | "List") {
 }
 
 if (!LIVE) {
+  for (const width of [320, 390, 768, 1280]) {
+    test("dated Events list keeps time, Save and Back connected at " + width + "px", async ({ page, context, baseURL }, info) => {
+      test.setTimeout(60_000);
+      await page.setViewportSize({ width, height: width === 768 ? 1024 : 844 });
+      const [fair, field, third] = offlineEvents();
+      const { next24 } = buildHorizonBounds(new Date());
+      const dated = (row: EventWithMeta, title: string, offset: number, duration: number) => ({
+        ...row, title,
+        starts_at: new Date(next24 + offset * 3_600_000).toISOString(),
+        ends_at: new Date(next24 + (offset + duration) * 3_600_000).toISOString(),
+      });
+      const tonight = dated(fair, "Winter night market", -6, 6);
+      const tomorrow = dated(field, "Community fun run", 10, 2);
+      const matinee = dated(third, "Holiday concert", 14, 1.5);
+      const { evidence, goto } = await prepare(context, page, baseURL, [matinee, tomorrow, tonight]);
+      await goto("/events?in=frederick");
+      await expect(page.locator('[data-events-complete="true"][data-events-interaction-ready="true"]')).toBeVisible({ timeout: 40_000 });
+      if (width === 320) await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+      const schedule = page.locator("[data-events-schedule]");
+      const rows = schedule.locator('article[data-event-card-layout="schedule"]');
+      await expect(rows).toHaveCount(3);
+      await expect(schedule.locator("h2")).toHaveText([/^Tonight · /, /^Tomorrow · /]);
+      await expect(rows.locator("h3")).toHaveText([tonight.title, tomorrow.title, matinee.title]);
+      await expect(rows.first().locator("[data-event-row-when]")).toContainText(/6:00\s*PM/);
+      await expect(rows.first().locator("[data-event-card-venue]")).toContainText(tonight.venue_name!);
+      await expect(rows.locator("img, [data-event-what-happens], [data-event-row-glyph]")).toHaveCount(0);
+      const scene = page.locator("[data-events-panorama] img");
+      await expect(scene).toHaveAttribute("alt", "");
+      await expect.poll(() => scene.evaluate(async node => {
+        const image = node as HTMLImageElement;
+        await image.decode().catch(() => undefined);
+        return image.complete && image.naturalWidth > 1 && image.naturalHeight > 1;
+      })).toBe(true);
+      await assertPageWidth(page);
+      if (width === 390) await aa(schedule, page);
+      await screen(page, info, "events-dated-" + width);
+      const first = rows.first();
+      const save = first.locator("[data-save-ref]");
+      await expect(save).toBeEnabled();
+      await nativeTarget(save);
+      await save.tap();
+      await expect(save).toHaveAttribute("aria-pressed", "true");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      const open = first.getByRole("link", { name: tonight.title, exact: true });
+      const before = page.url();
+      await nativeTarget(open);
+      await open.tap();
+      const dialog = page.getByRole("dialog", { name: tonight.title, exact: true });
+      await expect(dialog).toBeVisible();
+      await page.goBack();
+      await expect(dialog).toHaveCount(0);
+      await expect(page).toHaveURL(before);
+      await expect(open).toBeFocused();
+      await expect(save).toHaveAttribute("aria-pressed", "true");
+      await eventDisplay(page, "Agenda");
+      await expect(schedule).toHaveCount(0);
+      await eventDisplay(page, "List");
+      await expect(rows).toHaveCount(3);
+      expect(new URL(page.url()).searchParams.get("in")).toBe("frederick");
+      expect(new URL(page.url()).searchParams.get("sort")).toBeNull();
+      expect(evidence.errors).toEqual([]);
+    });
+  }
+
   for (const width of [390, 1024]) {
     test(`photo-first Events opens a dated pick and restores both windows at ${width}px`, async ({ page, context, baseURL }, info) => {
       test.setTimeout(90_000);
@@ -277,7 +357,7 @@ if (!LIVE) {
       ];
       const expired = dated({ ...fair, slug: "offline-discovery-ended", title: "Concluded fixture" }, next24 - 36 * hour, next24 - 34 * hour);
       const { evidence, goto } = await prepare(context, page, baseURL, [tonight, ...weekend, expired]);
-      await goto("/events?in=frederick");
+      await goto("/events?in=frederick&sort=recommended");
       await expect(page.locator('[data-events-complete="true"][data-events-interaction-ready="true"]')).toBeVisible({ timeout: 45_000 });
       const overview = page.locator("[data-events-overview]");
       const evening = overview.getByRole("region", { name: "Tonight", exact: true });
@@ -395,14 +475,24 @@ if (!LIVE) {
     test(`declared fixture: Today photo choices save and return without losing scope at ${width}px${width === 320 ? " and 200% text" : ""}`, async ({ page, context, baseURL }, info) => {
       test.setTimeout(90_000);
       await page.setViewportSize({ width, height: 844 });
-      const events = offlineEvents();
+      const events = todayAndTomorrowFixtures();
       const { evidence, goto } = await prepare(context, page, baseURL, events);
       await goto(TODAY_PATH);
       const shortlist = page.locator("[data-today-event-shortlist]");
       await expect(shortlist).toContainText(events[0].title);
       expect(evidence.todayReads, "The synthetic event comes through the actual scoped recovery API, not replacement HTML").toBeGreaterThan(0);
       expect(evidence.todayScopes).toContain("frederick");
-      await decodedOwnedPhoto(shortlist, FAIR_IMAGE);
+      const current = shortlist.locator("ul [data-today-event-row]");
+      await expect(current).toHaveCount(1);
+      await decodedOwnedPhoto(current, FAIR_IMAGE);
+      const tomorrow = shortlist.getByRole("region", { name: "Tomorrow", exact: true });
+      await expect(tomorrow.getByRole("link", { name: events[1].title, exact: true })).toHaveAttribute("href", "/events/" + events[1].slug);
+      await expect(tomorrow.locator("img")).toHaveCount(0);
+      const weekend = shortlist.getByRole("link", { name: /^All weekend events/ });
+      const destination = new URL((await weekend.getAttribute("href"))!, page.url());
+      expect(destination.pathname).toBe("/events");
+      expect(destination.searchParams.get("when")).toBe("weekend");
+      expect(destination.searchParams.get("in")).toBe("frederick");
       const trigger = shortlist.locator(`a[href="/events/${events[0].slug}"]`).first();
       const normalText = await trigger.evaluate((node) => parseFloat(getComputedStyle(node.querySelector("h3") ?? node).fontSize));
       if (width === 320) {
@@ -539,7 +629,7 @@ if (!LIVE) {
   test("declared fixture: failed venue images keep useful facts, event details and Save at 320px with 200% text", async ({ page, context, baseURL }, info) => {
     test.setTimeout(90_000);
     await page.setViewportSize({ width: 320, height: 844 });
-    const events = offlineEvents();
+    const events = todayAndTomorrowFixtures();
     const { evidence, goto } = await prepare(context, page, baseURL, events, true);
     await goto(TODAY_PATH);
     const shortlist = page.locator("[data-today-event-shortlist]");

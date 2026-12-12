@@ -5,6 +5,7 @@ import { eventCardVisual, parseRecoveryEventVisual } from "@/components/event/ev
 import {
   isStrongTodayEvent,
   selectTodayEvents,
+  selectTomorrowEvent,
   shouldRenderTodayEventSection,
   todayEventPicksMeta,
   type TodayEventCandidate,
@@ -77,6 +78,17 @@ describe("Today event shortlist", () => {
       title: "Mystery Act",
       venue_name: "",
     }), now)).toBe(false);
+  });
+
+  it("keeps tomorrow separate across Eastern midnight, excluding cancelled events, later dates and duplicate identities", () => {
+    const next = event({ slug: "next", title: "Concert", starts_at: "2026-07-17T04:30:00Z", ends_at: "2026-07-17T06:00:00Z" });
+    const today = event({ slug: "today", title: "Play" });
+    const pool = [today, { ...next, slug: "today" }, { ...next, slug: "cancelled", status: "cancelled" as const },
+      { ...next, slug: "too-late", starts_at: "2026-07-18T04:00:00Z", ends_at: "2026-07-18T06:00:00Z" }];
+    const picks = selectTodayEvents(pool, now, 1);
+    expect(picks.map(row => row.slug)).toEqual(["today"]);
+    expect(selectTomorrowEvent(pool, now, picks)).toBeUndefined();
+    expect(selectTomorrowEvent([...pool, next], now, picks)).toMatchObject({ slug: "next", time: "12:30 AM" });
   });
 
   it("builds a useful now, later, tonight sequence", () => {

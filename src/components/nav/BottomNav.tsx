@@ -67,6 +67,7 @@ export default function BottomNav() {
       `}</style>
       <div
         data-bottom-nav-shell
+        data-guide-dock={pathname === "/today" || pathname === "/events" || undefined}
         data-map-bottom-nav={pathname === "/map" ? "true" : undefined}
         className={`${styles.dockShell} fixed inset-x-0 bottom-0 md:hidden`}
         style={{

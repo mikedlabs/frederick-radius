@@ -107,6 +107,9 @@ export default function EventRow({
   const scheduleId = useId();
   const { clock, meridiem } = clockParts(startTime);
   const note = eventRowTimingNote(startTime, timing);
+  // Ordinary end times remain in the accessible row and the detail sheet.
+  // Keep uncertainty, status, overnight and current-session notes visible.
+  const simpleEnd = layout === "schedule" && !live && note && /^Until \d{1,2}:\d\d\s?[AP]M$/i.test(note);
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const eyebrowItems: ReactNode[] = [];
   if (category) eyebrowItems.push(<span key="category">{category}</span>);
@@ -189,7 +192,7 @@ export default function EventRow({
           </Link>
         </Heading>
         {where ? <p data-event-card-venue className={styles.where}>{where}</p> : null}
-        {note ? <p data-event-card-time className={styles.note}>{note}</p> : null}
+        {note ? <p data-event-card-time className={simpleEnd ? "sr-only" : styles.note}>{note}</p> : null}
         {extra}
         {action && !trailingAction ? <div className={styles.action}>{action}</div> : null}
       </div>

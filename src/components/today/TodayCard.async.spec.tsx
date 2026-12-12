@@ -123,12 +123,16 @@ describe("TodayCard provider composition", () => {
     expect(html).toContain('data-weather-density="masthead"');
     expect(html.match(/<summary\b/g)).toHaveLength(1);
     expect(html.indexOf('href="/pulse?open=weather"')).toBeGreaterThan(html.indexOf("</summary>"));
-    // A missing air-quality reading surfaces plainly in Today's conditions
-    // strip while keeping the full sentence behind the forecast details.
+    // The new single disclosure owns the measurements, routine notes and evidence.
     expect(html.slice(html.indexOf("</summary>"), html.indexOf("</details>"))).toContain("The air-quality reading is unavailable.");
     expect(html.slice(html.indexOf("</details>"))).not.toContain("The air-quality reading is unavailable.");
-    expect(html.slice(html.indexOf("</details>"))).toContain("Air quality unavailable");
-    for (const fact of ["72°", "Mostly sunny", "NWS forecast · Frederick", "Oct 8, 2026, 7:35 AM EDT", "High 76°", "Sunset", "data-daylight-scale", "of daylight left", "The air-quality reading is unavailable."]) {
+    const summary = html.slice(html.indexOf("<summary"), html.indexOf("</summary>"));
+    expect(summary).not.toContain("Air quality");
+    expect(visibleText(summary)).toContain("High 76°");
+    expect(summary).toContain("data-daylight-scale");
+    expect(summary.match(/<time\b/g)).toHaveLength(2);
+    expect(summary).not.toMatch(/<(a|button|input|select|textarea|div)\b/);
+    for (const fact of ["72°", "Mostly sunny", "NWS forecast · Frederick", "Oct 8, 2026, 7:35 AM EDT", "Sunset", "The air-quality reading is unavailable."]) {
       expect(html).toContain(fact);
     }
     expect(html).toMatch(/datetime="2026-10-08T11:35:00.000Z"/i);
@@ -139,15 +143,15 @@ describe("TodayCard provider composition", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("surfaces a pollutant-scoped air-quality reading on Today and keeps timestamped evidence in details", async () => {
+  it("keeps a routine pollutant reading with its timestamp in the expanded forecast", async () => {
     const html = renderToStaticMarkup(await TodayCard({ density: "masthead" }));
     const details = html.slice(html.indexOf("</summary>"), html.indexOf("</details>"));
     const firstRead = html.slice(html.indexOf("</details>"));
     expect(visibleText(details)).toContain(AIR_READING);
     expect(details).toMatch(/data-weather-air-quality[^>]*>[^]*datetime="2026-10-08T13:00:00.000Z"/i);
     expect(html.slice(0, html.indexOf("</summary>"))).not.toContain("Air quality");
-    expect(firstRead).toContain('data-weather-fact="air-quality"');
-    expect(visibleText(firstRead)).toContain("Air quality: PM2.5 42 · Good");
+    expect(firstRead).not.toContain("PM2.5");
+    expect(visibleText(html).match(/AQI 42/g)).toHaveLength(1);
     expect(html).not.toContain("The air-quality reading is unavailable.");
     expect(visibleText(await renderCard())).toContain(AIR_READING);
   });

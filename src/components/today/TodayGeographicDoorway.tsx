@@ -49,6 +49,7 @@ function OutingLink({ href, title, scope, Icon }: {
 }
 
 function defaultDowntownCredit(src: string): string {
+  if (src.endsWith("/WINTER 3.jpg")) return "Downtown Frederick · Frederick Radius winter archive";
   if (src.includes("/winter/")) return "Carroll Creek · Frederick Radius winter archive";
   if (src.includes("/fall/")) return "Downtown Frederick · Frederick Radius autumn archive";
   if (src.includes("/spring/")) return "Frederick · Frederick Radius spring archive";
@@ -67,7 +68,7 @@ function FeaturedWalk({ guide, href, scope }: { guide: TodayGuidePhotos; href: s
           <Image src={guide.downtown}
             alt={guide.downtownPhotoAlt ?? "Carroll Creek between the bridges and brick buildings in downtown Frederick."}
             fill sizes="(max-width: 640px) 140vw, (max-width: 980px) 80vw, 760px"
-            loading="eager" fetchPriority="high" onError={() => setFailedImage(guide.downtown)} />
+            loading="eager" fetchPriority="low" onError={() => setFailedImage(guide.downtown)} />
           <span className={styles.outingCredit}>{guide.downtownPhotoCredit ?? defaultDowntownCredit(guide.downtown)}</span>
         </span>
       )}

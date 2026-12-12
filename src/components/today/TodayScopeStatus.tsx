@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
-import { ChevronDown, MapPin } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import HeaderDisclosure from "@/components/nav/HeaderDisclosure";
 import { useRouter, useSearchParams } from "next/navigation";
 import { commitLocationScope } from "@/components/nav/locationScopeNavigation";
@@ -46,12 +46,13 @@ const subscribe = (onStoreChange: () => void) =>
  * Town and Near me readouts never imply that fixed-center weather or county
  * events have been filtered to that place.
  */
-export default function TodayScopeStatus({ dateline, density = "standard" }: {
+export default function TodayScopeStatus({ dateline, initialScope = null, density = "standard" }: {
+  initialScope?: Scope | null;
   dateline?: string;
-  density?: "standard" | "compact" | "header";
+  density?: "standard" | "compact" | "hero";
 }) {
   const ready = useSyncExternalStore(subscribeReady, () => true, () => false);
-  const storedScope = useSyncExternalStore(subscribe, getScope, () => null);
+  const storedScope = useSyncExternalStore(subscribe, getScope, () => initialScope);
   const searchParams = useSearchParams();
   const router = useRouter();
   // An explicit ?in= always wins, and one Radius cannot read means the whole
@@ -191,24 +192,17 @@ export default function TodayScopeStatus({ dateline, density = "standard" }: {
       ) : null}
     </div>
   );
-  if (density !== "header") return controls;
-  const headerScope = scope ?? "county";
-  const label = scopeLabel(headerScope);
+  if (density !== "hero") return controls;
+  const title = !scope || scope === "county" ? "Frederick County" : scopeLabel(scope);
   return (
     <HeaderDisclosure
       name="area"
-      label={`Choose your area: ${label}`}
+      label={`Choose your area: ${title}${title === "Frederick County" ? " (Whole county)" : ""}`}
       trigger={
-        <>
-          <MapPin aria-hidden size={16} />
-          {headerScope === "county" ? (
-            <>
-              <span data-today-scope-full>{label}</span>
-              <span data-today-scope-compact>County</span>
-            </>
-          ) : <span>{label}</span>}
-          <ChevronDown aria-hidden size={14} />
-        </>
+        <h1>
+          <span>{title}</span>
+          <ChevronDown aria-hidden strokeWidth={1.5} />
+        </h1>
       }
     >
       {controls}

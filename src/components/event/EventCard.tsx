@@ -81,7 +81,7 @@ export default function EventCard({
    * still leads; the dense variants (utility / compact) stay photoless so
    * the long tail reads as a calm list. See docs/PHOTO_POLICY.md.
    */
-  variant?: "row" | "tile" | "feature" | "compact" | "glance" | "discovery" | "utility";
+  variant?: "row" | "tile" | "feature" | "compact" | "glance" | "discovery" | "schedule" | "utility";
   /** Live right now — renders a small pulsing dot in the compact row so
    *  "happening now" reads even in the dense listing. */
   live?: boolean;
@@ -203,8 +203,9 @@ export default function EventCard({
   // without one shows the category glyph in that slot. The legacy "tile" and
   // "row" variants are the same row: "tile" adds its reasons as plain text and
   // "row" adds its trust label and the Save control.
-  if (variant === "discovery" || variant === "glance" || variant === "tile" || variant === "row") {
-    const cardVisual = eventCardVisual(event, { venuePhotos: variant === "discovery" ? "free-reviewed" : venuePhotos });
+  const calendarRow = variant === "schedule";
+  if (calendarRow || variant === "discovery" || variant === "glance" || variant === "tile" || variant === "row") {
+    const cardVisual = calendarRow ? null : eventCardVisual(event, { venuePhotos: variant === "discovery" ? "free-reviewed" : venuePhotos });
     // Reasons are informational, so they read as plain text in the facts
     // line. Free and distance are already stated there, and live state is the
     // row's own guarded "Happening now" label.
@@ -218,12 +219,12 @@ export default function EventCard({
     // distance) share one muted line under it.
     const facts = [
       ...reasonLabels,
-      event.is_free ? "Free" : event.price_text || null,
+      calendarRow ? null : event.is_free ? "Free" : event.price_text || null,
       accessLabel || null,
       event.distance_m !== undefined ? `${formatDistance(event.distance_m)} away` : null,
       variant === "row" ? eventTrust(event).label : null,
     ].filter(Boolean) as string[];
-    const recurrence = event.is_recurring && event.recurrence_text ? event.recurrence_text : null;
+    const recurrence = !calendarRow && event.is_recurring && event.recurrence_text ? event.recurrence_text : null;
     const whatHappens =
       variant === "glance" || variant === "discovery"
         ? cleanEventOneLiner(event.description, displayTitle)
@@ -237,7 +238,7 @@ export default function EventCard({
       day: date.day,
       startTime: date.time,
       timing: timingText,
-      category: categoryLabel,
+      category: calendarRow ? undefined : categoryLabel,
       live: confirmedLive,
       status: statusText,
       statusColor: statusForeground,
@@ -248,7 +249,7 @@ export default function EventCard({
       showDate: rangeStart ? false : showDate,
       dateLabel: rangeStart ? `Started ${rangeStart}` : undefined,
       layout: variant,
-      glyph: event.category,
+      glyph: calendarRow ? undefined : event.category,
       action: variant === "row"
         ? <ItineraryButton eventId={event.slug} eventName={displayTitle} />
         : saveControl

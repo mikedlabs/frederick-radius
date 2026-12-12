@@ -27,8 +27,8 @@ export function useDashboardOrigin(initialScope: Scope, section: string) {
 
 /** A selection owns both its pixels and its credit. Keep the latter outside
  * all destination links, including the smaller itinerary rows. */
-export function useDashboardPhoto(pick: DashboardPick | undefined, compact = false) {
-  const sizes = compact ? "54px" : "(max-width: 639px) 72vw, (max-width: 960px) 280px, 320px";
+export function useDashboardPhoto(pick: DashboardPick | undefined) {
+  const sizes = "54px";
   const [state, setState] = useState<PlaceCardPhotoState | null>(null);
   const plan = pick && "photoPlan" in pick ? pick.photoPlan : null;
   const source = plan ? selectedPlaceCardPhoto(plan, state) : null;
@@ -63,5 +63,5 @@ export function useDashboardPhoto(pick: DashboardPick | undefined, compact = fal
     };
   }
   const Icon = pick?.type === "event" ? CalendarDays : MapPin;
-  return { media: <Icon size={compact ? 22 : 32} aria-hidden />, credit: null };
+  return { media: <Icon size={22} aria-hidden />, credit: null };
 }

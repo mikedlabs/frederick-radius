@@ -13,7 +13,7 @@ const meta = {
     layout: "fullscreen",
     docs: {
       description: {
-        component: "The four primary destinations stay available as the masthead adapts. On phones the area and county status sit below the wordmark, Find and More. Larger screens bring these controls onto one row.",
+        component: "The four primary destinations stay available as the masthead adapts. On phones Today keeps county status beside Find and More. Events places the area and status below the wordmark. Larger screens bring these controls onto one row.",
       },
     },
   },
@@ -46,11 +46,12 @@ export const TodayAt320: Story = {
       const context = header.querySelector<HTMLElement>("[data-header-context]")!;
       const find = within(actions).getByRole("link", { name: "Find a place, service, event, or answer" });
       await expect(find).toHaveAttribute("href", "/search");
-      await expect(within(find).getByText("Find", { exact: true })).toBeVisible();
-      await expect(context.querySelector("[data-today-area-trigger]")).toBeVisible();
+      await expect(find.querySelector("svg")).toBeVisible();
+      await expect(context.querySelector("[data-today-area-trigger], [data-location-chip]")).toBeNull();
       await expect(within(context).getByRole("link", { name: /^County status:/ })).toBeVisible();
       const more = actions.querySelector<HTMLElement>("[data-today-tools-trigger]")!;
-      await expect(within(more).getByText("More", { exact: true })).toBeVisible();
+      await expect(more).toHaveAccessibleName("More tools");
+      await expect(more.querySelector("svg")).toBeVisible();
       await userEvent.click(more);
       await expect(more.closest("details")).toHaveAttribute("open");
       const tools = within(canvasElement).getByRole("link", { name: "Open tools" });

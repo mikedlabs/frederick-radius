@@ -1,3 +1,4 @@
+import { easternParts, easternWallToUtcISO } from "@/lib/tz";
 import { eventPublisherArtwork } from "@/components/event/eventVisuals";
 import type { Event } from "@/data/events";
 import type { EventCardVisual } from "@/components/event/eventVisuals";
@@ -32,6 +33,7 @@ export type TodayEvent = {
 
 export type TodayEventResponse = {
   events: TodayEvent[];
+  tomorrow?: TodayEvent;
   partial: boolean;
 };
 
@@ -107,14 +109,15 @@ function momentFor(event: Event, now: Date): TodayEventMoment {
 /** Prime picks need a recently checked source and a usable attendance path.
  * Publisher identity alone is not freshness. Named venues remain useful even
  * with approximate coordinates: this brief makes no proximity promise. */
-export function isStrongTodayEvent(event: TodayEventCandidate, now: Date): boolean {
+export function isStrongTodayEvent(event: TodayEventCandidate, now: Date, startsOn = now): boolean {
   if (
+    !isEventToday(event.starts_at, startsOn) ||
     !eventDecisionVerification(event, now).sourceVerified ||
     event.status === "cancelled" ||
     event.status === "postponed"
   ) return false;
   if (!hasRecommendationAttendance(event)) return false;
-  if (!isEventToday(event.starts_at, now) || isEventEnded(event, now)) return false;
+  if (isEventEnded(event, now)) return false;
   // Headline treatment is for outings. Notices, standing programs and a
   // program publisher's ordinary rows stay in the quiet program below.
   if (eventLeadTier(event) !== 0) return false;
@@ -126,8 +129,24 @@ export function selectTodayEvents(
   pool: readonly TodayEventCandidate[], now = new Date(), limit = 3,
   resolveLeadVisual?: (event: TodayEventCandidate) => EventCardVisual | null,
 ): TodayEvent[] {
+  return selectDay(pool, now, now, limit, resolveLeadVisual);
+}
+
+/** The preview and Today share one snapshot and one verification clock.
+ * Advance the Eastern calendar date only, even on a 23- or 25-hour day. */
+export function selectTomorrowEvent(pool: readonly TodayEventCandidate[], now: Date, today: readonly TodayEvent[]): TodayEvent | undefined {
+  const { year, month, day } = easternParts(now);
+  const midnight = new Date(easternWallToUtcISO(year, month, day + 1, 0, 0));
+  const distinct = pool.filter(event => !today.some(row => row.slug === event.slug));
+  return selectDay(distinct, now, midnight, 1)[0];
+}
+
+function selectDay(
+  pool: readonly TodayEventCandidate[], now: Date, startsOn: Date, limit: number,
+  resolveLeadVisual?: (event: TodayEventCandidate) => EventCardVisual | null,
+): TodayEvent[] {
   const candidates = pool
-    .filter((event) => isStrongTodayEvent(event, now))
+    .filter((event) => isStrongTodayEvent(event, now, startsOn))
     .map((event) => ({ event, moment: momentFor(event, now) }));
 
   const grouped = new Map<TodayEventMoment, typeof candidates>([

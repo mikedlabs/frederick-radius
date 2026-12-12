@@ -354,8 +354,6 @@
 }
 .todayHeaderTrigger::-webkit-details-marker { display: none; }
 .todayHeaderTrigger > svg, .utilityRow > svg, .search svg { flex: none; }
-.todayHeaderTrigger [data-today-scope-full] { display: none; }
-.todayHeaderTrigger[data-today-area-trigger] { color: var(--app-ink); padding-inline-start: 0; }
 .actions .todayHeaderTrigger { padding-inline-end: 0.375rem; }
 .context {
   flex: 1 0 calc(100% + var(--header-start) + var(--header-end));
@@ -423,15 +421,15 @@
   width: min(17rem, calc(100% - 2 * var(--header-gutter)));
   padding: 4px;
 }
-.todayHeaderPanel :global([data-today-scope-density="header"]) { margin: 0; }
-.todayHeaderPanel :global([data-today-scope-density="header"] label) { width: 100%; }
-.todayHeaderPanel :global([data-today-scope-density="header"] select) {
+.todayHeaderPanel :global([data-today-scope-density="hero"]) { margin: 0; }
+.todayHeaderPanel :global([data-today-scope-density="hero"] label) { width: 100%; }
+.todayHeaderPanel :global([data-today-scope-density="hero"] select) {
   width: 100%;
   height: max(44px, 2.75rem);
   padding-inline: 8px;
   font-size: 1rem;
 }
-.todayHeaderPanel :global([data-today-scope-density="header"] button) { min-height: 44px; }
+.todayHeaderPanel :global([data-today-scope-density="hero"] button) { min-height: 44px; }
 .actions .todayHeaderPanel { top: auto; margin-block-start: 6px; }
 .utilityRow {
   position: relative;
@@ -520,10 +518,8 @@
     border-top: 0;
     border-inline-start: 1px solid var(--app-border);
   }
-  .context :global([data-location-scope-label="compact"]),
-  .todayHeaderTrigger [data-today-scope-compact] { display: none; }
-  .context :global([data-location-scope-label="full"]),
-  .todayHeaderTrigger [data-today-scope-full] { display: inline; }
+  .context :global([data-location-scope-label="compact"]) { display: none; }
+  .context :global([data-location-scope-label="full"]) { display: inline; }
   .context .todayHeaderTrigger, .context :global([data-pulse-indicator]) > span { color: var(--masthead-type); }
   .context :global([data-pulse-indicator]) {
     --pulse-ground: var(--masthead-ground);
@@ -598,6 +594,176 @@
      cyclic percentage sizing so the masthead stays on one compact row. */
   .context :global([data-pulse-indicator]) { min-inline-size: min(10.75rem, 45vw); }
 }
+/* The title itself is Today's only area control. The panel must use the
+   ordinary UI face and colors even when the heading sits over a photograph. */
+.todayDisclosure[data-today-header-disclosure="area"] {
+  position: relative;
+  width: 100%;
+}
+.todayHeaderTrigger[data-today-area-trigger] {
+  max-width: 100%;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.todayHeaderTrigger[data-today-area-trigger]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.todayDisclosure .todayHeaderTrigger[data-today-area-trigger] h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+  min-width: 0;
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  overflow-wrap: anywhere;
+}
+.todayHeaderTrigger[data-today-area-trigger] svg {
+  flex: none;
+  width: 0.54em;
+  height: 0.54em;
+}
+.todayDisclosure[open] .todayHeaderTrigger[data-today-area-trigger] svg { transform: rotate(180deg); }
+.todayDisclosure[data-today-header-disclosure="area"] > .todayHeaderPanel {
+  --panel-head: calc(var(--app-topbar-h) + env(safe-area-inset-top, 0px) + 8px);
+  --panel-foot: calc(var(--app-bottomnav-reserve) + env(safe-area-inset-bottom, 0px) + 8px);
+  z-index: var(--z-dropdown);
+  inset-inline: 0 auto;
+  top: calc(100% + 4px);
+  width: min(22rem, 100%);
+  max-height: max(44px, calc(100dvh - var(--panel-head) - var(--panel-foot)));
+  scroll-margin-block: var(--panel-head) var(--panel-foot);
+  padding: 8px;
+  font: 400 1rem/1.4 var(--font-sans-base), sans-serif;
+  letter-spacing: normal;
+  text-shadow: none;
+  text-align: start;
+}
+@media (max-width: 47.999rem) {
+  .todayDisclosure[data-today-header-disclosure="area"] > .todayHeaderPanel {
+    --panel-foot: calc(14 * var(--spacing) + env(safe-area-inset-bottom, 0px) + 9px);
+  }
+}
+
+/* Keep a steady 44px target while the status transitions from checking to
+   a report. An unavailable or urgent feed always gets a visible label. */
+@media (min-width: 320px) and (max-width: 639.98px) {
+  .bar[data-guide-header] .row { min-height: 58px; }
+  /* At large text sizes let the wordmark wrap at its word boundary, and
+     avoid the extra baseline gap under each inline control. */
+  .bar[data-guide-header]:not([data-today-header]) .identity { flex: 1 1 min-content; }
+  .bar[data-guide-header] .home { display: flex; width: fit-content; }
+  .bar[data-guide-header] .home [data-header-wordmark] {
+    font-size: clamp(1.125rem, 6.2vw, 1.625rem);
+    letter-spacing: -0.025em;
+    white-space: normal;
+  }
+  .bar[data-guide-header] .actions { gap: 2px; margin-inline-start: auto; }
+  /* Keep the town and report side by side when enlarged text would force
+     both onto separate lines. Long town names may wrap within their half. */
+  .bar[data-guide-header]:not([data-today-header]) .context {
+    grid-template-columns: minmax(0, 1fr) min(9.75rem, 48vw);
+    column-gap: 6px;
+  }
+  .bar[data-guide-header] .context :global([data-location-chip]) {
+    display: flex;
+    min-height: 44px;
+    height: auto;
+    gap: 4px;
+    padding-inline: 0;
+    text-align: start;
+    font-size: .8125rem;
+  }
+  .bar[data-guide-header] .context :global([data-location-scope-label="compact"]) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+  }
+  .bar[data-guide-header]:not([data-today-header]) .context :global([data-pulse-indicator]) {
+    container: guide-status / inline-size;
+    justify-content: flex-end;
+    width: 100%;
+    min-inline-size: 44px;
+    min-height: 44px;
+    gap: 6px;
+    padding-inline: 0;
+  }
+  @container guide-status (width < 8rem) {
+    .context :global([data-pulse-indicator]) > span:last-child > span:first-child,
+    .context :global([data-pulse-mobile-state]):has(+ [data-pulse-short-state]) { display: none; }
+    .context :global([data-pulse-indicator]) > span[aria-hidden],
+    .context :global([data-pulse-indicator]) svg { width: 16px; height: 16px; }
+    .context :global([data-pulse-indicator]) > span[aria-hidden] > span {
+      width: 8px;
+      height: 8px;
+      top: -4px;
+      right: -4px;
+    }
+    .context :global([data-pulse-short-state]) { display: inline; }
+    .context :global([data-pulse-short-state]),
+    .context :global([data-pulse-mobile-state]) { font-size: .6875rem; }
+  }
+  .bar[data-guide-header] .actions .search,
+  .bar[data-guide-header] .actions :global([data-find-density="header"]) a,
+  .bar[data-guide-header] .actions .todayHeaderTrigger {
+    display: flex;
+    width: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .bar[data-guide-header] .actions .search > span,
+  .bar[data-guide-header] .actions :global([data-find-density="header"]) a > span:not([aria-hidden]),
+  .bar[data-guide-header] .actions .todayHeaderTrigger > span { display: none; }
+  .bar[data-guide-header] .actions .search > svg,
+  .bar[data-guide-header] .actions :global([data-find-density="header"]) a :is(span, svg),
+  .bar[data-guide-header] .actions .todayHeaderTrigger > svg { width: 23px; height: 23px; }
+  .bar[data-today-header] .context {
+    display: flex;
+    flex: 0 0 auto;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    background: none;
+  }
+  .bar[data-today-header] .context :global([data-pulse-indicator]) {
+    --pulse-ground: var(--masthead-ground);
+    flex-direction: column;
+    justify-content: center;
+    width: 4rem;
+    min-inline-size: 44px;
+    padding-inline: 0;
+    gap: 2px;
+  }
+  .bar[data-today-header] .context :global([data-pulse-indicator]) > span:last-child > span:first-child,
+  .bar[data-today-header] .context :global([data-pulse-mobile-state]):has(+ [data-pulse-short-state]) { display: none; }
+  .bar[data-today-header] .context :global([data-pulse-short-state]) { display: inline; }
+  .bar[data-today-header] .context :global([data-pulse-mobile-state]),
+  .bar[data-today-header] .context :global([data-pulse-short-state]) {
+    font-size: 0.6875rem;
+    text-align: center;
+  }
+}
+@media (min-width: 320px) and (max-width: 359.98px) {
+  .bar[data-today-header] .home [data-header-wordmark] { font-size: 1.125rem; }
+  .bar[data-guide-header] .context :global([data-location-chip]) > svg:first-child { display: none; }
+  .todayDisclosure[data-today-header-disclosure="area"] > .todayHeaderPanel {
+    --overhang: min(16px, calc(1rem - 8px));
+    inset-inline-start: calc(-1 * var(--overhang));
+    width: calc(100% + 2 * var(--overhang));
+  }
+}
+@media (min-width: 640px) {
+  .bar[data-today-header] .actions { margin-inline-start: auto; }
+  .bar[data-today-header] .context { padding-inline: 0 0.75rem; border-inline-start: 0; border-inline-end: 1px solid var(--app-border); }
+}
+.dockShell[data-guide-dock] .destination[data-selected="true"] { color: var(--app-link); }
+.dockShell[data-guide-dock] .destinationLabel { font-size: 0.75rem; }
+.dockShell[data-guide-dock] .destination svg { width: 22px; height: 22px; }
+
 @media (forced-colors: active) {
   .bar, .context, .search { border-block-end: 1px solid CanvasText; }
 }

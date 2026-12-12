@@ -1,0 +1,88 @@
+.panorama {
+  position: relative;
+  height: clamp(4.75rem, 21vw, 10rem);
+  overflow: hidden;
+  background: var(--app-bg-sunken);
+}
+.panorama img {
+  object-position: 50% 29%;
+}
+.schedule {
+  container-type: inline-size;
+  color: var(--app-ink);
+}
+.day {
+  min-width: 0;
+  padding-top: var(--app-space-3);
+}
+.day + .day {
+  padding-top: var(--app-space-6);
+}
+.heading {
+  margin: 0;
+  padding-bottom: var(--app-space-3);
+  font-size: 1.25rem;
+  font-weight: 750;
+  letter-spacing: -0.028em;
+  line-height: 1.25;
+}
+.heading time {
+  display: inline-block;
+  white-space: pre;
+  font-weight: 700;
+  color: var(--app-ink);
+}
+.rows {
+  min-width: 0;
+  border-top: 1px solid var(--app-border);
+}
+.actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--app-space-3);
+  padding-top: var(--app-space-3);
+  color: var(--app-link);
+  font-weight: 650;
+  font-size: 0.9375rem;
+}
+.actions :is(button, a) {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.actions :is(button, a):hover { text-decoration: underline; }
+
+@media (max-width: 639.98px) {
+  .panorama {
+    margin-left: calc(-1 * max(1rem, env(safe-area-inset-left, 0px)));
+    margin-right: calc(-1 * max(1rem, env(safe-area-inset-right, 0px)));
+  }
+}
+
+/* When the page has room for a date column, keep it aligned with the
+   first start. A container query lets enlarged type revert to stacked days. */
+@container (min-width: 46rem) {
+  .day {
+    display: grid;
+    grid-template-columns: 22% minmax(0, 1fr);
+    align-items: start;
+    column-gap: var(--app-space-4);
+    padding-top: 0;
+  }
+  .heading {
+    padding-top: var(--app-space-4);
+    font-size: 1.5rem;
+    overflow-wrap: anywhere;
+  }
+  .heading time span { display: none; }
+  .heading time {
+    display: block;
+    margin-top: var(--app-space-1);
+    color: var(--app-ink-2);
+    font-weight: 500;
+    font-size: 1rem;
+    letter-spacing: 0;
+  }
+}

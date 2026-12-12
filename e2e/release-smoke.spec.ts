@@ -347,11 +347,17 @@ for (const viewport of VIEWPORTS) {
           await expect(countyStatus).toHaveAttribute("href", "/pulse");
           await expect(countyStatus).toHaveAttribute("aria-label", /^County status:/);
           await expect(countyStatus).toBeVisible();
-          await expect(countyStatus.getByText("County status", { exact: true }).filter({ visible: true })).toBeVisible();
+          const compact = viewport.width >= 320 && viewport.width < 640;
+          if (compact) {
+            await expect(countyStatus.locator("svg")).toBeVisible();
+            await expect(countyStatus.locator("[data-pulse-mobile-state], [data-pulse-short-state]").filter({ visible: true })).toHaveCount(1);
+          } else {
+            await expect(countyStatus.getByText("County status", { exact: true }).filter({ visible: true })).toBeVisible();
+          }
           await expect.poll(async () => {
             const label = await countyStatus.getAttribute("aria-label");
             if (label === "County status: Clear in checked feeds. No active alerts.") {
-              const qualifiedClear = countyStatus.getByText("Clear in checked feeds", { exact: true }).filter({ visible: true });
+              const qualifiedClear = countyStatus.getByText(compact ? "Status" : "Clear in checked feeds", { exact: true }).filter({ visible: true });
               return (await qualifiedClear.count()) === 1 && (await countyStatus.getAttribute("data-pulse-state")) === "ready";
             }
             return /^County status: (?:checking live feeds\.|Unable to verify\. Current alerts cannot be confirmed right now\.)$/.test(label ?? "")

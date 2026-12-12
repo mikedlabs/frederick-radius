@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import EventsExplorer from "./EventsExplorer";
+import { SCHEDULE_PREVIEW_SIZE, firstScheduleRows } from "./scheduleOrder";
 import type { EventWithMeta } from "@/lib/loaders/events";
 import { eventIdentity, summarizeEventsForBrowse } from "@/lib/events/browsePayload";
 import { linkedEventReturnTo, readLinkedEventMap } from "./linkedEventLocation";
@@ -439,7 +440,60 @@ describe("Events passive empty-snapshot recovery", () => {
   });
 });
 
+describe("The default dated schedule", () => {
+  it("keeps the first page in chronological order across Eastern days and excludes expired sessions", async () => {
+    recommendationContext.actualDisplay = true;
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    const late = { ...listedEvent("late"), starts_at: "2026-10-13T00:00:00Z", ends_at: "2026-10-13T02:00:00Z" };
+    const early = { ...listedEvent("early"), starts_at: "2026-10-12T22:30:00Z", ends_at: "2026-10-13T00:30:00Z" };
+    const next = { ...listedEvent("next"), starts_at: "2026-10-13T17:00:00Z", ends_at: "2026-10-13T19:00:00Z" };
+    const expired = { ...listedEvent("old"), starts_at: "2026-10-12T10:00:00Z", ends_at: "2026-10-12T11:00:00Z" };
+    await render(props([next, late, expired, early], healthy));
+    expect(host.querySelector("[data-events-panorama] img")?.getAttribute("alt")).toBe("");
+    expect(host.querySelector("[data-events-overview]")).toBeNull();
+    expect([...host.querySelectorAll("[data-events-day] h2")].map(h => h.textContent)).toEqual(["Tonight · Oct 12", "Tomorrow · Oct 13"]);
+    expect(eventLinks()).toEqual(["/events/early", "/events/late", "/events/next"]);
+    expect(host.querySelectorAll('[data-test-card-variant="schedule"]')).toHaveLength(3);
+    expect(new URLSearchParams(window.location.search).get("sort")).toBeNull();
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("includes the earliest dated starts even when the ranking preview omitted them, then expands once", async () => {
+    const rows = Array.from({ length: SCHEDULE_PREVIEW_SIZE + 2 }, (_, index) => ({
+      ...listedEvent("show-" + index),
+      starts_at: new Date(Date.parse("2026-10-12T18:00:00Z") + index * 60_000).toISOString(),
+    }));
+    const preview = firstScheduleRows([...rows].reverse(), bounds.now);
+    expect(preview).toEqual(rows.slice(0, SCHEDULE_PREVIEW_SIZE));
+    request.mockImplementation(async () => payload(rows));
+    await render(props(preview, healthy, rows.length));
+    expect(request).not.toHaveBeenCalled();
+    expect(eventLinks()).toHaveLength(SCHEDULE_PREVIEW_SIZE);
+    const more = host.querySelector<HTMLButtonElement>("[data-events-schedule] button")!;
+    await act(async () => more.click());
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(eventLinks()).toHaveLength(rows.length);
+    await act(async () => more.click());
+    expect(eventLinks()).toHaveLength(SCHEDULE_PREVIEW_SIZE);
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens a shared weekend link with the matching heading and no extra order parameter", async () => {
+    recommendationContext.actualDisplay = true;
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    window.history.replaceState(null, "", "/events?in=frederick&when=weekend");
+    const weekend = { ...listedEvent("weekend", "frederick"), starts_at: "2026-10-17T14:00:00Z", ends_at: "2026-10-17T16:00:00Z" };
+    await render(props([listedEvent(), weekend], healthy));
+    expect(host.querySelector(".eb-title")?.textContent).toBe("This weekend");
+    expect(eventLinks()).toEqual(["/events/weekend"]);
+    expect(new URLSearchParams(window.location.search).get("sort")).toBeNull();
+  });
+});
+
 describe("Recommended attendance promotion through the mounted explorer", () => {
+  beforeEach(() => {
+    window.history.replaceState(null, "", "/events?sort=recommended");
+  });
   const weak = () => ({ ...listedEvent("off-campus-offer", "frederick", "Film festival tickets"),
     venue_name: "Off Campus", starts_at: "2026-10-12T17:00:00.000Z", ends_at: "2026-10-12T19:00:00.000Z" });
   const named = () => ({ ...listedEvent("named-concert", "frederick", "Concert"),
@@ -470,7 +524,7 @@ describe("Recommended attendance promotion through the mounted explorer", () => 
   });
 
   it("replaces a preview's Tonight pick when the completed town schedule moves it to Saturday", async () => {
-    window.history.replaceState(null, "", "/events?in=frederick");
+    window.history.replaceState(null, "", "/events?in=frederick&sort=recommended");
     let finish!: (response: Response) => void;
     request.mockImplementation(() => new Promise<Response>(resolve => { finish = resolve; }));
     const preview = named();
@@ -653,7 +707,7 @@ describe("Recommended attendance promotion through the mounted explorer", () => 
     expect(agenda.getAttribute("aria-pressed")).toBe("true");
     expect(summary.getAttribute("aria-label")).toBe("Change event display. Agenda view, Recommended order.");
     expect(order()).not.toBeNull();
-    expect(new URLSearchParams(window.location.search).get("sort")).toBeNull();
+    expect(new URLSearchParams(window.location.search).get("sort")).toBe("recommended");
     expect(leadLinks()).toEqual([]);
     expect(eventLinks()).toEqual(["/events/off-campus-offer", "/events/named-concert", "/events/next-day-concert"]);
 
@@ -675,7 +729,7 @@ describe("Recommended attendance promotion through the mounted explorer", () => 
     expect(list.getAttribute("aria-pressed")).toBe("true");
     expect(summary.getAttribute("aria-label")).toBe("Change event display. List view, Recommended order.");
     expect(order()).not.toBeNull();
-    expect(new URLSearchParams(window.location.search).get("sort")).toBeNull();
+    expect(new URLSearchParams(window.location.search).get("sort")).toBe("recommended");
     expect(leadLinks()).toEqual(["/events/named-concert"]);
     for (const row of rows) {
       const links = host.querySelectorAll<HTMLAnchorElement>(`a[href="/events/${row.slug}"]`);
@@ -698,7 +752,8 @@ describe("Recommended attendance promotion through the mounted explorer", () => 
     await render(props(rows, healthy));
     const soonest = [...host.querySelectorAll("button")].find((button) => button.textContent === "Soonest test sort")!;
     await act(async () => soonest.click());
-    expect(leadLinks()).toEqual(["/events/off-campus-offer"]);
+    expect(leadLinks()).toEqual([]);
+    expect(eventLinks()).toEqual(["/events/off-campus-offer", "/events/named-concert"]);
     const calendar = [...host.querySelectorAll("button")].find((button) => button.textContent === "Calendar test view")!;
     await act(async () => calendar.click());
     const supplied = JSON.parse(host.querySelector("[data-test-agenda-events]")!.getAttribute("data-test-agenda-events")!);
@@ -722,7 +777,7 @@ describe("A chosen sort re-ranks the list directly", () => {
 
     const display = host.querySelector<HTMLDetailsElement>("details.eb-display-options")!;
     await act(async () => display.querySelector("summary")!.click());
-    await act(async () => display.querySelector<HTMLButtonElement>('button[aria-label="Order: Recommended"]')!.click());
+    await act(async () => display.querySelector<HTMLButtonElement>('button[aria-label="Order: Soonest"]')!.click());
     const order = display.querySelector('[role="group"][aria-label="Order"]')!;
     await act(async () => [...order.querySelectorAll("button")].find((choice) => choice.textContent?.startsWith("A→Z"))!.click());
     expect(new URLSearchParams(window.location.search).get("sort")).toBe("az");
@@ -749,16 +804,16 @@ describe("A chosen sort re-ranks the list directly", () => {
     expect(request).not.toHaveBeenCalled();
   });
 
-  it("server-renders the promoted lead visible, without a hidden entrance state", async () => {
+  it("server-renders the first schedule row visible, without a hidden entrance state", async () => {
     const options = props([{ ...listedEvent("named-concert", "frederick", "Concert"), venue_name: "Community Hall" }], healthy);
     // The server markup is what a visitor sees before hydration.
     const markup = renderToString(<EventsExplorer {...options} />);
-    expect(markup).toContain('data-test-card-variant="feature"');
+    expect(markup).toContain('data-test-card-variant="schedule"');
     expect(markup).not.toMatch(/opacity:\s*0|translateY|scale\(/);
 
     await render(options);
     const lead = host.querySelector<HTMLAnchorElement>(
-      '[data-test-card-variant="feature"], [data-events-overview-pick="lead"] a[href^="/events/"]',
+      '[data-test-card-variant="schedule"]',
     )!;
     expect(lead.getAttribute("href")).toBe("/events/named-concert");
     for (let node: HTMLElement | null = lead; node && node !== host; node = node.parentElement) {

@@ -85,7 +85,8 @@ describe("Today compact weather disclosure", () => {
     const doc = new DOMParser().parseFromString(html, "text/html");
     const stats = doc.querySelector("[data-weather-stats]");
     expect(stats).not.toBeNull();
-    expect(stats!.closest("details")).toBeNull();
+    expect(stats!.closest("summary")).toBe(doc.querySelector("[data-today-weather-summary]"));
+    expect(stats!.querySelector("button, a, input")).toBeNull();
     for (const fact of [/High\s*75°/i, /Low\s*47°/i, /Sunrise\s*7:17\s*AM/i, /Sunset\s*6:36\s*PM/i]) {
       expect(stats!.textContent).toMatch(fact);
     }
@@ -143,6 +144,8 @@ describe("Today compact weather disclosure", () => {
     const stats = doc.querySelector("[data-weather-stats]");
     expect(stats?.textContent).toMatch(/Sunrise\s*7:17\s*AM/i);
     expect(stats?.textContent).toMatch(/Sunset\s*6:36\s*PM/i);
-    expect(stats?.textContent).not.toMatch(/High|Low|unavailable/i);
+    const facts = stats!.querySelectorAll("[data-weather-fact]");
+    expect(facts).toHaveLength(2);
+    for (const fact of facts) expect(fact.textContent).not.toMatch(/High|Low|unavailable/i);
   });
 });
