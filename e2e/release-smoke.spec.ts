@@ -1,3 +1,4 @@
+import { expectPhoneMapReady } from "./phone-map-ready";
 import { showHeaderTools } from "./today-controls";
 import { expect, test, type Page, type Request } from "@playwright/test";
 import { findErrorBoundaryMarker } from "./error-boundary-markers";
@@ -283,6 +284,7 @@ for (const viewport of VIEWPORTS) {
           });
         }
 
+        const navigationStartedAt = Date.now();
         const response = await page.goto(route, {
           waitUntil: "domcontentloaded",
           timeout: 90_000,
@@ -298,6 +300,9 @@ for (const viewport of VIEWPORTS) {
           requestedUrl.search,
         );
 
+        if (route === "/map" && viewport.label === "phone") {
+          await expectPhoneMapReady(page, navigationStartedAt);
+        }
         await page.waitForTimeout(1_000);
         const main = page.locator("main").first();
         await expect(main, `${route} should show its main content`).toBeVisible();

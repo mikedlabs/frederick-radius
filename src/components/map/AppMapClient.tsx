@@ -423,7 +423,7 @@ export default function AppMapClient({
   onActiveLayerGroupsChange?: (groups: readonly MapLayerGroup[]) => void;
   onMapInstance?: (map: UnderlyingGLMap) => void;
   onPickPlaceSlug?: (slug: string) => void;
-  onPickEventSlug?: (slug: string, venueSlug?: string) => void;
+  onPickEventSlug?: (slug: string, startsAt: string) => void;
   onPickCluster?: (cluster: SovereignClusterPick) => void;
   onPickLandmark?: (landmarkId: string) => void;
   onWebglUnavailable?: () => void;

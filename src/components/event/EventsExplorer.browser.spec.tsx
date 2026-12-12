@@ -5,7 +5,8 @@ import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import EventsExplorer from "./EventsExplorer";
 import type { EventWithMeta } from "@/lib/loaders/events";
-import { summarizeEventsForBrowse } from "@/lib/events/browsePayload";
+import { eventIdentity, summarizeEventsForBrowse } from "@/lib/events/browsePayload";
+import { linkedEventReturnTo, readLinkedEventMap } from "./linkedEventLocation";
 import { EVENTS_BROWSE_TIMEOUT_MS } from "@/lib/events/fetchBrowse";
 import { HISTORY_LAYER_URL_RESTORED } from "@/hooks/useReversibleHistoryLayer";
 import { cancelPrimaryTabResume, preparePrimaryTabResume, rememberPrimaryTab } from "@/lib/primary-tab-session";
@@ -36,7 +37,10 @@ vi.mock("./EventAgenda", async (importOriginal) => {
     ? <ActualAgenda {...props} />
     : <div data-test-agenda-events={JSON.stringify(props.events.map((row) => [row.slug, row.starts_at, row.ends_at]))} /> };
 });
-vi.mock("./EventsMap", () => ({ default: () => null }));
+vi.mock("./EventsMap", () => ({ default: ({ events, onSelect }: ComponentProps<typeof import("./EventsMap").default>) =>
+  <div role="group" aria-label="Test map pins">{events.map(pin => (
+    <button key={pin.id} type="button" data-test-pin={pin.id} onClick={() => onSelect?.(pin.id)}>{pin.title}</button>
+  ))}</div> }));
 vi.mock("./EventsBoardDock", async (importOriginal) => {
   const ActualDock = (await importOriginal<typeof import("./EventsBoardDock")>()).default;
   return { default: (props: ComponentProps<typeof ActualDock>) => {
@@ -150,6 +154,115 @@ describe("Events primary-tab continuity", () => {
     expect(host.querySelector<HTMLInputElement>("input")?.value).toBe("");
     expect(host.querySelector("[data-test-dock]")?.getAttribute("data-view")).toBe("list");
     expect(host.querySelector("[data-test-dock]")?.getAttribute("data-town")).toBe("frederick");
+  });
+});
+
+describe("Linked Events map navigation", () => {
+  const current = () => window.location.pathname + window.location.search + window.location.hash;
+  const selection = () => host.querySelector("[data-selected-occurrence]")?.getAttribute("data-selected-occurrence");
+  const detail = () => host.querySelector<HTMLAnchorElement>("[data-selected-occurrence] a")!;
+
+  it("enters and leaves the map in one tap while keeping the scoped board and its Today return", async () => {
+    recommendationContext.actualDisplay = true;
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    const board = "/events?returnTo=%2Ftoday&in=thurmont&free=true";
+    window.history.replaceState(null, "", board + "&q=private-term&unknown=unused");
+    const first = listedEvent("morning-show"), second = listedEvent("evening-show");
+    await render(props([first, second, listedEvent("other-town", "frederick")], healthy));
+    const toggle = host.querySelector<HTMLButtonElement>("[data-events-map-toggle]")!;
+    expect(toggle.closest("details")).toBeNull();
+    expect(toggle.getAttribute("aria-label")).toBe("Show events on map");
+    await act(async () => toggle.click());
+    expect(current()).toBe(board + "#events-map");
+    expect(detail().href).not.toMatch(/private-term|unknown|unused/);
+    expect(toggle.getAttribute("aria-label")).toBe("Show event list");
+    expect(host.querySelector("[data-events-overview], [data-events-primary-lead]")).toBeNull();
+    expect(host.querySelectorAll("[data-test-pin]")).toHaveLength(2);
+    await act(async () => host.querySelector<HTMLButtonElement>(`[data-test-pin="${eventIdentity(second)}"]`)!.click());
+    expect(selection()).toBe(eventIdentity(second));
+    const selectedUrl = new URL(detail().href);
+    expect(selectedUrl.pathname).toBe("/events/evening-show");
+    expect(selectedUrl.searchParams.get("returnTo")).toBe(linkedEventReturnTo(board, eventIdentity(second)));
+    expect(selectedUrl.searchParams.get("returnTo")).toBe(current());
+    await act(async () => toggle.click());
+    expect(current()).toBe(board);
+    expect(host.querySelector("[data-linked-events]")).toBeNull();
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("recovers the exact later occurrence from a single continuation and restores different selections on Back", async () => {
+    const first = listedEvent("repeat-show");
+    const later = { ...first, starts_at: "2026-10-13T18:00:00.000Z", ends_at: "2026-10-13T20:00:00.000Z" };
+    const board = "/events?in=thurmont";
+    const deep = linkedEventReturnTo(board, eventIdentity(later));
+    window.history.replaceState(null, "", deep);
+    let fulfill!: (r: Response) => void;
+    request.mockImplementationOnce(() => new Promise<Response>(resolve => { fulfill = resolve; }));
+    await render(props([first], healthy, 2));
+    expect(current()).toBe(deep);
+    expect(host.textContent).not.toContain("no longer in these results");
+    await act(async () => fulfill(payload([first, later])));
+    expect(selection()).toBe(eventIdentity(later));
+    expect(new URL(detail().href).searchParams.get("returnTo")).toBe(deep);
+    await act(async () => {
+      window.history.replaceState(null, "", linkedEventReturnTo(board, eventIdentity(first)));
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    expect(selection()).toBe(eventIdentity(first));
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps search private on a detail round trip and starts a fresh visit without it", async () => {
+    const needle = listedEvent("featured-concert", "thurmont", "Needle performance");
+    const options = props([listedEvent(), needle], healthy);
+    const board = "/events?in=thurmont";
+    window.history.replaceState(null, "", board + "#events-map");
+    await render(options);
+    const input = host.querySelector<HTMLInputElement>("input")!;
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+    await act(async () => { setValue.call(input, "needle"); input.dispatchEvent(new Event("input", { bubbles: true })); });
+    const href = detail().href;
+    const returnTo = new URL(href).searchParams.get("returnTo")!;
+    // Suppress jsdom navigation after the real capture handlers run.
+    detail().addEventListener("click", event => event.preventDefault(), { once: true });
+    await act(async () => detail().click());
+    expect(current()).toBe(returnTo);
+    expect(returnTo).toBe(linkedEventReturnTo(board, eventIdentity(needle)));
+    await act(async () => root.unmount());
+    window.history.replaceState(null, "", new URL(href).pathname + new URL(href).search);
+    window.history.replaceState(null, "", returnTo);
+    root = createRoot(host);
+    await render(options);
+    expect(host.querySelector<HTMLInputElement>("input")?.value).toBe("needle");
+    expect(selection()).toBe(eventIdentity(needle));
+    expect(href + JSON.stringify(window.history.state) + JSON.stringify({ ...sessionStorage })).not.toContain("needle");
+    await act(async () => root.unmount());
+    root = createRoot(host);
+    await render(options);
+    expect(host.querySelector<HTMLInputElement>("input")?.value).toBe("");
+    expect(selection()).toBe(eventIdentity(needle));
+  });
+
+  it("identifies a missing occurrence after complete coverage and clears it when the visitor chooses another result", async () => {
+    const archived = listedEvent("past-show"), other = listedEvent();
+    const direct = linkedEventReturnTo("/events?in=thurmont", eventIdentity(archived));
+    window.history.replaceState(null, "", direct);
+    await render(props([other], healthy));
+    expect(host.textContent).toContain("The linked event is no longer in these results. Other events are shown below.");
+    expect(current()).toBe(direct);
+    await act(async () => host.querySelector<HTMLButtonElement>("[data-test-pin]")!.click());
+    expect(host.textContent).not.toContain("no longer in these results");
+    expect(current()).toBe(linkedEventReturnTo("/events?in=thurmont", eventIdentity(other)));
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("accepts only an occurrence in the map fragment, including offset timestamps", () => {
+    const id = "a-show@@2026-12-12T19:00:00-05:00";
+    expect(readLinkedEventMap(new URL(linkedEventReturnTo("/events#main-content", id), "https://example.test").hash)).toEqual({ selectedId: id });
+    for (const hash of ["#events-map=%", "#events-map=private%20search", "#events-map=a-show%40%40invalid"]) {
+      expect(readLinkedEventMap(hash)).toEqual({ selectedId: null });
+    }
+    expect(readLinkedEventMap("#main-content")).toBeNull();
   });
 });
 
