@@ -60,11 +60,11 @@
       "slug": "gravel-and-grind-frederick",
       "source_url": "https://www.gravelandgrind.com/",
       "source_name": "Gravel & Grind",
-      "source_sha256": "3816b480a92bbec685142ca9ad62bb7abf1e9cba90f74a0e479d578c5343a90b",
-      "observed_at": "2026-12-11T09:27:22.722Z",
-      "expires_at": "2026-12-18T09:27:22.722Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "source_sha256": "5da287be32eb0a0b4eae5c7e8e3b3e290183e775413b0e03b3e8c2f4c796db0b",
+      "observed_at": "2026-12-12T09:25:29.310Z",
+      "expires_at": "2026-12-19T09:25:29.310Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [
@@ -115,11 +115,11 @@
       "slug": "beans-in-the-belfry-brunswick",
       "source_url": "https://beansinthebelfry.com/",
       "source_name": "Beans in the Belfry",
-      "source_sha256": "b7e79495b718b852663a81436318af20f693c21414e37b3d5c9b4f85b0ceb369",
-      "observed_at": "2026-12-11T09:27:22.945Z",
-      "expires_at": "2026-12-18T09:27:22.945Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "source_sha256": "ac67daa060ebaab2daed5cf272a65a08a89168c098a2ba7df4517ede16caac2d",
+      "observed_at": "2026-12-12T09:25:29.574Z",
+      "expires_at": "2026-12-19T09:25:29.574Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [
@@ -170,11 +170,11 @@
       "slug": "dublin-roasters-frederick",
       "source_url": "https://dublinroasterscoffee.com",
       "source_name": "Dublin Roasters Coffee",
-      "source_sha256": "931cbc560533a0d234cf07dd1ffc5c1dc15f7f63a5805216300e5c2a184a30d6",
-      "observed_at": "2026-12-11T09:27:23.231Z",
-      "expires_at": "2026-12-18T09:27:23.231Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "source_sha256": "df37a04a86e70cce67a7ab01b6b34a88b123ca43208eb46e73299ea3eb4ed150",
+      "observed_at": "2026-12-12T09:25:29.891Z",
+      "expires_at": "2026-12-19T09:25:29.891Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [
@@ -225,11 +225,11 @@
       "slug": "pistarros",
       "source_url": "https://pistarro.com/",
       "source_name": "Pistarro’s",
-      "source_sha256": "b05294ca151a09188f3f00e96fca2e2a2e84f5032c617e33ab9428a8283f4183",
-      "observed_at": "2026-12-11T09:27:23.397Z",
-      "expires_at": "2026-12-18T09:27:23.397Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "source_sha256": "c44fbc2a865177d014ac510959f26365d1d0e371373e6b01b290cb923b0c0008",
+      "observed_at": "2026-12-12T09:25:30.135Z",
+      "expires_at": "2026-12-19T09:25:30.135Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [
@@ -280,11 +280,11 @@
       "slug": "jojos-restaurant-tap-house",
       "source_url": "https://jojosrestauranttaphouse.com/",
       "source_name": "JoJo's Restaurant & Tap House",
-      "source_sha256": "b28fa95d3fdfae35a18bff7b50aad29e678a738bae8545aa7416458277ebb2fc",
-      "observed_at": "2026-12-11T09:27:23.523Z",
-      "expires_at": "2026-12-18T09:27:23.523Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "source_sha256": "2a0ccb7e432fb2d243cda786cde69c9283340250ce548b76ff6f3a648407036e",
+      "observed_at": "2026-12-12T09:25:30.438Z",
+      "expires_at": "2026-12-19T09:25:30.438Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [],
@@ -325,11 +325,11 @@
       "slug": "thai-table-frederick",
       "source_url": "https://thaitablecuisine.com/",
       "source_name": "Thai Table",
-      "source_sha256": "c055c9eed0eb2dab8f826610fcac0320ac6fea5275236b299f0940386bc7492d",
-      "observed_at": "2026-12-11T09:27:23.738Z",
-      "expires_at": "2026-12-18T09:27:23.738Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "source_sha256": "1398c1a5a27d528497281ba5438cb561f7382bd60b621c47a1a690840da9bdd0",
+      "observed_at": "2026-12-12T09:25:30.808Z",
+      "expires_at": "2026-12-19T09:25:30.808Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [],
@@ -392,10 +392,10 @@
       "source_url": "https://www.thaimeric.com/",
       "source_name": "Thai Meric Eatery & Bar",
       "source_sha256": "9539196a2ae9e365e220155f02871181162d30e32f66ec7438a579a1b1f83142",
-      "observed_at": "2026-12-11T09:27:24.136Z",
-      "expires_at": "2026-12-18T09:27:24.136Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "observed_at": "2026-12-12T09:25:31.268Z",
+      "expires_at": "2026-12-19T09:25:31.268Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [
@@ -466,11 +466,11 @@
       "slug": "white-rabbit-gastropub",
       "source_url": "https://www.whiterabbitgastropub.com/readme",
       "source_name": "White Rabbit Gastropub",
-      "source_sha256": "0259102fec37c8b05a476626d7904d20c20f3b1440654c600767704461e8549e",
-      "observed_at": "2026-12-11T09:27:24.426Z",
-      "expires_at": "2026-12-18T09:27:24.426Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "source_sha256": "68227dfdd0469e4090e1ef766e0afed1399527b45073923743df5124b3adca02",
+      "observed_at": "2026-12-12T09:25:31.653Z",
+      "expires_at": "2026-12-19T09:25:31.653Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [
@@ -522,10 +522,10 @@
       "source_url": "https://www.ilportorestaurant.com/location-frederick/",
       "source_name": "Il Porto Restaurant",
       "source_sha256": "af755fbbb91f83a6f90ec3d72e3bd5b2ae39ffcad3ff25bc8addb54e37342b71",
-      "observed_at": "2026-12-11T09:27:25.911Z",
-      "expires_at": "2026-12-18T09:27:25.911Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "observed_at": "2026-12-12T09:25:32.650Z",
+      "expires_at": "2026-12-19T09:25:32.650Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [
@@ -761,11 +761,11 @@
       "slug": "delaplaine-arts-center-frederick",
       "source_url": "https://delaplaine.org/",
       "source_name": "Delaplaine Arts Center",
-      "source_sha256": "1255497790b5e34d6ab1fc5f9bd49e7780e4c5ec9639efbd43439f1479075cde",
-      "observed_at": "2026-12-11T09:27:26.353Z",
-      "expires_at": "2026-12-18T09:27:26.353Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "source_sha256": "c78d0220d83fcd2557ad67f1a1bafb89cc9277c99770252b8d5598243a121d9b",
+      "observed_at": "2026-12-12T09:25:33.148Z",
+      "expires_at": "2026-12-19T09:25:33.148Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [
@@ -816,11 +816,11 @@
       "slug": "alekos-middletown",
       "source_url": "https://www.alekosvillagecafe.com/",
       "source_name": "Aleko's Village Cafe",
-      "source_sha256": "989fb9e5c2ab970ea89505eb3667c66eef5fb2284f28ab2a933e2a800326275e",
-      "observed_at": "2026-12-11T09:27:26.569Z",
-      "expires_at": "2026-12-18T09:27:26.569Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "source_sha256": "7d63eabc3cbfbae77a321772428d0b719779c126afe1a25e74c8ac97d108df3e",
+      "observed_at": "2026-12-12T09:25:33.456Z",
+      "expires_at": "2026-12-19T09:25:33.456Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [],
@@ -862,10 +862,10 @@
       "source_url": "https://local.safeway.com/safeway/md/middletown/815-e-main-st.html",
       "source_name": "Safeway Middletown",
       "source_sha256": "7d2681b38d25e67de2c93d527a06be45b2f256299c26d5a8e03c92b3dbb294f2",
-      "observed_at": "2026-12-11T09:27:26.844Z",
-      "expires_at": "2026-12-18T09:27:26.844Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "observed_at": "2026-12-12T09:25:34.188Z",
+      "expires_at": "2026-12-19T09:25:34.188Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [
@@ -917,10 +917,10 @@
       "source_url": "https://local.safeway.com/safeway/md/walkersville/151-walkers-village-way.html",
       "source_name": "Safeway Walkersville",
       "source_sha256": "558bc5731577dfc10848dfc3f0d42583d5fadd0662e4101b3d457f62cfdb6e57",
-      "observed_at": "2026-12-11T09:27:27.055Z",
-      "expires_at": "2026-12-18T09:27:27.055Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "observed_at": "2026-12-12T09:25:34.487Z",
+      "expires_at": "2026-12-19T09:25:34.487Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [
@@ -971,11 +971,11 @@
       "slug": "common-market-frederick",
       "source_url": "https://www.commonmarket.coop/",
       "source_name": "Common Market Co-op (Route 85)",
-      "source_sha256": "a8921b41e9cbb0598ba5cd4c4a5ca67cc9214ea87819208b83d501b1a054183d",
-      "observed_at": "2026-12-11T09:27:31.435Z",
-      "expires_at": "2026-12-18T09:27:31.435Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "source_sha256": "6367d29f934f4a03edab063955029962c9ff9875b7e2af056fdc0ea701e13e39",
+      "observed_at": "2026-12-12T09:25:36.857Z",
+      "expires_at": "2026-12-19T09:25:36.857Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [
@@ -1026,11 +1026,11 @@
       "slug": "common-market",
       "source_url": "https://www.commonmarket.coop/",
       "source_name": "Common Market (7th Street)",
-      "source_sha256": "a8921b41e9cbb0598ba5cd4c4a5ca67cc9214ea87819208b83d501b1a054183d",
-      "observed_at": "2026-12-11T09:27:31.435Z",
-      "expires_at": "2026-12-18T09:27:31.435Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "source_sha256": "6367d29f934f4a03edab063955029962c9ff9875b7e2af056fdc0ea701e13e39",
+      "observed_at": "2026-12-12T09:25:36.857Z",
+      "expires_at": "2026-12-19T09:25:36.857Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [
@@ -1081,11 +1081,11 @@
       "slug": "national-museum-civil-war-medicine-frederick",
       "source_url": "https://www.civilwarmed.org/",
       "source_name": "National Museum of Civil War Medicine",
-      "source_sha256": "071b0bf7942e9506c023e39b6fad2631462ca715c580549f363ac2e304b69818",
-      "observed_at": "2026-12-10T09:28:10.690Z",
-      "expires_at": "2026-12-17T09:28:10.690Z",
-      "coverage_from": "2026-12-10",
-      "coverage_through": "2026-12-17",
+      "source_sha256": "3cbe57aad3f2269aef52f00e5fbbc2ef5c8a0dee5af99975a566a64817cd5c94",
+      "observed_at": "2026-12-12T09:25:37.139Z",
+      "expires_at": "2026-12-19T09:25:37.139Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [
@@ -1139,14 +1139,70 @@
       }
     },
     {
+      "slug": "isabellas-taverna-tapas-bar-frederick",
+      "source_url": "https://isabellas-tavern.com/",
+      "source_name": "Isabella's Taverna & Tapas Bar",
+      "source_sha256": "6d0618f29bc13e320d1b65ba3bf7f24d2f43a17b335748744a4c599202eae1cf",
+      "observed_at": "2026-12-12T09:25:37.340Z",
+      "expires_at": "2026-12-19T09:25:37.340Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
+      "kind": "weekly",
+      "hours": {
+        "mon": [],
+        "tue": [
+          {
+            "open": "11:30",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:30",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:30",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:30",
+            "close": "22:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "08:00",
+            "close": "22:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "08:00",
+            "close": "20:00"
+          }
+        ]
+      },
+      "qualification": {
+        "scope": "kitchen",
+        "label": "Dining hours",
+        "note": "The bar stays open until 11 p.m. on Friday and Saturday. Weekend brunch runs from 8 a.m. to 3 p.m.",
+        "usage": "display_only"
+      }
+    },
+    {
       "slug": "the-tasting-room-frederick",
       "source_url": "https://trrestaurant.com/",
       "source_name": "The Tasting Room",
       "source_sha256": "ec239ae3ef8a75f61638eea37cc8b58ac75dd0d9dfba0a7087c3f84b10202330",
-      "observed_at": "2026-12-11T09:27:32.083Z",
-      "expires_at": "2026-12-18T09:27:32.083Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "observed_at": "2026-12-12T09:25:37.578Z",
+      "expires_at": "2026-12-19T09:25:37.578Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "sun": [],
@@ -1198,11 +1254,11 @@
       "slug": "hootch-and-banter-frederick",
       "source_url": "https://hootchandbanter.com",
       "source_name": "Hootch & Banter",
-      "source_sha256": "66ea4e3de53fcd362a0ce809170de6b1f6573bd0ed5c922ae9a19cca9ee2c0cd",
-      "observed_at": "2026-12-11T09:27:32.202Z",
-      "expires_at": "2026-12-18T09:27:32.202Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "source_sha256": "d07a32c16b7015fdaa867d2b116f6c7b1261409e783eca9aedc07bdd4eef33ea",
+      "observed_at": "2026-12-12T09:25:37.755Z",
+      "expires_at": "2026-12-19T09:25:37.755Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [
@@ -1259,11 +1315,11 @@
       "slug": "monocacy-brewing-frederick",
       "source_url": "https://monocacybrewing.com/",
       "source_name": "Monocacy Brewing Company",
-      "source_sha256": "1d65ea3a383136f03ff433be622a1e9fd59aed1000fa5e5cbeca5317df816710",
-      "observed_at": "2026-12-11T09:27:34.321Z",
-      "expires_at": "2026-12-18T09:27:34.321Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "source_sha256": "c4613fb2e0af1f2c470980dc0ddff368cec9327f21f4c3884f42031198a7ee8a",
+      "observed_at": "2026-12-12T09:25:39.230Z",
+      "expires_at": "2026-12-19T09:25:39.230Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [
@@ -1321,10 +1377,10 @@
       "source_url": "https://stores.foodlion.com/md/frederick/6920-crestwood-blvd",
       "source_name": "Food Lion Crestwood",
       "source_sha256": "112b934533b5c8b3bebc851a76573bf2884479d9446ecee9f486af75c92868e4",
-      "observed_at": "2026-12-11T09:27:34.659Z",
-      "expires_at": "2026-12-18T09:27:34.659Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "observed_at": "2026-12-12T09:25:39.550Z",
+      "expires_at": "2026-12-19T09:25:39.550Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [
@@ -1376,10 +1432,10 @@
       "source_url": "https://stores.foodlion.com/md/frederick/2060-yellow-springs-rd.",
       "source_name": "Food Lion Yellow Springs",
       "source_sha256": "c9f2e80eb4a8ac0f39fa0ff1ef33ffda9de6ddd141381f77ad222367edf238f3",
-      "observed_at": "2026-12-11T09:27:34.918Z",
-      "expires_at": "2026-12-18T09:27:34.918Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "observed_at": "2026-12-12T09:25:39.957Z",
+      "expires_at": "2026-12-19T09:25:39.957Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [
@@ -1431,10 +1487,10 @@
       "source_url": "https://stores.foodlion.com/md/thurmont/231-tippin-dr",
       "source_name": "Food Lion Thurmont",
       "source_sha256": "1673e3609740dbba5bb9852f68f8f54e180c14baaf95e1396eb0574925a7f9a1",
-      "observed_at": "2026-12-11T09:27:35.158Z",
-      "expires_at": "2026-12-18T09:27:35.158Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "observed_at": "2026-12-12T09:25:40.233Z",
+      "expires_at": "2026-12-19T09:25:40.233Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [
@@ -1485,11 +1541,11 @@
       "slug": "firebirds-wood-fired-grill-frederick",
       "source_url": "https://firebirdsrestaurants.com/frederick",
       "source_name": "Firebirds Wood Fired Grill",
-      "source_sha256": "7e0bd7d5697be3e6c8373a0d41ab458fec4152efb6e3079b0d22602437317a1f",
-      "observed_at": "2026-12-11T09:27:35.451Z",
-      "expires_at": "2026-12-18T09:27:35.451Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "source_sha256": "35501a4b85572ac0a342042fca27eaf79490f6d76755387655bdfeb81ac0bfd0",
+      "observed_at": "2026-12-12T09:25:40.794Z",
+      "expires_at": "2026-12-19T09:25:40.794Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [
@@ -1541,10 +1597,10 @@
       "source_url": "https://www.fratellispasta.com/location/fratellis-middletown/",
       "source_name": "Fratelli's Italian & Seafood",
       "source_sha256": "9bb5d6a4f8c9d4cdd7c2ffe999c283274012e413d6b6f8ce0d61daf6a17e625e",
-      "observed_at": "2026-12-11T09:27:35.602Z",
-      "expires_at": "2026-12-18T09:27:35.602Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "observed_at": "2026-12-12T09:25:41.045Z",
+      "expires_at": "2026-12-19T09:25:41.045Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "sun": [
@@ -1650,11 +1706,11 @@
       "slug": "hoffman-brothers-ice-cream",
       "source_url": "https://sashaahoffman.wixsite.com/hoffmanbrothersicecr",
       "source_name": "Hoffman Brothers Ice Cream",
-      "source_sha256": "0b952df7d8aafd42eabeda049106c8564a2a5a7bc84813dbfc854d58df2af11a",
-      "observed_at": "2026-12-11T09:27:35.852Z",
-      "expires_at": "2026-12-18T09:27:35.852Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "source_sha256": "d16001862857d0cdf6fb2b50fdda13f9bd0e2b0ec2831562a35c55cd180b857a",
+      "observed_at": "2026-12-12T09:25:41.420Z",
+      "expires_at": "2026-12-19T09:25:41.420Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [],
@@ -1700,11 +1756,11 @@
       "slug": "frederick-fudge-ice-cream",
       "source_url": "https://fredicecream.com/",
       "source_name": "Frederick Fudge Ice Cream",
-      "source_sha256": "9966c8e644ad48e5e98317d08ee11ba2a17f7b775823f2f049af6f48255ca772",
-      "observed_at": "2026-12-11T09:27:38.089Z",
-      "expires_at": "2026-12-18T09:27:38.089Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "source_sha256": "bc00fb362ee0353d30f989f6f31528e99b5195284ad3e87a6bfa4ca725275a0b",
+      "observed_at": "2026-12-12T09:25:42.956Z",
+      "expires_at": "2026-12-19T09:25:42.956Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [
@@ -1755,11 +1811,11 @@
       "slug": "carriage-house-inn-restaurant-catering-emmitsburg",
       "source_url": "https://chouseinn.com/",
       "source_name": "Carriage House Inn Restaurant & Catering",
-      "source_sha256": "bf5247a51327188784ac9e46e65a321db34103e27494c13bc0de80981be87636",
-      "observed_at": "2026-12-11T09:27:38.327Z",
-      "expires_at": "2026-12-18T09:27:38.327Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "source_sha256": "4ef2db9d4e10bfd59344b984a9071258bfb545dff2195200922cf52c45777a63",
+      "observed_at": "2026-12-12T09:25:43.299Z",
+      "expires_at": "2026-12-19T09:25:43.299Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [],
@@ -1805,11 +1861,11 @@
       "slug": "el-rancho-restaurant-walkersville",
       "source_url": "https://elrancho-restaurant.com/",
       "source_name": "El Rancho Restaurant",
-      "source_sha256": "a32b10c8d02baea6185fcc200b82ae4ff951e90f2e7c8e15da471bad14db439f",
-      "observed_at": "2026-12-11T09:27:39.051Z",
-      "expires_at": "2026-12-18T09:27:39.051Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "source_sha256": "22a4154bf166a078edb9becdbb09ef700e0b3aaf5c008be2b3c513c92f23b5c2",
+      "observed_at": "2026-12-12T09:25:44.088Z",
+      "expires_at": "2026-12-19T09:25:44.088Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "sun": [
@@ -1860,11 +1916,11 @@
       "slug": "sweeties",
       "source_url": "https://sweetiescompany.com/",
       "source_name": "Sweeties by the Creek",
-      "source_sha256": "c44dbabf67760f929e1d063277b6f4973dbc69ab8c5e7aa9375c80d2d1af7b65",
-      "observed_at": "2026-12-11T09:27:39.197Z",
-      "expires_at": "2026-12-18T09:27:39.197Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "source_sha256": "8107abb90e2be7fea530ce1b763a9d5847d150ad28f3ca452a5f5e0edb614fcb",
+      "observed_at": "2026-12-12T09:25:44.323Z",
+      "expires_at": "2026-12-19T09:25:44.323Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [
@@ -1915,11 +1971,11 @@
       "slug": "mamma-angela-mount-airy",
       "source_url": "https://www.mammaangelamtairymd.com/",
       "source_name": "Mamma Angela",
-      "source_sha256": "f519656967884b6db29721f646fa8bdb3be0f7fe6759c2e95df333703323906f",
-      "observed_at": "2026-12-11T09:27:39.367Z",
-      "expires_at": "2026-12-18T09:27:39.367Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "source_sha256": "eb98d51be9ee085540812c0bec7aa5f3f6796d54d3d8e0e0db4c90a5e6c8ce34",
+      "observed_at": "2026-12-12T09:25:44.589Z",
+      "expires_at": "2026-12-19T09:25:44.589Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [
@@ -1971,10 +2027,10 @@
       "source_url": "https://www.matsutakerestaurant.com/",
       "source_name": "Matsutake Sushi & Steak",
       "source_sha256": "ee1ee640c9d5ffd40e05a4aa14a2d297cb453991808904a0707dac2a01a5dedd",
-      "observed_at": "2026-12-11T09:27:39.844Z",
-      "expires_at": "2026-12-18T09:27:39.844Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
+      "observed_at": "2026-12-12T09:25:45.004Z",
+      "expires_at": "2026-12-19T09:25:45.004Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [
@@ -2045,11 +2101,11 @@
       "slug": "k-town-takeout",
       "source_url": "https://k-towntakeout.com/",
       "source_name": "K-town TakeOut",
-      "source_sha256": "abe0af648a22544a0a5b8cb0b928ead95bfc6bc74660ad438539e35011733c95",
-      "observed_at": "2026-12-10T12:51:09.228Z",
-      "expires_at": "2026-12-17T12:51:09.228Z",
-      "coverage_from": "2026-12-10",
-      "coverage_through": "2026-12-17",
+      "source_sha256": "6a9c0b22332e7a2646935f4b47266c4b94c7d8cfa29058473ec51fe1846fccdc",
+      "observed_at": "2026-12-12T09:25:45.592Z",
+      "expires_at": "2026-12-19T09:25:45.592Z",
+      "coverage_from": "2026-12-12",
+      "coverage_through": "2026-12-19",
       "kind": "weekly",
       "hours": {
         "mon": [
@@ -2090,78 +2146,22 @@
         ],
         "sun": []
       }
-    },
-    {
-      "slug": "isabellas-taverna-tapas-bar-frederick",
-      "source_url": "https://isabellas-tavern.com/",
-      "source_name": "Isabella's Taverna & Tapas Bar",
-      "source_sha256": "6f71fa81b97d97be124b84a241199e0fd5297535225550bf2168200aa5276a2a",
-      "observed_at": "2026-12-11T12:48:51.056Z",
-      "expires_at": "2026-12-18T12:48:51.056Z",
-      "coverage_from": "2026-12-11",
-      "coverage_through": "2026-12-18",
-      "kind": "weekly",
-      "hours": {
-        "mon": [],
-        "tue": [
-          {
-            "open": "11:30",
-            "close": "21:00"
-          }
-        ],
-        "wed": [
-          {
-            "open": "11:30",
-            "close": "21:00"
-          }
-        ],
-        "thu": [
-          {
-            "open": "11:30",
-            "close": "21:00"
-          }
-        ],
-        "fri": [
-          {
-            "open": "11:30",
-            "close": "22:00"
-          }
-        ],
-        "sat": [
-          {
-            "open": "08:00",
-            "close": "22:00"
-          }
-        ],
-        "sun": [
-          {
-            "open": "08:00",
-            "close": "20:00"
-          }
-        ]
-      },
-      "qualification": {
-        "scope": "kitchen",
-        "label": "Dining hours",
-        "note": "The bar stays open until 11 p.m. on Friday and Saturday. Weekend brunch runs from 8 a.m. to 3 p.m.",
-        "usage": "display_only"
-      }
     }
   ],
   "review": [
     {
       "slug": "brewers-alley-frederick",
-      "checked_at": "2026-12-05T09:21:56.767Z",
+      "checked_at": "2026-12-12T09:25:28.952Z",
       "reason": "source_unavailable"
     },
     {
       "slug": "kulfi-ice-creams-frederick",
-      "checked_at": "2026-12-05T09:21:56.767Z",
+      "checked_at": "2026-12-12T09:25:28.952Z",
       "reason": "unparseable_or_conflicted"
     },
     {
       "slug": "hinzis-kitchen",
-      "checked_at": "2026-12-05T09:21:56.767Z",
+      "checked_at": "2026-12-12T09:25:28.952Z",
       "reason": "unparseable_or_conflicted"
     }
   ]
