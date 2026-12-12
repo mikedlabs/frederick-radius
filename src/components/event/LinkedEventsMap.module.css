@@ -10,6 +10,7 @@
   align-items: start;
 }
 .map {
+  scroll-margin-block-start: calc(var(--app-topbar-h, 56px) + 8px);
   height: clamp(210px, 32svh, 340px);
   min-width: 0;
   isolation: isolate;
@@ -119,6 +120,31 @@
   border-top: 1px solid var(--app-border);
   padding-bottom: var(--app-space-4);
 }
+.agenda li {
+  position: relative;
+  border-bottom: 1px solid var(--app-border);
+}
+.agenda li:has(.preview) button {
+  padding-inline-end: 84px;
+  min-height: 96px;
+}
+.thumb {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 0;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--app-radius-md);
+  overflow: hidden;
+  pointer-events: none;
+}
+.preview .credit {
+  display: block;
+  margin: 0 0 .5rem 3rem;
+  font-size: .75rem;
+  line-height: 1.35;
+  color: var(--app-ink-2);
+}
 .agenda button {
   display: grid;
   grid-template-columns: 2.5rem minmax(0, 1fr);
@@ -126,7 +152,6 @@
   align-items: baseline;
   width: 100%;
   border-inline-start: 3px solid transparent;
-  border-bottom: 1px solid var(--app-border);
   padding: .75rem .5rem .75rem 0;
   text-align: start;
   font-size: .9375rem;

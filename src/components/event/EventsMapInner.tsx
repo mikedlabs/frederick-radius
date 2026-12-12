@@ -7,6 +7,7 @@ import { installFrederickMapLibreGlobals } from "@/components/map/useFrederickFl
 import { getAppearance, subscribeAppearance } from "@/lib/appearance";
 import { FREDERICK_CENTER, isValidCoord } from "@/lib/geo";
 import { buildFrederickFlavorStyle } from "@/lib/map/frederickFlavorStyle";
+import { groupCamera, layoutEventPins, MAX_EVENT_ZOOM, type PinGroup, type EventLocation } from "./eventPinLayout";
 import styles from "./EventsMap.module.css";
 
 export type EventPin = {
@@ -25,10 +26,8 @@ export type EventsMapProps = {
   onSelect: (id: string) => void;
 };
 
-type Location = { key: string; pins: EventPin[] };
-
-function groupPins(events: EventPin[]): Location[] {
-  const locations = new Map<string, Location>();
+function groupPins(events: EventPin[]): EventLocation[] {
+  const locations = new Map<string, EventLocation>();
   for (const event of events) {
     if (!isValidCoord(event.geom)) continue;
     const key = `${event.geom.lng},${event.geom.lat}`;
@@ -39,20 +38,41 @@ function groupPins(events: EventPin[]): Location[] {
   return [...locations.values()];
 }
 
-function LocationMarker({ pins, selectedId, onSelect }: Pick<EventsMapProps, "selectedId" | "onSelect"> & { pins: EventPin[] }) {
+function LocationMarker({ group, selectedId, onSelect, expand }: {
+  group: PinGroup;
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+  expand: ((group: PinGroup) => void) | null;
+}) {
+  const clustered = group.locations.length > 1;
+  const canZoom = clustered && expand !== null;
+  // Extremely close doors can still share a target at the maximum zoom.
+  // In that case cycle all their performances in the order of the agenda.
+  const pins = clustered && !canZoom
+    ? group.locations.flatMap(item => item.pins).sort((a, b) => a.ordinal - b.ordinal)
+    : group.anchor.pins;
   const activeIndex = pins.findIndex(pin => pin.id === selectedId);
   const shown = pins[Math.max(activeIndex, 0)];
   const next = pins[(activeIndex + 1) % pins.length];
   const title = `Event ${shown.ordinal}: ${shown.title}`;
-  const label = pins.length === 1 ? title
-    : `${title}. ${pins.length} events here. Select event ${next.ordinal}: ${next.title}.`;
+  const label = canZoom
+    ? `Zoom in on ${group.count} events at ${group.locations.length} locations.${activeIndex >= 0 ? " Selected: " + shown.title : ""}`
+    : pins.length === 1 ? title
+      : `${title}. ${pins.length} events ${clustered ? "nearby" : "here"}. Select event ${next.ordinal}: ${next.title}.`;
   return (
     <Marker longitude={shown.geom.lng} latitude={shown.geom.lat} anchor="center"
       style={{ zIndex: activeIndex >= 0 ? 2 : 1 }}>
       <button type="button" className={styles.pin} aria-label={label} aria-pressed={activeIndex >= 0}
-        data-event-map-marker={shown.id} onClick={() => onSelect(next.id)}>
-        <span className={styles.number} aria-hidden="true">{shown.ordinal}</span>
-        {pins.length > 1 && <span className={styles.count} aria-hidden="true">×{pins.length}</span>}
+        data-event-map-marker={shown.id} data-event-map-cluster={canZoom ? group.locations.length : undefined}
+        onClick={() => canZoom ? expand(group) : onSelect(next.id)}>
+        {canZoom ? (
+          <span className={styles.cluster} aria-hidden="true">{group.count}<span>+</span></span>
+        ) : (
+          <>
+            <span className={styles.number} aria-hidden="true">{shown.ordinal}</span>
+            {pins.length > 1 && <span className={styles.count} aria-hidden="true">×{pins.length}</span>}
+          </>
+        )}
       </button>
     </Marker>
   );
@@ -63,11 +83,23 @@ const MAP_SIZE = { width: "100%", height: "100%" };
 const LOAD_DEADLINE_MS = 15_000;
 
 function Canvas({ locations, selectedId, onSelect, onFailure }: Pick<EventsMapProps, "selectedId" | "onSelect"> & {
-  locations: Location[];
+  locations: EventLocation[];
   onFailure: () => void;
 }) {
   const mapRef = useRef<MapRef>(null);
   const [ready, setReady] = useState(false);
+  const [zoom, setZoom] = useState(INITIAL_VIEW.zoom);
+  const [bearing, setBearing] = useState(0);
+  const groups = useMemo(() => layoutEventPins(locations, zoom, selectedId, bearing),
+    [locations, zoom, selectedId, bearing]);
+  const expand = (group: PinGroup) => {
+    const map = mapRef.current;
+    if (!map) return;
+    const { clientWidth, clientHeight } = map.getCanvas();
+    // Give the top-right zoom buttons and bottom attribution room even
+    // when the group fills a shallow phone. The offset is not persistent.
+    map.easeTo({ ...groupCamera(group, zoom, clientWidth, clientHeight), duration: 0, offset: [-26, -26] });
+  };
   const appearance = useSyncExternalStore(subscribeAppearance, getAppearance, () => "dark");
   const style = useMemo(() => {
     const origin = window.location.origin;
@@ -83,14 +115,9 @@ function Canvas({ locations, selectedId, onSelect, onFailure }: Pick<EventsMapPr
   const fitLocations = useCallback(() => {
     const map = mapRef.current;
     if (!map || !Number.isFinite(west)) return;
-    const canvas = map.getCanvas();
-    const padding = Math.min(58, Math.floor(Math.min(canvas.clientWidth, canvas.clientHeight) / 4));
-    // On a shallow map the full credit line and its touch controls occupy the
-    // lower edge. Keep the entire marker button above that shelf.
-    const insets = canvas.clientHeight <= 240
-      ? { left: padding, right: padding, top: Math.min(32, padding), bottom: Math.min(88, Math.floor(canvas.clientHeight * .42)) }
-      : padding;
-    map.fitBounds([[west, south], [east, north]], { maxZoom: 14.5, padding: insets, duration: 0 });
+    map.fitBounds([[west, south], [east, north]], {
+      maxZoom: 14.5, padding: { left: 39, top: 39, right: 91, bottom: 91 }, duration: 0,
+    });
   }, [west, east, south, north]);
 
   useEffect(() => {
@@ -118,7 +145,7 @@ function Canvas({ locations, selectedId, onSelect, onFailure }: Pick<EventsMapPr
     const obscuredByControls = controls && Array.from(controls).some(control => {
       const rect = control.getBoundingClientRect();
       const x = frame.left + point.x, y = frame.top + point.y;
-      return x + 22 > rect.left && x - 22 < rect.right && y + 22 > rect.top && y - 22 < rect.bottom;
+      return x + 27 > rect.left && x - 27 < rect.right && y + 25 > rect.top && y - 25 < rect.bottom;
     });
     if (point.x < 28 || point.y < 28 || point.x > width - 28 || point.y > height - 28 || obscuredByControls) {
       map.jumpTo({ center: [longitude, latitude] });
@@ -130,6 +157,9 @@ function Canvas({ locations, selectedId, onSelect, onFailure }: Pick<EventsMapPr
   return (
     <MapGL ref={mapRef} initialViewState={INITIAL_VIEW} mapStyle={style} style={MAP_SIZE}
       attributionControl={false} dragRotate={false} touchPitch={false} renderWorldCopies={false}
+      maxZoom={MAX_EVENT_ZOOM} maxPitch={0}
+      onZoom={event => setZoom(event.viewState.zoom)}
+      onRotate={event => setBearing(event.viewState.bearing)}
       onLoad={() => setReady(true)}
       onResize={() => {
         if (ready) { fitLocations(); revealSelection(); }
@@ -140,7 +170,10 @@ function Canvas({ locations, selectedId, onSelect, onFailure }: Pick<EventsMapPr
       }}>
       <AttributionControl compact position="bottom-right" />
       <NavigationControl position="top-right" showCompass={false} />
-      {locations.map(location => <LocationMarker key={location.key} pins={location.pins} selectedId={selectedId} onSelect={onSelect} />)}
+      {ready && groups.map(group => (
+        <LocationMarker key={group.anchor.key} group={group} selectedId={selectedId}
+          onSelect={onSelect} expand={zoom >= MAX_EVENT_ZOOM - .001 ? null : expand} />
+      ))}
     </MapGL>
   );
 }

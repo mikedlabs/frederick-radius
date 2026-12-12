@@ -95,6 +95,23 @@ describe("the linked event selection", () => {
     expect(selected().querySelector("a")!.pathname).toBe("/events/online");
   });
 
+  it("shows a reviewed venue once in the agenda and carries its credit into the selected card", () => {
+    const church = { ...matinee, slug: "recital", venue_name: "Evangelical Lutheran Church",
+      venue_place_slug: "evangelical-lutheran-church", geom: { lng: -77.409, lat: 39.4154 } };
+    render([church, matinee, evening, { ...evening, slug: "webinar", attendance_mode: "online" }]);
+    expect(selected().querySelector("img")?.getAttribute("src")).toContain("016.jpg");
+    expect(host.querySelectorAll("[data-agenda-venue]")).toHaveLength(1);
+    expect(host.querySelector("[data-agenda-venue]")?.textContent).toContain("Bohemian Baltimore");
+    expect(host.querySelector("li button a")).toBeNull();
+    choose("li:nth-child(2) button");
+    expect(selected().textContent).toContain("Bohemian Baltimore");
+    expect(host.querySelectorAll("[data-agenda-venue]")).toHaveLength(1);
+    const image = host.querySelector("[data-agenda-venue] img")!;
+    act(() => { image.dispatchEvent(new Event("error")); });
+    expect(host.querySelector("[data-agenda-venue]")).toBeNull();
+    expect(host.querySelectorAll("li button")).toHaveLength(4);
+  });
+
   it("shows a credited venue photo, drops its credit on failure and preserves the facts", () => {
     const noPhoto = { ...matinee, slug: "another", venue_place_slug: undefined };
     render([noPhoto, evening]);

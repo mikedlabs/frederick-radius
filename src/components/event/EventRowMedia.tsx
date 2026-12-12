@@ -7,7 +7,7 @@ import { placePhotoFailureSignalSrc } from "@/lib/place-card-photo";
 import EventRow, { type EventRowProps } from "./EventRow";
 import EventVisualCredit from "./EventVisualCredit";
 import type { EventCardVisual } from "./eventVisuals";
-import { useEventVisualLifecycle } from "./useEventVisualLifecycle";
+import { useEventVisualWithVenueFallback } from "./useEventVisualLifecycle";
 import styles from "./EventRow.module.css";
 
 /** An event row with an approved picture: a square thumbnail at the right
@@ -15,13 +15,14 @@ import styles from "./EventRow.module.css";
  * artwork stays whole on a transparent ground, because only verified photos
  * may crop (see eventVisuals.ts). A failed image removes both, marks the row
  * media-free, and leaves the row's facts and link in place. */
-export default function EventRowMedia({ visual, compactCredit = false, ...row }: Omit<EventRowProps, "media" | "mediaCredit" | "mediaKind"> & {
+export default function EventRowMedia({ visual, fallbackVenueSlug, compactCredit = false, ...row }: Omit<EventRowProps, "media" | "mediaCredit" | "mediaKind"> & {
   visual: EventCardVisual | null;
+  fallbackVenueSlug?: string;
   /** Glance rows keep the small credit they always had; discovery rows use
    * reading-size credit copy that grows with enlarged text. */
   compactCredit?: boolean;
 }) {
-  const { identity, visibleVisual, failImage, inspectLoadedImage } = useEventVisualLifecycle(visual);
+  const { identity, visibleVisual, failImage, inspectLoadedImage } = useEventVisualWithVenueFallback(visual, fallbackVenueSlug);
   if (!visibleVisual) return <EventRow {...row} mediaKind="none" />;
   const fit = visibleVisual.presentation === "photo" ? "object-cover" : "object-contain";
   const src = placePhotoFailureSignalSrc(proxyPhotoAtWidth(visibleVisual.src, 132));

@@ -197,6 +197,34 @@ describe("photo-forward discovery card contracts", () => {
     factsSurvive();
   });
 
+  it("recovers a failed publisher poster with the exact bundled venue, then keeps the listing if that photo fails", () => {
+    const first = { ...candidate, source: "ticketmaster" as const, source_url: "https://www.ticketmaster.com/event/abc123",
+      hero_image: "https://s1.ticketm.net/dam/a/app-poster.jpg", venue_place_slug: "cunningham-falls-state-park-thurmont" };
+    render(first, "free-reviewed", "discovery");
+    const eventLink = host.querySelector('a[href="/events/offline-preview-policy"]');
+    const picture = () => host.querySelector("img")!;
+    expect(picture().getAttribute("src")).toBe(first.hero_image);
+    act(() => picture().dispatchEvent(new Event("error")));
+    expect(picture().getAttribute("src")).toBe("/place-photos/cunningham-falls.jpg");
+    expect(host.textContent).toContain("photographed in February 2005");
+    expect(host.textContent).toContain("Alyson Hurt");
+    expect(host.querySelector('a[href="https://creativecommons.org/licenses/by/2.0/"]')).not.toBeNull();
+    expect(host.textContent).not.toContain("Event image · Ticketmaster");
+    act(() => picture().dispatchEvent(new Event("error")));
+    expect(host.querySelector("img, [data-event-photo-credit]")).toBeNull();
+    expect(host.querySelector('a[href="/events/offline-preview-policy"]')).toBe(eventLink);
+    factsSurvive();
+  });
+
+  it("does not fall through a failed virtual-event poster to its host's building", () => {
+    render({ ...candidate, source: "ticketmaster", source_url: "https://www.ticketmaster.com/event/abc123",
+      hero_image: "https://s1.ticketm.net/dam/a/app-poster.jpg", attendance_mode: "online",
+      venue_place_slug: "evangelical-lutheran-church" }, "free-reviewed", "discovery");
+    act(() => host.querySelector("img")!.dispatchEvent(new Event("error")));
+    expect(host.querySelector("img, [data-event-photo-credit]")).toBeNull();
+    factsSurvive();
+  });
+
   it.each(["error", "one-pixel"] as const)("collapses unavailable %s media and its credit without changing the factual link", failure => {
     render(owned, "free-reviewed", "discovery");
     const link = host.querySelector('a[href="/events/offline-preview-policy"]');

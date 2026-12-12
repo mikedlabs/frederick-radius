@@ -1,9 +1,11 @@
 import type { EventWithMeta } from "@/lib/loaders/events";
 import type { Event, EventHeroImageAttribution } from "@/data/events";
 import { approvedVenueFeedImage, STEINHARDT_EVENT_ART } from "@/lib/events/feed-image";
+import { hasPhysicalAttendance } from "@/lib/events/attendance";
+import { eventHasMultipleSites } from "@/lib/events/detail-destinations";
 import { getOwnedPlacePhoto } from "@/lib/owned-place-photos";
-import type { WikimediaPhoto } from "@/lib/integrations/wikimedia";
-import { CREDITED_LOCAL_PLACE_PHOTOS, creditedPhotoCapturedOn, creditedPhotoOriginalSource } from "@/data/credited-local-place-photos";
+import { getLandmarkPhoto, type WikimediaPhoto } from "@/lib/integrations/wikimedia";
+import type { CREDITED_LOCAL_PLACE_PHOTOS } from "@/data/credited-local-place-photos";
 
 export type EventPhotoLicenseCredit = {
   creator: string;
@@ -53,7 +55,16 @@ export type EventCardVisual = {
 
 type EventVisualSource = Pick<Event,
   "source" | "source_url" | "hero_image" | "hero_image_record" | "hero_image_attribution" | "venue_place_slug"
->;
+> & Partial<Pick<Event, "attendance_mode" | "title" | "venue_name" | "address" | "description">>;
+
+function canShowVenue(event: EventVisualSource): boolean {
+  return hasPhysicalAttendance(event) && !eventHasMultipleSites(event);
+}
+
+/** A host's building does not establish where a virtual or multi-site event takes place. */
+export function eventVenuePhotoSlug(event: EventVisualSource): string | undefined {
+  return event.venue_place_slug && canShowVenue(event) ? event.venue_place_slug : undefined;
+}
 
 // Preserve the established recovery keys and venue labels while the reviewed
 // owned registry remains the only source of image bytes for these venues.
@@ -89,6 +100,13 @@ const OWNED_EVENT_VENUE_LABELS: Readonly<Record<string, string>> = {
   "frederick-fairgrounds-home-of-the-great-frederick-fair-frederick": "Frederick Fairgrounds during The Great Frederick Fair",
   "mccurdy-field": "McCurdy Field",
   "visitation-hotel": "Visitation Hotel",
+  "calvary-united-methodist-church-of-frederick-maryland": "Calvary United Methodist Church exterior",
+  "evangelical-lutheran-church": "Evangelical Lutheran Church twin spires",
+  "trinity-chapel": "Trinity Chapel spire and weather vane",
+  "st-john-the-evangelist-catholic-church-frederick": "St. John the Evangelist Catholic Church clock tower",
+  "joseph-dill-baker-memorial-carillon-bell-tower": "Joseph Dill Baker Memorial Carillon",
+  "sophie-madigans-playground-frederick": "Sophie & Madigan’s Playground",
+  "zoes-chocolate-company": "Zoe’s Chocolate Company winter storefront (current appearance unverified)",
 };
 
 function ownedEventVenueVisual(venueSlug: string | undefined): EventCardVisual | null {
@@ -104,7 +122,12 @@ function ownedEventVenueVisual(venueSlug: string | undefined): EventCardVisual |
   };
 }
 
-const LICENSED_EVENT_VENUE_LABELS: Readonly<Record<keyof typeof CREDITED_LOCAL_PLACE_PHOTOS, string>> = {
+type LicensedVenueSlug = keyof typeof CREDITED_LOCAL_PLACE_PHOTOS
+  | "cunningham-falls-state-park-thurmont" | "catoctin-furnace-thurmont" | "historic-roddy-road-covered-bridge-thurmont";
+const LICENSED_EVENT_VENUE_LABELS: Readonly<Record<LicensedVenueSlug, string>> = {
+  "cunningham-falls-state-park-thurmont": "Cunningham Falls, photographed in February 2005",
+  "catoctin-furnace-thurmont": "Catoctin Iron Furnace and casting shed, photographed in 2017",
+  "historic-roddy-road-covered-bridge-thurmont": "Roddy Road Covered Bridge, photographed between 1980 and 2006",
   "ballenger-creek-park-frederick": "Ballenger Creek Park entrance",
   "buckeystown-park-frederick": "Buckeystown Park entrance",
   "catoctin-creek-park-nature-center-burkittsville": "Catoctin Creek Park entrance",
@@ -145,21 +168,21 @@ const LICENSED_EVENT_VENUE_LABELS: Readonly<Record<keyof typeof CREDITED_LOCAL_P
 
 function licensedEventVenueVisual(venueSlug: string | undefined): EventCardVisual | null {
   if (!venueSlug || !Object.hasOwn(LICENSED_EVENT_VENUE_LABELS, venueSlug)) return null;
-  const slug = venueSlug as keyof typeof CREDITED_LOCAL_PLACE_PHOTOS;
-  const photo = CREDITED_LOCAL_PLACE_PHOTOS[slug];
-  const image = photo.image;
-  const capturedOn = creditedPhotoCapturedOn(photo);
-  const originalSource = creditedPhotoOriginalSource(photo);
+  const slug = venueSlug as LicensedVenueSlug;
+  const photo = getLandmarkPhoto(slug);
+  if (!photo?.localSrc || !/^\/(?:place-photos|history-photos)\//.test(photo.localSrc) || !photo.licenseUrl) return null;
   return {
-    src: image.src,
+    src: photo.localSrc,
     caption: `Venue · ${LICENSED_EVENT_VENUE_LABELS[slug]}`,
     key: `licensed-venue:${slug}`,
     presentation: "photo",
-    objectPosition: "objectPosition" in photo ? photo.objectPosition : "center",
-    licensedCredit: { creator: image.creator, source_url: image.source_url,
-      license: { ...image.license }, edited: image.edited,
-      ...(capturedOn === undefined ? {} : { captured_on: capturedOn }),
-      ...(originalSource === undefined ? {} : { original_source_url: originalSource }) },
+    objectPosition: photo.objectPosition ?? "center",
+    licensedCredit: {
+      creator: photo.author, source_url: photo.source_url,
+      license: { label: photo.license, url: photo.licenseUrl }, edited: photo.edited,
+      ...(photo.capturedOn ? { captured_on: photo.capturedOn } : {}),
+      ...(photo.originalSourceUrl ? { original_source_url: photo.originalSourceUrl } : {}),
+    },
   };
 }
 
@@ -289,7 +312,8 @@ export function eventCardVisual(
 ): EventCardVisual | null {
   const providerVisual = eventPublisherArtwork(event);
   if (providerVisual) return providerVisual;
-  if (venuePhotos === "free-reviewed") return reviewedEventVenuePhoto(event.venue_place_slug);
+  if (venuePhotos === "free-reviewed") return reviewedEventVenuePhoto(eventVenuePhotoSlug(event));
+  if (!canShowVenue(event)) return null;
 
   // Event-specific publisher art stays first. Exact owned venue photographs
   // avoid activating the existing Google path for these reviewed places.

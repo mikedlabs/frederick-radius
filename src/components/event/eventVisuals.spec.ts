@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { EventWithMeta } from "@/lib/loaders/events";
-import { eventCardVisual, parseRecoveryEventVisual, planHorizonVisual } from "./eventVisuals";
+import { eventCardVisual, eventVenuePhotoSlug, reviewedEventVenuePhoto, parseRecoveryEventVisual, planHorizonVisual } from "./eventVisuals";
 import fixture from "../../../tests/fixtures/steinhardt-squarespace.json" with { type: "json" };
 import { CREDITED_LOCAL_PLACE_PHOTOS } from "@/data/credited-local-place-photos";
 import { getOwnedPlacePhoto } from "@/lib/owned-place-photos";
@@ -230,6 +230,57 @@ describe("eventCardVisual", () => {
       presentation: "photo",
       attribution,
     });
+  });
+});
+
+describe("reviewed venue photographs for the board and maps", () => {
+  it.each([
+    ["calvary-united-methodist-church-of-frederick-maryland", "/images/seasons/fall/001.jpg", "top", "Calvary United Methodist Church exterior"],
+    ["evangelical-lutheran-church", "/images/seasons/spring/016.jpg", "left", "Evangelical Lutheran Church twin spires"],
+    ["trinity-chapel", "/images/seasons/winter/WINTER NEW 7.jpg", "left", "Trinity Chapel spire and weather vane"],
+    ["st-john-the-evangelist-catholic-church-frederick", "/images/places/church-street-sunset.jpg", "left", "St. John the Evangelist Catholic Church clock tower"],
+    ["joseph-dill-baker-memorial-carillon-bell-tower", "/images/places/carillon-sunset.jpg", "right", "Joseph Dill Baker Memorial Carillon"],
+    ["sophie-madigans-playground-frederick", "/images/seasons/spring/010.jpg", "center", "Sophie & Madigan’s Playground"],
+    ["zoes-chocolate-company", "/images/seasons/winter/IMG_2732.jpg", "center", "Zoe’s Chocolate Company winter storefront (current appearance unverified)"],
+  ])("uses the approved owned frame and subject for %s", (slug, src, objectPosition, caption) => {
+    const visual = reviewedEventVenuePhoto(slug);
+    expect(visual).toEqual({ src, objectPosition, caption: "Venue · " + caption, key: "owned-venue:" + slug, presentation: "photo" });
+    expect(eventCardVisual(event({ venue_place_slug: slug }), { venuePhotos: "free-reviewed" })).toEqual(visual);
+    expect(parseRecoveryEventVisual(visual)).toEqual(visual);
+  });
+
+  it.each([
+    ["cunningham-falls-state-park-thurmont", "/place-photos/cunningham-falls.jpg", "Alyson Hurt", "CC BY 2.0", "February 2005", "2005-02", "https://commons.wikimedia.org/wiki/File:Cunningham_Falls.jpg"],
+    ["catoctin-furnace-thurmont", "/place-photos/catoctin-furnace.jpg", "G Wayne Rhodes", "CC BY-SA 4.0", "2017", undefined, "https://commons.wikimedia.org/wiki/File:Catoctin_Iron_Furnace_copy.jpg"],
+    ["historic-roddy-road-covered-bridge-thurmont", "/history-photos/roddy-road-covered-bridge.jpg", "Carol M. Highsmith", "Public domain", "between 1980 and 2006", undefined, "https://www.loc.gov/item/2011631724/"],
+  ] as const)("preserves the archival context and license of %s", (slug, src, creator, label, period, capturedOn, sourceUrl) => {
+    const visual = reviewedEventVenuePhoto(slug)!;
+    expect(visual).toMatchObject({ src, caption: expect.stringContaining(period), presentation: "photo",
+      licensedCredit: { creator, source_url: sourceUrl, license: { label, url: expect.stringMatching(/^https:/) }, edited: true } });
+    expect(visual.licensedCredit?.captured_on).toBe(capturedOn);
+    expect(parseRecoveryEventVisual(visual)).toEqual(visual);
+    expect(parseRecoveryEventVisual({ ...visual, licensedCredit: undefined })).toBeNull();
+    expect(eventCardVisual(event({ venue_place_slug: slug }), { venuePhotos: "owned-only" })).toBeNull();
+  });
+
+  it.each([
+    { attendance_mode: "online" as const },
+    { venue_name: "Online livestream" },
+    { address: "Events at multiple venues" },
+    { description: "Meet at participating historic sites." },
+  ])("withholds venue photography for online or multiple-site occurrences while retaining legitimate publisher art", patch => {
+    const input = event({ venue_place_slug: "evangelical-lutheran-church", ...patch });
+    expect(eventVenuePhotoSlug(input)).toBeUndefined();
+    expect(eventCardVisual(input)).toBeNull();
+    expect(eventCardVisual(input, { venuePhotos: "free-reviewed" })).toBeNull();
+    expect(eventCardVisual({ ...input, source: "ticketmaster", source_url: listing.ticketmaster,
+      hero_image: "https://s1.ticketm.net/dam/a/offline-poster.jpg" }, { venuePhotos: "free-reviewed" })?.presentation).toBe("artwork");
+  });
+
+  it("keeps remote-only and lookalike landmarks out of the local venue selection", () => {
+    for (const venue of ["all-saints-episcopal-church-frederick-md", "calvary-united-methodist", "catoctin-furnace", "__proto__"]) {
+      expect(reviewedEventVenuePhoto(venue)).toBeNull();
+    }
   });
 });
 

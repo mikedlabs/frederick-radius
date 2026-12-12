@@ -32,7 +32,6 @@ import type { ThenNowLandmark } from "@/data/then-now-landmarks";
 import { DESKTOP_COMMAND_DECK_WIDTH } from "@/hooks/useViewportPaddingSync";
 import {
   CATEGORY_FAMILIES,
-  categoryVisualForSlug,
   matchesCategoryFamily,
   type CategoryFamilyId,
 } from "@/lib/category-visuals";
@@ -44,8 +43,9 @@ import type {
 import { haptic } from "@/lib/haptics";
 import { withBrowseReturnTo } from "@/lib/browse-return";
 import { directionsHref } from "@/lib/map/directionsHref";
-import { curatedPhotoUrl, getLandmarkPhoto, getTownPhoto } from "@/lib/integrations/wikimedia";
-import { getOwnedPlacePhoto } from "@/lib/owned-place-photos";
+import { curatedPhotoUrl, getTownPhoto } from "@/lib/integrations/wikimedia";
+import PhotoCreditLine from "@/components/place/PhotoCreditLine";
+import { SpatialPhotoGlyph, SpatialPhotoRow, useSpatialPlacePhoto } from "./SpatialPlacePhoto";
 import type { ComputedRadiusLoop } from "@/lib/loops/radiusLoops";
 import type {
   RankedTemporalPlace,
@@ -125,59 +125,6 @@ export function matchesSpatialVisualCategory(
 ): boolean {
   if (key === "all") return true;
   return matchesCategoryFamily(category, key);
-}
-
-function PlaceVisualThumb({
-  slug,
-  category,
-  size = 52,
-}: {
-  slug: string;
-  category: string;
-  size?: number;
-}) {
-  const owned = getOwnedPlacePhoto(slug);
-  const landmark = owned ? null : getLandmarkPhoto(slug);
-  const src = owned ? owned.src : landmark ? curatedPhotoUrl(landmark, 200) : null;
-  const family = categoryVisualForSlug(category);
-
-  if (src) {
-    return (
-      <div className="relative shrink-0" style={{ width: `${size}px`, height: `${size}px` }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={src}
-          alt=""
-          loading="lazy"
-          width={size}
-          height={size}
-          className="h-full w-full rounded-[var(--app-radius-md)] border object-cover"
-          style={{
-            borderColor: "var(--app-border)",
-            background: "var(--app-bg-sunken)",
-          }}
-        />
-        <span className="absolute -bottom-1 -right-1 rounded-full p-0.5" style={{ background: "var(--app-bg-elevated-solid)" }}>
-          <CategoryShapeGlyph familyId={family.id} size="xs" showIcon={false} />
-        </span>
-      </div>
-    );
-  }
-
-  return (
-    <div
-      aria-hidden
-      className="flex shrink-0 items-center justify-center rounded-[var(--app-radius-md)] border"
-      style={{
-        width: `${size}px`,
-        height: `${size}px`,
-        borderColor: "var(--app-border)",
-        background: family.tintVar,
-      }}
-    >
-      <CategoryShapeGlyph familyId={family.id} size="md" />
-    </div>
-  );
 }
 
 /**
@@ -261,14 +208,7 @@ export function SpatialIntelligenceContent({
 
   const townPhoto = selectedTownSlug ? getTownPhoto(selectedTownSlug) : null;
   const townBannerSrc = townPhoto ? curatedPhotoUrl(townPhoto, 480) : null;
-  const selectedOwnedPhoto = selectedPlace ? getOwnedPlacePhoto(selectedPlace.slug) : null;
-  const selectedLandmarkPhoto =
-    selectedPlace && !selectedOwnedPhoto ? getLandmarkPhoto(selectedPlace.slug) : null;
-  const selectedPhotoSrc = selectedOwnedPhoto
-    ? selectedOwnedPhoto.src
-    : selectedLandmarkPhoto
-      ? curatedPhotoUrl(selectedLandmarkPhoto, 720)
-      : null;
+  const selectedPhoto = useSpatialPlacePhoto(selectedPlace?.slug, 720);
 
   return (
     <div className="min-w-0 max-w-full space-y-3.5 pb-4" data-spatial-intelligence-feed>
@@ -435,33 +375,36 @@ export function SpatialIntelligenceContent({
                       ? "Closed"
                       : "Hours unverified";
               return (
-                <li key={place.slug}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      haptic("light");
-                      onSelectPlaceSlug(place.slug);
-                    }}
-                    className="flex min-h-11 w-full items-center gap-2.5 py-2 text-left transition hover:opacity-90"
-                  >
-                    <span
-                      className="telemetry-mono flex h-6 w-6 shrink-0 items-center justify-center rounded text-[11px] font-bold"
-                      style={{ background: "var(--app-bg-sunken)", color: "var(--app-link)" }}
+                <SpatialPhotoRow key={place.slug} slug={place.slug} name={place.name} category={place.category} cluster>
+                  {(thumbnail) => (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        haptic("light");
+                        onSelectPlaceSlug(place.slug);
+                      }}
+                      className="flex min-h-11 w-full items-center gap-2.5 py-2 text-left transition hover:opacity-90"
                     >
-                      {idx + 1}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate text-[13px] font-semibold" style={{ color: "var(--app-ink)" }}>
-                      {place.name.replace(/\s*—\s*/g, " - ")}
-                      <span className="font-normal" style={{ color: "var(--app-ink-2)" }}>
-                        {" · "}
-                        {catName}
-                        {" · "}
-                        {statusFact}
+                      <span
+                        className="telemetry-mono flex h-6 w-6 shrink-0 items-center justify-center rounded text-[11px] font-bold"
+                        style={{ background: "var(--app-bg-sunken)", color: "var(--app-link)" }}
+                      >
+                        {idx + 1}
                       </span>
-                    </span>
-                    <ArrowRight className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--app-ink-3)" }} aria-hidden />
-                  </button>
-                </li>
+                      {thumbnail}
+                      <span className="min-w-0 flex-1 truncate text-[13px] font-semibold" style={{ color: "var(--app-ink)" }}>
+                        {place.name.replace(/\s*—\s*/g, " - ")}
+                        <span className="font-normal" style={{ color: "var(--app-ink-2)" }}>
+                          {" · "}
+                          {catName}
+                          {" · "}
+                          {statusFact}
+                        </span>
+                      </span>
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--app-ink-3)" }} aria-hidden />
+                    </button>
+                  )}
+                </SpatialPhotoRow>
               );
             })}
           </ol>
@@ -534,7 +477,7 @@ export function SpatialIntelligenceContent({
             background: "var(--app-surface-interactive)",
           }}
         >
-          {selectedPhotoSrc && (
+          {selectedPhoto && (
             <div className="mb-3 space-y-1">
               <div
                 data-spatial-selected-photo
@@ -546,57 +489,33 @@ export function SpatialIntelligenceContent({
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={selectedPhotoSrc}
-                  alt={
-                    selectedOwnedPhoto?.alt ??
-                    selectedLandmarkPhoto?.alt ??
-                    selectedPlace.name
-                  }
-                  data-spatial-photo-source={selectedOwnedPhoto ? "owned" : "curated"}
-                  data-spatial-photo-state="ready"
+                  key={selectedPhoto.src}
+                  src={selectedPhoto.src}
+                  alt={selectedPhoto.alt}
+                  onLoad={selectedPhoto.onLoad}
+                  onError={selectedPhoto.onError}
+                  data-spatial-photo-source={selectedPhoto.kind}
+                  data-spatial-photo-state={selectedPhoto.loaded ? "ready" : "loading"}
                   className="h-full w-full object-cover"
+                  style={{ objectPosition: selectedPhoto.objectPosition }}
                 />
               </div>
-              {selectedLandmarkPhoto && (
-                <p
-                  data-spatial-photo-credit
-                  className="flex flex-wrap items-center gap-x-1.5 text-[11px]"
-                  style={{ color: "var(--app-ink-3)" }}
-                >
-                  <span data-photo-credit-author>{selectedLandmarkPhoto.author}</span>
-                  <span aria-hidden>·</span>
-                  <a
-                    href={selectedLandmarkPhoto.source_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline"
-                    style={{ color: "var(--app-ink-2)" }}
-                  >
-                    Wikimedia Commons
-                  </a>
-                  {selectedLandmarkPhoto.licenseUrl && (
-                    <>
-                      <span aria-hidden>·</span>
-                      <a
-                        href={selectedLandmarkPhoto.licenseUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline"
-                        style={{ color: "var(--app-ink-2)" }}
-                      >
-                        {selectedLandmarkPhoto.license}
-                      </a>
-                    </>
-                  )}
-                </p>
+              {selectedPhoto.loaded && selectedPhoto.kind === "owned" && selectedPhoto.referenceContext && (
+                <span data-place-photo-reference-context className="block text-xs text-[var(--app-ink-3)]">
+                  Reference photo · Appearance unverified
+                </span>
+              )}
+              {selectedPhoto.loaded && selectedPhoto.credit && (
+                <div data-spatial-photo-credit className="text-[var(--app-ink-3)]">
+                  <PhotoCreditLine credit={selectedPhoto.credit} />
+                </div>
               )}
             </div>
           )}
 
           <div className="flex items-start gap-3">
-            {!selectedPhotoSrc && (
-              <PlaceVisualThumb
-                slug={selectedPlace.slug}
+            {!selectedPhoto && (
+              <SpatialPhotoGlyph
                 category={selectedPlace.category}
                 size={56}
               />
@@ -1034,63 +953,61 @@ export function SpatialIntelligenceContent({
                 MUNICIPALITY_BY_SLUG[item.municipality]?.name ?? item.municipality;
 
               return (
-                <li key={item.slug}>
-                  <button
-                    type="button"
-                    data-spatial-venue-row={item.slug}
-                    onClick={() => {
-                      haptic("light");
-                      onSelectPlaceSlug(item.slug);
-                    }}
-                    className="tactile-press flex w-full items-center gap-3 rounded-[var(--app-radius-lg)] border p-2.5 text-left"
-                    style={{
-                      borderColor: isSelected
-                        ? "var(--app-signal)"
-                        : "var(--app-border)",
-                      background: isSelected
-                        ? "var(--app-brand-tint-14)"
-                        : "var(--app-surface-interactive)",
-                    }}
-                  >
-                    <PlaceVisualThumb
-                      slug={item.slug}
-                      category={item.category}
-                      size={48}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p
-                        className="truncate text-[14.5px] font-bold leading-tight"
-                        style={{ color: "var(--app-ink)" }}
-                      >
-                        {item.name}
-                      </p>
-                      <p
-                        className="mt-1 truncate text-[12px]"
-                        style={{ color: "var(--app-ink-2)" }}
-                      >
-                        {categoryLabel} · {townLabel}
-                      </p>
-                    </div>
-                    {(corridorBadge || item.closingBadge || item.openRightNow) && (
-                      <span
-                        className="telemetry-mono shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-bold"
-                        style={{
-                          borderColor: "var(--app-border)",
-                          background: "var(--app-bg-sunken)",
-                          color: corridorBadge
-                            ? "var(--app-live-text)"
-                            : item.closingBadge
-                              ? "var(--state-closing)"
-                              : "var(--state-open)",
-                        }}
-                      >
-                        {corridorBadge
-                          ? corridorBadge.split(" (")[0]
-                          : item.closingBadge ?? "Open"}
-                      </span>
-                    )}
-                  </button>
-                </li>
+                <SpatialPhotoRow key={item.slug} slug={item.slug} name={item.name} category={item.category}>
+                  {(thumbnail) => (
+                    <button
+                      type="button"
+                      data-spatial-venue-row={item.slug}
+                      onClick={() => {
+                        haptic("light");
+                        onSelectPlaceSlug(item.slug);
+                      }}
+                      className="tactile-press flex w-full items-center gap-3 rounded-[var(--app-radius-lg)] border p-2.5 text-left"
+                      style={{
+                        borderColor: isSelected
+                          ? "var(--app-signal)"
+                          : "var(--app-border)",
+                        background: isSelected
+                          ? "var(--app-brand-tint-14)"
+                          : "var(--app-surface-interactive)",
+                      }}
+                    >
+                      {thumbnail}
+                      <div className="min-w-0 flex-1">
+                        <p
+                          className="truncate text-[14.5px] font-bold leading-tight"
+                          style={{ color: "var(--app-ink)" }}
+                        >
+                          {item.name}
+                        </p>
+                        <p
+                          className="mt-1 truncate text-[12px]"
+                          style={{ color: "var(--app-ink-2)" }}
+                        >
+                          {categoryLabel} · {townLabel}
+                        </p>
+                      </div>
+                      {(corridorBadge || item.closingBadge || item.openRightNow) && (
+                        <span
+                          className="telemetry-mono shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-bold"
+                          style={{
+                            borderColor: "var(--app-border)",
+                            background: "var(--app-bg-sunken)",
+                            color: corridorBadge
+                              ? "var(--app-live-text)"
+                              : item.closingBadge
+                                ? "var(--state-closing)"
+                                : "var(--state-open)",
+                          }}
+                        >
+                          {corridorBadge
+                            ? corridorBadge.split(" (")[0]
+                            : item.closingBadge ?? "Open"}
+                        </span>
+                      )}
+                    </button>
+                  )}
+                </SpatialPhotoRow>
               );
             })}
           </ul>

@@ -372,6 +372,8 @@ The map is part of the identity because Radius is about place.
 - Keep the base map quiet so markers and live layers remain legible. A shell palette update does not silently replace the map style.
 - Use category colors to organize data, but keep the product shell in the core palette.
 - A selected marker must show a name and useful context. A bare pin is not an answer.
+- In Events, a number with a plus sign counts nearby performances. A tap zooms in. Plain numbers match agenda rows. Keep neighboring touch targets separate at every zoom. At a shared address, let people cycle through individual showtimes.
+- Use exact venue photographs in the agenda and map choices. Keep the venue caption and credit with the image. If artwork fails, only use the photograph of a confirmed single venue. Keep online and multi-site entries usable without it.
 - Live layers need a timestamp and source. Stale or unavailable data must say so.
 - Countywide views should include Frederick City without making downtown the automatic center of every answer.
 - Never imply government endorsement. Official data should keep its source label and link.

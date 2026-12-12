@@ -39,11 +39,12 @@
   position: relative;
   display: grid;
   place-items: center;
-  min-width: 44px;
-  min-height: 44px;
+  width: 52px;
+  height: 48px;
+  touch-action: manipulation;
   padding: 0;
   cursor: pointer;
-  font: 700 .875rem/1 var(--font-sans-base);
+  font: 700 min(.875rem, 18px)/1 var(--font-sans-base);
   font-variant-numeric: tabular-nums;
 }
 
@@ -59,6 +60,27 @@
   color: var(--app-ink);
 }
 
+.cluster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 42px;
+  min-height: 38px;
+  padding: 0 3px;
+  border-radius: 24px;
+  border: 2px solid var(--app-bg);
+  background: var(--app-ink);
+  color: var(--app-bg);
+  outline: 1px solid var(--app-ink);
+  outline-offset: 1px;
+  cursor: zoom-in;
+}
+.cluster > span {
+  font-size: 14px;
+  font-weight: 600;
+}
+.pin[aria-pressed="true"] .cluster,
 .pin[aria-pressed="true"] .number {
   background: var(--app-brand-press);
   color: var(--app-on-brand);
@@ -68,14 +90,14 @@
 
 .count {
   position: absolute;
-  top: -1px;
-  right: -4px;
+  top: 0;
+  right: 0;
   padding: .13rem .2rem;
   border: 1px solid var(--app-control-border);
   border-radius: var(--app-radius-sm);
   background: var(--app-bg-elevated-solid);
   color: var(--app-ink);
-  font-size: .65rem;
+  font-size: min(.65rem, 13px);
 }
 
 .pin:focus-visible, .retry:focus-visible {
