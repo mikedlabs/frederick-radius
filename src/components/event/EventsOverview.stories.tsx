@@ -35,6 +35,17 @@ async function viewport(width: number, height: number) {
   }
 }
 
+export const SoldOutPerformance: Story = {
+  args: { tonight: [{ ...tonight, ticket_status: "sold_out" }] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole("link", { name: tonight.title });
+    await expect(link).toHaveAccessibleDescription("Frederick time. 7:00 PM to 9:00 PM. Sold out");
+    await expect(canvas.getByText("Sold out")).toBeVisible();
+    await expect(canvas.getByRole("link", { name: weekend.title })).not.toHaveAccessibleDescription(/Sold out/);
+  },
+};
+
 export const TwoWindows390: Story = {
   globals: { viewport: { value: "radiusMobile", isRotated: false } },
   play: async ({ canvasElement, args, userEvent }) => {

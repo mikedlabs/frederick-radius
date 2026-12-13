@@ -110,7 +110,9 @@ export default function EventRow({
   const scheduleId = useId();
   const timeId = useId();
   const soldOutId = useId();
-  const description = [timeId, soldOut && soldOutId, schedule && scheduleId].filter(Boolean).join(" ");
+  // The rail already describes the clock range. Read it once, then the ticket status.
+  const timingId = schedule ? scheduleId : timeId;
+  const description = soldOut ? `${timingId} ${soldOutId}` : timingId;
   const { clock, meridiem } = clockParts(startTime);
   const note = eventRowTimingNote(startTime, timing);
   // Published ends fit under the start in the schedule's time column.
