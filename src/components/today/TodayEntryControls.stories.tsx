@@ -60,6 +60,15 @@ const usableControls: NonNullable<Story["play"]> = async ({ canvasElement, globa
   await expect(find).toHaveAttribute("data-find-interaction-ready", "true");
   await expect(area).toBeEnabled();
   await expect(area).toHaveValue("county");
+  if (name.includes("Enlarged")) {
+    // Keep room for wider system faces even when the local default font
+    // would mask clipping at double text size.
+    const panel = trigger.closest("details")!.querySelector("summary + div")!;
+    const bounds = panel.getBoundingClientRect();
+    await expect(bounds.left).toBeGreaterThanOrEqual(0);
+    await expect(bounds.right).toBeLessThanOrEqual(window.innerWidth);
+    await expect(bounds.width).toBeGreaterThanOrEqual(group.getBoundingClientRect().width - 16);
+  }
   await expect(canvas.getByTestId("today-scope-status")).toHaveTextContent("Whole county briefing");
   await expect(canvas.queryByRole("link", { name: "Open now" })).not.toBeInTheDocument();
   const bounds = group.getBoundingClientRect();

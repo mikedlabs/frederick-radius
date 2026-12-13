@@ -491,12 +491,11 @@
   .home svg { width: 24px; height: 24px; }
   .home [data-header-wordmark] { font-size: 1.25rem; }
 }
-/* A 280px fold cover screen is narrower than the wordmark, Find and More
-   together. Keep the words and drop their icons so the three share the first row. */
+/* Fold covers use words alone in the standard header. Today and Events
+   keep the same compact Find and More icons as other phone widths. */
 @media (max-width: 319.98px) {
-  .actions .search > svg,
-  .actions :global([data-find-density="header"]) a > span[aria-hidden],
-  .actions .todayHeaderTrigger > svg,
+  .bar:not([data-guide-header]) .actions .search > svg,
+  .bar:not([data-guide-header]) .actions .todayHeaderTrigger > svg,
   .context .todayHeaderTrigger[data-today-area-trigger] > svg:first-child { display: none; }
   .context { display: flex; row-gap: 4px; }
   .context :global([data-pulse-indicator]) { margin-inline-start: auto; }
@@ -650,7 +649,7 @@
 
 /* Keep a steady 44px target while the status transitions from checking to
    a report. An unavailable or urgent feed always gets a visible label. */
-@media (min-width: 320px) and (max-width: 639.98px) {
+@media (max-width: 639.98px) {
   .bar[data-guide-header] .row { min-height: 58px; }
   /* At large text sizes let the wordmark wrap at its word boundary, and
      avoid the extra baseline gap under each inline control. */
@@ -747,13 +746,17 @@
     text-align: center;
   }
 }
-@media (min-width: 320px) and (max-width: 359.98px) {
+@media (max-width: 359.98px) {
   .bar[data-today-header] .home [data-header-wordmark] { font-size: 1.125rem; }
   .bar[data-guide-header] .context :global([data-location-chip]) > svg:first-child { display: none; }
+}
+@media (max-width: 399.98px) {
+  /* Use the cover’s inset for the picker, keeping 8px clear at each edge.
+     No lower breakpoint: a 320px window can have a narrower layout viewport
+     when the browser reserves space for a scrollbar. */
   .todayDisclosure[data-today-header-disclosure="area"] > .todayHeaderPanel {
-    --overhang: min(16px, calc(1rem - 8px));
-    inset-inline-start: calc(-1 * var(--overhang));
-    width: calc(100% + 2 * var(--overhang));
+    inset-inline: clamp(-24px, 8px - 1rem, 0px);
+    width: auto;
   }
 }
 @media (min-width: 640px) {
