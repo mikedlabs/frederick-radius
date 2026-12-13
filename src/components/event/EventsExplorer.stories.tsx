@@ -54,7 +54,9 @@ const meta = {
   beforeEach: () => {
     const previousUrl = window.location.href, previousState = window.history.state, previousScope = getScope();
     setScope("county");
-    window.history.replaceState(previousState, "", window.location.pathname + "?in=county");
+    // The attendance tests exercise the explicit Recommended view. An
+    // ordinary county visit now opens the chronological schedule.
+    window.history.replaceState(previousState, "", window.location.pathname + "?in=county&sort=recommended");
     return () => {
       window.history.replaceState(previousState, "", previousUrl);
       setScope(previousScope);
@@ -122,6 +124,7 @@ export const AmbiguousRowsRemainWithoutHero320: Story = {
   play: async ({ canvasElement }) => {
     await expect(window.innerWidth).toBe(320);
     await waitFor(() => expect(canvasElement.querySelector('a[href="/events/' + weak.slug + '"]')).toBeVisible());
+    await expect(canvasElement.querySelector("[data-events-schedule]")).toBeNull();
     await expect(canvasElement.querySelector('[data-decision-position="lead"]')).toBeNull();
     await expect(canvasElement.querySelector("[data-events-primary-lead]")).toBeNull();
     for (const row of [weak, generic]) {
@@ -130,6 +133,27 @@ export const AmbiguousRowsRemainWithoutHero320: Story = {
       await ownsTouchTarget(link);
     }
     await expect(canvasElement.textContent).not.toContain("No upcoming events are listed");
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth + 1);
+  },
+};
+
+export const CountyOpensInTimeOrder320: Story = {
+  globals: { viewport: { value: "radiusMobileNarrow", isRotated: false } },
+  args: argsFor([named, weak]),
+  beforeEach: () => {
+    window.history.replaceState(window.history.state, "", window.location.pathname + "?in=county");
+  },
+  play: async ({ canvasElement }) => {
+    await expect(window.innerWidth).toBe(320);
+    await waitFor(() => expect(canvasElement.querySelector("[data-events-schedule]")).toBeVisible());
+    const schedule = canvasElement.querySelector<HTMLElement>("[data-events-schedule]")!;
+    await expect(schedule.querySelector("[data-events-day] h2")).toHaveTextContent("Today");
+    const links = schedule.querySelectorAll<HTMLAnchorElement>('li a[href^="/events/"]');
+    await expect(links).toHaveLength(2);
+    await expect(links[0]).toHaveAttribute("href", "/events/" + weak.slug);
+    await expect(links[1]).toHaveAttribute("href", "/events/" + named.slug);
+    await expect(schedule.querySelectorAll("li button[data-save-appearance]")).toHaveLength(2);
+    for (const link of links) await ownsTouchTarget(link);
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth + 1);
   },
 };
