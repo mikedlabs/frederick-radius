@@ -3,14 +3,14 @@
 Compared committed baseline with the current artifacts. Provider snapshot timestamp: 2026-08-22T17:16:36.471Z; this does not redate retained observations or first-party evidence.
 This report is a review aid. It does not approve, reject, or change a place status.
 
-**Manual review required:** 1 unreviewed public listing removal(s).
+**Manual review required:** src/data/places-osm-hours.json contains changed schedule evidence.
 
 ## Coverage delta
 
 | Metric | Before | After | Change |
 | --- | ---: | ---: | ---: |
-| Public places | 1570 | 1569 | -1 |
-| Public places with publishable verified hours | 271 | 271 | 0 |
+| Public places | 1569 | 1569 | 0 |
+| Public places with publishable verified hours | 271 | 270 | -1 |
 | Public places with qualified schedules | 5 | 5 | 0 |
 | Hours snapshot rows | 1522 | 1522 | 0 |
 | Fresh schedule rows in snapshot | 1160 | 1160 | 0 |
@@ -22,9 +22,7 @@ Qualified schedules retain their service or admission conditions and do not esta
 
 ### Removed from public discovery
 
-| Slug | Place | Category | Town | New status | Checked at | Status evidence |
-| --- | --- | --- | --- | --- | --- | --- |
-| `north-market-farmers-market` | Frederick City Market | market | frederick | No new provider closure | — | Review required |
+No public listings were removed.
 
 An unreviewed removal must be checked before merge. Confirm a closure against the business or another current official source; inspect any removal without a new closed status as a loader or catalog regression.
 
