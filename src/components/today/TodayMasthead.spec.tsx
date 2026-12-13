@@ -17,7 +17,11 @@ describe("Today masthead composition", () => {
       dateline: "Friday, October 16", weather: createElement("p", null, "Weather reading"),
     }));
     expect(html).toMatch(/<h1[^>]*aria-label="This afternoon in Frederick County"[^>]*>This afternoon<\/h1>/);
-    expect(html).toContain('<span class="sr-only">Frederick County · </span>Friday, October 16');
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const date = doc.querySelector("[data-today-dateline]")!;
+    expect(date.textContent).toBe("Friday, October 16");
+    expect(date.previousElementSibling?.classList.contains("sr-only")).toBe(true);
+    expect(date.parentElement?.textContent).toBe("Frederick County · Friday, October 16");
     expect(html.indexOf("data-today-dateline")).toBeLessThan(html.indexOf("data-today-weather"));
     expect(html.match(/<h1\b/g)).toHaveLength(1);
   });

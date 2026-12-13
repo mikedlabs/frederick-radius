@@ -14,7 +14,12 @@ export default function TodayMasthead({ title, shortTitle, dateline, weather, ph
     <header data-today-masthead className={`scroll-masthead ${styles.masthead}`}>
       <div className={styles.scene}>
         {photo}
-        {dateline && <p data-today-dateline className={styles.date}><span><span className="sr-only">Frederick County · </span>{dateline}</span></p>}
+        {dateline && (
+          <p className={styles.date}>
+            <span className="sr-only">Frederick County · </span>
+            <span data-today-dateline>{dateline}</span>
+          </p>
+        )}
         <div className={styles.heading}>
           {area ?? <h1 aria-label={shortTitle ? title : undefined} className={styles.title}>{shortTitle ?? title}</h1>}
         </div>

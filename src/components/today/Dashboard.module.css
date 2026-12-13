@@ -68,6 +68,11 @@
   color: var(--app-paper);
   text-shadow: 0 1px 5px var(--app-media-ink), 0 2px 18px var(--app-media-ink);
 }
+.date [data-today-dateline] {
+  display: block;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
 .date {
   font-size: clamp(.875rem, 2.5cqi, 1.125rem);
   font-weight: 550;
