@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { ArrowRight, Bookmark, ChevronRight, Route } from "lucide-react";
+import { SoldOutLabel } from "@/components/event/SoldOutLabel";
+import { isSoldOut } from "@/lib/events/ticket-status";
 import { useFollowedSlugs } from "@/hooks/useFollows";
 import { useSavedList } from "@/hooks/useSaved";
 import { useSavedOutings } from "@/hooks/useSavedOutings";
@@ -23,8 +25,9 @@ function Stop({ row, next }: { row: Row; next: boolean }) {
       </span>
       <span className={styles.thumb}>{row.pick ? media : <Route size={21} aria-hidden />}</span>
       <span className={styles.stopCopy}>
+        {row.pick?.type === "event" && isSoldOut(row.pick.event) && <SoldOutLabel />}
         <strong>{row.title}</strong>
-        <span>{next && "Up next · "}{row.detail}</span>
+        <span className={styles.detail}>{next && "Up next · "}{row.detail}</span>
       </span>
       <ChevronRight aria-hidden size={16} />
     </Link>

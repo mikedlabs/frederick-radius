@@ -554,6 +554,10 @@ export function collapseRecurringEvents(events: EventWithMeta[]): EventWithMeta[
   const countByKey = new Map<string, number>();
   const out: EventWithMeta[] = [];
   for (const e of events) {
+    if (e.ticket_status === "sold_out") {
+      out.push(e);
+      continue;
+    }
     const key = recurrenceKey({
       title: e.title,
       venue: e.venue_name,

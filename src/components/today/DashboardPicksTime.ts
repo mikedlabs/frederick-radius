@@ -1,9 +1,10 @@
 import type { EventCardVisual } from "@/components/event/eventVisuals";
 import { isEventLiveNow } from "@/lib/eventWhenLabel";
 import type { PlaceCardPhotoPlan } from "@/lib/place-card-photo";
+import type { TodayEvent } from "@/lib/today-events";
 import { easternDayKey } from "@/lib/tz";
 
-export type DashboardEvent = {
+export type DashboardEvent = Pick<TodayEvent, "ticket_status"> & {
   slug: string; title: string; venue: string; municipality: string; time: string;
   starts_at: string; ends_at: string | null; visual: EventCardVisual | null;
 };

@@ -2,6 +2,7 @@ import { resolve } from "node:path";
 import { writeFile } from "node:fs/promises";
 import { expect, test, type BrowserContext, type Locator, type Page, type TestInfo } from "@playwright/test";
 import type { EventWithMeta } from "../src/lib/loaders/events";
+import { easternWallToUtcISO } from "../src/lib/tz";
 import { buildHorizonBounds } from "../src/lib/eventHorizon";
 import { isEventLiveNow } from "../src/lib/eventWhenLabel";
 import { sentinelSafeEndISO } from "./sentinelSafeEventEnd";
@@ -75,7 +76,7 @@ function todayAndTomorrowFixtures() {
   }];
 }
 
-async function prepare(context: BrowserContext, page: Page, baseURL: string | undefined, fixtures?: EventWithMeta[], imageFailure = false) {
+async function prepare(context: BrowserContext, page: Page, baseURL: string | undefined, fixtures?: EventWithMeta[], imageFailure = false, sameDay = false) {
   const origin = new URL(process.env.PW_VISUAL_DISCOVERY_ORIGIN ?? baseURL ?? "http://localhost:3010");
   const evidence: RuntimeEvidence = { errors: [], consoleErrors: [], failedRequests: [], blocked: [], eventReads: [], savedReads: 0, todayReads: 0, todayScopes: [], localHttpCspAdjusted: false };
   const localWebKit = !LIVE && context.browser()?.browserType().name() === "webkit"
@@ -146,12 +147,12 @@ async function prepare(context: BrowserContext, page: Page, baseURL: string | un
           slug: event.slug, title: event.title, venue: event.venue_name, municipality: event.municipality,
           time: new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }).format(new Date(event.starts_at)),
           endTime: new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }).format(new Date(event.ends_at)),
-          price: event.price_text, moment, image: null, free: false,
+          price: event.price_text, moment, image: null, free: false, ticket_status: event.ticket_status,
           visual: eventCardVisual(event, { venuePhotos: "free-reviewed" }),
         });
         return route.fulfill({ status: 200, json: {
-          partial: false, events: [summary(fixtures[0], "Now")],
-          tomorrow: fixtures[1] ? summary(fixtures[1], "Later") : undefined,
+          partial: false, events: sameDay ? fixtures.map(row => summary(row, "Later")) : [summary(fixtures[0], "Now")],
+          tomorrow: !sameDay && fixtures[1] ? summary(fixtures[1], "Later") : undefined,
         } });
       }
       return route.continue();
@@ -274,6 +275,67 @@ async function eventDisplay(page: Page, name: "Agenda" | "List") {
 }
 
 if (!LIVE) {
+  test("declared fixture: sold out belongs to one showtime on Today and Events", async ({ page, context, baseURL }, info) => {
+    test.setTimeout(100_000);
+    await page.setViewportSize({ width: 382, height: 580 });
+    const [first] = offlineEvents();
+    const tomorrow = new Date(buildHorizonBounds(new Date()).next24);
+    const at = (hour: number, minute = 0) => easternWallToUtcISO(
+      tomorrow.getUTCFullYear(), tomorrow.getUTCMonth() + 1, tomorrow.getUTCDate(), hour, minute,
+    );
+    // Today uses just the two local clock labels. Events needs a future pair
+    // regardless of the CI runner's clock. The box office URL is shared.
+    const show = { ...first, title: "Concert fixture", ticket_url: "https://example.test/concert" };
+    const pair: EventWithMeta[] = [
+      { ...show, slug: "fixture-matinee", starts_at: at(14), ends_at: at(16), ticket_status: "sold_out" },
+      { ...show, slug: "fixture-evening", starts_at: at(19, 30), ends_at: at(21, 30), ticket_status: "check_tickets" },
+    ];
+    const { goto, evidence } = await prepare(context, page, baseURL, pair, false, true);
+    await goto(TODAY_PATH);
+    const today = page.locator("[data-today-event-shortlist]");
+    const picks = today.getByRole("link", { name: show.title, exact: true });
+    await expect(picks).toHaveCount(2, { timeout: 30_000 });
+    await expect(picks.first()).toHaveAccessibleDescription(/2:00 PM.*Sold out/);
+    await expect(picks.last()).toHaveAccessibleDescription(/7:30 PM/);
+    await expect(picks.last().locator("[data-sold-out]")).toHaveCount(0);
+    await picks.first().scrollIntoViewIfNeeded();
+    await screen(page, info, "today-tickets");
+    await aa(today, page);
+
+    await goto("/events?in=frederick");
+    await expect(page.locator('[data-events-complete="true"][data-events-interaction-ready="true"]')).toBeVisible({ timeout: 40_000 });
+    const schedule = page.locator("[data-events-schedule]");
+    const rows = schedule.locator("article[data-event-row]");
+    await expect(rows).toHaveCount(2);
+    await expect(rows.first().locator("[data-sold-out]")).toBeVisible();
+    await expect(rows.last().locator("[data-sold-out]")).toHaveCount(0);
+    await expect(rows.first().locator("[data-event-row-when]")).toContainText(/2:00\s*PM/);
+    await expect(rows.last().locator("[data-event-row-when]")).toContainText(/7:30\s*PM/);
+    // WebKit considers a row behind the fixed tab bar to be in view.
+    // Bring the pair into the reading area before checking both tap targets.
+    await rows.first().evaluate(row => row.scrollIntoView({ block: "center", behavior: "instant" }));
+    await screen(page, info, "events-tickets");
+    await aa(schedule, page);
+    for (const [index, row] of (await rows.all()).entries()) {
+      const open = row.getByRole("link", { name: show.title, exact: true });
+      await open.evaluate(link => link.scrollIntoView({ block: "center", behavior: "instant" }));
+      await nativeTarget(open);
+      await open.tap();
+      const dialog = page.getByRole("dialog", { name: show.title, exact: true });
+      await expect(dialog).toBeVisible();
+      await expect(dialog.locator("[data-sold-out]")).toHaveCount(index === 0 ? 1 : 0);
+      await expect(dialog.getByRole("link", { name: index === 0 ? "Ticket details" : "Tickets", exact: true })).toHaveAttribute("href", show.ticket_url);
+      await expect.poll(() => page.evaluate(() => window.history.state?.__frederickRadiusLayer)).toMatch(/^event-sheet:/);
+      await page.goBack();
+      await expect(dialog).toHaveCount(0);
+    }
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+    await expect(rows.first().locator("[data-sold-out]")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    expect(evidence.errors).toEqual([]);
+  });
+
   test("declared fixture: travel stays usable on a short cover screen and after unfolding", async ({ page, context, baseURL }, info) => {
     test.setTimeout(60_000);
     await page.setViewportSize({ width: 382, height: 580 });

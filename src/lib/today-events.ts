@@ -9,11 +9,14 @@ import { eventDecisionVerification } from "@/lib/events/decision-verification";
 import { eventAttendanceLabel, hasRecommendationAttendance } from "@/lib/events/attendance";
 import { scopeLabel as areaLabel } from "@/lib/scope";
 
-export type TodayEventCandidate = Event & { confidence: SourceConfidence };
+import type { TicketStatus } from "@/lib/events/ticket-status";
+
+export type TodayEventCandidate = Event & { confidence: SourceConfidence; ticket_status?: TicketStatus };
 
 export type TodayEventMoment = "Now" | "Later" | "Tonight" | "Today";
 
 export type TodayEvent = {
+  ticket_status?: TicketStatus;
   slug: string;
   title: string;
   presenter?: string;
@@ -182,6 +185,7 @@ function selectDay(
     }
     return {
       slug: event.slug,
+      ...(event.ticket_status ? { ticket_status: event.ticket_status } : {}),
       title: event.title,
       ...(typeof event.presenter === "string" && event.presenter.trim() ? { presenter: event.presenter } : {}),
       venue: eventAttendanceLabel(event),

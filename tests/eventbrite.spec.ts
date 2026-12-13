@@ -31,6 +31,16 @@ function ebEvent(over: Record<string, unknown> = {}): Record<string, unknown> {
 const wrap = (events: unknown[]) => ({ events });
 
 describe("normalizeEventbrite", () => {
+  it("only marks the exact occurrence with an explicit sold-out flag", () => {
+    const rows = normalizeEventbrite(wrap([
+      ebEvent({ ticket_availability: { is_sold_out: true } }),
+      ebEvent({ id: "2", start: { utc: "2026-06-02T01:00:00Z" }, ticket_availability: { is_sold_out: false } }),
+      ebEvent({ id: "3", ticket_availability: { is_sold_out: "yes" } }),
+      ebEvent({ id: "4", summary: "Last year sold out." }),
+    ]));
+    expect(rows.map(row => row.ticket_status)).toEqual(["sold_out", undefined, undefined, undefined]);
+  });
+
   it("normalizes a well-formed in-county live event", () => {
     const out = normalizeEventbrite(wrap([ebEvent()]));
     expect(out).toHaveLength(1);

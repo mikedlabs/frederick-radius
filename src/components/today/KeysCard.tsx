@@ -5,6 +5,8 @@ import type { EventWithMeta } from "@/lib/loaders/events";
 import { eventDateBlock } from "@/lib/events/format";
 import { keysOpponent, keysTicketUrl } from "@/lib/today/keysEvent";
 import { statusLabel } from "@/lib/event-status";
+import { SoldOutLabel } from "@/components/event/SoldOutLabel";
+import { isSoldOut } from "@/lib/events/ticket-status";
 import LiveCountdown from "@/components/ui/LiveCountdown";
 
 /**
@@ -58,6 +60,7 @@ export default function KeysCard({
   const opponent = keysOpponent(event.title);
   const status = event.status ?? "scheduled";
   const statusText = statusLabel(status);
+  const soldOut = isSoldOut(event);
   const venue = event.venue_name || "Nymeo Field at Harry Grove Stadium";
   const compact = variant === "tile";
   const heading = opponent ? `vs ${opponent}` : event.title;
@@ -131,6 +134,7 @@ export default function KeysCard({
               />
             </>
           )}
+          {soldOut && <SoldOutLabel />}
           <span style={{ color: "rgba(26,21,14,0.55)" }} aria-hidden>·</span>
           <span style={{ color: "rgba(26,21,14,0.82)" }}>
             {date.weekday} {date.month} {date.day}
@@ -152,7 +156,7 @@ export default function KeysCard({
           className="tap-44-y relative z-20 mt-2.5 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em]"
           style={{ borderColor: KEYS_ORANGE_DEEP, color: KEYS_ORANGE_DEEP }}
         >
-          Get tickets
+          {soldOut ? "Ticket details" : "Get tickets"}
         </a>
       </div>
 
@@ -160,7 +164,7 @@ export default function KeysCard({
           the whole plate tappable without nesting an anchor in an anchor. */}
       <Link
         href={`/events/${event.slug}`}
-        aria-label={`Frederick Keys ${opponent ? `versus ${opponent}` : "home game"}${date.time ? `, first pitch ${date.time}` : ""}, at ${venue}`}
+        aria-label={`Frederick Keys ${opponent ? `versus ${opponent}` : "home game"}${date.time ? `, first pitch ${date.time}` : ""}, at ${venue}${soldOut ? ", sold out" : ""}`}
         className="absolute inset-0 z-10"
       />
     </div>

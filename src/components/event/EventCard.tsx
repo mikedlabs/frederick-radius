@@ -1,3 +1,5 @@
+import { SoldOutLabel } from "./SoldOutLabel";
+import { isSoldOut } from "@/lib/events/ticket-status";
 import Link from "next/link";
 import type { EventScheduleMark } from "@/lib/events/day-schedule";
 import CategoryIcon from "@/components/place/CategoryIcon";
@@ -171,6 +173,7 @@ export default function EventCard({
   // (a user looking for it needs to KNOW), but with a loud badge and
   // a struck-through title so it can never be mistaken for "on."
   const statusText = statusLabel(status);
+  const soldOut = isSoldOut(event);
   const isCancelled = status === "cancelled";
   const timingText = eventDecisionTime(event, cardNow ?? undefined);
   // Text-safe status color: red for cancelled, the closing amber for
@@ -225,7 +228,7 @@ export default function EventCard({
       : [];
     // Recurrence is its own line; the decision facts (price, access,
     // distance) share one muted line under it.
-    const admission = event.is_free ? "Free" : event.price_text?.trim() || null;
+    const admission = soldOut ? null : event.is_free ? "Free" : event.price_text?.trim() || null;
     const facts = [
       ...reasonLabels,
       calendarRow ? null : admission,
@@ -250,6 +253,7 @@ export default function EventCard({
       category: calendarRow ? undefined : categoryLabel,
       live: confirmedLive,
       status: statusText,
+      soldOut,
       statusColor: statusForeground,
       cancelled: isCancelled,
       where: calendarRow ? [venueLabel, admission].filter(Boolean).join(" · ") : venueLabel,
@@ -324,6 +328,7 @@ export default function EventCard({
           className="shrink-0 font-mono text-[11px] tabular-nums"
           style={{ color: "var(--app-ink-3)" }}
         >
+          {soldOut && <SoldOutLabel className="mr-1" />}
           {statusText && (
             <span className="font-semibold" style={{ color: statusForeground }}>{statusText} · </span>
           )}
@@ -411,13 +416,14 @@ export default function EventCard({
               style={{ color: "var(--app-ink-3)" }}
             >
               <span className="font-mono tabular-nums">{timingText}</span>
+              {soldOut && <SoldOutLabel className="ml-1" />}
               {venueLabel && (
                 <>
                   {" · "}
                   {venueLabel}
                 </>
               )}
-              {event.is_free && (
+              {!soldOut && event.is_free && (
                 <>
                   {" · "}
                   <span style={{ color: "var(--app-list-fact-color, var(--app-forest-text))" }}>Free</span>

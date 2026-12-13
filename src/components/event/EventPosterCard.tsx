@@ -11,6 +11,7 @@ import { eventDateBlock, runningRangeStart } from "@/lib/events/format";
 import { formatDistance } from "@/lib/geo";
 import { eventDisplayTitle } from "@/lib/events/display-title";
 import type { EventWithMeta } from "@/lib/loaders/events";
+import { isSoldOut } from "@/lib/events/ticket-status";
 import { statusLabel } from "@/lib/event-status";
 import { eventCardVisual, eventVenuePhotoSlug, reviewedEventVenuePhoto, sameEventPhotoLicense, type EventCardVisual } from "./eventVisuals";
 import { useEventVisualWithVenueFallback } from "./useEventVisualWithVenueFallback";
@@ -114,7 +115,7 @@ export default function EventPosterCard({ event, visual, venuePhotos, allowVenue
   const accessLabel = communicationAccessLabels(event)[0];
   const facts = [
     ...reasonLabels,
-    event.is_free ? "Free" : event.price_text || null,
+    isSoldOut(event) ? null : event.is_free ? "Free" : event.price_text || null,
     accessLabel || null,
     event.distance_m !== undefined ? `${formatDistance(event.distance_m)} away` : null,
   ].filter(Boolean) as string[];
@@ -157,6 +158,7 @@ export default function EventPosterCard({ event, visual, venuePhotos, allowVenue
       category={concise ? undefined : categoryLabel}
       live={confirmedLive}
       status={statusText}
+      soldOut={isSoldOut(event)}
       statusColor={isCancelled ? "var(--app-danger-text)" : "var(--state-closing)"}
       cancelled={isCancelled}
       where={venueLabel}

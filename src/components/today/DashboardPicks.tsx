@@ -36,7 +36,7 @@ export const dashboardProgram = cache(async (
     events.push({
       slug: row.slug, title: eventDisplayTitle(row), venue: row.venue,
       municipality: row.municipality, time: row.time, starts_at: event.starts_at,
-      ends_at: event.ends_at ?? null, visual: photo,
+      ends_at: event.ends_at ?? null, visual: photo, ticket_status: row.ticket_status,
     });
   }
   return { events, partial: snapshot.sourceHealth.degraded };

@@ -34,6 +34,10 @@ describe("Today dashboard", () => {
       unified: [concert], publicEvents, sourceHealth: { degraded: true, unavailable: ["example"], issues: [] },
     }), now, scope);
     const result = await project([concert]);
+    const { events } = await project([{ ...concert, ticket_status: "sold_out" }]);
+    expect(dashboardPlanRows({ ...state, events }).rows[0].pick).toMatchObject({
+      type: "event", event: { slug: concert.slug, ticket_status: "sold_out" },
+    });
     expect((await project([concert], "town:frederick")).events).toEqual(result.events);
     expect((await project([concert], "town:brunswick")).events).toEqual([]);
     expect((await project([concert, { ...concert, municipality: "brunswick" }], "town:frederick")).events).toEqual([]);

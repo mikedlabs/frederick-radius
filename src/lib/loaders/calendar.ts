@@ -1,11 +1,13 @@
 /** The calendar uses the same bounded canonical archive as the Events list. */
 import { loadEventArchiveSnapshot, type EventArchiveSourceHealth } from "./todayEventSnapshot";
+import { isSoldOut } from "@/lib/events/ticket-status";
 import { easternParts, easternWallToUtcISO } from "@/lib/tz";
 import { classifyEvent, isPublicEvent } from "@/lib/events/classify";
 
 export type CalEvent = {
   id: string;
   title: string;
+  soldOut?: boolean;
   startUtc: string;
   allDay: boolean;
   municipality: string;
@@ -57,6 +59,7 @@ export async function getMonthEvents(
     const row: CalEvent = {
       id: event.slug,
       title: event.title,
+      ...(isSoldOut(event) ? { soldOut: true } : {}),
       startUtc: event.starts_at,
       allDay: Boolean(event.is_all_day),
       municipality: event.municipality_name ?? event.municipality,

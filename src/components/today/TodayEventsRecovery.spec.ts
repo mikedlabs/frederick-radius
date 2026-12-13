@@ -35,6 +35,22 @@ describe("TodayEventsRecoveryView", () => {
     expect(html).toContain('data-today-event-recovery="true"');
   });
 
+  it("associates each showtime and its own ticket status with its event link", () => {
+    const show = { ...event, title: "Irish Christmas in America", venue: "New Spire Arts" };
+    const html = renderToStaticMarkup(createElement(TodayEventsRecoveryView, {
+      response: { partial: false, events: [
+        { ...show, slug: "matinee", time: "2:00 PM", moment: "Later", ticket_status: "sold_out" },
+        { ...show, slug: "evening", time: "7:30 PM", ticket_status: "check_tickets" },
+      ], tomorrow: { ...show, slug: "tomorrow", time: "2:00 PM" } },
+    }));
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const descriptions = Array.from(doc.querySelectorAll("article a"), link =>
+      link.getAttribute("aria-describedby")!.split(" ").map(id => doc.getElementById(id)!.textContent).join(" "));
+    expect(descriptions[0]).toMatch(/2:00 PM\s*Sold out New Spire Arts/);
+    expect(descriptions.slice(1)).toEqual(["7:30 PM New Spire Arts", "2:00 PM New Spire Arts"]);
+    expect(doc.querySelectorAll("article > button[data-save-appearance=plain]")).toHaveLength(3);
+  });
+
   it("states that it is checking instead of claiming there are no events", () => {
     const html = renderToStaticMarkup(
       createElement(TodayEventsRecoveryView, { response: null }),
@@ -214,6 +230,24 @@ describe("TodayEventsRecovery", () => {
       await vi.waitFor(() => expect(container.textContent).toContain("Event picks are unavailable here"));
       expect(fetchMock).toHaveBeenCalledTimes(1);
       expect(container.querySelector(`a[href="/events/${event.slug}"]`)).toBeNull();
+    } finally {
+      await act(async () => root.unmount());
+    }
+  });
+
+  it("recovers a sellout without treating unknown ticket data on another showing as a sellout", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ partial: false, events: [
+        { ...event, ticket_status: { sold_out: true } },
+        { ...event, slug: "later", time: "8:00 PM", ticket_status: "sold_out" },
+      ] }),
+    }));
+    const { container, root } = await mountRecovery();
+    try {
+      await vi.waitFor(() => expect(container.querySelector('a[href="/events/later"] [data-sold-out]')?.textContent).toBe("Sold out"));
+      expect(container.querySelectorAll("[data-sold-out]")).toHaveLength(1);
+      expect(container.querySelector(`a[href="/events/${event.slug}"]`)?.textContent).toContain(event.time);
     } finally {
       await act(async () => root.unmount());
     }

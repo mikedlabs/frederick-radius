@@ -58,6 +58,7 @@ import {
 import { normalizeVenueEventTimes } from "./lib/venue-event-time";
 import {
   fetchWeinbergEventsResult,
+  type WeinbergEvent,
   type WeinbergVenueFilter,
 } from "./lib/weinberg-events";
 import { inferredNonMusicCategory } from "../src/lib/events/live-music";
@@ -99,6 +100,7 @@ export type RawEvent = {
   description_origin?: "source-excerpt" | "radius-summary";
   price?: string;
   ticket_url?: string;
+  ticket_status?: WeinbergEvent["ticket_status"];
   hero_image?: string;
 };
 export type VenueEvent = RawEvent & {
@@ -168,7 +170,7 @@ const methodOf = (v: VenueSource): Method =>
 const keyOf = (e: VenueEvent) =>
   `${e.venue_slug}::${(e.title ?? "").toLowerCase().trim()}::${e.starts_at ?? ""}`;
 
-function publishableRawEvents(events: RawEvent[]): RawEvent[] {
+function publishableRawEvents(events: RawEvent[], ticketControls = false): RawEvent[] {
   return (events as unknown[]).flatMap((event) => {
     if (
       !event ||
@@ -181,6 +183,11 @@ function publishableRawEvents(events: RawEvent[]): RawEvent[] {
       return [];
     }
     const normalized = normalizeVenueEventTimes(event as RawEvent);
+    // Only the deterministic performance parser reads occurrence-level ticket controls.
+    if (normalized && (!ticketControls ||
+      (normalized.ticket_status !== "sold_out" && normalized.ticket_status !== "check_tickets"))) {
+      delete normalized.ticket_status;
+    }
     return normalized ? [normalized] : [];
   });
 }
@@ -438,7 +445,7 @@ export async function collect(
         status: "failed",
       };
     }
-    const events = publishableRawEvents(result.events);
+    const events = publishableRawEvents(result.events, true);
     if (events.length !== result.events.length) {
       console.log(`  – official Weinberg calendar contained an invalid date-time`);
       return {

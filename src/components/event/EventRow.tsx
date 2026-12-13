@@ -1,3 +1,4 @@
+import { SoldOutLabel } from "./SoldOutLabel";
 import Link from "next/link";
 import { useId } from "react";
 import type { EventScheduleMark } from "@/lib/events/day-schedule";
@@ -23,6 +24,7 @@ export type EventRowProps = {
   category?: string;
   live?: boolean;
   status?: string | null;
+  soldOut?: boolean;
   statusColor?: string;
   cancelled?: boolean;
   where?: string | null;
@@ -83,6 +85,7 @@ export default function EventRow({
   category,
   live = false,
   status,
+  soldOut,
   statusColor,
   cancelled = false,
   where,
@@ -105,6 +108,9 @@ export default function EventRow({
   poster,
 }: EventRowProps) {
   const scheduleId = useId();
+  const timeId = useId();
+  const soldOutId = useId();
+  const description = [timeId, soldOut && soldOutId, schedule && scheduleId].filter(Boolean).join(" ");
   const { clock, meridiem } = clockParts(startTime);
   const note = eventRowTimingNote(startTime, timing);
   // Published ends fit under the start in the schedule's time column.
@@ -121,6 +127,7 @@ export default function EventRow({
       </span>,
     );
   }
+  if (soldOut) eyebrowItems.push(<span key="tickets" id={soldOutId}><SoldOutLabel /></span>);
   if (status) eyebrowItems.push(<span key="status" style={{ color: statusColor, fontWeight: 600 }}>{status}</span>);
   const showGlyph = !media && !lead && !banner && Boolean(glyph);
   const trailingAction = Boolean(action) && actionPlacement === "trailing";
@@ -162,7 +169,7 @@ export default function EventRow({
           <CategoryIcon slug={glyph} className={styles.glyphIcon} strokeWidth={1.75} />
         </span>
       ) : null}
-      <div className={styles.when} data-event-row-when>
+      <div id={timeId} className={styles.when} data-event-row-when>
         <span className={styles.time} data-clock={meridiem ? "clock" : "label"}>
           <span>{clock}</span>
           {meridiem ? <span className={styles.meridiem}>{meridiem}</span> : null}
@@ -186,7 +193,7 @@ export default function EventRow({
           </p>
         )}
         <Heading className={styles.title}>
-          <Link href={`/events/${slug}`} data-decision-action="open" data-press-target="card" prefetch={false} aria-describedby={schedule ? scheduleId : undefined} className={styles.link}>
+          <Link href={`/events/${slug}`} data-decision-action="open" data-press-target="card" prefetch={false} aria-describedby={description} className={styles.link}>
             {/* The press contract: the link's hit rectangle stays still and
                 only this face responds to a press. */}
             <span data-press-face className="block">{title}</span>

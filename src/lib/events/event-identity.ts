@@ -1,4 +1,5 @@
 import "server-only";
+import { withTicketNotice } from "./ticket-notices";
 import { applyVenueTimeCorrection } from "@/data/thanksgiving-events";
 import { isResolvableEventSlug } from "@/lib/events/resolvable-event-slug";
 import { getSql } from "@/lib/db/client";
@@ -119,7 +120,7 @@ export function archivedEventFromSnapshot(
   ) {
     return null;
   }
-  return applyVenueTimeCorrection({ ...(row as unknown as EventWithMeta), slug });
+  return withTicketNotice(applyVenueTimeCorrection({ ...(row as unknown as EventWithMeta), slug }));
 }
 
 async function beforeDeadline<T>(
