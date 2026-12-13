@@ -274,6 +274,66 @@ async function eventDisplay(page: Page, name: "Agenda" | "List") {
 }
 
 if (!LIVE) {
+  test("declared fixture: travel stays usable on a short cover screen and after unfolding", async ({ page, context, baseURL }, info) => {
+    test.setTimeout(60_000);
+    await page.setViewportSize({ width: 382, height: 580 });
+    const [first, other] = offlineEvents();
+    const point = { lat: 39.4141261, lng: -77.4116974 };
+    const garage = { lat: 39.4135367, lng: -77.4120474 };
+    const show: EventWithMeta = {
+      ...first, slug: "offline-travel", title: "Declared travel fixture",
+      venue_name: "Weinberg Center for the Arts", venue_place_slug: "weinberg-center-for-the-arts-frederick",
+      address: "20 W Patrick St", geom: point,
+      sheet_travel: {
+        point, note: null, endLabel: null, rail: null,
+        garage: { name: "Court Street Garage", slug: "court-street-parking-garage-frederick",
+          address: "2 S Court St, Frederick, MD", distance: "237 ft", geom: garage, rates: "$1/hr" },
+        bus: { id: "162876", name: "Square Corner", location: "East Patrick Street at North Market Street",
+          routes: ["40", "61", "BJS"], distance: "249 ft", outbound: null, returning: null },
+      },
+    };
+    const { goto } = await prepare(context, page, baseURL, [show, other]);
+    await goto("/events?in=frederick");
+    await expect(page.locator('[data-events-interaction-ready="true"]')).toBeVisible({ timeout: 40_000 });
+    const opener = page.locator("[data-events-schedule]").getByRole("link", { name: show.title, exact: true });
+    await opener.tap();
+    const panel = page.getByRole("dialog").getByRole("region", { name: "Getting there" });
+    await expect(panel.getByRole("button", { name: "Parking" })).toHaveAttribute("aria-pressed", "true");
+    const home = panel.locator("summary", { hasText: "Getting home" });
+    await home.tap();
+    const route = async (name: RegExp) => new URL(await panel.getByRole("link", { name }).evaluate(a => (a as HTMLAnchorElement).href)).searchParams;
+    const walk = await route(/Walking route/);
+    const back = await route(/Walk back to Court/);
+    expect(back.get("destination")).toBe(walk.get("origin"));
+    expect(back.get("origin")).toBe(walk.get("destination"));
+    expect(back.get("travelmode")).toBe("walking");
+    const bus = panel.getByRole("button", { name: "By bus" });
+    await nativeTarget(bus);
+    await bus.tap();
+    await expect(panel.getByRole("link", { name: /Square Corner/ })).toHaveAttribute("href", "/transit?stop=162876#my-stop-heading");
+    await expect(panel.getByText("Routes 40, 61, BJS")).toBeVisible();
+    const ride = panel.getByRole("link", { name: "Plan bus ride home" });
+    const trip = await route(/Plan bus ride home/);
+    expect(trip.get("origin")).toBe("39.4141261,-77.4116974");
+    expect(trip.get("travelmode")).toBe("transit");
+    expect(trip.has("destination")).toBe(false);
+    await expect(panel.getByText(/Event ends/)).toHaveCount(0);
+    await nativeTarget(ride);
+    await screen(page, info, "return-trip-cover");
+    await aa(panel, page);
+    for (const [width, height] of [[594, 368], [951, 585], [320, 568]]) {
+      await page.setViewportSize({ width, height });
+      if (width === 320) await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+      await expect(bus).toHaveAttribute("aria-pressed", "true");
+      await expect(ride).toBeVisible();
+      await expect.poll(() => panel.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+      await assertPageWidth(page);
+    }
+    await page.goBack();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(opener).toBeFocused();
+  });
+
   for (const width of [320, 390, 768, 1280]) {
     test("dated Events list keeps time, Save and Back connected at " + width + "px", async ({ page, context, baseURL }, info) => {
       test.setTimeout(60_000);
@@ -700,7 +760,7 @@ if (!LIVE) {
     const slug = new URL(href, origin).pathname.replace("/events/", "");
     const displayedTitle = (await trigger.getByRole("heading").first().innerText()).trim();
     const record = await page.evaluate(async (id) => {
-      const result = await fetch(`/api/events/${encodeURIComponent(id)}/summary?v=attendance-2`);
+      const result = await fetch(`/api/events/${encodeURIComponent(id)}/summary?v=travel-1`);
       return result.ok ? (await result.json()).event as EventWithMeta | null : null;
     }, slug);
     expect(record?.slug).toBe(slug);

@@ -130,6 +130,7 @@ export type EventWithMeta = Omit<Event, "source_url" | "last_verified_at"> &
   EventProvenance & {
   /** The summary route resolves a linked venue without sending its catalog to the browser. */
   sheet_venue?: { name: string; operational?: OperationalStatus } | null;
+  sheet_travel?: import("@/lib/events/event-travel").EventTravel;
   /** Publisher record edit time; unlike a fetch time, this can settle copy. */
   publisher_updated_at?: string | null;
   distance_m?: number;

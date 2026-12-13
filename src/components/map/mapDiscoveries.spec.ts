@@ -130,9 +130,9 @@ describe("buildMapDiscoveries", () => {
     expect(event.title).toBe("Live Theatre Production");
   });
 
-  it("does not enable a nearby feed that is not part of the finding", () => {
+  it("keeps both the nearby stop and garage available for an event", () => {
     const event: EventPin = {
-      slug: "garage-wins",
+      slug: "garage-and-bus",
       title: "Creek concert",
       starts_at: "2026-07-22T21:00:00.000Z",
       venue_name: "Carroll Creek Amphitheater",
@@ -159,9 +159,9 @@ describe("buildMapDiscoveries", () => {
       transitStops: [{ id: "100", name: "Downtown Transit Center", lng: -77.4104, lat: 39.4142 }],
     }))[0];
 
-    expect(finding.points.map((point) => point.kind)).toEqual(["event", "parking"]);
-    expect(finding.layers).toMatchObject({ parking: true });
-    expect(finding.layers.transit).toBeUndefined();
+    expect(finding.points.map((point) => point.kind)).toEqual(["event", "parking", "transit"]);
+    expect(finding.layers).toMatchObject({ parking: true, transit: true });
+    expect(finding.evidence.at(-1)?.fact).toContain("Downtown Transit Center");
   });
 
   it("does not recommend a closed garage as an event connection", () => {

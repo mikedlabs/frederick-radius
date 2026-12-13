@@ -13,7 +13,7 @@ describe("event sheet lookup recovery", () => {
     const fetchMock = vi.fn().mockResolvedValue(Response.json({ event: place }));
     vi.stubGlobal("fetch", fetchMock);
     await expect(fetchEventSheetLookup(place.slug, new AbortController().signal)).resolves.toEqual(place);
-    expect(fetchMock).toHaveBeenCalledWith("/api/events/brunswick-place/summary?v=attendance-2", { signal: expect.any(AbortSignal) });
+    expect(fetchMock).toHaveBeenCalledWith("/api/events/brunswick-place/summary?v=travel-1", { signal: expect.any(AbortSignal) });
     expect(vi.getTimerCount()).toBe(0);
   });
 

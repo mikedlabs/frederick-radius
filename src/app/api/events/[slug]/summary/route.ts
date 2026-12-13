@@ -5,6 +5,7 @@ import {
 } from "@/lib/loaders/eventResolver";
 import { clientPlaceBySlug } from "@/lib/loaders/places-client";
 import { hasPhysicalAttendance } from "@/lib/events/attendance";
+import { eventTravel } from "@/lib/events/event-travel";
 import { noticeForEvent } from "@/lib/events/notices";
 
 export const revalidate = 300;
@@ -34,7 +35,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
     const venue = hasPhysicalAttendance(sourceEvent) && sourceEvent.venue_place_slug
       ? clientPlaceBySlug(sourceEvent.venue_place_slug)
       : null;
-    const notice = noticeForEvent(sourceEvent.slug, new Date());
+    const now = new Date();
+    const notice = noticeForEvent(sourceEvent.slug, now);
     const event = {
       ...sourceEvent,
       ...(sourceEvent.venue_place_slug ? {
@@ -43,8 +45,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
       ...(venue ? { geom: venue.geom, geo_confidence: "venue_match" as const } : {}),
       ...(notice && notice.status !== "advisory" ? { status: notice.status } : {}),
     };
+    const travel = eventTravel(event, venue, now);
     return NextResponse.json(
-      { event },
+      { event: { ...event, sheet_travel: travel ?? undefined } },
       { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=900" } },
     );
   } catch (error) {

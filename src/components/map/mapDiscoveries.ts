@@ -377,7 +377,8 @@ function eventCandidates(input: BuildMapDiscoveriesInput): Candidate[] {
         source: "City of Frederick parking data",
         sourceUrl: CITY_PARKING_URL,
       });
-    } else if (transit) {
+    }
+    if (transit) {
       const stopLabel = transitStopLabel(transit.item.name);
       points.push({ id: `transit:${transit.item.id}`, label: stopLabel, kind: "transit", lng: transit.item.lng, lat: transit.item.lat });
       details.push(`${stopLabel} is ${formatDistance(transit.distanceM)} from the venue`);
@@ -402,7 +403,7 @@ function eventCandidates(input: BuildMapDiscoveriesInput): Candidate[] {
       score: 96 - Math.min(28, hoursUntil / 4) + proximityScore(input.origin, anchor) + Math.min(8, points.length * 2),
       points,
       evidence,
-      layers: { parking: Boolean(garage), transit: Boolean(!garage && transit) },
+      layers: { parking: Boolean(garage), transit: Boolean(transit) },
       href: `/events/${event.slug}`,
       actionLabel: "Open event",
     });

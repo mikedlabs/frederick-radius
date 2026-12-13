@@ -17,7 +17,7 @@ import { eventDecisionLocation, eventDecisionTime, eventTimeCaution } from "@/li
 import { eventHasPreciseLocation } from "@/lib/events/geo-confidence";
 import { eventHasTrustworthyEnd, isDateOnlyEventAnchor } from "@/lib/eventWhenLabel";
 import { isEventListingEnded } from "@/lib/eventHorizon";
-import { nearestEventParking, eventParkingSummary } from "@/lib/events/parking";
+import GettingThere from "./GettingThere";
 import { withBrowseReturnTo, browseReturnFromLocation } from "@/lib/browse-return";
 import { statusLabel } from "@/lib/event-status";
 import { formatDistance } from "@/lib/geo";
@@ -151,7 +151,6 @@ function EventSheetContent({ event, onClose }: { event: EventWithMeta; onClose: 
   // an area-centroid event must never hand out turn-by-turn to a point
   // that isn't the event).
   const preciseGeo = physicalAttendance && (!multipleSites || hasNamedSite) && eventHasPreciseLocation(event);
-  const parking = !multipleSites && preciseGeo && canAttend ? nearestEventParking(event.geom) : null;
   const eventVisual = eventCardVisual(event);
   const photoVisual = eventVisual?.presentation === "photo" ? eventVisual : null;
 
@@ -374,6 +373,10 @@ function EventSheetContent({ event, onClose }: { event: EventWithMeta; onClose: 
             <EventArtwork visual={eventVisual} className={SHEET_MEDIA_CLASS} />
           )}
 
+          {canAttend && preciseGeo && !multipleSites && event.sheet_travel && (
+            <GettingThere key={event.slug} travel={event.sheet_travel} />
+          )}
+
           {/* What — the cleaned description, clamped; the full page
            *  carries the whole text. */}
           {event.description && (
@@ -386,14 +389,6 @@ function EventSheetContent({ event, onClose }: { event: EventWithMeta; onClose: 
             <p className="mt-2 text-[12.5px]" style={{ color: "var(--app-ink-3)" }}>
               Presented by {event.presenter ?? event.organizer}
             </p>
-          )}
-
-          {parking && (
-            <div className="mt-4 border-t pt-3" style={{ borderColor: "var(--app-border)" }}>
-              <p className="text-[14px] font-semibold" style={{ color: "var(--app-ink)" }}>Parking near the venue</p>
-              <p className="mt-1 text-[13px] leading-relaxed" style={{ color: "var(--app-ink-2)" }}>{eventParkingSummary(parking)} The walking route and space availability may differ.</p>
-              <Link href={`/places/${parking.slug}`} onClick={onClose} className="tap-44 inline-flex items-center text-[13px] font-semibold underline" style={{ color: "var(--app-link)" }}>{parking.name} in Radius</Link>
-            </div>
           )}
 
           {/* Make a night of it — the workflow tap (app-like pass): the show

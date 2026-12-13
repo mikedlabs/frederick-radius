@@ -67,6 +67,24 @@ describe("GET /api/events/[slug]/summary", () => {
     expect((await response.json()).event).toMatchObject({ geom, geo_confidence: "venue_match", status: "cancelled", sheet_venue: { name: "Amphitheater", operational: "closed_temporarily" } });
   });
 
+  it("derives the trip after resolving the venue and removes it for a notice", async () => {
+    const event = {
+      slug: "concert", venue_place_slug: "weinberg-center-for-the-arts-frederick",
+      geo_confidence: "area", title: "Concert", venue_name: "Weinberg Center for the Arts",
+      starts_at: "2099-02-12T18:00:00Z", ends_at: "2099-02-12T20:00:00Z",
+    };
+    const geom = { lng: -77.4116974, lat: 39.4141261 };
+    mocks.resolveEventPageBySlug.mockResolvedValue({ kind: "seed", event });
+    mocks.clientPlaceBySlug.mockReturnValue({ slug: event.venue_place_slug, geom, name: event.venue_name, is_operational: "operational" });
+    const open = await request("concert");
+    expect((await open.json()).event.sheet_travel).toMatchObject({
+      point: geom, bus: { id: "162876" }, garage: { name: "Court Street Garage" },
+    });
+    mocks.noticeForEvent.mockReturnValue({ status: "postponed" });
+    const postponed = await request("concert");
+    expect((await postponed.json()).event).not.toHaveProperty("sheet_travel");
+  });
+
   it("does not give an online event the physical venue coordinate", async () => {
     mocks.resolveEventPageBySlug.mockResolvedValue({ kind: "archive", event: { slug: "online", attendance_mode: "online", venue_place_slug: "amphitheater" } });
     const response = await request("online");

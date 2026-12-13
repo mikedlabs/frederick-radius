@@ -80,9 +80,8 @@ import { loadRelatedEventSections } from "@/lib/loaders/eventRelated";
 import { eventHasTrustworthyEnd } from "@/lib/events/format";
 import { isEventListingEnded } from "@/lib/eventHorizon";
 import { MUNICIPALITY_BY_SLUG } from "@/data/municipalities";
-import { nearestEventParking } from "@/lib/events/parking";
+import { eventTravel } from "@/lib/events/event-travel";
 import { eventDecisionLocation, eventTimeCaution } from "@/lib/events/decision-facts";
-import { easternDayKey } from "@/lib/tz";
 import { isDateOnlyEventAnchor } from "@/lib/eventWhenLabel";
 import { eventBeforeShowLink, eventDetailDestinations, eventPlanLink } from "@/lib/events/detail-destinations";
 import { beforeShowEventEligibility } from "@/lib/plan/before-show";
@@ -516,10 +515,7 @@ export default async function EventPage({
   const moreUpcoming = related.moreUpcoming;
   const nearbyFood = nearby.food;
   const nearbyParking = nearby.parking;
-  const parkingDecision =
-    physicalAttendance && hasPreciseLocation && !multipleSites
-      ? nearestEventParking(pinGeom)
-      : null;
+  const travel = eventTravel(event, venuePlace, new Date(nowMs));
   const firstLineupDates = lineup.slice(0, 4);
   const moreLineupDates = lineup.slice(4, 30);
   const firstUpcoming = moreUpcoming.items.slice(0, 3);
@@ -750,6 +746,7 @@ export default async function EventPage({
             )}
           </dl>
           {eventVisual?.presentation === "artwork" && <EventArtwork visual={eventVisual} />}
+          {travel && <GettingThere key={event.slug} travel={travel} />}
           {desc && (
             <div className="max-w-[68ch] text-[15px] leading-relaxed" style={{ color: "var(--app-ink-2)" }}>
               <p>{description.preview}</p>
@@ -987,18 +984,7 @@ export default async function EventPage({
 
       {/* Practical attendance context uses the same precise location as Directions. */}
       {physicalAttendance && hasPreciseLocation && !multipleSites && (
-        <div className="space-y-4">
-          {eventStatus === "scheduled" && !hasEnded && (
-            <GettingThere
-              eventDay={easternDayKey(new Date(Math.max(Date.parse(event.starts_at), nowMs)))}
-              geom={pinGeom}
-              venuePlaceSlug={event.venue_place_slug ?? undefined}
-              geoPrecise
-              parkingDecision={parkingDecision}
-            />
-          )}
-          <VenueMiniMap geom={pinGeom} name={event.venue_name} />
-        </div>
+        <VenueMiniMap geom={pinGeom} name={event.venue_name} />
       )}
 
       {event.info && (event.info.admission || event.info.drinks || event.info.food) && (
