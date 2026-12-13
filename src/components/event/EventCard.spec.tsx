@@ -33,6 +33,18 @@ function card(props: Partial<ComponentProps<typeof EventCard>> & { event?: Event
   return host;
 }
 
+describe("showtime labels on short rows", () => {
+  it.each(["compact", "utility"] as const)("keeps availability separate from lifecycle in %s", variant => {
+    const event = fixture({ is_free: true, ticket_status: "sold_out" });
+    const row = card({ event, variant });
+    expect(row.querySelector("[data-sold-out]")?.textContent).toBe("Sold out");
+    expect(row.textContent).not.toContain("Free");
+    const cancelled = card({ event: { ...event, status: "cancelled" }, variant });
+    expect(cancelled.querySelector("[data-sold-out]")).toBeNull();
+    expect(cancelled.textContent).toMatch(/cancelled/i);
+  });
+});
+
 describe("dated schedule rows", () => {
   const concert = fixture({ slug: "evening-concert", starts_at: "2026-11-25T23:00:00.000Z", ends_at: "2026-11-26T01:00:00.000Z" });
 

@@ -44,10 +44,15 @@ describe("TodayEventsRecoveryView", () => {
       ], tomorrow: { ...show, slug: "tomorrow", time: "2:00 PM" } },
     }));
     const doc = new DOMParser().parseFromString(html, "text/html");
-    const descriptions = Array.from(doc.querySelectorAll("article a"), link =>
-      link.getAttribute("aria-describedby")!.split(" ").map(id => doc.getElementById(id)!.textContent).join(" "));
-    expect(descriptions[0]).toMatch(/2:00 PM\s*Sold out New Spire Arts/);
-    expect(descriptions.slice(1)).toEqual(["7:30 PM New Spire Arts", "2:00 PM New Spire Arts"]);
+    const choices = Array.from(doc.querySelectorAll("article a"), link => [
+      link.getAttribute("href"),
+      link.getAttribute("aria-describedby")!.split(" ").map(id => doc.getElementById(id)!.textContent).join(" ").replace(/\s+/g, " "),
+    ]);
+    expect(choices).toEqual([
+      ["/events/matinee", "2:00 PM Sold out New Spire Arts"],
+      ["/events/evening", "7:30 PM New Spire Arts"],
+      ["/events/tomorrow", "2:00 PM New Spire Arts"],
+    ]);
     expect(doc.querySelectorAll("article > button[data-save-appearance=plain]")).toHaveLength(3);
   });
 

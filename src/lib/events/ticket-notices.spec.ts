@@ -31,12 +31,16 @@ describe("per-showtime ticket evidence", () => {
     const now = new Date("2026-12-13T15:00Z");
     const snapshot = hydrateTodayEventSnapshot({
       candidates: [old, { ...evening, ticket_status: undefined, ticket_status_observed_at: undefined }]
-        .map(event => ({ canonical_slug: event.slug, snapshot: { ...event, starts_at: new Date(event.starts_at).toISOString() } })),
+        .map(event => ({ canonical_slug: event.slug, snapshot: { ...event, status: "scheduled", starts_at: new Date(event.starts_at).toISOString() } })),
       archive_status: "ok", archive_finished_at: now.toISOString(), archive_records_failed: 0,
     }, now);
     const shows = snapshot.publicEvents.filter(row => row.title === listing.title);
     expect(shows.map(row => [row.slug, row.ticket_status])).toEqual([
       [matinee.slug, "sold_out"], [evening.slug, "check_tickets"],
+    ]);
+    expect(shows.map(({ starts_at, ends_at, status }) => [starts_at, ends_at, status])).toEqual([
+      ["2026-12-19T19:00:00.000Z", listing.starts_at, "scheduled"],
+      ["2026-12-20T00:30:00.000Z", night.starts_at, "scheduled"],
     ]);
     expect(shows[0].ticket_status_observed_at).toBe("2026-12-13T11:16:44.457Z");
     expect(shows[0].last_verified_at).toBe(listing.source.fetchedAt);

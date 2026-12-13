@@ -313,7 +313,7 @@ export default async function EventPage({
   const onlineActionUrl = eventOnlineActionUrl(event);
   const soldOut = isSoldOut(event);
   const ticketLabel = soldOut ? "Ticket details" : "Tickets";
-  const rsvpLabel = soldOut ? "Event details" : "RSVP";
+  const rsvpLabel = soldOut ? "RSVP details" : "RSVP";
   const ticketUrl = isLikelyEventActionUrl(event.ticket_url) ? event.ticket_url : null;
   const rsvpUrl = isLikelyEventActionUrl(event.rsvp_url) ? event.rsvp_url : null;
   const attendanceLabel = eventDecisionLocation(event);

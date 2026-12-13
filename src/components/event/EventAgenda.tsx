@@ -193,12 +193,11 @@ export default function EventAgenda({
                             : nyTime(e.starts_at)}
                       </span>
                       <span className="min-w-0 flex-1">
-                        {isSoldOut(e) && <SoldOutLabel />}
                         <span className="block line-clamp-2 text-[14px] font-semibold" style={{ color: "var(--app-ink)" }}>
                           {e.title}
                         </span>
                         <span className="block text-[12px]" style={{ color: "var(--app-ink-3)" }}>
-                          {eventDecisionLocation(e)}
+                          {isSoldOut(e) && <SoldOutLabel className="mr-1" />}{eventDecisionLocation(e)}
                         </span>
                         {d.ongoing ? (
                           <span className="block text-[12px]" style={{ color: "var(--app-ink-3)" }}>

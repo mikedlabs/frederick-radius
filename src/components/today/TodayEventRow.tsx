@@ -48,7 +48,7 @@ export default function TodayEventRow({
         style={{ borderColor: "var(--app-border)" }}
       >
         <span
-          className={`flex ${soldOut ? "w-[5rem] flex-wrap" : "w-[58px]"} shrink-0 items-center gap-1 pt-px font-mono text-[11px] font-semibold tabular-nums leading-snug ${styles.eventTime}`}
+          className={`flex w-[4.25rem] flex-wrap shrink-0 items-center gap-1 pt-px font-mono text-[11px] font-semibold tabular-nums leading-snug ${styles.eventTime}`}
           style={{ color: live ? "var(--app-link)" : "var(--app-ink-3)" }}
         >
           {live && (

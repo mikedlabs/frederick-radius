@@ -20,7 +20,7 @@ function index(venue: string, start: string, observation: Observation) {
   if (!Number.isFinite(Date.parse(start)) || !Number.isFinite(Date.parse(observation.observed_at))) return;
   const key = `venue:${venue}:${new Date(start).toISOString()}`;
   const rows = byOccurrence.get(key) ?? [];
-  rows.push(observation);
+  rows.push({ ...observation, title: normalizeTitle(observation.title, { year: etYear(start) }).title });
   byOccurrence.set(key, rows);
 }
 
@@ -37,7 +37,7 @@ for (const notice of notices) {
 for (const row of venueRows as unknown as VenueEvent[]) {
   if (!row.ticket_status) continue;
   index(row.venue_slug, row.starts_at, {
-    title: normalizeTitle(row.title, { year: etYear(row.starts_at) }).title,
+    title: row.title,
     source_url: row.source.url,
     ticket_url: row.ticket_url,
     observed_at: row.source.fetchedAt,

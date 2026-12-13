@@ -147,10 +147,10 @@ function performanceTicketStatus(
   const actions = wrapper.querySelectorAll("button, a");
   if (actions.length !== 1) return;
   const action = actions[0]!;
-  const label = action.textContent?.trim().replace(/\s+/g, " ");
+  const label = cleanText(action.innerHTML);
   const sales = wrapper.matches(".show-limited-availability, .show-good-availability");
   if (wrapper.classList.contains("show-sold-out")) {
-    if (!sales && action.matches("button[disabled]") && /^sold out$/i.test(label ?? "")) {
+    if (!sales && action.matches("button[disabled]") && /^sold out$/i.test(label)) {
       return "sold_out";
     }
     return;
@@ -158,7 +158,7 @@ function performanceTicketStatus(
   // A link means the publisher offers a way to check, never a seat guarantee.
   const href = action.getAttribute("href");
   if (sales && action.matches("a[href]:not([aria-disabled=true], .disabled, [disabled])") &&
-    /^buy tickets$/i.test(label ?? "") && href && officialUrl(href, sourceUrl)) {
+    /^buy tickets$/i.test(label) && href && officialUrl(href, sourceUrl)) {
     return "check_tickets";
   }
 }
@@ -219,7 +219,8 @@ export function parseWeinbergEventPage(
   let invalidCards = 0;
 
   for (const card of cards) {
-    const title = card.querySelector("h4.show-title")?.textContent?.replace(/\s+/g, " ").trim();
+    // Preserve word breaks across inline markup, including <br>.
+    const title = cleanText(card.querySelector("h4.show-title")?.innerHTML);
     const detailHref = card.querySelector('a[href*="/shows/"]')?.getAttribute("href");
     const ticketUrl = detailHref ? officialUrl(detailHref, sourceUrl) : null;
     const rows = card.querySelectorAll(".performance");
@@ -235,7 +236,7 @@ export function parseWeinbergEventPage(
       const dates = row.querySelectorAll("p.show-date");
       const times = row.querySelectorAll("p.show-time");
       if (dates.length !== 1 || times.length !== 1) break;
-      const startsAt = publishedLocalDateTime(dates[0]!.textContent ?? "", times[0]!.textContent ?? "");
+      const startsAt = publishedLocalDateTime(dates[0]!.innerHTML, times[0]!.innerHTML);
       if (!startsAt) break;
       const ticketStatus = performanceTicketStatus(row, sourceUrl);
       parsedForCard.push({

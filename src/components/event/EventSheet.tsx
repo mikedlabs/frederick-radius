@@ -133,7 +133,8 @@ function EventSheetContent({ event, onClose }: { event: EventWithMeta; onClose: 
     (attendance !== "physical" ? onlineActionHref : null);
   const soldOut = isSoldOut(event);
   const ticketLabel =
-    soldOut ? (ticketUrl ? "Ticket details" : "Event details") :
+    soldOut && ticketUrl ? "Ticket details" :
+    soldOut && rsvpUrl ? "RSVP details" :
     ticketUrl ? "Tickets" :
     rsvpUrl ? "RSVP" :
     attendance === "online" ? "Online details" :

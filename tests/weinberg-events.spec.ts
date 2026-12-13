@@ -81,6 +81,11 @@ describe("official Weinberg event pagination", () => {
     ]);
   });
 
+  it("preserves title word breaks across nested tags", () => {
+    const html = card("Irish<br><span>Christmas</span><span>in America</span>", "Saturday December 19, 2026", "2:00 PM", "show");
+    expect(parseWeinbergEventPage(page(1, html), SOURCE).events[0]?.title).toBe("Irish Christmas in America");
+  });
+
   it("reads only the ticket control for each New Spire performance sharing a detail URL", () => {
     const html = `<article class="js-post">
       <a href="/shows/irish-christmas-in-america-2026/"><h4 class="show-title">Irish Christmas in America</h4></a>
@@ -112,7 +117,15 @@ describe("official Weinberg event pagination", () => {
     '<div class="show-controls-wrapper show-good-availability"><a href="https://example.org/">Buy Tickets</a></div>',
   ])("leaves missing or ambiguous row controls unmarked (%s)", (controls) => {
     const html = card("Sold Out Last Year", "Friday October 9, 2026", "8:00 PM", "show")
-      .replace("</div>", `${controls}</div><div class="show-controls-wrapper show-sold-out"><button disabled>Sold Out</button></div>`);
+      .replace("</div>", `${controls}</div>`);
+    const result = parseWeinbergEventPage(page(1, html), SOURCE);
+    expect(result.events).toHaveLength(1);
+    expect(result.events[0]).not.toHaveProperty("ticket_status");
+  });
+
+  it("ignores a show-wide control outside the performance row", () => {
+    const html = card("Show", "Friday October 9, 2026", "8:00 PM", "show")
+      .replace("</article>", '<div class="show-controls-wrapper show-sold-out"><button disabled>Sold Out</button></div></article>');
     const result = parseWeinbergEventPage(page(1, html), SOURCE);
     expect(result.events).toHaveLength(1);
     expect(result.events[0]).not.toHaveProperty("ticket_status");
