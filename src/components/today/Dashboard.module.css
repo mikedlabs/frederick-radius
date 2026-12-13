@@ -41,6 +41,9 @@
   background: var(--app-media-ink);
   border-radius: var(--app-radius-lg);
   min-height: clamp(12.5rem, 57cqi, 20rem);
+  /* Size the photograph against the smaller browser height. It stays
+     steady when the toolbar moves and can still grow for larger text. */
+  min-height: min(clamp(12.5rem, 57cqi, 20rem), max(7.5rem, 36svh - 3rem));
   padding: clamp(1rem, 4.5cqi, 2.5rem);
 }
 @media (max-width: 639.98px) {
@@ -89,6 +92,28 @@
 }
 @container cover (max-width: 21rem) {
   .heading, .masthead[data-today-masthead] .heading h1.title { font-size: 1.85rem; }
+}
+@media (max-height: 30rem) {
+  .scene { padding-block: .75rem; }
+  .heading, .masthead[data-today-masthead] .heading h1.title {
+    font-size: clamp(1.85rem, 7cqi, 2.65rem);
+  }
+}
+/* Keep the cover beside the calendar on short, wide screens. The
+   container measures usable space after safe areas, rail and text scaling.
+   The hidden plan leaves its row empty. */
+@media (max-height: 30rem) {
+  @container dashboard (min-width: 33rem) {
+    .grid {
+      grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+      grid-template-rows: auto auto 1fr;
+      column-gap: var(--app-space-4);
+      align-items: start;
+    }
+    .scene { margin-inline: 0; border-radius: var(--app-radius-lg); }
+    .picks { grid-column: 2; grid-row: 1 / 4; container: dashboard / inline-size; }
+    .plan, .transit { grid-column: 1; }
+  }
 }
 .heading:has(details[open]) { z-index: var(--z-dropdown); }
 .weather { min-width: 0; overflow-wrap: anywhere; border-bottom: 1px solid var(--app-border); }

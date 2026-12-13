@@ -329,6 +329,22 @@ if (!LIVE) {
       await save.tap();
       await expect(save).toHaveAttribute("aria-pressed", "true");
       await expect(page.getByRole("dialog")).toHaveCount(0);
+      if (width === 390) {
+        // Keep the same occurrence saved through closed, rotated, open
+        // and split windows. Use the real layout and navigation reserve.
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+        for (const [w, h] of [[382, 580], [594, 368], [951, 585], [385, 571], [390, 844]]) {
+          await page.setViewportSize({ width: w, height: h });
+          await expect(save).toHaveAttribute("aria-pressed", "true");
+          await expect.poll(() => first.locator("h3").evaluate((label) => {
+            const nav = document.querySelector('[data-bottom-nav-shell] nav[aria-label="Primary"]')?.getBoundingClientRect();
+            const header = document.querySelector(".eb-head")!.getBoundingClientRect();
+            const title = label.getBoundingClientRect();
+            return title.top >= header.bottom - 1 && title.bottom <= (nav?.height ? nav.top : innerHeight) + 1;
+          }), { message: `First performance clears both toolbars at ${w} × ${h}` }).toBe(true);
+          await assertPageWidth(page);
+        }
+      }
       const open = first.getByRole("link", { name: tonight.title, exact: true });
       const before = page.url();
       await nativeTarget(open);

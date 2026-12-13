@@ -282,3 +282,20 @@
   .schedule :global(.eb-display-options) > summary > svg { width: 16px; }
   .schedule .mobileModes { gap: 2px; }
 }
+
+/* A short phone can have tablet width. Pair the date choices with the
+   period while keeping the selected area, Reset and view controls usable. */
+@media (max-height: 41rem) {
+  .schedule:global(.eb-dock):not(:global(.eb-collapsed)):not(:global(.eb-open)) :global(.eb-masthead) {
+    padding-block: var(--spacing);
+  }
+}
+@media (max-height: 30rem) and (min-width: 36rem) and (max-width: 48rem) {
+  .schedule:global(.eb-dock):not([data-events-narrowed]):not(:global(.eb-collapsed)):not(:global(.eb-open)) :global(.eb-head) {
+    grid-template-areas: "title dates" "filters display";
+    grid-template-columns: minmax(0, 1fr) minmax(0, 62%);
+  }
+  .schedule:global(.eb-dock) :global(.eb-filterbar) { justify-self: start; }
+  .schedule:global(.eb-dock) :global(.eb-title) { font-size: 1.625rem; }
+  .schedule:global(.eb-dock) :global(.eb-whenribbon) { justify-content: safe end; }
+}

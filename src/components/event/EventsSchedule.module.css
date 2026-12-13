@@ -5,6 +5,14 @@
   overflow: hidden;
   background: var(--app-bg-sunken);
 }
+@media (max-height: 41rem) {
+  .panorama { height: clamp(48px, 10svh, 66px); }
+}
+/* A shallow landscape window has room for the controls and a first
+   performance. Give the decorative band back to the schedule. */
+@media (max-height: 30rem) {
+  .panorama { display: none; }
+}
 .panorama img {
   object-position: 50% 29%;
 }
@@ -70,7 +78,7 @@
 
 /* When the page has room for a date column, keep it aligned with the
    first start. A container query lets enlarged type revert to stacked days. */
-@container (min-width: 46rem) {
+@container (min-width: 33rem) {
   .day {
     display: grid;
     grid-template-columns: 22% minmax(0, 1fr);
@@ -80,7 +88,7 @@
   }
   .heading {
     padding-top: var(--app-space-4);
-    font-size: 1.5rem;
+    font-size: clamp(1.125rem, 3.3cqi, 1.5rem);
     overflow-wrap: anywhere;
   }
   .heading time span { display: none; }

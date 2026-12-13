@@ -404,6 +404,34 @@ test("Today shows a seasonal cover, weather strip and event choices before the g
   await page.screenshot({ path: info.outputPath("today390-arrival-fixture.png") });
 });
 
+test("Today keeps the cover and calendar usable while folding and rotating a short screen", async ({ page, context, baseURL }) => {
+  await page.setViewportSize({ width: 382, height: 580 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const { evidence } = await prepare(context, page, baseURL, { recoverPicks: true });
+  await todayReady(page);
+  await dashboardPhoto(page);
+  const board = page.locator("#day-picks [data-today-section-heading]");
+  await expect(board.getByRole("link")).toHaveText("All events");
+  for (const [width, height] of [[382, 580], [594, 368], [951, 585], [669, 867], [385, 571], [382, 618]]) {
+    await page.setViewportSize({ width, height });
+    await expect.poll(() => page.evaluate(() => {
+      const rect = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      const cover = rect("[data-today-masthead] img");
+      const area = rect("[data-today-area-trigger]");
+      const agenda = rect("#day-picks [data-today-section-heading]");
+      const alerts = document.querySelector('main section[aria-label="Heads up"]')?.getBoundingClientRect().height ?? 0;
+      const dock = document.querySelector('[data-bottom-nav-shell] nav[aria-label="Primary"]')?.getBoundingClientRect();
+      const bottom = dock?.height ? dock.top : innerHeight;
+      const alongside = cover.right <= agenda.left + 1;
+      return area.top >= cover.top - 1 && area.bottom <= cover.bottom + 1
+        && Math.max(area.bottom, agenda.bottom) - alerts <= bottom + 1
+        && (innerWidth === 594 ? alongside : cover.bottom <= agenda.top + 1);
+    }), { message: `Cover, area and calendar fit at ${width} × ${height}` }).toBe(true);
+    await assertWidth(page);
+  }
+  expect(evidence.errors).toEqual([]);
+});
+
 test("Daylight preview stays inside the forecast and never changes the current weather or transit", async ({ context, page, baseURL }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });

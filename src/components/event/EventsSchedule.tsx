@@ -13,7 +13,7 @@ import styles from "./EventsSchedule.module.css";
 export function CalendarPanorama({ nowMs }: { nowMs: number }) {
   return (
     <div data-events-panorama className={styles.panorama}>
-      <Image alt="" src={seasonalPanorama(new Date(nowMs), 2)} fill loading="eager"
+      <Image alt="" src={seasonalPanorama(new Date(nowMs), 2)} fill loading="lazy"
         sizes="(max-width: 1280px) 100vw, 1280px" className="object-cover" />
     </div>
   );
