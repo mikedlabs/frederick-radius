@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEventVisualLifecycle } from "@/components/event/useEventVisualLifecycle";
 import { placePhotoFailureSignalSrc } from "@/lib/place-card-photo";
+import ItineraryButton from "@/components/saved/ItineraryButton";
 import EventArtwork from "@/components/event/EventArtwork";
 import EventVisualCredit from "@/components/event/EventVisualCredit";
 import type { EventCardVisual } from "@/components/event/eventVisuals";
@@ -28,7 +29,7 @@ import { proxyPhotoAtWidth } from "@/lib/format/img";
  * event facts keep most of the row instead of a narrow column. Its link
  * carries the open action that decision telemetry counts. */
 export default function TodayHeadlineCard({
-  eventSlug, titleId, detailId, visual, priority, actionCue = true, layout = "headline", children,
+  eventSlug, titleId, detailId, visual, priority, saveName, actionCue = true, layout = "headline", children,
 }: {
   eventSlug: string;
   titleId: string;
@@ -37,10 +38,13 @@ export default function TodayHeadlineCard({
   accent: string;
   priority: boolean;
   actionCue?: boolean;
+  saveName?: string;
   layout?: "headline" | "row";
   children: ReactNode;
 }) {
   const { identity, visibleVisual, failImage: unavailable, inspectLoadedImage } = useEventVisualLifecycle(visual);
+
+  const save = saveName && <ItineraryButton eventId={eventSlug} eventName={saveName} appearance="plain" />;
 
   if (layout === "row") {
     const thumbSrc = visibleVisual ? placePhotoFailureSignalSrc(proxyPhotoAtWidth(visibleVisual.src, 132)) : null;
@@ -76,6 +80,7 @@ export default function TodayHeadlineCard({
           )}
           </div>
         </Link>
+        {save}
         {visibleVisual && <EventVisualCredit visual={visibleVisual} className="-mt-2 pb-3" />}
       </article>
     );
@@ -88,6 +93,7 @@ export default function TodayHeadlineCard({
         prefetch={false}
         aria-labelledby={titleId}
         aria-describedby={detailId}
+        data-decision-action="open"
         className="focus-ring-inset group block min-w-0 supports-[selector(:has(*))]:outline-none!"
       >
         {visibleVisual?.presentation === "artwork" ? (
@@ -99,9 +105,9 @@ export default function TodayHeadlineCard({
           >
             <Image key={identity} src={placePhotoFailureSignalSrc(visibleVisual.src)} alt="" fill priority={priority}
               unoptimized={visibleVisual.src.startsWith("/api/place-photo")}
-              sizes="(max-width: 640px) 100vw, 720px"
+              sizes={saveName ? "(max-width: 360px) 100vw, (max-width: 600px) 48vw, 240px" : "(max-width: 640px) 100vw, 720px"}
               placeholder="blur" blurDataURL={PAPER_CREAM_BLUR}
-              className="ken-burns object-cover"
+              className={saveName ? "object-cover" : "ken-burns object-cover"}
               style={{ objectPosition: visibleVisual.objectPosition }}
               onLoad={(event) => inspectLoadedImage(event.currentTarget)}
               onError={unavailable}
@@ -115,6 +121,7 @@ export default function TodayHeadlineCard({
           </span>}
         </div>
       </Link>
+      {save}
       {visibleVisual && <EventVisualCredit visual={visibleVisual} className="pb-3" />}
     </article>
   );

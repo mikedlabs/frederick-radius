@@ -420,6 +420,7 @@ export default function PulseIndicator() {
       <span className="flex min-w-0 flex-col items-start gap-0.5 text-left">
         <span className="text-[0.8125rem] font-semibold leading-tight">County status</span>{" "}
         <span data-pulse-mobile-state className="text-[0.75rem] leading-tight sm:hidden">{mobileLabel}</span>
+        {level === "Clear" && <span data-pulse-short-state className="hidden">Status</span>}
         {stateLabel && <span data-pulse-desktop-state className="hidden text-[0.75rem] leading-tight sm:inline">{reportLabel}</span>}
       </span>
     </AppTransitionLink>

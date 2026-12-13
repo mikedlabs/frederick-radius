@@ -1,3 +1,4 @@
+import { nextEasternMidnight } from "@/lib/today/tomorrow";
 import { NextResponse } from "next/server";
 import {
   logEventArchiveFailure,
@@ -5,7 +6,7 @@ import {
   publicEventArchiveSourceHealth,
 } from "@/lib/loaders/todayEventSnapshot";
 import { allUpcoming } from "@/lib/loaders/events";
-import { selectTodayEvents } from "@/lib/today-events";
+import { selectTodayEvents, selectTomorrowEvent } from "@/lib/today-events";
 import { eventCardVisual, parseRecoveryEventVisual } from "@/components/event/eventVisuals";
 import { parseScope, scopeTownSlug } from "@/lib/scope";
 import { isRateLimited, isSameOriginRequest } from "@/lib/origin-check";
@@ -15,8 +16,17 @@ import { isRateLimited, isSameOriginRequest } from "@/lib/origin-check";
 // can bake the tiny curated fallback into the public endpoint.
 export const dynamic = "force-dynamic";
 
-const HEALTHY_CACHE = "public, s-maxage=300, stale-while-revalidate=900";
 const DEGRADED_CACHE = "private, no-store, max-age=0";
+// A stale response must not turn an event that starts today into a
+// "Tomorrow" pick. Budget both fresh and stale time from the end of the read.
+function healthyCache(day: Date) {
+  const seconds = Math.floor((nextEasternMidnight(day).getTime() - Date.now()) / 1000) - 1;
+  if (seconds < 1) return DEGRADED_CACHE;
+  const fresh = Math.min(300, seconds);
+  const stale = Math.min(900, seconds - fresh);
+  return `public, s-maxage=${fresh}, stale-while-revalidate=${stale}`;
+}
+
 const REFRESH_RATE_LIMIT = 6;
 const REFRESH_RATE_WINDOW_SECONDS = 60;
 
@@ -60,9 +70,10 @@ export async function GET(request: Request) {
     logEventArchiveFailure("Today archive loader failed", error);
     return null;
   });
+  const selectionTime = new Date();
   const town = scopeTownSlug(parseScope(new URL(request.url).searchParams.get("in")));
-  const pool = (snapshot?.publicEvents ?? allUpcoming(now)).filter((event) => !town || event.municipality === town);
-  const events = selectTodayEvents(pool, now, 4,
+  const pool = (snapshot?.publicEvents ?? allUpcoming(selectionTime)).filter((event) => !town || event.municipality === town);
+  const events = selectTodayEvents(pool, selectionTime, 1,
     (event) => parseRecoveryEventVisual(eventCardVisual(event, { venuePhotos: "free-reviewed" })),
   );
   const sourceHealth = publicEventArchiveSourceHealth(snapshot?.sourceHealth);
@@ -71,6 +82,7 @@ export async function GET(request: Request) {
   return NextResponse.json(
     {
       events,
+      tomorrow: selectTomorrowEvent(pool, selectionTime, events),
       partial: degraded,
       // Stable public codes keep a timeout distinguishable from stale data
       // without leaking an arbitrary database or driver message.
@@ -81,7 +93,7 @@ export async function GET(request: Request) {
       headers: {
         // A healthy snapshot is safe to share briefly. A fallback is not: one
         // cold read must never teach the CDN that Frederick has no events.
-        "Cache-Control": degraded || bypassCache ? DEGRADED_CACHE : HEALTHY_CACHE,
+        "Cache-Control": degraded || bypassCache ? DEGRADED_CACHE : healthyCache(selectionTime),
       },
     },
   );

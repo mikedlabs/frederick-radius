@@ -52,9 +52,9 @@ describe("optional calendar exits", () => {
   });
 
   it.each([
-    { loaded: false, evening: false, href: "/events?in=frederick", label: "Full board" },
-    { loaded: true, evening: false, href: "/events?in=frederick&lens=today", label: "See all" },
-    { loaded: true, evening: true, href: "/events?in=frederick&lens=today&tod=evening", label: "See all tonight" },
+    { loaded: false, evening: false, href: "/events?in=frederick", label: "All events" },
+    { loaded: true, evening: false, href: "/events?in=frederick&lens=today", label: "All events" },
+    { loaded: true, evening: true, href: "/events?in=frederick&lens=today&tod=evening", label: "All events" },
   ])("keeps the scoped Today exit available without prefetching $href", ({ loaded, evening, href, label }) => {
     const response = loaded ? { partial: false, events: [{ slug: "declared-event", title: "Declared event",
       venue: "Declared hall", municipality: "frederick", time: "5:00 PM", moment: "Tonight" as const, image: null, free: true }] } : null;

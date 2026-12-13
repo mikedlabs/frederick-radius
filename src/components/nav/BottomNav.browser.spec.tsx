@@ -20,6 +20,22 @@ const link=(href:string) => container.querySelector<HTMLAnchorElement>(`a[href="
 const selected=() => [...container.querySelectorAll('[data-selected="true"]')].map(el => el.textContent?.trim());
 const busy=() => container.querySelector('[aria-label="Primary"]')?.getAttribute("aria-busy");
 describe("BottomNav destination truth", () => {
+ it.each([
+  ["/today", "Today", true],
+  ["/today/tonight", "Today", true],
+  ["/events", "Events", true],
+  ["/events/calendar", "Events", true],
+  ["/events/evening-concert", "Events", true],
+  ["/map", "Map", false],
+  ["/places/brewers-alley-frederick", "Map", false],
+  ["/my-radius", "Saved", false],
+ ] as const)("keeps the dock sizing tied to the selected tab on %s", async (pathname, label, guide) => {
+  state.pathname = pathname;
+  await mount();
+  expect(selected()).toEqual([label]);
+  expect(container.querySelector("[data-bottom-nav-shell]")?.hasAttribute("data-guide-dock")).toBe(guide);
+ });
+
  it.each([["mobile", BottomNav], ["desktop", SideRail]] as const)("resumes %s tabs from the actual window URL while leaving modified links canonical", async (_name, Component) => {
   const nowUrl = "/today?in=brunswick";
   setScope("town:brunswick");

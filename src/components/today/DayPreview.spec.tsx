@@ -30,8 +30,8 @@ describe("Frederick day preview", () => {
     expect(root.querySelectorAll("[data-daylight-scale]")).toHaveLength(1);
     expect(root.querySelectorAll("button:disabled, input:disabled")).toHaveLength(4);
     expect(root.querySelector("input")?.value).toBe("1260");
-    expect(root.querySelectorAll("[data-daylight-scale] button")).toHaveLength(2);
-    for (const time of root.querySelectorAll("[data-daylight-scale] time")) {
+    expect(root.querySelectorAll("[data-preview-sun] button")).toHaveLength(2);
+    for (const time of root.querySelectorAll("[data-preview-sun] time")) {
       expect(easternDayKey(new Date(time.getAttribute("datetime")!))).toBe("2026-12-12");
     }
   });

@@ -17,7 +17,11 @@ describe("Today masthead composition", () => {
       dateline: "Friday, October 16", weather: createElement("p", null, "Weather reading"),
     }));
     expect(html).toMatch(/<h1[^>]*aria-label="This afternoon in Frederick County"[^>]*>This afternoon<\/h1>/);
-    expect(html).toContain('<span class="sr-only">Frederick County · </span>Friday, October 16');
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const date = doc.querySelector("[data-today-dateline]")!;
+    expect(date.textContent).toBe("Friday, October 16");
+    expect(date.previousElementSibling?.classList.contains("sr-only")).toBe(true);
+    expect(date.parentElement?.textContent).toBe("Frederick County · Friday, October 16");
     expect(html.indexOf("data-today-dateline")).toBeLessThan(html.indexOf("data-today-weather"));
     expect(html.match(/<h1\b/g)).toHaveLength(1);
   });
@@ -85,7 +89,8 @@ describe("Today compact weather disclosure", () => {
     const doc = new DOMParser().parseFromString(html, "text/html");
     const stats = doc.querySelector("[data-weather-stats]");
     expect(stats).not.toBeNull();
-    expect(stats!.closest("details")).toBeNull();
+    expect(stats!.closest("summary")).toBe(doc.querySelector("[data-today-weather-summary]"));
+    expect(stats!.querySelector("button, a, input")).toBeNull();
     for (const fact of [/High\s*75°/i, /Low\s*47°/i, /Sunrise\s*7:17\s*AM/i, /Sunset\s*6:36\s*PM/i]) {
       expect(stats!.textContent).toMatch(fact);
     }
@@ -143,6 +148,8 @@ describe("Today compact weather disclosure", () => {
     const stats = doc.querySelector("[data-weather-stats]");
     expect(stats?.textContent).toMatch(/Sunrise\s*7:17\s*AM/i);
     expect(stats?.textContent).toMatch(/Sunset\s*6:36\s*PM/i);
-    expect(stats?.textContent).not.toMatch(/High|Low|unavailable/i);
+    const facts = stats!.querySelectorAll("[data-weather-fact]");
+    expect(facts).toHaveLength(2);
+    for (const fact of facts) expect(fact.textContent).not.toMatch(/High|Low|unavailable/i);
   });
 });

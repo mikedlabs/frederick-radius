@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react";
 import AppTransitionLink from "@/components/nav/AppTransitionLink";
 import AnimatedSkyGlyph, { type SkyVariant } from "./AnimatedSkyGlyph";
 import DaylightScale from "./DaylightScale";
+import { DayControls } from "./DayScenes";
 import { aqiParameterLabel } from "@/lib/air-quality";
 import styles from "./TodayCard.module.css";
 
@@ -27,9 +28,8 @@ export type TodayWeatherViewProps = {
   /** The note only reports a missing air-quality reading. The masthead keeps
    *  it inside the forecast details instead of a first-screen line. */
   safetyNoteRoutine?: boolean;
-  /** The fresh AirNow observation with the highest index. A concise
-   *  pollutant-scoped reading surfaces in Today's conditions strip, while the
-   *  full timestamped provenance stays inside the forecast details. */
+  /** The fresh AirNow observation with the highest index. Routine readings
+   *  stay with their observation time in the expanded forecast. */
   airQuality?: { aqi: number; category: string; parameter: string; observedAt: string | null } | null;
   daylight?: ReactNode;
   children?: ReactNode;
@@ -103,13 +103,6 @@ export function WeatherPending() {
   );
 }
 
-function formatAirQualityFact(
-  reading: NonNullable<TodayWeatherViewProps["airQuality"]>,
-): string {
-  const pollutant = aqiParameterLabel(reading.parameter).replace(/^./, (character) => character.toUpperCase());
-  return `Air quality: ${pollutant} ${reading.aqi} · ${reading.category}`;
-}
-
 type DailyWeatherFacts = Pick<
   TodayWeatherViewProps,
   "lowF" | "sunriseTime" | "sunsetTime" | "daylightAsOf" | "retainedHighIssuedAt" | "airQuality"
@@ -118,42 +111,40 @@ type DailyWeatherFacts = Pick<
   airQualityUnavailable?: boolean;
 };
 
+/** Keep each abbreviated value and its full spoken label together. An earlier
+ * forecast must stay distinct from a new high even in the collapsed strip. */
+function RangeValue({ label, value }: { label: "High" | "Low" | "Earlier high"; value?: number | null }) {
+  if (value == null) return null;
+  const abbreviated = label !== "Earlier high";
+  return <span>
+    {abbreviated && <span aria-hidden>{label[0]} </span>}
+    <span data-weather-fact>
+      <span className={abbreviated ? "sr-only" : undefined}>{label} </span>
+      <span>{value}°</span>
+    </span>
+  </span>;
+}
+
 function DailyFacts({
-  highF,
-  lowF,
-  sunriseTime,
-  sunsetTime,
-  daylightAsOf,
-  retainedHighIssuedAt,
-  airQuality,
-  airQualityUnavailable = false,
-  knownOnly = false,
-}: DailyWeatherFacts & { knownOnly?: boolean }) {
-  const facts = [
-    [retainedHighIssuedAt ? "Earlier high" : "High", highF == null ? null : `${highF}°`],
-    ["Low", lowF == null ? null : `${lowF}°`],
-    ["Sunrise", sunriseTime],
-    ["Sunset", sunsetTime],
-  ] as const;
-  const visible = facts.filter(([label, value]) => {
-    if (daylightAsOf !== undefined && (label === "Sunrise" || label === "Sunset")) return false;
-    // Never pair an empty "High – unavailable" dash next to a real overnight Low after sunset.
-    if (value == null && (knownOnly || label === "High" || label === "Low")) return false;
-    return true;
-  });
-  const airFact = airQuality
-    ? formatAirQualityFact(airQuality)
-    : airQualityUnavailable
-      ? "Air quality unavailable"
-      : null;
-  if (!visible.length && !airFact && daylightAsOf === undefined) return null;
-  return <p data-weather-stats className={styles.dailyFacts} data-has-scale={daylightAsOf !== undefined || undefined}>
-    {visible.map(([label, value]) => <span key={label} data-weather-fact>
-      {value ? `${label} ${value}` : <>{label} <span aria-hidden>–</span><span className="sr-only">unavailable</span></>}
-    </span>)}
-    {airFact && <span key="air-quality" data-weather-fact="air-quality">{airFact}</span>}
-    {daylightAsOf !== undefined && <DaylightScale initialNow={daylightAsOf} />}
-  </p>;
+  highF, lowF, retainedHighIssuedAt, sunriseTime, sunsetTime, daylightAsOf, children,
+}: DailyWeatherFacts & { children?: ReactNode }) {
+  return <span data-weather-stats className={styles.dailyFacts}>
+    <span className={styles.reading}>
+      {children}
+      <RangeValue label={retainedHighIssuedAt ? "Earlier high" : "High"} value={highF} />
+      <RangeValue label="Low" value={lowF} />
+    </span>
+    <DaylightScale initialNow={daylightAsOf} sunriseTime={sunriseTime} sunsetTime={sunsetTime} />
+  </span>;
+}
+
+function MissingForecast(facts: DailyWeatherFacts) {
+  return <>
+    <DailyFacts {...facts}><FullForecastLink unavailable /></DailyFacts>
+    <EarlierHighSource issuedAt={facts.retainedHighIssuedAt} />
+    {facts.airQuality && <AirQualityEvidence reading={facts.airQuality} />}
+    {facts.airQualityUnavailable && <p className={styles.safetyNote}>Air quality unavailable</p>}
+  </>;
 }
 
 function EarlierHighSource({ issuedAt }: { issuedAt?: string | null }) {
@@ -165,7 +156,7 @@ export function WeatherUnavailable({ density = "standard", ...facts }: DailyWeat
   return (
     <section aria-label="Weather unavailable" data-weather-state="unavailable" data-weather-density={density}
       className={density === "masthead" ? styles.compactUnavailable : styles.unavailable}>
-      {density === "masthead" ? <><FullForecastLink unavailable /><DailyFacts {...facts} knownOnly /><EarlierHighSource issuedAt={facts.retainedHighIssuedAt} /></> : <>
+      {density === "masthead" ? <MissingForecast {...facts} /> : <>
         <span data-weather-message>The NWS forecast is briefly unavailable.</span>
         <span className={styles.handoff}>County status</span>
       </>}
@@ -192,6 +183,7 @@ export default function TodayWeatherView({
   );
 
   if (density === "masthead") {
+    const day = { highF, lowF, retainedHighIssuedAt, sunriseTime, sunsetTime, daylightAsOf };
     // Unavailable readings do not take primary space. A missing air-quality
     // reading joins the forecast evidence; a missing alert feed, or a note
     // with no forecast to disclose, stays in the first read.
@@ -215,19 +207,22 @@ export default function TodayWeatherView({
           <details className={styles.forecastDetails}>
             <summary data-today-weather-summary>
               <span className="sr-only">Forecast details for Frederick. </span>
-              <span className={styles.reading}>
-                {variant && <AnimatedSkyGlyph as="span" variant={variant} size={20} className={styles.glyph} />}
-                {temperatureF !== null && (
-                  <span data-weather-temperature className={styles.temperature}>
-                    <span className="sr-only">{temperatureF} degrees Fahrenheit forecast</span>
-                    <span aria-hidden="true">{temperatureF}°</span>
-                  </span>
-                )}
-                <span data-weather-disclosure-cue className={styles.summaryCue} aria-hidden="true"><ChevronRight className="h-3.5 w-3.5" /></span>
-                {condition && <span data-weather-condition className={styles.condition}>{condition}</span>}
-              </span>
+              <DailyFacts {...day}>
+                <span className={styles.current}>
+                  {variant && <AnimatedSkyGlyph as="span" variant={variant} size={24} className={styles.glyph} />}
+                  {temperatureF !== null ? (
+                    <span data-weather-temperature className={styles.temperature}>
+                      <span className="sr-only">{temperatureF} degrees Fahrenheit forecast</span>
+                      <span aria-hidden="true">{temperatureF}°</span>
+                    </span>
+                  ) : <span>Forecast</span>}
+                  {condition && <span className="sr-only"> {condition}</span>}
+                </span>
+              </DailyFacts>
+              <span data-weather-disclosure-cue className={styles.summaryCue} aria-hidden="true"><ChevronRight size={15} /></span>
             </summary>
             <div className={styles.forecastEvidence}>
+              {condition && <p data-weather-condition className={styles.condition}>{condition}</p>}
               {provenance}
               <EarlierHighSource issuedAt={retainedHighIssuedAt} />
               {hasDistinctRead && !actionableHeadline && <p className={styles.safetyNote}>{headline}</p>}
@@ -235,31 +230,15 @@ export default function TodayWeatherView({
               {noteInDetails && safetyLine}
               {daylight && <p className={styles.safetyNote}>{daylight}</p>}
               <FullForecastLink />
+              <DayControls />
             </div>
           </details>
         ) : (
-          <div className={styles.compactUnavailable}>
-            <FullForecastLink unavailable />
-          </div>
+          <MissingForecast {...day} airQuality={airQuality} />
         )}
-        {hasDistinctRead && (actionableHeadline || !forecastAvailable) &&
+        {headline && (actionableHeadline || !forecastAvailable) &&
           <h2 data-weather-headline className={styles.headline}>{headline}</h2>}
         {!noteInDetails && safetyLine}
-        <DailyFacts
-          knownOnly={!forecastAvailable}
-          highF={highF}
-          lowF={lowF}
-          sunriseTime={sunriseTime}
-          sunsetTime={sunsetTime}
-          daylightAsOf={daylightAsOf}
-          retainedHighIssuedAt={retainedHighIssuedAt}
-          airQuality={airQuality}
-          airQualityUnavailable={
-            airQuality === null &&
-            (safetyNoteRoutine || Boolean(safetyNote && /air-quality/i.test(safetyNote)))
-          }
-        />
-        {!forecastAvailable && <EarlierHighSource issuedAt={retainedHighIssuedAt} />}
       </section>
     );
   }

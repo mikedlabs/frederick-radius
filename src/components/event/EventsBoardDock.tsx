@@ -19,6 +19,7 @@ import {
   ChevronDown,
   Search,
   SlidersHorizontal,
+  ListFilter,
   Music,
   Palette,
   Utensils,
@@ -76,7 +77,7 @@ const VIEW_ITEMS: ReadonlyArray<{ key: ViewKey; label: string; Icon: typeof List
 
 const SORT_OPTIONS: ReadonlyArray<SortOption<EventSortKey>> = [
   { key: "recommended", label: "Recommended", hint: "Distinctive events before routine programs" },
-  { key: "time", label: "Soonest", hint: "Next event first (grouped by horizon)" },
+  { key: "time", label: "Soonest", hint: "Start times grouped by day" },
   { key: "az", label: "A→Z", hint: "Alphabetical by event title" },
   { key: "venue", label: "Venue", hint: "Cluster by venue name" },
 ];
@@ -120,6 +121,7 @@ export type EventBoardFilters = {
 
 export type EventsBoardDockProps = {
   photoOverview?: boolean;
+  scheduleView?: boolean;
   /** Server `now` (ISO) — the dateline + the ribbon's "today". */
   nowISO: string;
   /** Complete server-computed counts for the When pane's 7-day ribbon. */
@@ -598,19 +600,22 @@ export default function EventsBoardDock(props: EventsBoardDockProps) {
   };
   const closeMobileDisplay = () => closeDisplay(mobileDisplayRef.current);
   const viewLabel = VIEW_ITEMS.find((item) => item.key === view)?.label ?? "List";
+  const period = dayLabel ?? (whenActive ? when.text : "What’s on");
   const sortLabel = SORT_OPTIONS.find((item) => item.key === sort)?.label ?? "Recommended";
 
   return (
-    <div data-events-scoped={Boolean(town || whereLabel) || undefined} className={`eb-dock ${view === "map" ? styles.linked : ""} ${props.photoOverview ? styles.overview : ""}${collapsed ? " eb-collapsed" : ""}${pane ? " eb-open" : ""}`}>
+    <div data-events-narrowed={whatActive || undefined} data-events-scoped={Boolean(town || whereLabel) || undefined} className={`eb-dock ${view === "map" ? styles.linked : ""} ${props.scheduleView ? styles.schedule : props.photoOverview ? styles.overview : ""}${collapsed ? " eb-collapsed" : ""}${pane ? " eb-open" : ""}`}>
       <h1 className="sr-only">Events in Frederick County</h1>
       <div className="eb-head backdrop-blur-xl supports-[backdrop-filter]:bg-[var(--app-bg-elevated)]/85" style={{ background: "var(--app-bg-elevated-solid)" }}>
         {/* The almanac nameplate — collapses to zero on scroll. */}
         <div className="eb-masthead" aria-hidden={collapsed}>
-          <div className="eb-dateline">
-            {dlWeekday} &middot; {dlDate}
-          </div>
+          {!props.scheduleView && (
+            <div className="eb-dateline">
+              {dlWeekday} &middot; {dlDate}
+            </div>
+          )}
           <h2 className="eb-title font-serif">
-            What&rsquo;s <span className="eb-title-on">on</span>
+            {props.scheduleView ? period : <>What&rsquo;s <span className="eb-title-on">on</span></>}
           </h2>
         </div>
 
@@ -715,7 +720,7 @@ export default function EventsBoardDock(props: EventsBoardDockProps) {
               }}
             >
               {view === "map" ? <ListIcon aria-hidden size={16} /> : <MapIcon aria-hidden size={16} />}
-              {view === "map" ? "List" : "Map"}
+              <span>{view === "map" ? "List" : "Map"}</span>
             </button>
             <details
               ref={mobileDisplayRef}
@@ -736,6 +741,7 @@ export default function EventsBoardDock(props: EventsBoardDockProps) {
                 aria-label={`Change event display. ${viewLabel} view, ${sortLabel} order.`}
               >
                 <span>Display</span>
+                {props.scheduleView && <ListFilter aria-hidden className={styles.modeIcon} size={19} />}
                 <ChevronDown className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden />
               </summary>
               <div className="eb-display-panel">

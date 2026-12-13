@@ -20,7 +20,6 @@ import LocationChip from "./LocationChip";
 import { requestFeedback } from "@/lib/feedback-ui";
 import HeaderDisclosure from "./HeaderDisclosure";
 import TodayAsk from "@/components/today/TodayAsk";
-import TodayScopeStatus from "@/components/today/TodayScopeStatus";
 import AppearanceControl from "./AppearanceControl";
 import PulseIndicator from "./PulseIndicator";
 import AppTransitionLink from "./AppTransitionLink";
@@ -481,9 +480,21 @@ export default function TopBar() {
     return () => window.removeEventListener("keydown", onKey);
   }, [appleKeyboard, openPrimaryFind, searchOpen]);
 
+  // Move the same keyed status link before Find on Today. Its live report
+  // and polling cycle survive changing tabs, and focus follows visual order.
+  const context = pathname !== "/map" && (
+    <div key="context" data-header-context className={styles.context}>
+      {shouldShowGlobalLocation(pathname) ? (
+        <Suspense fallback={null}><LocationChip /></Suspense>
+      ) : null}
+      <PulseIndicator />
+    </div>
+  );
+
   return (
     <>
       <header
+        data-guide-header={pathname === "/today" || pathname === "/events" || undefined}
         data-today-header={pathname === "/today" || undefined}
         className={`${styles.bar} sticky top-0 border-b border-[var(--app-border)] pt-[env(safe-area-inset-top)]`}
         style={{
@@ -525,6 +536,7 @@ export default function TopBar() {
               </AppTransitionLink>
             )}
           </div>
+          {pathname === "/today" && context}
           <div data-header-actions className={styles.actions}>
             {pathname === "/today" && <TodayAsk embedded density="header" showQuickNeeds={false} shortcut={findShortcut} />}
             {showGlobalFind && (
@@ -600,16 +612,7 @@ export default function TopBar() {
               <AppearanceControl />
             </HeaderDisclosure>
           </div>
-          {pathname !== "/map" && (
-            <div data-header-context className={styles.context}>
-              {pathname === "/today" ? (
-                <Suspense fallback={null}><TodayScopeStatus density="header" /></Suspense>
-              ) : shouldShowGlobalLocation(pathname) ? (
-                <Suspense fallback={null}><LocationChip /></Suspense>
-              ) : null}
-              <PulseIndicator />
-            </div>
-          )}
+          {pathname !== "/today" && context}
         </div>
       </header>
 

@@ -31,6 +31,7 @@ export default function AppMain({ children }: { children: React.ReactNode }) {
   const pathname = canonicalRoutePathname(usePathname());
   const mode = appMainModeForPath(pathname);
   const fullBleed = mode !== "reading";
+  const singleColumn = pathname === "/today" || pathname === "/events";
   const bottomNavVisible = shouldShowBottomNav(pathname);
 
   return (
@@ -51,7 +52,9 @@ export default function AppMain({ children }: { children: React.ReactNode }) {
           <ErrorBoundary>{children}</ErrorBoundary>
         </main>
       ) : (
-        <div className="mx-auto max-w-screen-md lg:max-w-screen-lg 2xl:grid 2xl:max-w-[1560px] 2xl:grid-cols-[minmax(0,1fr)_328px] 2xl:items-start 2xl:gap-8 2xl:px-7">
+        <div className={singleColumn
+          ? "mx-auto max-w-screen-xl"
+          : "mx-auto max-w-screen-md lg:max-w-screen-lg 2xl:grid 2xl:max-w-[1560px] 2xl:grid-cols-[minmax(0,1fr)_328px] 2xl:items-start 2xl:gap-8 2xl:px-7"}>
           <main
             id="main-content"
             tabIndex={-1}
@@ -63,7 +66,7 @@ export default function AppMain({ children }: { children: React.ReactNode }) {
             <ErrorBoundary>{children}</ErrorBoundary>
             <AppFooter />
           </main>
-          <WideOutingRail />
+          {!singleColumn && <WideOutingRail />}
         </div>
       )}
     </div>

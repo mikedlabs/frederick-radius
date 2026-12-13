@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import DayPreview from "./DayPreview";
 import TodayMasthead from "./TodayMasthead";
 import TodayWeatherView, { WeatherPending, WeatherUnavailable } from "./TodayWeatherView";
 
@@ -76,9 +77,9 @@ export const NarrowLongWarning: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { name: "Flash Flood Warning is active." })).toBeVisible();
     await expect(canvas.getByText("Weather-alert and air-quality checks are unavailable.")).toBeVisible();
-    for (const fact of ["High 75°", "Low 51°", "Sunrise 7:22 AM", "Sunset 6:36 PM"]) await expect(canvas.getByText(fact)).toBeVisible();
+    for (const fact of ["75°", "51°", "7:22 AM", "6:36 PM"]) await expect(canvas.getByText(fact)).toBeVisible();
     await userEvent.click(canvasElement.querySelector<HTMLElement>("summary[data-today-weather-summary]")!);
-    await expect(canvas.getByText("High 75°")).toBeVisible();
+    await expect(canvas.getByText("75°")).toBeVisible();
     await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(canvasElement.clientWidth);
   },
 };
@@ -90,7 +91,7 @@ export const MissingIssuance: Story = {
     await expect(canvas.getByText("70 degrees Fahrenheit forecast")).toBeVisible();
     await userEvent.click(canvasElement.querySelector<HTMLElement>("summary[data-today-weather-summary]")!);
     await expect(canvas.getByText("Issue time unavailable")).toBeVisible();
-    await expect(canvasElement.querySelector("time")).toBeNull();
+    await expect(canvasElement.querySelector("[data-weather-issuance] time")).toBeNull();
   },
 };
 
@@ -114,5 +115,34 @@ export const PendingForecast: Story = {
     await expect(canvas.getByRole("link", { name: /Full forecast.*Frederick/ })).toBeVisible();
     await expect(canvas.queryByText("Forecast unavailable")).not.toBeInTheDocument();
     await expect(canvasElement.querySelector("summary")).toBeNull();
+  },
+};
+
+export const ForecastAndPreview: Story = {
+  args: { title: "Frederick County", shortTitle: undefined },
+  decorators: [(Story) => <DayPreview initial={Date.parse("2026-10-16T16:00:00Z")}><Story /></DayPreview>],
+  play: async ({ canvasElement }) => {
+    const panel = canvasElement.querySelector<HTMLDetailsElement>("details")!;
+    const summary = panel.querySelector("summary")!;
+    const slider = panel.querySelector<HTMLInputElement>("input[type=range]")!;
+    await expect(panel.open).toBe(false);
+    slider.focus();
+    await expect(slider).not.toHaveFocus();
+    const text = summary.textContent;
+    await userEvent.click(summary);
+    // The native slider is transparent over its visible ruler.
+    await expect(slider.parentElement).toBeVisible();
+    await expect(slider.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    await expect(slider).toBeEnabled();
+    slider.focus();
+    await expect(slider).toHaveFocus();
+    await userEvent.click(panel.querySelectorAll<HTMLButtonElement>("[data-preview-sun] button")[1]);
+    await expect(panel.querySelector("[data-day-phase]")).toHaveTextContent("Preview");
+    await expect(summary.textContent).toBe(text);
+    await userEvent.click(summary);
+    await waitFor(() => expect(panel.querySelector("[data-day-phase]")).not.toHaveTextContent("Preview"));
+    slider.focus();
+    await expect(slider).not.toHaveFocus();
+    await expect(summary.textContent).toBe(text);
   },
 };

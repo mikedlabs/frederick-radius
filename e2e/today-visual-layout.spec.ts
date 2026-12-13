@@ -33,7 +33,7 @@ const townSubjects = {
 const geographicPhotoPaths = new Set<string>([
   "/images/seasons/summer/SUMMER CARROL CREEK.jpg",
   "/images/seasons/fall/FALL COLORS.jpg",
-  "/images/seasons/winter/WINTER BOATS.jpg",
+  "/images/seasons/winter/WINTER 3.jpg",
   "/images/seasons/spring/SPRING NEW 1.jpg",
   ...diningSubjects.map(subject => subject.src), ...businessPhotoPaths,
   ...Object.values(townSubjects).flat().map(slug => CREDITED_LOCAL_PLACE_PHOTOS[slug].image.src),
@@ -279,15 +279,23 @@ for (const width of [320, 375, 390, 430, 768, 1366]) {
       try { await image.decode(); } catch { return false; }
       return image.naturalWidth > 1 && image.naturalHeight > 1;
     })).toBe(true);
-    await expect(masthead.locator("[data-day-phase]")).toBeVisible();
-    const firstPick = page.locator("#day-picks article > a").first();
-    await expect(firstPick.locator("h3")).toBeVisible();
-    await expect(page.locator("#day-plan-title")).toHaveText("My plan");
+    await expect(masthead.locator("[data-day-phase]")).toBeHidden();
+    await expect(masthead.locator("[data-today-area-trigger]")).toBeVisible();
+    await expect(page.locator("#day-plan-title")).toHaveCount(0);
+    const board = page.locator("#day-picks [data-today-section-heading] a");
+    await expect(board).toBeVisible();
+    await expect(board).toHaveText("All events");
+    const transport = page.locator("[data-today-transport]");
+    await expect(transport.locator("summary")).toBeVisible();
     const transit = page.locator('section[aria-labelledby="today-transit-title"]');
-    await expect(transit.getByRole("link", { name: "Getting there" })).toHaveAttribute("href", "/transit#connections");
-    await expect(transit.getByRole("link", { name: /Open the Frederick bus map/ })).toHaveAttribute("href", "/transit");
+    await expect(transit).toBeHidden();
+    await expect(transport.locator('a[href="/parking"]')).toHaveCount(1);
     const doorway = page.locator(`[data-today-geographic-place="${diningSubjects[0].slug}"]`);
+    // Below the agenda these thumbnails can fall outside the native lazy-load
+    // distance on a wide viewport. Return to arrival before measuring it.
+    await doorway.evaluate(node => node.scrollIntoView({ block: "center", behavior: "instant" }));
     await expect(doorway).toHaveAttribute("data-photo-state", "loaded");
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     const mosaic = page.locator("[data-today-local-discovery]");
     const diningGrid = mosaic.locator("[data-today-discovery-grid]");
     await expect(diningGrid.getByRole("link", { name: /^View .* in / })).toHaveCount(2);
@@ -346,10 +354,9 @@ for (const width of [320, 375, 390, 430, 768, 1366]) {
         mastheadBox: bounds("main .scroll-masthead"),
         heroBox: bounds("[data-today-masthead] img"),
         picksBox: bounds("#day-picks"),
-        planBox: bounds("#day-plan"),
-        transitBox: bounds('section[aria-labelledby="today-transit-title"]'),
+        transitBox: bounds("[data-today-transport] summary"),
         findBox: bounds('header a[aria-label="Find a place, service, event, or answer"]'),
-        headerBox: bounds("header:has([data-today-area-trigger])"),
+        headerBox: bounds("header[data-today-header]"),
         weatherBox: bounds("[data-today-weather]"),
         photoBox: bounds("[data-today-feature-photo]"),
         doorwayBox: bounds("[data-today-geographic-place]"),
@@ -381,21 +388,15 @@ for (const width of [320, 375, 390, 430, 768, 1366]) {
     expect(findBox.width).toBeGreaterThanOrEqual(44);
     expect(findBox.y).toBeGreaterThanOrEqual(headerBox.y);
     expect(findBox.y + findBox.height).toBeLessThanOrEqual(headerBox.y + headerBox.height + 1);
-    const { heroBox, picksBox, transitBox, planBox } = geometry;
+    const { heroBox, picksBox, transitBox } = geometry;
     expect(heroBox.height).toBeGreaterThanOrEqual(170);
     expect(heroBox.width).toBeGreaterThanOrEqual(mastheadBox.width - 2);
     expect(heroBox.y).toBeGreaterThanOrEqual(mastheadBox.y - 1);
     expect(picksBox.y).toBeGreaterThanOrEqual(mastheadBox.y + mastheadBox.height - 1);
-    if (width >= 768) {
-      expect(transitBox.x).toBeGreaterThanOrEqual(mastheadBox.x + mastheadBox.width);
-      expect(Math.abs(mastheadBox.y - transitBox.y)).toBeLessThanOrEqual(1);
-      expect(planBox.x).toBeGreaterThanOrEqual(picksBox.x + picksBox.width);
-      expect(Math.abs(picksBox.y - planBox.y)).toBeLessThanOrEqual(1);
-    } else {
-      expect(transitBox.y).toBeGreaterThanOrEqual(picksBox.y + picksBox.height - 1);
-    }
-    expect(planBox.y).toBeGreaterThanOrEqual(transitBox.y + transitBox.height - 1);
-    expect(outingsBox.y).toBeGreaterThanOrEqual(planBox.y + planBox.height - 1);
+    expect(weatherBox.y).toBeGreaterThanOrEqual(heroBox.y + heroBox.height - 1);
+    expect(transitBox.y).toBeGreaterThanOrEqual(picksBox.y + picksBox.height - 1);
+    expect(transitBox.height).toBeGreaterThanOrEqual(44);
+    expect(outingsBox.y).toBeGreaterThanOrEqual(transitBox.y + transitBox.height - 1);
     expect(doorwayBox.y).toBeGreaterThanOrEqual(mastheadBox.y + mastheadBox.height - 1);
     expect(geometry.subjects).toHaveLength(2);
     expect(geometry.subjects.map(subject => subject.role)).toEqual(["secondary", "secondary"]);
@@ -485,7 +486,7 @@ for (const width of [320, 375, 390, 430, 768, 1366]) {
       shadow: getComputedStyle(element).boxShadow,
     }))).toEqual({ border: "0px", shadow: "none" });
     expect(headingBox.y + headingBox.height).toBeLessThanOrEqual(heroBox.y + heroBox.height + 1);
-    expect(weatherBox.y + weatherBox.height).toBeLessThanOrEqual(heroBox.y + heroBox.height + 1);
+    expect(weatherBox.y + weatherBox.height).toBeLessThanOrEqual(mastheadBox.y + mastheadBox.height + 1);
 
     for (const name of ["Open now", "Public essentials", "Plan a few hours", "Local services"]) {
       const shortcut = page.getByRole("link", { name, exact: true });
@@ -528,7 +529,7 @@ for (const width of [320, 375, 390, 430, 768, 1366]) {
     // arrival, but photographs, the area recommendation with saved previews,
     // events and later utilities retain the same document and visual order.
     await expect.poll(() => page.evaluate(() => {
-      const entry = document.querySelector("header:has([data-today-area-trigger])")?.getBoundingClientRect();
+      const entry = document.querySelector("header[data-today-header]")?.getBoundingClientRect();
       const photo = document.querySelector("[data-today-local-discovery]")?.getBoundingClientRect();
       const quick = document.querySelector('[role="group"][aria-label="Quick needs"]')?.getBoundingClientRect();
       const events = document.querySelector("[data-today-events]")?.getBoundingClientRect();
@@ -536,7 +537,7 @@ for (const width of [320, 375, 390, 430, 768, 1366]) {
       const news = document.querySelector('section[aria-label="Local news"]')?.getBoundingClientRect();
       const explore = document.querySelector('section[aria-labelledby="today-explore-heading"]')?.getBoundingClientRect();
       return Boolean(entry && photo && quick && events && places && news && explore && photo.y >= entry.bottom
-        && places.y >= photo.bottom && events.y >= photo.bottom && news.y >= Math.max(places.bottom, events.bottom)
+        && places.y >= photo.bottom && photo.y >= events.bottom && events.y >= entry.bottom && news.y >= Math.max(places.bottom, events.bottom)
         && explore.y >= news.bottom && quick.y >= explore.y);
     })).toBe(true);
     const currentLayout = await page.evaluate(() => {
@@ -550,17 +551,14 @@ for (const width of [320, 375, 390, 430, 768, 1366]) {
       const decision = places.querySelector(":scope > section:not([data-today-saved])")!;
       const saved = places.querySelector(":scope > section[data-today-saved]");
       const photo = document.querySelector("[data-today-local-discovery]")!;
-      const entry = document.querySelector("header:has([data-today-area-trigger])")!;
+      const entry = document.querySelector("header[data-today-header]")!;
       const news = document.querySelector('section[aria-label="Local news"]')!;
       const explore = document.querySelector('section[aria-labelledby="today-explore-heading"]')!;
-      const grid = document.querySelector("[data-today-current-content]")!;
-      const wideGrid = grid.clientWidth >= 48 * parseFloat(getComputedStyle(document.documentElement).fontSize);
       const precedes = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
       return { places: read(places), events: read(events), decision: read(decision), photo: read(photo), quick: read(quick), news: read(news), explore: read(explore),
-        sideBySide: wideGrid && events.childElementCount > 0,
         entryBeforePhoto: precedes(entry, photo), photoBeforeQuick: precedes(photo, quick),
-        photoOutsidePlaces: !places.contains(photo), photoBeforeEvents: precedes(photo, events),
-        photoBeforePlaces: precedes(photo, places), placesBeforeEvents: precedes(places, events),
+        photoOutsidePlaces: !places.contains(photo), eventsBeforePhoto: precedes(events, photo),
+        photoBeforePlaces: precedes(photo, places), eventsBeforePlaces: precedes(events, places),
         eventsBeforeNews: precedes(events, news), placesBeforeNews: precedes(places, news),
         saved: saved ? { box: read(saved), afterRecommendation: precedes(decision, saved),
           outsideDisclosure: !saved.closest("details"), cards: saved.querySelectorAll("[data-today-saved-place]").length } : null,
@@ -574,9 +572,9 @@ for (const width of [320, 375, 390, 430, 768, 1366]) {
     expect(currentLayout.entryBeforePhoto).toBe(true);
     expect(currentLayout.photoBeforeQuick).toBe(true);
     expect(currentLayout.photoOutsidePlaces).toBe(true);
-    expect(currentLayout.photoBeforeEvents).toBe(true);
+    expect(currentLayout.eventsBeforePhoto).toBe(true);
     expect(currentLayout.photoBeforePlaces).toBe(true);
-    expect(currentLayout.placesBeforeEvents).toBe(true);
+    expect(currentLayout.eventsBeforePlaces).toBe(true);
     expect(currentLayout.eventsBeforeNews).toBe(true);
     if (currentLayout.saved) {
       expect(currentLayout.saved.afterRecommendation).toBe(true);
@@ -590,12 +588,7 @@ for (const width of [320, 375, 390, 430, 768, 1366]) {
     expect(currentDoorwayBox.y + currentDoorwayBox.height).toBeLessThanOrEqual(placesBox.y);
     expect(weatherBox.y + weatherBox.height).toBeLessThanOrEqual(currentQuickNeedsBox.y);
     expect(findBox.y + findBox.height).toBeLessThanOrEqual(currentQuickNeedsBox.y);
-    if (currentLayout.sideBySide) {
-      expect(placesBox.x + placesBox.width).toBeLessThanOrEqual(eventsBox.x);
-      expect(Math.abs(placesBox.y - eventsBox.y)).toBeLessThanOrEqual(1);
-    } else {
-      expect(placesBox.y + placesBox.height).toBeLessThanOrEqual(eventsBox.y);
-    }
+    expect(eventsBox.y + eventsBox.height).toBeLessThanOrEqual(currentDoorwayBox.y);
     expect(placesBox.y + placesBox.height).toBeLessThanOrEqual(currentLayout.news.y);
     expect(eventsBox.y + eventsBox.height).toBeLessThanOrEqual(currentLayout.news.y);
     expect(currentLayout.news.y + currentLayout.news.height).toBeLessThanOrEqual(currentLayout.explore.y);
@@ -615,12 +608,8 @@ for (const width of [320, 375, 390, 430, 768, 1366]) {
       }
       if (width >= 375 && await activeAlert.count() === 0 && await specialDay.count() === 0) {
         const primaryNav = page.locator("[data-bottom-nav-shell]").getByRole("navigation", { name: "Primary", exact: true });
-        const firstDetail = await firstPick.locator("time").count()
-          ? firstPick.locator("time") : firstPick.locator("h3 + span");
-        await expect(firstDetail).toBeVisible();
-        await expect(firstDetail).not.toBeEmpty();
         expect(await page.evaluate(() => window.scrollY)).toBe(0);
-        await scrollFirstFactsWithNativeInput(page, firstPick.locator("h3"), firstDetail, primaryNav, browserName === "webkit" && isMobile, testInfo, "dashboard-pick");
+        await scrollFirstFactsWithNativeInput(page, events.locator("h2").first(), board, primaryNav, browserName === "webkit" && isMobile, testInfo, "dashboard-pick");
 
         // The complete event list still needs to expose a usable link, title
         // and timing within one viewport of the section, even with no picks
@@ -637,7 +626,10 @@ for (const width of [320, 375, 390, 430, 768, 1366]) {
           expect(actionBox!.height).toBeGreaterThanOrEqual(44);
           expect(actionBox!.width).toBeGreaterThanOrEqual(44);
           expect(titleBox!.height).toBeGreaterThan(0); expect(timeBox!.height).toBeGreaterThan(0);
-          await events.evaluate(element => element.scrollIntoView({ block: "start", behavior: "instant" }));
+          const save = firstChoice.locator(":scope > button");
+          await expect(save).toBeVisible();
+          await expect(firstAction.locator("button")).toHaveCount(0);
+          expect((await save.boundingBox())!.width).toBeGreaterThanOrEqual(44);
           await scrollFirstFactsWithNativeInput(page, firstTitle, firstTime, primaryNav, browserName === "webkit" && isMobile, testInfo, "event");
         }
         await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
@@ -653,10 +645,17 @@ for (const width of [320, 375, 390, 430, 768, 1366]) {
     await testInfo.attach("today-arrival-geometry", {
       contentType: "application/json",
       body: JSON.stringify({ width, mastheadBox, weatherBox, findBox, headerBox, captionBox, photoBox, doorwayBox, mosaicBox, subjects: geometry.subjects, quickNeedsBox, decisionBox, primaryNavBox, currentLayout, heldPhotoRequests, photoMetadataRequests,
-        note: "The dashboard leads with a local seasonal scene and the forecast. Picks, Transit and My plan stack on phones and share two rows on wider screens. Local guides, exact discovery photos, scoped places, events and news remain available below. The first pick is measured from arrival. Event and utility reachability start at their sections." }),
+        note: "The dashboard leads with a local seasonal scene and the forecast. The event brief precedes the transit disclosure and the local guides, scoped places and news. The event link and next pick are measured from arrival. Utility reachability starts at its section." }),
     });
     await page.screenshot({ path: testInfo.outputPath(`today-${width}.png`), fullPage: true });
     await page.screenshot({ path: testInfo.outputPath(`today-${width}-viewport.png`), fullPage: false });
+    await transport.locator("summary").click();
+    await expect(transit).toBeVisible();
+    await expect(transit.getByRole("link", { name: "Getting there" })).toHaveAttribute("href", "/transit#connections");
+    await expect(transit.getByRole("link", { name: /Open the Frederick bus map/ })).toHaveAttribute("href", "/transit");
+    await expect(transport.locator('a[href="/parking"]')).toBeVisible();
+    await transport.locator("summary").click();
+    await expect(transit).toBeHidden();
     await chooseTodayArea(page, "town:brunswick");
     await expect(page.getByTestId("today-scope-status")).toContainText(
       "Brunswick picks · Weather for the whole county",

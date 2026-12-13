@@ -14,6 +14,7 @@ import {
   slimEventForBrowse,
   summarizeEventsForBrowse,
 } from "@/lib/events/browsePayload";
+import { firstScheduleRows } from "@/components/event/scheduleOrder";
 import EventsExplorer from "@/components/event/EventsExplorer";
 import FreshnessGuard from "@/components/today/FreshnessGuard";
 import EventCard from "@/components/event/EventCard";
@@ -203,7 +204,7 @@ async function EventsBoard({
     bounds,
     undefined,
     featured,
-    [...highlights.tonight, ...highlights.weekend],
+    [...firstScheduleRows(browseEvents, bounds.now), ...highlights.tonight, ...highlights.weekend],
   );
   const browseSummary = summarizeEventsForBrowse(browseEvents, bounds);
   const friday = new Date(bounds.weekendStart);

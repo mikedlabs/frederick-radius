@@ -24,6 +24,14 @@ describe("tomorrowDaytimeForecast — the next day's daytime high, never guessed
   // Late on Jul 8 ET (11 PM), tomorrow is Jul 9.
   const now = new Date("2026-07-09T03:00:00.000Z");
 
+  it.each([
+    ["2026-03-09T03:30:00Z", "2026-03-09T14:00:00Z"],
+    ["2026-11-01T04:15:00Z", "2026-11-02T14:00:00Z"],
+  ])("keeps the next local high on the correct date at %s", (clock, starts) => {
+    const forecast = daily([{ startTime: starts, isDaytime: true, temperature: 54 }]);
+    expect(tomorrowDaytimeForecast(forecast, new Date(clock))?.temp).toBe(54);
+  });
+
   it("finds the daytime period whose Eastern day is tomorrow", () => {
     const wx = tomorrowDaytimeForecast(
       daily([

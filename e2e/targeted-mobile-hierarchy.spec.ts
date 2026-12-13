@@ -159,7 +159,7 @@ test("Events calendar overflow link navigates instead of opening a detail sheet"
   });
 
   await page.setViewportSize({ width: 1024, height: 800 });
-  await page.goto("/events");
+  await page.goto("/events?sort=recommended");
 
   // Immediate groups can contain fewer than the 40-row inline cap. Exercise
   // the long-tail group whose overflow owns the calendar route.

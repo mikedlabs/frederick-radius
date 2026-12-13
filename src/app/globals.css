@@ -686,7 +686,7 @@ html:has([data-spatial-viewport-lock="true"]) body {
 @media (max-width: 639.98px) {
   .app-main-reading[data-app-primary-tab="/today"] {
     --today-photo-bleed: 1rem;
-    padding-top: 0.5rem;
+    padding-top: 0;
   }
 }
 

@@ -218,9 +218,9 @@ export function seasonalDowntownHero(now: Date): SeasonalDowntownHero {
   const { month } = easternParts(now);
   if (month === 12 || month <= 2) {
     return {
-      src: "/images/seasons/winter/WINTER BOATS.jpg",
-      alt: "Lighted boats line Carroll Creek below the snowy Frederick skyline.",
-      credit: "Carroll Creek · Frederick Radius winter archive",
+      src: "/images/seasons/winter/WINTER 3.jpg",
+      alt: "Trees strung with lights along a downtown Frederick street.",
+      credit: "Downtown Frederick · Frederick Radius winter archive",
     };
   }
   if (month >= 3 && month <= 5) {

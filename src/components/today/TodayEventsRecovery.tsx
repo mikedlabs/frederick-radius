@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { getScope, parseScope, scopeLabel as areaLabel, scopeToParam, scopeTownSlug, subscribeScopeChange, type Scope } from "@/lib/scope";
 import { withBrowseReturnTo } from "@/lib/browse-return";
 import TodayHeadlineCard from "./TodayHeadlineCard";
 import { EventWeekendCalendar } from "./EventWeekendCalendar";
-import EventStartScale from "./EventStartScale";
 import choiceStyles from "./TodayEventChoices.module.css";
 import { parseRecoveryEventVisual, type EventCardVisual } from "@/components/event/eventVisuals";
 import { createAbortDeadline } from "@/lib/promise-deadline";
@@ -61,7 +60,7 @@ function isTodayEvent(value: unknown): value is TodayEventFacts {
 
 function parseResponse(value: unknown): TodayEventResponse | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const candidate = value as { events?: unknown; partial?: unknown };
+  const candidate = value as { events?: unknown; partial?: unknown; tomorrow?: unknown };
   if (
     !Array.isArray(candidate.events) ||
     candidate.events.length > 12 ||
@@ -76,22 +75,22 @@ function parseResponse(value: unknown): TodayEventResponse | null {
     const visual = parseRecoveryEventVisual(optionalVisual);
     return { ...fields, ...(visual ? { visual } : {}) };
   });
-  return { events, partial: candidate.partial };
+  const next = candidate.tomorrow;
+  const tomorrow = isTodayEvent(next) && next.moment !== "Now" && !events.some(row => row.slug === next.slug)
+    ? next : undefined;
+  return { events, tomorrow, partial: candidate.partial };
 }
 
 function rowTime(event: TodayEvent): string {
   if (event.moment === "Now") return "Now";
-  if (event.moment === "Today") return "Today";
+  if (event.moment === "Today") return "All day";
   return event.time;
 }
 
-/** The caller supplies an approved visual. This pure presentation seam also
- * supports declared offline layout fixtures without weakening API approval.
- * Coral marks only an event that is on now, and only the lead carries the
- * "View event" cue, so the event names lead the list. */
+/** Optional media and a separate save target never displace the actual showtime. */
 export function TodayEventBriefCard({ event, visual, lead = false }: { event: TodayEvent; visual: EventCardVisual | null; lead?: boolean }) {
-  const facts = <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-    <p className="text-xs font-semibold tabular-nums" style={{ color: event.moment === "Now" ? "var(--app-link)" : "var(--app-ink-2)" }}>
+  const facts = <div className={choiceStyles.facts}>
+    <p className="text-xs font-semibold tabular-nums" style={{ color: "var(--app-link)" }}>
       {rowTime(event)}{event.moment === "Now" && event.time !== "All day" ? ` · ${event.time}` : ""}{event.endTime ? `–${event.endTime}` : ""}
     </p>
     <h3 id={`today-choice-${event.slug}`} className={`${lead ? "text-xl" : "text-base"} mt-1 font-semibold leading-snug tracking-tight`} style={{ color: "var(--app-ink)" }}>
@@ -100,11 +99,10 @@ export function TodayEventBriefCard({ event, visual, lead = false }: { event: To
     <p id={`today-choice-facts-${event.slug}`} className="mt-1 text-sm leading-snug" style={{ color: "var(--app-ink-2)" }}>
       {event.venue}{event.free ? " · Free" : event.price ? ` · ${event.price}` : ""}
     </p>
-    {lead && !visual && <EventStartScale start={event.time} end={event.endTime} />}
   </div>;
   // Every choice is a ruled row. The lead may carry a wide picture; a later
   // row keeps its approved picture as a small square at the right edge.
-  return <TodayHeadlineCard eventSlug={event.slug} titleId={`today-choice-${event.slug}`} detailId={`today-choice-facts-${event.slug}`} visual={visual} accent="var(--app-brand)" priority={false} actionCue={lead} layout={lead ? "headline" : "row"}>
+  return <TodayHeadlineCard eventSlug={event.slug} titleId={`today-choice-${event.slug}`} detailId={`today-choice-facts-${event.slug}`} visual={visual} accent="var(--app-brand)" priority={false} actionCue={false} saveName={eventDisplayTitle(event)} layout={lead ? "headline" : "row"}>
     {facts}
   </TodayHeadlineCard>;
 }
@@ -175,6 +173,7 @@ export function TodayEventsRecoveryView({
   evening?: boolean;
 }) {
   const events = response?.events ?? [];
+  const tomorrow = response?.tomorrow;
   const healthyEmpty = response?.partial === false && events.length === 0;
   const meta = todayEventPicksMeta({
     todayPicks: events.length,
@@ -185,7 +184,7 @@ export function TodayEventsRecoveryView({
 
   const status = healthyEmpty
     ? "There are no event picks for the rest of today."
-    : failed ? "Event picks are unavailable here" : "Updating today's event picks";
+    : response?.partial ? "Partial calendar coverage" : failed ? "Event picks are unavailable here" : "Updating today's event picks";
   const hasEvents = events.length > 0;
 
   const boardHref = hasEvents ? `${eventsHref}${eventsHref.includes("?") ? "&" : "?"}lens=today${evening ? "&tod=evening" : ""}` : eventsHref;
@@ -193,26 +192,31 @@ export function TodayEventsRecoveryView({
   // Recovery may complete while a board action has keyboard focus.
   // Render the same anchors throughout, including while appending the picks.
   return (
-    <section aria-label="Events today" data-today-event-recovery="true" data-today-event-shortlist>
-      <header data-today-section-heading="true" className="flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-y px-0.5 py-2"
-        style={{ borderColor: "var(--app-border)" }}>
-        <div className="min-w-0 flex-[1_1_9rem]">
-          <h2 className={choiceStyles.recoveryHeading}>Events today</h2>
-          <p role={hasEvents ? undefined : "status"} className="mt-1 text-sm leading-snug" style={{ color: "var(--app-ink-2)" }}>
-            {hasEvents ? meta : status}
-          </p>
-        </div>
-        <Link href={boardHref} prefetch={false} aria-label={hasEvents ? (evening ? "See all events tonight" : "See all: Events today") : "Open the full events board"}
-          className={`tap-44-y inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold ${choiceStyles.boardLink}`}
-          style={{ color: "var(--app-link)" }}>
-          {hasEvents ? (evening ? "See all tonight" : "See all") : "Full board"}<ChevronRight className="h-4 w-4" strokeWidth={2.25} aria-hidden />
-        </Link>
-      </header>
-      {hasEvents && <ul className={choiceStyles.choices}>
-        {events.map((event, index) => <li key={event.slug}>
-          <TodayEventBriefCard event={event} visual={parseRecoveryEventVisual(event.visual)} lead={index === 0} />
-        </li>)}
-      </ul>}
+    <section aria-label="Events today" data-today-event-recovery="true" data-today-event-shortlist className={choiceStyles.agenda}>
+      <div className={choiceStyles.current}>
+        <header data-today-section-heading="true" className={choiceStyles.sectionHeading}>
+          <div className="min-w-0 flex-[1_1_9rem]">
+            <h2 className={choiceStyles.recoveryHeading}>{evening ? "Tonight" : "Today"}</h2>
+            <p role={hasEvents ? undefined : "status"} className={hasEvents && !response?.partial ? "sr-only" : "mt-1 text-sm leading-snug"} style={{ color: "var(--app-ink-2)" }}>
+              {hasEvents ? meta : status}
+            </p>
+          </div>
+          <Link href={boardHref} prefetch={false} aria-label={hasEvents ? (evening ? "All events tonight" : "All events today") : "All events on the calendar"}
+            className={`tap-44-y inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold ${choiceStyles.boardLink}`}
+            style={{ color: "var(--app-link)" }}>
+            All events<ArrowRight className="h-4 w-4" strokeWidth={2.25} aria-hidden />
+          </Link>
+        </header>
+        {hasEvents && <ul className={choiceStyles.choices}>
+          {events.map((event, index) => <li key={event.slug}>
+            <TodayEventBriefCard event={event} visual={parseRecoveryEventVisual(event.visual)} lead={index === 0} />
+          </li>)}
+        </ul>}
+      </div>
+      {tomorrow && <section className={choiceStyles.tomorrow} aria-label="Tomorrow">
+        <h2 className={choiceStyles.recoveryHeading}>Tomorrow</h2>
+        <TodayEventBriefCard event={tomorrow} visual={null} />
+      </section>}
       {weekendFriday && <EventWeekendCalendar friday={weekendFriday} eventsHref={eventsHref} />}
     </section>
   );
@@ -250,7 +254,7 @@ function RecoverTodayEvents({ initialResponse, requestPath = "/api/today/events"
           }
           if (
             result.status === "ready" &&
-            (result.response.events.length > 0 || !result.response.partial)
+            (result.response.events.length > 0 || result.response.tomorrow || !result.response.partial)
           ) {
             setState({ status: "ready", response: result.response });
             return;
@@ -300,7 +304,7 @@ function ScopedTodayEvents({ initialResponse, initialScope = "county", weekendFr
   const town = scopeTownSlug(scope);
   // Near me follows the county program. The handoff still carries that lens.
   return <RecoverTodayEvents key={town ?? "county"} weekendFriday={weekendFriday} evening={evening}
-    requestPath={`/api/today/events?v=visual-choices-1${town ? `&in=${town}` : ""}`}
+    requestPath={`/api/today/events?v=agenda-2${town ? `&in=${town}` : ""}`}
     initialResponse={town ? undefined : initialResponse} scopeLabel={areaLabel(town ? scope : "county")}
     eventsHref={scopedBoardHref(scope, params.toString())} />;
 }

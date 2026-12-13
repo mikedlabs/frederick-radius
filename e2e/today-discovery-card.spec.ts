@@ -234,19 +234,19 @@ test("Today keeps exact scenic discovery separate from a real merchant answer wi
     const newsBox = news.getBoundingClientRect();
     return {
       ownedSceneBeforeQuickNeeds: Boolean(scene.compareDocumentPosition(quick) & Node.DOCUMENT_POSITION_FOLLOWING),
-      ownedSceneBeforeEvents: Boolean(scene.compareDocumentPosition(events) & Node.DOCUMENT_POSITION_FOLLOWING),
+      eventsBeforeOwnedScene: Boolean(events.compareDocumentPosition(scene) & Node.DOCUMENT_POSITION_FOLLOWING),
       ownedSceneBeforeAreaAnswer: Boolean(scene.compareDocumentPosition(answerRegion) & Node.DOCUMENT_POSITION_FOLLOWING),
-      areaAnswerBeforeEvents: Boolean(answerRegion.compareDocumentPosition(events) & Node.DOCUMENT_POSITION_FOLLOWING),
+      areaAnswerBeforeNews: Boolean(answerRegion.compareDocumentPosition(news) & Node.DOCUMENT_POSITION_FOLLOWING),
       eventsBeforeNews: Boolean(events.compareDocumentPosition(news) & Node.DOCUMENT_POSITION_FOLLOWING),
       newsBeforeQuickNeeds: Boolean(news.compareDocumentPosition(quick) & Node.DOCUMENT_POSITION_FOLLOWING),
       quickNeedsInExplore: explore.contains(quick),
       ownedSceneOutsideAreaAnswer: !answerRegion.contains(scene),
-      verticalOrder: sceneBox.bottom <= answerBox.top && answerBox.bottom <= eventsBox.top
-        && eventsBox.bottom <= newsBox.top && newsBox.bottom <= quickBox.top,
+      verticalOrder: eventsBox.bottom <= sceneBox.top && sceneBox.bottom <= answerBox.top
+        && answerBox.bottom <= newsBox.top && newsBox.bottom <= quickBox.top,
     };
   });
-  expect(hierarchy).toEqual({ ownedSceneBeforeQuickNeeds: true, ownedSceneBeforeEvents: true,
-    ownedSceneBeforeAreaAnswer: true, areaAnswerBeforeEvents: true, eventsBeforeNews: true, newsBeforeQuickNeeds: true,
+  expect(hierarchy).toEqual({ ownedSceneBeforeQuickNeeds: true, eventsBeforeOwnedScene: true,
+    ownedSceneBeforeAreaAnswer: true, areaAnswerBeforeNews: true, eventsBeforeNews: true, newsBeforeQuickNeeds: true,
     quickNeedsInExplore: true, ownedSceneOutsideAreaAnswer: true, verticalOrder: true });
   await expect(quickNeeds).toHaveCount(1);
   await expect(quickNeeds.getByRole("link")).toHaveCount(4);

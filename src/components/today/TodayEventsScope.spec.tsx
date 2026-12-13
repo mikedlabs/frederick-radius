@@ -44,7 +44,7 @@ it("replaces a county brief with the explicit town and keeps the board link in t
     expect(container.querySelector('a[href="/events?in=brunswick&returnTo=%2Ftoday%3Fin%3Dbrunswick%23whats-on&lens=today"]')).not.toBeNull();
     const url = new URL(fetchMock.mock.calls[0][0], "https://example.test");
     expect(url.searchParams.get("in")).toBe("brunswick");
-    expect(url.searchParams.get("v")).toBe("visual-choices-1");
+    expect(url.searchParams.get("v")).toBe("agenda-2");
   } finally { await act(async () => root.unmount()); }
 });
 
@@ -113,7 +113,7 @@ it("keeps explicit whole-county selection over a remembered town and restores th
   try {
     await act(async () => root.render(<TodayEventsRecovery scoped initialResponse={countyResponse}
       weekendFriday="2026-12-11" evening />));
-    const link = host.querySelector('a[aria-label="See all events tonight"]')!;
+    const link = host.querySelector('a[aria-label="All events tonight"]')!;
     expect(link.getAttribute("href")).toBe("/events?in=county&returnTo=%2Ftoday%3Fin%3Dcounty%26intent%3Darts%23whats-on&lens=today&tod=evening");
     expect(fetchMock).not.toHaveBeenCalled();
   } finally { await act(async () => root.unmount()); }

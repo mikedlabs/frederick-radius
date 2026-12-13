@@ -34,14 +34,13 @@ function everywhere(selector: string): Record<string, string> {
 describe("header below the narrowest documented phone", () => {
   const narrow = "(max-width: 319.98px)";
 
-  it("drops the Find, More and area icons below 320px and keeps every word", () => {
+  it("keeps the standard header text controls below 320px", () => {
     // At 280px the home link (141px), Find (62px) and More (66px) needed
     // 271px of the 260px row with their icons, so the actions wrapped under
     // the wordmark. Without the two icons they fit.
     for (const icon of [
-      ".actions .search > svg",
-      '.actions :global([data-find-density="header"]) a > span[aria-hidden]',
-      ".actions .todayHeaderTrigger > svg",
+      ".bar:not([data-guide-header]) .actions .search > svg",
+      ".bar:not([data-guide-header]) .actions .todayHeaderTrigger > svg",
       ".context .todayHeaderTrigger[data-today-area-trigger] > svg:first-child",
     ]) expect(inMedia(narrow, icon), icon).toEqual(["display: none"]);
     // Only icons are hidden: every rule in the block targets an svg or an
@@ -63,6 +62,19 @@ describe("header below the narrowest documented phone", () => {
     // Both controls keep the shared 44px minimum at every width.
     for (const control of [".home", ".search", ".todayHeaderTrigger"]) {
       expect(everywhere(control), control).toMatchObject({ "min-height": "44px", "min-width": "44px" });
+    }
+  });
+
+  it("keeps the compact Today and Events icons available below 320px", () => {
+    const phone = "(max-width: 639.98px)";
+    const guide = ".bar[data-guide-header] .actions ";
+    for (const control of [".search", ':global([data-find-density="header"]) a', ".todayHeaderTrigger"]) {
+      expect(inMedia(phone, guide + control)).toEqual(expect.arrayContaining(["display: flex", "width: 44px"]));
+      const icon = control.includes("data-find-density") ? " > span[aria-hidden]" : " > svg";
+      for (const selector of [guide + control + icon, ".actions " + control + icon]) {
+        expect(inMedia(narrow, selector)).not.toContain("display: none");
+        expect(inMedia(phone, selector)).not.toContain("display: none");
+      }
     }
   });
 

@@ -1,28 +1,22 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Pause, Play, Sunrise, Sunset } from "lucide-react";
 import { useMounted } from "@/hooks/useSaved";
 import { sunTimes } from "@/lib/sun";
 import { FREDERICK_CENTER } from "@/lib/geo";
 import { easternParts } from "@/lib/tz";
-import { useDayPreview, previewWindow } from "./DayPreview";
+import { seasonalPanorama } from "@/lib/today/seasonal-panorama";
+import { useHasDayPreview, useDayPreview, previewWindow } from "./DayPreview";
 import styles from "./Dashboard.module.css";
 
 // Decorative views from the local archive. A photo never represents current weather.
-const archive = {
-  winter: ["005", "WINTER NEW 9", "WINTER BOATS", "PG134 Replacement", "WINTER 3"],
-  spring: ["SPRING NEW 1", "aerial-view-of-town", "016", "city-skyline-at-sunset", "Frederick Night"],
-  summer: ["SUMMER CARROL CREEK", "SUMMER STREETS", "SUMMER NEW 9", "083", "098"],
-  fall: ["028", "FALL COLORS", "027", "039", "058"],
-};
 const clock = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
 const accessibleClock = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/New_York", timeZoneName: "short" });
 
 export function daylightMoment(date: Date) {
-  const { month, hour } = easternParts(date);
-  const season = month < 3 || month === 12 ? "winter" : month < 6 ? "spring" : month < 9 ? "summer" : "fall";
+  const { hour } = easternParts(date);
   const { sunrise, sunset, goldenEveningStart, goldenMorningEnd, dusk } = sunTimes(date, FREDERICK_CENTER.lat, FREDERICK_CENTER.lng);
   const morning = sunrise && date < sunrise;
   const evening = sunset && date >= sunset;
@@ -35,12 +29,12 @@ export function daylightMoment(date: Date) {
   const minutes = target && Math.ceil((target.getTime() - date.getTime()) / 60_000);
   const duration = minutes && minutes >= 60 ? Math.floor(minutes / 60) + "h " + minutes % 60 + "m" : minutes + " min";
   const detail = minutes ? (morning ? "Sunrise" : twilight ? "Dusk" : "Sunset") + " in " + duration : null;
-  return { phase, detail, sunrise, sunset, src: "/images/seasons/" + season + "/" + archive[season][scene] + ".jpg" };
+  return { phase, detail, sunrise, sunset, src: seasonalPanorama(date, scene) };
 }
 
 export function DayPhoto() {
-  const { selected } = useDayPreview();
-  const { src } = daylightMoment(selected);
+  const { selected, previewMinutes } = useDayPreview();
+  const src = previewMinutes === null ? seasonalPanorama(selected) : daylightMoment(selected).src;
   const [previous, setPrevious] = useState(src);
   const [ready, setReady] = useState("");
   useEffect(() => {
@@ -52,7 +46,7 @@ export function DayPhoto() {
   // The first photo is server rendered and never fades in on navigation.
   const frames = previous === src ? [src] : [previous, src];
   return <div className={styles.scenes}>{frames.map(frame => <Image key={frame} className={styles.photo}
-    fill priority alt="" sizes="(min-width: 1200px) 740px, (min-width: 768px) 58vw, 100vw"
+    fill priority alt="" sizes="(min-width: 1280px) 1224px, 100vw"
     src={frame} data-incoming={frame !== previous && ready !== frame || undefined}
     onLoad={(event) => {
       event.currentTarget.hidden = false;
@@ -61,7 +55,7 @@ export function DayPhoto() {
     onError={(event) => { event.currentTarget.hidden = true; }} />)}</div>;
 }
 
-export function DayPhase() {
+function DayPhase() {
   const { selected, previewMinutes } = useDayPreview();
   const { phase, detail } = daylightMoment(selected);
   return <p className={styles.phase} data-day-phase>
@@ -71,13 +65,29 @@ export function DayPhase() {
 }
 
 export function DayControls() {
+  return useHasDayPreview() ? <PreviewControls /> : null;
+}
+
+function PreviewControls() {
   const { now, selected, choose, previewMinutes } = useDayPreview();
   const mounted = useMounted();
+  const panel = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(false);
   const { start, length } = previewWindow(now);
   const offset = Math.floor((selected.getTime() - start) / 60_000);
   const { sunrise, sunset } = daylightMoment(now);
   const viewing = previewMinutes !== null;
+  useEffect(() => {
+    const details = panel.current?.closest("details");
+    if (!details) return;
+    function reset() {
+      if (details?.open) return;
+      setPlaying(false);
+      choose(null);
+    }
+    details.addEventListener("toggle", reset);
+    return () => details.removeEventListener("toggle", reset);
+  }, [choose]);
   useEffect(() => {
     if (!playing) return;
     function pause() { if (document.hidden) setPlaying(false); }
@@ -96,7 +106,8 @@ export function DayControls() {
     setPlaying(false);
     choose(value);
   }
-  return <div className={styles.controls} role="group" aria-label="Preview today in Frederick">
+  return <div ref={panel} className={styles.controls} role="group" aria-label="Preview today in Frederick">
+    <DayPhase />
     <div className={styles.transport}>
       <div className={styles.clock}>
         <button type="button" disabled={!mounted} aria-label={playing ? "Pause day preview" : "Play day preview"} onClick={() => {
@@ -108,9 +119,9 @@ export function DayControls() {
         <time dateTime={selected.toISOString()}>{clock.format(selected)}</time>
         {viewing && <button type="button" onClick={() => seek(null)} aria-label="Return to now">Now</button>}
       </div>
-      <div className={styles.sun} data-daylight-scale role="group" aria-label="Daylight in Frederick">
+      <div className={styles.sun} data-preview-sun role="group" aria-label="Daylight in Frederick">
         {[sunrise, sunset].map((date, i) => date &&
-          <button type="button" disabled={!mounted} key={i} data-weather-fact onClick={() => seek(Math.floor((date.getTime() - start) / 60_000))}>
+          <button type="button" disabled={!mounted} key={i} onClick={() => seek(Math.floor((date.getTime() - start) / 60_000))}>
             {i ? <Sunset aria-hidden size={17}/> : <Sunrise aria-hidden size={17}/>}
             <span className="sr-only">{i ? "Sunset" : "Sunrise"} </span>
             <time dateTime={date.toISOString()}>{clock.format(date)}</time>

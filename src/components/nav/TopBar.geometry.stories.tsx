@@ -8,7 +8,7 @@ const widths = [320, 375, 390, 430, 640, 768, 1024];
 const meta = {
   title: "Radius Chrome/Header geometry", component: TopBar,
   parameters: { layout: "fullscreen", a11y: { test: "error" }, docs: { description: {
-    component: "Real shared header with a controlled unavailable county-status report. The browser gate checks two rows on phones, one row at larger widths, and readable controls at 200% text.",
+    component: "Real shared header with a controlled unavailable county-status report. The browser gate checks a single row on Today, a second phone row for area choices elsewhere, and readable controls at 200% text.",
   } } },
   beforeEach: () => {
     const priorFetch = window.fetch;
@@ -38,7 +38,7 @@ function geometryStory(pathname: string, enlarged = false, dark = false, fontFam
   const globalFind = globalArea && pathname !== "/compass";
   const minimumVisibleTargets = isMap
     ? 2
-    : 3 + Number(isToday || globalArea) + Number(isToday || globalFind);
+    : 3 + Number(globalArea) + Number(isToday || globalFind);
   return {
     parameters: { nextjs: { navigation: { pathname } } },
     beforeEach: wholeCounty ? () => { setScope("county"); } : enlarged || fontFamily ? () => {
@@ -97,19 +97,24 @@ function geometryStory(pathname: string, enlarged = false, dark = false, fontFam
           `${context}: shared chrome offset matches actual row`,
         ).toBe(row.getBoundingClientRect().height));
         await expect(header.scrollWidth, context).toBeLessThanOrEqual(header.clientWidth);
+        if (enlarged && width < 640 && (isToday || pathname === "/events")) {
+          await expect(header.getBoundingClientRect().height, context).toBeLessThan(190);
+        }
         const identity = row.querySelector<HTMLElement>("[data-header-identity]")!;
         const actions = row.querySelector<HTMLElement>("[data-header-actions]")!;
         const contextRow = row.querySelector<HTMLElement>("[data-header-context]");
         const identityControl = identity.querySelector<HTMLElement>("a[href], button")!;
         const moreTrigger = actions.querySelector<HTMLElement>("[data-today-tools-trigger]")!;
         await expect(identityControl, context).toBeVisible();
-        await expect(within(moreTrigger).getByText("More", { exact: true }), context).toBeVisible();
+        const icons = (isToday || pathname === "/events") && width >= 320 && width < 640;
+        await expect(icons ? moreTrigger.querySelector("svg") : within(moreTrigger).getByText("More", { exact: true }), context).toBeVisible();
         if (!isMap) {
           await expect(contextRow, context).not.toBeNull();
           await expect(contextRow!, context).toContainElement(pulse!);
-          const statusNames = within(pulse!).getAllByText("County status", { exact: true });
+          const compactStatus = icons && (isToday || (enlarged && width <= 430));
+          const statusNames = within(pulse!).getAllByText(compactStatus ? "Unverified" : "County status", { exact: true });
           await expect(statusNames.filter(label => label.getClientRects().length > 0), context).toHaveLength(1);
-          if (isToday || globalArea) {
+          if (globalArea) {
             const area = contextRow!.querySelector<HTMLElement>("[data-location-chip], [data-today-area-trigger]");
             await expect(area, context).toBeVisible();
           }
@@ -121,7 +126,7 @@ function geometryStory(pathname: string, enlarged = false, dark = false, fontFam
             name: isToday ? "Find a place, service, event, or answer" : "Ask or find across Frederick County",
           });
           await expect(find, context).toBeVisible();
-          if (width < 640) await expect(within(find).getByText("Find", { exact: true }), context).toBeVisible();
+          if (width < 640) await expect(icons ? find.querySelector("svg") : within(find).getByText("Find", { exact: true }), context).toBeVisible();
         }
         if (!enlarged) {
           await expect(getComputedStyle(document.documentElement).fontSize, context).toBe("16px");
@@ -135,7 +140,7 @@ function geometryStory(pathname: string, enlarged = false, dark = false, fontFam
             const arrangement = `${context}: identity ${boxLabel(brandBox)}, More ${boxLabel(moreBox)}, county status ${boxLabel(statusBox)}`;
             await expect(brandBox.right, `${arrangement}: identity before utilities`).toBeLessThanOrEqual(moreBox.left + 1);
             await expect(Math.abs(centerY(brandBox) - centerY(moreBox)), arrangement).toBeLessThanOrEqual(5);
-            if (width < 640) {
+            if (width < 640 && !(isToday && icons)) {
               await expect(statusBox.top, `${context}: context below the first row`).toBeGreaterThanOrEqual(Math.max(brandBox.bottom, moreBox.bottom) - 1);
               await expect(headerHeight, `${context}: two compact rows`).toBeLessThan(114);
             } else {
@@ -192,7 +197,7 @@ function geometryStory(pathname: string, enlarged = false, dark = false, fontFam
         }
         if (pathname === "/today") {
           await expect(canvas.getByRole("link", { name: "Find a place, service, event, or answer" }), context).toBeVisible();
-          await expect(header.querySelector("[data-today-area-trigger]"), context).toBeVisible();
+          await expect(header.querySelector("[data-today-area-trigger], [data-location-chip]"), context).toBeNull();
         }
         const targets = [...header.querySelectorAll<HTMLElement>("button, a[href], summary")].filter((element) => {
           const closed = element.closest("details:not([open])");
@@ -343,7 +348,6 @@ function measuredTextStory(pathname: string, enlarged = false): Story {
             [data-measured-header-text] [data-header-wordmark] { min-inline-size: 5.71em; }
             [data-measured-header-text] [data-today-tools-trigger] > span { min-inline-size: 2.79em; }
             [data-measured-header-text] [data-pulse-indicator] { min-inline-size: 8.25rem; }
-            [data-measured-header-text] [data-today-area-trigger] > span,
             [data-measured-header-text] [data-location-scope-label="full"] { min-inline-size: 7.65em; }
           }
         `}</style>

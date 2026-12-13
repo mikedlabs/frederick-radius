@@ -126,7 +126,8 @@ for (const status of [
     const statusLink = header.getByRole("link", { name: status.name, exact: true });
     await expect(statusLink).toBeVisible();
     await expect(statusLink).toHaveAttribute("href", "/pulse");
-    if (status.label !== "active alerts") await expect(statusLink.locator("[data-pulse-mobile-state]")).toHaveText("Unverified");
+    await expect(statusLink.locator("[data-pulse-mobile-state]")).toBeVisible();
+    await expect(statusLink.locator("[data-pulse-mobile-state]")).toHaveText(status.label === "active alerts" ? "Urgent" : "Unverified");
     const bounds = await statusLink.boundingBox();
     expect(bounds?.height).toBeGreaterThanOrEqual(44);
     expect(bounds?.width).toBeGreaterThanOrEqual(44);
@@ -151,6 +152,7 @@ test("TopBar keeps Checking visible until a valid quiet report arrives", async (
     const status = header.locator("[data-pulse-indicator]");
     await expect(status).toHaveAttribute("aria-label", "County status: checking live feeds.");
     await expect(status).toBeVisible();
+    await expect(status.locator("[data-pulse-mobile-state]")).toBeVisible();
     await expect(status.locator("[data-pulse-mobile-state]")).toHaveText("Checking");
     await expect(status).toHaveAttribute("href", "/pulse");
     const bounds = await status.boundingBox();
@@ -167,8 +169,8 @@ test("TopBar keeps Checking visible until a valid quiet report arrives", async (
     await expect(status).toHaveAttribute("data-pulse-state", "ready");
     await expect(status).toBeVisible();
     await expect(status).toBeFocused();
-    await expect(status.getByText("County status", { exact: true }).filter({ visible: true })).toBeVisible();
-    await expect(status.getByText("Clear in checked feeds", { exact: true }).filter({ visible: true })).toBeVisible();
+    await expect(status.getByText("Status", { exact: true })).toBeVisible();
+    await expect(status).toHaveAccessibleName("County status: Clear in checked feeds. No active alerts.");
     const nextMore = await more.boundingBox();
     expect(Math.abs(nextMore!.y - priorMore!.y)).toBeLessThanOrEqual(1);
     expect(Math.abs(nextMore!.x - priorMore!.x)).toBeLessThanOrEqual(1);
@@ -299,6 +301,32 @@ for (const width of [375, 1366]) {
   });
 }
 
+test("Events keeps the selected town and status together on a short phone with large text", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.route("**/api/pulse/status", route => route.fulfill({ json: {
+    active: false, count: 0, tone: "quiet", level: "Unknown", ok: false,
+    lastUpdated: new Date().toISOString(), validUntil: new Date(Date.now() + 360_000).toISOString(),
+  } }));
+  await page.goto("/events?in=frederick", { waitUntil: "domcontentloaded" });
+  const header = page.locator("[data-guide-header]");
+  const location = header.locator("[data-location-chip]");
+  const status = header.locator("[data-pulse-mobile-state]");
+  await expect(location).toHaveAccessibleName(/Current scope: Frederick City/);
+  await expect(status).toHaveText("Unverified");
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe("32px");
+  await expect.poll(() => header.evaluate(element => element.clientHeight)).toBeLessThan(190);
+  const [town, state] = await Promise.all([location.boundingBox(), status.boundingBox()]);
+  expect(Math.abs((town!.y + town!.height / 2) - (state!.y + state!.height / 2))).toBeLessThan(5);
+  expect(town!.x + town!.width).toBeLessThanOrEqual(state!.x);
+  expect(state!.x + state!.width).toBeLessThanOrEqual(320);
+  await location.click();
+  const done = page.getByRole("button", { name: "Done choosing an area" });
+  await expect(done).toBeVisible();
+  await done.click();
+  await expect(location).toBeFocused();
+});
+
 test("short phone at 200% text keeps the last area and More actions above primary navigation", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -316,8 +344,8 @@ test("short phone at 200% text keeps the last area and More actions above primar
 
   const journeys = [
     { trigger: todayArea(page), stops: [
-      header.getByRole("combobox", { name: "Choose your area", exact: true }),
-      header.getByRole("button", { name: "Use my location", exact: true }),
+      page.getByRole("combobox", { name: "Choose your area", exact: true }),
+      page.getByRole("button", { name: "Use my location", exact: true }),
     ] },
     { trigger: header.getByLabel("More tools", { exact: true }), stops: [
       header.getByRole("link", { name: "Open tools", exact: true }),

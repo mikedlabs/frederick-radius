@@ -56,7 +56,7 @@ test("Today keeps the unavailable events board link clear of mobile navigation a
   await page.goto("/today?in=brunswick", { waitUntil: "domcontentloaded" });
   const events = page.getByRole("region", { name: "Events today", exact: true });
   await expect(events.getByRole("status")).toHaveText("Event picks are unavailable here");
-  const board = events.getByRole("link", { name: "Open the full events board" });
+  const board = events.getByRole("link", { name: "All events on the calendar" });
   await page.evaluate(async () => {
     document.documentElement.style.fontSize = "200%";
     await document.fonts.ready;
@@ -810,12 +810,11 @@ test.describe("stable native press surfaces", () => {
   async function events(page: Page) {
     await replaceDocument(page, "/events?in=frederick&lens=today");
     await expect(page.locator("[data-events-interaction-ready]")).toHaveAttribute("data-events-interaction-ready", "true");
-    // Recommended can promote the sole result to the separate poster
-    // component. Select the real alphabetical list to exercise EventGlance's
-    // own interaction owner, rather than pretending a poster has that API.
+    // Start on the dated schedule and choose the alphabetical list to
+    // exercise EventGlance's own interaction owner.
     const display = page.locator('summary[aria-label^="Change event display."]');
     await display.click();
-    await page.getByRole("button", { name: "Order: Recommended", exact: true }).filter({ visible: true }).click();
+    await page.getByRole("button", { name: "Order: Soonest", exact: true }).filter({ visible: true }).click();
     await page.getByRole("group", { name: "Order", exact: true }).getByRole("button", { name: /^A→Z/ }).click();
     await expect(display).toHaveAttribute("aria-label", /A→Z order/);
     const trigger = page.locator(`main a[data-press-target="card"][href="/events/${eventSlug}"]`).first();

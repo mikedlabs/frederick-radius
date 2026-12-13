@@ -35,71 +35,30 @@ import CravingStrip from "@/components/now/CravingStrip";
 import { buildDaypartRows } from "@/lib/loaders/daypartPicks";
 import TodayEventsRecovery from "@/components/today/TodayEventsRecovery";
 import {
-  selectTodayEvents,
+  selectTodayEvents, selectTomorrowEvent,
 } from "@/lib/today-events";
 import { eventCardVisual, parseRecoveryEventVisual } from "@/components/event/eventVisuals";
 import LocalMapGuide from "@/components/today/LocalMapGuide";
-import DashboardPicks from "@/components/today/DashboardPicks";
+import TodayScopeStatus from "@/components/today/TodayScopeStatus";
+import Link from "next/link";
+import { BusFront, ChevronRight } from "lucide-react";
 import DashboardPlan from "@/components/today/DashboardPlan";
 import DayPreview from "@/components/today/DayPreview";
-import { DayPhoto, DayPhase, DayControls } from "@/components/today/DayScenes";
+import { DayPhoto } from "@/components/today/DayScenes";
 import TodayTransit from "@/components/transit/TodayTransit";
 import dashboard from "@/components/today/Dashboard.module.css";
 import TodayMasthead from "@/components/today/TodayMasthead";
 import TodayGeographicDoorway from "@/components/today/TodayGeographicDoorway";
 import TodayOutingAndUpdates from "@/components/today/TodayOutingAndUpdates";
 import TodaysHappyHours from "@/components/today/TodaysHappyHours";
-import { getOpenNowSnapshot, publicPlaceBySlug, isOperationalPlaceSlug } from "@/lib/loaders/places";
-import { isDestinationCategory, isRecommendable } from "@/lib/relevance";
-import { LOCAL_DISCOVERY_IDENTITIES } from "@/lib/today/discovery-places";
+import { getOpenNowSnapshot } from "@/lib/loaders/places";
 import { publicDataSnapshot } from "@/lib/public-data-snapshot";
 import { downtownFeatureForToday, weekendGuideDateLabel } from "@/lib/today/local-outing-guides";
 import { buildSwappableOutingCatalog } from "@/lib/today/swappable-outings";
 import styles from "@/components/today/TodayLayout.module.css";
 
-/**
- * Now — the daily briefing.
- *
- * Spine (top to bottom — matches the render below):
- *
- *   1. Identity       → active alerts and the time-aware masthead
- *   2. Conditions     → one verified weather glance before browsing
- *   3. Find and see   → one Find doorway, then exact scoped place photographs
- *                       before the current local answers
- *   4. Current local answers → one location-aware place answer, saved choices,
- *                             then a short event program
- *   5. Keep exploring → four practical shortcuts and the category index
- *   6. Plan the rest  → scheduled utilities, sports, light, and tomorrow
- *   7. Local guides   → secondary local guides, collapsed
- *
- * (The old generated "best move now" card was removed 2026-06-18 because it
- *  promoted ideas without enough evidence. Today may recommend carefully when
- *  time, distance, availability, conditions, and source confidence support the
- *  choice. It must explain the reason and stay quiet on low-confidence days.)
- *
- * What got cut in this pass:
- *   • Answers lead (AnswerCards) — the section only ever rendered the
- *                                  "On tonight" card (open-now + weekend
- *                                  answers were already removed); the
- *                                  event lead now lives in What's on.
- *   • RightNowStrip (On deck)    — overlapped the Upcoming events
- *                                  section and TimeToggle below
- *   • PrimaryActionCard (Plan)   — overlapped MoreSheet's Plan tool
- *
- * What got cut in earlier passes (preserved here for archeology):
- *   • HistoryPulse     — editorial filler; one rotating fact ≠ daily utility
- *   • FromAboveTile    — the photography book has its own home (kept the
- *                        FromAboveCta footer)
- *   • HiddenSectionsBar — managing hidden sections is a feature for a page
- *                        that has too many; a page with 7 sections doesn't
- *   • The /discover crosslink + "More around Frederick" divider
- *   • Hidden Frederick footer doors
- *   • StatStrip "Across Frederick County"  — generic counts, no signal
- *   • PhotoMosaic "Looks like Frederick"   — pretty but redundant
- *   • RedditPulse                          — noisy subreddit posts
- *   • MunicipalityStrip                    — towns reachable via /m
- *   • DecorativeDivider variants           — visual filler
- */
+// Active alerts precede the location and weather. The scoped agenda shares
+// its event snapshot with saved plans. Discovery and services follow.
 // generateMetadata (not a static object) so the share card is the DAILY
 // almanac card: the Eastern day is baked into the image URL, which makes
 // each day a distinct URL — social caches can never serve yesterday's
@@ -165,19 +124,7 @@ export default async function HomePage({ searchParams }: {
   ]);
   const baseDaypartRows = buildDaypartRows(now, null);
   const countyConfirmedOpenCount = getOpenNowSnapshot(now).count;
-  // The route builder can only be seeded by a real, eligible destination.
-  // Resolve those identities here so the catalog stays off the client.
-  const starters = LOCAL_DISCOVERY_IDENTITIES.flatMap(({ slug }) => {
-    const place = publicPlaceBySlug(slug);
-    return place && isDestinationCategory(place.category) && isRecommendable(place)
-      && isOperationalPlaceSlug(slug, now) ? [slug] : [];
-  });
-
-  // Keep the location-aware answer mounted on every render. LocationChip's
-  // shared town lens is applied by DaypartNeeds through /api/want; replacing
-  // this component with an event headline made a town change look completely
-  // inert on any day with a promoted draw. Events still get their editorial
-  // feature after the scoped event shortlist below.
+  // A town change updates both the event shortlist and place recommendations.
   const decisionLead = (
     <Suspense fallback={<OpenPlaceLead rows={baseDaypartRows} note={null} countyConfirmedOpenCount={countyConfirmedOpenCount} />}>
       <WeatherAwareOpenPlaceLead
@@ -237,35 +184,42 @@ export default async function HomePage({ searchParams }: {
         </div>
       </Suspense>
 
-      {/* Only the photograph, daylight and picks follow the preview clock.
+      {/* Only the photograph and daylight follow the preview clock.
           Reports retain their own clocks and scope. */}
       <DayPreview initial={now.getTime()}>
         <div className={dashboard.frame}>
           <div className={dashboard.grid} data-today-dashboard>
             <TodayMasthead
               title="Frederick County"
-              shortTitle="Frederick"
               dateline={formatEasternDateline(now)}
               photo={<DayPhoto />}
-              phase={<DayPhase />}
-              controls={<DayControls />}
+              area={
+                <Suspense fallback={<h1 className={dashboard.title}>Frederick County</h1>}>
+                  <TodayScopeStatus density="hero" initialScope={initialScope} />
+                </Suspense>
+              }
               weather={
                 <Suspense fallback={<WeatherPending />}>
                   <TodayCard density="masthead" />
                 </Suspense>
               }
             />
-            <div className={dashboard.picks}>
-              <Suspense fallback={null}>
-                <DashboardPicks eventsPromise={eventsPromise} now={now} initialScope={initialScope} />
-              </Suspense>
+            <div data-today-events id="day-picks" className={dashboard.picks}>
+              {whatsOn}
             </div>
-            <div className={dashboard.transit}><TodayTransit /></div>
             <div className={dashboard.plan}>
               <Suspense fallback={null}>
-                <DashboardPlan starters={starters} eventsPromise={eventsPromise} now={now} initialScope={initialScope} />
+                <DashboardPlan eventsPromise={eventsPromise} now={now} initialScope={initialScope} />
               </Suspense>
             </div>
+            <details className={dashboard.transit} data-today-transport>
+              <summary>
+                <BusFront size={21} aria-hidden />Transit &amp; parking
+                <ChevronRight aria-hidden size={19} />
+              </summary>
+              <Link href="/parking" prefetch={false}>Find parking <ChevronRight aria-hidden size={16} /></Link>
+              <TodayTransit />
+            </details>
           </div>
         </div>
       </DayPreview>
@@ -283,9 +237,6 @@ export default async function HomePage({ searchParams }: {
           {decisionLead}
           <Suspense fallback={null}><FromYourSaved /></Suspense>
         </div>
-      <div data-today-events className={styles.events}>
-        {whatsOn}
-      </div>
       </div>
 
       {/* Today's happy hours promoted into the main reading spine */}
@@ -337,10 +288,9 @@ export default async function HomePage({ searchParams }: {
             <WeatherSafeGoldenHour now={now} />
           </Suspense>
 
-          {/* A forward answer for the night owl. Self-hides during the day; once
-              the current day is nearly spent it offers one tomorrow move. */}
+          {/* The late-night forecast supplements the event preview above. */}
           <Suspense fallback={null}>
-            <TomorrowPreview now={now} eventsPromise={eventsPromise} />
+            <TomorrowPreview now={now} />
           </Suspense>
 
           <MastheadNotes now={now} />
@@ -457,10 +407,12 @@ function easternStartHour(iso: string): number {
 /** The same bounded, source-verified shortlist powers server paint and client recovery. */
 async function WhatsOn({ eventsPromise, now, initialScope }: { eventsPromise: EventsPromise; now: Date; initialScope: Scope }) {
   const snapshot = await eventsPromise;
-  const events = selectTodayEvents(snapshot.publicEvents, now, 4, (event) =>
+  const events = selectTodayEvents(snapshot.publicEvents, now, 1, (event) =>
     parseRecoveryEventVisual(eventCardVisual(event, { venuePhotos: "free-reviewed" })),
   );
-  const initialResponse = snapshot.sourceHealth.degraded && events.length === 0 ? undefined : { events, partial: snapshot.sourceHealth.degraded };
+  const tomorrow = selectTomorrowEvent(snapshot.publicEvents, now, events);
+  const initialResponse = snapshot.sourceHealth.degraded && events.length === 0 && !tomorrow
+    ? undefined : { events, tomorrow, partial: snapshot.sourceHealth.degraded };
   const weekendFriday = easternDayKey(new Date(buildHorizonBounds(now).weekendStart));
   return <TodayEventsRecovery initialResponse={initialResponse} scoped initialScope={initialScope} weekendFriday={weekendFriday} evening={easternStartHour(now.toISOString()) >= 17} />;
 }

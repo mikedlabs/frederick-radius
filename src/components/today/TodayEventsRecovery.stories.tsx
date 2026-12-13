@@ -277,15 +277,14 @@ export const OwnedPhotoFullView390: Story = {
     const source = new URL(image.currentSrc || image.src, document.baseURI);
     await expect(decodeURIComponent(source.searchParams.get("url") ?? source.pathname)).toBe(ownedPhoto.src);
     await expect(canvas.getByText(ownedPhoto.caption, { exact: true })).toBeVisible();
-    await expect(canvas.getByRole("link", { name: "See all: Events today" })).toHaveAttribute("href", "/events?lens=today");
+    await expect(canvas.getByRole("link", { name: "All events today" })).toHaveAttribute("href", "/events?lens=today");
     await expect(canvasElement.querySelectorAll("[data-event-photo-credit]")).toHaveLength(1);
     await assertReadable(canvasElement, ownedEvent);
     await assertControls(canvasElement);
   },
 };
 
-// A lead with imageless follow-ups. The lead alone carries the action cue,
-// and coral marks only the event that is on now.
+// The same clock color and separate save target survive missing media.
 const imagelessRows: TodayEvent[] = [
   eventFixture,
   relativeRows[1],
@@ -304,8 +303,12 @@ export const ImagelessFollowUps390: Story = {
     await expect(cards).toHaveLength(imagelessRows.length);
     await expect(canvasElement.querySelector("img")).toBeNull();
     const [lead, ...followUps] = cards;
-    await expect(canvas.getAllByText("View event", { exact: true })).toHaveLength(1);
-    await expect(within(lead).getByText("View event", { exact: true })).toBeVisible();
+    await expect(canvas.queryByText("View event", { exact: true })).toBeNull();
+    for (const card of cards) {
+      const save = within(card).getByRole("button", { name: /^Save/ });
+      await expect(save.getBoundingClientRect().width).toBeGreaterThanOrEqual(44);
+      await expect(save.closest("a")).toBeNull();
+    }
     // Every choice is a flat ruled row: no lift shadow, a hairline below.
     await expect(getComputedStyle(lead).boxShadow).toBe("none");
     await expect(getComputedStyle(lead).borderBottomWidth).toBe("1px");
@@ -329,8 +332,8 @@ export const ImagelessFollowUps390: Story = {
     await expect(live).not.toBe(quiet);
     const timeColor = (text: string) => getComputedStyle(canvas.getByText(text, { exact: true })).color;
     await expect(timeColor("Now · 9:17 AM")).toBe(live);
-    await expect(timeColor("7:00 PM")).toBe(quiet);
-    await expect(timeColor("8:30 PM")).toBe(quiet);
+    await expect(timeColor("7:00 PM")).toBe(live);
+    await expect(timeColor("8:30 PM")).toBe(live);
     await assertReadable(canvasElement);
     await assertControls(canvasElement);
     // Keyboard focus rings the whole card from the article, which its own
@@ -339,7 +342,7 @@ export const ImagelessFollowUps390: Story = {
     const browser = await import("vitest/browser");
     const tab = browser.server.browser === "webkit" && browser.server.platform === "darwin" ? "{Alt>}{Tab}{/Alt}" : "{Tab}";
     // Trusted input establishes this story frame before native Tab.
-    await browser.userEvent.click(canvas.getByRole("heading", { name: "Events today" }));
+    await browser.userEvent.click(canvas.getByRole("heading", { name: "Today" }));
     for (const card of [lead, followUps[0]]) {
       const link = card.querySelector<HTMLAnchorElement>(":scope > a")!;
       for (let presses = 0; presses < 8 && document.activeElement !== link; presses++) await browser.userEvent.keyboard(tab);
@@ -367,11 +370,11 @@ export const EnlargedTextOnlyRelative320: Story = {
     await expect(canvas.getByText("Now · 9:17 AM", { exact: true })).toBeVisible();
     await expect(canvas.getByText("Today", { exact: true })).toBeVisible();
     await expect(canvas.queryByText("9:17 AM", { exact: true })).toBeNull();
-    await expect(canvas.queryByText("All day", { exact: true })).toBeNull();
+    await expect(canvas.getByText("All day", { exact: true })).toBeVisible();
     await expect(canvas.getByText("Offline current fixture", { exact: true })).toBeVisible();
     await expect(canvas.getByText("Offline all-day fixture", { exact: true })).toBeVisible();
     await waitFor(() => expect(canvas.getByText(/Partial coverage/)).toBeVisible());
-    await expect(canvas.getByRole("link", { name: "See all: Events today" })).toHaveAttribute("href", "/events?lens=today");
+    await expect(canvas.getByRole("link", { name: "All events today" })).toHaveAttribute("href", "/events?lens=today");
     await assertReadable(canvasElement);
     await assertControls(canvasElement);
   },

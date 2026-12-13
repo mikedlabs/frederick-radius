@@ -2,10 +2,19 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { consumeFindRequest, type FindTarget } from "@/lib/findBridge";
 import TopBar from "../nav/TopBar";
+import TodayScopeStatus from "./TodayScopeStatus";
 
 const meta = {
   title: "Today/Unified discovery controls",
   component: TopBar,
+  render: () => (
+    <>
+      <TopBar />
+      <main className="app-main-reading">
+        <div className="font-brand text-4xl"><TodayScopeStatus density="hero" /></div>
+      </main>
+    </>
+  ),
   parameters: { layout: "fullscreen", a11y: { test: "error" }, nextjs: { navigation: { pathname: "/today", query: { in: "county" } } } },
   beforeEach: () => {
     const previousFetch = window.fetch;
@@ -40,7 +49,8 @@ const usableControls: NonNullable<Story["play"]> = async ({ canvasElement, globa
   await waitFor(() => expect(group.querySelector("[data-pulse-indicator]")).toHaveAttribute("data-pulse-state", "ready"));
   const find = canvas.getByRole("link", { name: "Find a place, service, event, or answer" });
   const trigger = canvasElement.querySelector<HTMLElement>("[data-today-area-trigger]")!;
-  await expect(trigger).toHaveAccessibleName("Choose your area: Whole county");
+  await expect(trigger).toHaveAccessibleName("Choose your area: Frederick County (Whole county)");
+  await expect(trigger.querySelector("h1")).toHaveTextContent("Frederick County");
   await expect(trigger.closest("details")).not.toHaveAttribute("open");
   await expect(canvasElement.querySelector("select")).not.toBeVisible();
   await userEvent.click(trigger);
@@ -50,6 +60,15 @@ const usableControls: NonNullable<Story["play"]> = async ({ canvasElement, globa
   await expect(find).toHaveAttribute("data-find-interaction-ready", "true");
   await expect(area).toBeEnabled();
   await expect(area).toHaveValue("county");
+  if (name.includes("Enlarged")) {
+    // Keep room for wider system faces even when the local default font
+    // would mask clipping at double text size.
+    const panel = trigger.closest("details")!.querySelector("summary + div")!;
+    const bounds = panel.getBoundingClientRect();
+    await expect(bounds.left).toBeGreaterThanOrEqual(0);
+    await expect(bounds.right).toBeLessThanOrEqual(window.innerWidth);
+    await expect(bounds.width).toBeGreaterThanOrEqual(group.getBoundingClientRect().width - 16);
+  }
   await expect(canvas.getByTestId("today-scope-status")).toHaveTextContent("Whole county briefing");
   await expect(canvas.queryByRole("link", { name: "Open now" })).not.toBeInTheDocument();
   const bounds = group.getBoundingClientRect();

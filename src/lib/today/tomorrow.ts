@@ -9,8 +9,14 @@
  * the weather lookup is a plain array find.
  */
 import { daypart } from "@/lib/daypart";
-import { easternDayKey } from "@/lib/tz";
+import { easternDayKey, easternParts, easternWallToUtcISO } from "@/lib/tz";
 import type { NwsForecast, NwsHourly } from "@/lib/integrations/nws";
+
+/** Midnight in Frederick, including 23-hour and 25-hour calendar days. */
+export function nextEasternMidnight(now: Date): Date {
+  const { year, month, day } = easternParts(now);
+  return new Date(easternWallToUtcISO(year, month, day + 1, 0, 0));
+}
 
 /**
  * Show the Tomorrow preview once it's the "late" daypart (21:00–05:00 Eastern)
@@ -33,7 +39,7 @@ export function tomorrowDaytimeForecast(
   now: Date,
 ): { temp: number; shortForecast: string } | null {
   if (!forecast?.daily?.length) return null;
-  const tomorrowKey = easternDayKey(new Date(now.getTime() + 24 * 3_600_000));
+  const tomorrowKey = easternDayKey(nextEasternMidnight(now));
   const period: NwsHourly | undefined = forecast.daily.find(
     (p) => p.isDaytime === true && easternDayKey(new Date(p.startTime)) === tomorrowKey,
   );
