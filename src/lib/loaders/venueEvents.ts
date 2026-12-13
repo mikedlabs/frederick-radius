@@ -1,3 +1,4 @@
+import { withTicketNotice } from "@/lib/events/ticket-notices";
 import { venueOccurrenceSlug } from "@/lib/events/venue-occurrence";
 import { stampEventProvenance } from "@/lib/provenance";
 import { audienceFromText } from "@/lib/events/audienceSignals";
@@ -39,6 +40,7 @@ export type VenueEvent = {
   description_origin?: "source-excerpt" | "radius-summary";
   price?: string;
   ticket_url?: string;
+  ticket_status?: EventWithMeta["ticket_status"];
   attendance_mode?: "physical" | "online" | "mixed";
   online_url?: string;
   venue_slug: string;
@@ -155,9 +157,10 @@ function venueEventToCard(e: VenueEvent): EventWithMeta {
   // (precise). The FREDERICK_CENTER fallback is the Frederick centroid,
   // so an unresolved venue resolves to "area" and never claims a distance.
   const placement = physical && place ? ("venue" as const) : undefined;
-  return {
+  return withTicketNotice({
     slug,
     title,
+    ...(e.ticket_status ? { ticket_status: e.ticket_status, ticket_status_observed_at: e.source.fetchedAt } : {}),
     presenter,
     description: cleanFeedText(e.description ?? ""),
     starts_at: e.starts_at,
@@ -209,7 +212,7 @@ function venueEventToCard(e: VenueEvent): EventWithMeta {
       attendance_mode === "online"
         ? "unknown"
         : eventGeoConfidence({ placement, geom }),
-  };
+  });
 }
 
 /**

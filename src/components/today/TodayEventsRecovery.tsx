@@ -6,6 +6,8 @@ import { Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { getScope, parseScope, scopeLabel as areaLabel, scopeToParam, scopeTownSlug, subscribeScopeChange, type Scope } from "@/lib/scope";
 import { withBrowseReturnTo } from "@/lib/browse-return";
+import { SoldOutLabel } from "@/components/event/SoldOutLabel";
+import { isSoldOut } from "@/lib/events/ticket-status";
 import TodayHeadlineCard from "./TodayHeadlineCard";
 import { EventWeekendCalendar } from "./EventWeekendCalendar";
 import choiceStyles from "./TodayEventChoices.module.css";
@@ -89,20 +91,23 @@ function rowTime(event: TodayEvent): string {
 
 /** Optional media and a separate save target never displace the actual showtime. */
 export function TodayEventBriefCard({ event, visual, lead = false }: { event: TodayEvent; visual: EventCardVisual | null; lead?: boolean }) {
+  const soldOut = isSoldOut(event);
+  const timeId = `today-choice-time-${event.slug}`;
   const facts = <div className={choiceStyles.facts}>
-    <p className="text-xs font-semibold tabular-nums" style={{ color: "var(--app-link)" }}>
-      {rowTime(event)}{event.moment === "Now" && event.time !== "All day" ? ` · ${event.time}` : ""}{event.endTime ? `–${event.endTime}` : ""}
+    <p id={timeId} className="flex flex-wrap content-start items-center gap-x-1.5 gap-y-1 text-xs font-semibold tabular-nums" style={{ color: "var(--app-link)" }}>
+      <span>{rowTime(event)}{event.moment === "Now" && event.time !== "All day" ? ` · ${event.time}` : ""}{event.endTime ? `–${event.endTime}` : ""}</span>
+      {soldOut && <>{" "}<SoldOutLabel /></>}
     </p>
     <h3 id={`today-choice-${event.slug}`} className={`${lead ? "text-xl" : "text-base"} mt-1 font-semibold leading-snug tracking-tight`} style={{ color: "var(--app-ink)" }}>
       {eventDisplayTitle(event)}
     </h3>
     <p id={`today-choice-facts-${event.slug}`} className="mt-1 text-sm leading-snug" style={{ color: "var(--app-ink-2)" }}>
-      {event.venue}{event.free ? " · Free" : event.price ? ` · ${event.price}` : ""}
+      {event.venue}{!soldOut && (event.free ? " · Free" : event.price ? ` · ${event.price}` : "")}
     </p>
   </div>;
   // Every choice is a ruled row. The lead may carry a wide picture; a later
   // row keeps its approved picture as a small square at the right edge.
-  return <TodayHeadlineCard eventSlug={event.slug} titleId={`today-choice-${event.slug}`} detailId={`today-choice-facts-${event.slug}`} visual={visual} accent="var(--app-brand)" priority={false} actionCue={false} saveName={eventDisplayTitle(event)} layout={lead ? "headline" : "row"}>
+  return <TodayHeadlineCard eventSlug={event.slug} titleId={`today-choice-${event.slug}`} detailId={`${timeId} today-choice-facts-${event.slug}`} visual={visual} accent="var(--app-brand)" priority={false} actionCue={false} saveName={eventDisplayTitle(event)} layout={lead ? "headline" : "row"}>
     {facts}
   </TodayHeadlineCard>;
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { SoldOutLabel } from "./SoldOutLabel";
+import { isSoldOut } from "@/lib/events/ticket-status";
 import { useEffect, useState, type CSSProperties, type RefObject } from "react";
 import Link from "next/link";
 import { ArrowRight, ExternalLink, MapPin, Navigation, Ticket, CalendarCheck } from "lucide-react";
@@ -129,7 +131,10 @@ function EventSheetContent({ event, onClose }: { event: EventWithMeta; onClose: 
   const rsvpUrl = isLikelyEventActionUrl(event.rsvp_url) ? event.rsvp_url : null;
   const ticketHref = ticketUrl ?? rsvpUrl ??
     (attendance !== "physical" ? onlineActionHref : null);
+  const soldOut = isSoldOut(event);
   const ticketLabel =
+    soldOut && ticketUrl ? "Ticket details" :
+    soldOut && rsvpUrl ? "RSVP details" :
     ticketUrl ? "Tickets" :
     rsvpUrl ? "RSVP" :
     attendance === "online" ? "Online details" :
@@ -209,6 +214,7 @@ function EventSheetContent({ event, onClose }: { event: EventWithMeta; onClose: 
                 {eventDecisionTime(event, openedAt)}
               </span>
             ) : null}
+            {soldOut && <SoldOutLabel className="ml-1.5" />}
           </p>
           {timeCaution && (
             <p className="mt-1 text-[13px] leading-relaxed" style={{ color: "var(--app-ink-3)" }}>{timeCaution}</p>
@@ -246,7 +252,7 @@ function EventSheetContent({ event, onClose }: { event: EventWithMeta; onClose: 
 
           {/* Cost — free is a headline, a price is a fact, silence is
            *  honest when the source told us neither. */}
-          {(event.is_free || event.price_text) && (
+          {!soldOut && (event.is_free || event.price_text) && (
             <p className="mt-2 text-sm font-semibold" style={{ color: "var(--app-ink-2)" }}>
               {event.is_free ? "Free" : event.price_text}
             </p>

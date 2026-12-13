@@ -7,6 +7,8 @@ import { eventTown } from "@/lib/events/eventTown";
 import { eventHasPreciseDisplayLocation } from "@/lib/events/geo-confidence";
 import { eventAttendanceLabel, hasPhysicalAttendance } from "@/lib/events/attendance";
 import { eventDisplayTitle } from "@/lib/events/display-title";
+import { SoldOutLabel } from "@/components/event/SoldOutLabel";
+import { isSoldOut } from "@/lib/events/ticket-status";
 import EventWalkTime from "./EventWalkTime";
 import styles from "./TodayLayout.module.css";
 
@@ -25,6 +27,7 @@ export default function TodayEventRow({
   now: Date;
 }) {
   const live = isEventLiveNow(e, now);
+  const soldOut = isSoldOut(e);
   const displayTitle = eventDisplayTitle(e);
   const time = eventDateBlock(e).time;
   const accent = CATEGORY_BY_SLUG[e.category ?? ""]?.color ?? "var(--app-ink-3)";
@@ -45,13 +48,14 @@ export default function TodayEventRow({
         style={{ borderColor: "var(--app-border)" }}
       >
         <span
-          className={`flex w-[58px] shrink-0 items-center gap-1 pt-px font-mono text-[11px] font-semibold tabular-nums leading-snug ${styles.eventTime}`}
+          className={`flex w-[4.25rem] flex-wrap shrink-0 items-center gap-1 pt-px font-mono text-[11px] font-semibold tabular-nums leading-snug ${styles.eventTime}`}
           style={{ color: live ? "var(--app-link)" : "var(--app-ink-3)" }}
         >
           {live && (
             <span aria-hidden className="live-dot h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: "var(--app-brand)" }} />
           )}
           {live ? "Now" : time}
+          {soldOut && <SoldOutLabel />}
         </span>
         {quiet ? (
           <span className="min-w-0 flex-1 truncate text-[13px] leading-snug" style={{ color: "var(--app-ink-2)" }}>

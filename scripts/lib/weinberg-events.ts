@@ -1,5 +1,10 @@
+import { createRequire } from "node:module";
 import { normalizeVenueEventDateTime } from "./venue-event-time";
 import { observeNativeResponse, readNativeResponseBytes, type NativeResponseObserver } from "./native-source-review-evidence";
+
+const { JSDOM } = createRequire(import.meta.url)("jsdom") as {
+  JSDOM: { fragment(html: string): DocumentFragment };
+};
 
 const OFFICIAL_HOST = "weinbergcenter.org";
 const AJAX_PATH = "/wp-admin/admin-ajax.php";
@@ -32,6 +37,7 @@ export type WeinbergEvent = {
   title: string;
   starts_at: string;
   ticket_url?: string;
+  ticket_status?: "sold_out" | "check_tickets";
 };
 
 export type WeinbergEventsFetchResult =
@@ -130,31 +136,31 @@ function firstTagWithId(html: string, id: string): string | null {
     .find((tag) => attribute(tag, "id") === id) ?? null;
 }
 
-function textByClass(html: string, tagName: string, className: string): string[] {
-  const pattern = new RegExp(
-    `<${tagName}\\b[^>]*>[\\s\\S]*?<\\/${tagName}>`,
-    "gi",
-  );
-  return [...html.matchAll(pattern)].flatMap((match) => {
-    const element = match[0];
-    const opening = element.match(new RegExp(`^<${tagName}\\b[^>]*>`, "i"))?.[0];
-    if (
-      !opening ||
-      !(attribute(opening, "class") ?? "").split(/\s+/).includes(className)
-    ) {
-      return [];
+/** The show's detail URL is shared. Only a control inside this row speaks for its time. */
+function performanceTicketStatus(
+  row: Element,
+  sourceUrl: string,
+): WeinbergEvent["ticket_status"] {
+  const controls = row.querySelectorAll(".show-controls-wrapper");
+  if (controls.length !== 1) return;
+  const wrapper = controls[0]!;
+  const actions = wrapper.querySelectorAll("button, a");
+  if (actions.length !== 1) return;
+  const action = actions[0]!;
+  const label = cleanText(action.innerHTML);
+  const sales = wrapper.matches(".show-limited-availability, .show-good-availability");
+  if (wrapper.classList.contains("show-sold-out")) {
+    if (!sales && action.matches("button[disabled]") && /^sold out$/i.test(label)) {
+      return "sold_out";
     }
-    return [cleanText(element.replace(opening, "").replace(new RegExp(`<\\/${tagName}>$`, "i"), ""))];
-  });
-}
-
-function eventCardSegments(html: string): string[] {
-  const starts = [...html.matchAll(/<[a-z][^>]*>/gi)]
-    .filter((match) =>
-      (attribute(match[0], "class") ?? "").split(/\s+/).includes("js-post"),
-    )
-    .map((match) => match.index);
-  return starts.map((start, index) => html.slice(start, starts[index + 1]));
+    return;
+  }
+  // A link means the publisher offers a way to check, never a seat guarantee.
+  const href = action.getAttribute("href");
+  if (sales && action.matches("a[href]:not([aria-disabled=true], .disabled, [disabled])") &&
+    /^buy tickets$/i.test(label) && href && officialUrl(href, sourceUrl)) {
+    return "check_tickets";
+  }
 }
 
 function positiveInteger(value: string | null): number | null {
@@ -203,42 +209,42 @@ export function parseWeinbergEventPage(
   html: string,
   sourceUrl: string,
 ): ParsedPage {
-  const queryInfo = firstTagWithId(html, "query-info");
-  const firstCardTag = tagsWithClass(html, "js-post")[0];
+  const document = JSDOM.fragment(html);
+  const cards = document.querySelectorAll(".js-post");
   const foundCards = positiveInteger(
-    (queryInfo ? attribute(queryInfo, "data-found-posts") : null) ??
-      (firstCardTag ? attribute(firstCardTag, "data-found-posts") : null),
+    document.getElementById("query-info")?.getAttribute("data-found-posts") ??
+      cards[0]?.getAttribute("data-found-posts") ?? null,
   );
-  const cards = eventCardSegments(html);
   const events: WeinbergEvent[] = [];
   let invalidCards = 0;
 
   for (const card of cards) {
-    const title = textByClass(card, "h4", "show-title")[0] ?? "";
-    const detailHref = [...card.matchAll(/<a\b[^>]*>/gi)]
-      .map((match) => attribute(match[0], "href"))
-      .find((href) => href?.includes("/shows/"));
+    // Preserve word breaks across inline markup, including <br>.
+    const title = cleanText(card.querySelector("h4.show-title")?.innerHTML);
+    const detailHref = card.querySelector('a[href*="/shows/"]')?.getAttribute("href");
     const ticketUrl = detailHref ? officialUrl(detailHref, sourceUrl) : null;
-    const dates = textByClass(card, "p", "show-date");
-    const times = textByClass(card, "p", "show-time");
-    if (!title || !ticketUrl || dates.length === 0 || dates.length !== times.length) {
+    const rows = card.querySelectorAll(".performance");
+    if (!title || !ticketUrl || rows.length === 0 ||
+      rows.length !== card.querySelectorAll("p.show-date").length ||
+      rows.length !== card.querySelectorAll("p.show-time").length) {
       invalidCards += 1;
       continue;
     }
 
     const parsedForCard: WeinbergEvent[] = [];
-    for (let index = 0; index < dates.length; index += 1) {
-      const startsAt = publishedLocalDateTime(
-        dates[index] ?? "",
-        times[index] ?? "",
-      );
-      if (!startsAt) {
-        parsedForCard.length = 0;
-        break;
-      }
-      parsedForCard.push({ title, starts_at: startsAt, ticket_url: ticketUrl });
+    for (const row of rows) {
+      const dates = row.querySelectorAll("p.show-date");
+      const times = row.querySelectorAll("p.show-time");
+      if (dates.length !== 1 || times.length !== 1) break;
+      const startsAt = publishedLocalDateTime(dates[0]!.innerHTML, times[0]!.innerHTML);
+      if (!startsAt) break;
+      const ticketStatus = performanceTicketStatus(row, sourceUrl);
+      parsedForCard.push({
+        title, starts_at: startsAt, ticket_url: ticketUrl,
+        ...(ticketStatus ? { ticket_status: ticketStatus } : {}),
+      });
     }
-    if (parsedForCard.length !== dates.length) {
+    if (parsedForCard.length !== rows.length) {
       invalidCards += 1;
       continue;
     }
@@ -398,10 +404,15 @@ export async function fetchWeinbergEventsResult(
   if (expectedCards === null || collectedCards !== expectedCards) {
     return failure(finalSource, "pagination limit reached before completion");
   }
-  const unique = new Map(events.map((event) => [
-    `${event.title.toLocaleLowerCase("en-US")}\u0000${event.starts_at}`,
-    event,
-  ]));
+  const unique = new Map<string, WeinbergEvent>();
+  for (const event of events) {
+    const key = event.title.toLocaleLowerCase("en-US") + "\u0000" + event.starts_at;
+    const previous = unique.get(key);
+    if (previous && (previous.ticket_url !== event.ticket_url || previous.ticket_status !== event.ticket_status)) {
+      return failure(finalSource, "conflicting performance ticket details");
+    }
+    unique.set(key, event);
+  }
   return {
     status: "success",
     events: [...unique.values()],

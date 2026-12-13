@@ -234,6 +234,7 @@ export function liveToCardEvent(e: LiveEvent): EventWithMeta {
     audience: audienceFromText(title, e.description),
     is_free: e.is_free,
     price_text: e.price_text,
+    ...(e.ticket_status ? { ticket_status: e.ticket_status, ticket_status_observed_at: e.last_verified_at } : {}),
     attendance_mode,
     online_url,
     hero_image: e.hero_image,

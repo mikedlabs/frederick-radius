@@ -28,6 +28,12 @@ function both(row: EventWithMeta) {
 }
 
 describe("actual Today server event identity and attendance", () => {
+  it("keeps sellouts on their own showtime in both the program and the headline", () => {
+    for (const html of both(event({ ticket_status: "sold_out" }))) expect(html).toContain("Sold out");
+    for (const html of both(event({ ticket_status: "check_tickets" }))) expect(html).not.toContain("Sold out");
+    for (const html of both(event({ ticket_status: "sold_out", status: "cancelled" }))) expect(html).not.toContain("Sold out");
+  });
+
   it("preserves supplied presenter, source title and occurrence link in both leaves", () => {
     const row = event();
     for (const html of both(row)) {

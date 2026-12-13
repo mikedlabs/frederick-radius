@@ -1,3 +1,5 @@
+import { SoldOutLabel } from "./SoldOutLabel";
+import { isSoldOut } from "@/lib/events/ticket-status";
 import Link from "next/link";
 import EventTimeRail from "./EventTimeRail";
 import { buildDaySchedule } from "@/lib/events/day-schedule";
@@ -195,7 +197,7 @@ export default function EventAgenda({
                           {e.title}
                         </span>
                         <span className="block text-[12px]" style={{ color: "var(--app-ink-3)" }}>
-                          {eventDecisionLocation(e)}
+                          {isSoldOut(e) && <SoldOutLabel className="mr-1" />}{eventDecisionLocation(e)}
                         </span>
                         {d.ongoing ? (
                           <span className="block text-[12px]" style={{ color: "var(--app-ink-3)" }}>

@@ -1,5 +1,7 @@
 "use client";
 
+import { SoldOutLabel } from "./SoldOutLabel";
+import { isSoldOut } from "@/lib/events/ticket-status";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -124,7 +126,7 @@ export function LinkedEventsMap({ events, nowISO, selectedId, onSelect, returnTo
   const { event, title, id, pin } = selected;
   const status = statusLabel(event.status ?? "scheduled");
   const destination = withBrowseReturnTo("/events/" + encodeURIComponent(event.slug), linkedEventReturnTo(returnTo, id));
-  const price = event.is_free ? "Free" : event.price_text;
+  const price = isSoldOut(event) ? null : event.is_free ? "Free" : event.price_text;
   const atVenue = pin ? pins.filter(p => p.geom.lat === pin.geom.lat && p.geom.lng === pin.geom.lng) : [];
   const nextHere = atVenue.length > 1 ? atVenue[(atVenue.findIndex(p => p.id === id) + 1) % atVenue.length] : null;
 
@@ -172,7 +174,7 @@ export function LinkedEventsMap({ events, nowISO, selectedId, onSelect, returnTo
               )}
               <span className={styles.facts} aria-live="polite" aria-atomic="true">
                 {status && <strong className={styles.status}>{status}</strong>}
-                <span className={styles.when}>{labels[index]}</span>
+                <span className={styles.when}>{labels[index]}{isSoldOut(event) && <SoldOutLabel className="ml-1" />}</span>
                 <span className={styles.headline}>
                   {!visibleVisual && <CategoryIcon slug={event.category} className={styles.glyph} />}
                   <strong>{title}</strong>
@@ -196,7 +198,7 @@ export function LinkedEventsMap({ events, nowISO, selectedId, onSelect, returnTo
                   <button type="button" aria-pressed={row.id === id} onClick={() => choose(row.id, true)}>
                     <span className={styles.number} aria-hidden>{row.pin ? i + 1 : null}</span>
                     <span>
-                      <span className={styles.time}>{[statusLabel(row.event.status ?? "scheduled"), labels[i]].filter(Boolean).join(" · ")}</span>
+                      <span className={styles.time}>{[statusLabel(row.event.status ?? "scheduled"), labels[i]].filter(Boolean).join(" · ")}{isSoldOut(row.event) && <SoldOutLabel className="ml-1" />}</span>
                       <strong>{row.title}</strong>
                       <span className={styles.location}>{eventDecisionLocation(row.event)}{!row.pin && pins.length > 0 && " · No pin"}</span>
                     </span>

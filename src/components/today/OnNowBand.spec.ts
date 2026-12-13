@@ -1,8 +1,22 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import TonightParkingPlan from "./TonightParkingPlan";
 import { onNowMoreTitle } from "./OnNowBand";
 
 describe("On-now band disclosure title", () => {
+  it("keeps the parking guidance for ticket holders while marking the exact sold-out time", () => {
+    const html = renderToStaticMarkup(createElement(TonightParkingPlan, {
+      eventTitle: "Show", eventSlug: "show-matinee", eventStartsAt: "2026-12-19T19:00:00Z", soldOut: true,
+      primaryGarageName: "Court Street", alternatives: [],
+    }));
+    expect(html).toContain("2:00 PM");
+    expect(html).toContain("Sold out");
+    expect(html).toContain('href="/events/show-matinee"');
+    expect(html).toContain("Court Street");
+  });
+
   it("names the one block behind the closed disclosure", () => {
     expect(onNowMoreTitle(["happy"])).toBe("Also today: happy hour");
     expect(onNowMoreTitle(["parking"])).toBe("Also today: event parking");

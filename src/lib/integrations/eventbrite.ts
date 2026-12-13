@@ -55,6 +55,7 @@ type EbEvent = {
   start?: { utc?: string };
   end?: { utc?: string };
   is_free?: boolean;
+  ticket_availability?: { is_sold_out?: boolean };
   status?: string;
   venue?: EbVenue;
   /** Organizer-written one-paragraph summary; plain text by contract. */
@@ -109,6 +110,9 @@ export function normalizeEventbrite(raw: unknown): LiveEvent[] {
       source_label: "Eventbrite",
       url: ev.url ?? "",
       is_free: ev.is_free === true,
+      // Only use an explicit, event-level flag when already supplied.
+      // Neither a non-live sale nor zero-priced tickets means sold out.
+      ...(ev.ticket_availability?.is_sold_out === true ? { ticket_status: "sold_out" as const } : {}),
       status: "scheduled" as const,
       last_verified_at: new Date().toISOString(),
     });

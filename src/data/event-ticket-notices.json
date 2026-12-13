@@ -1,0 +1,14 @@
+[
+  {
+    "venue_slug": "new-spire",
+    "title": "Irish Christmas in America",
+    "source_url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
+    "ticket_url": "https://weinbergcenter.org/shows/irish-christmas-in-america-2026/",
+    "observed_at": "2026-12-13T11:16:44.457Z",
+    "source_sha256": "f6cb37f7ad965b5f107e841dadf64ea34f01607dfd97ce0383d02f733d5aa3db",
+    "performances": [
+      { "starts_at": "2026-12-19T14:00:00-05:00", "ticket_status": "sold_out" },
+      { "starts_at": "2026-12-19T19:30:00-05:00", "ticket_status": "check_tickets" }
+    ]
+  }
+]

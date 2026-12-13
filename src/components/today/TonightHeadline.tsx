@@ -4,6 +4,8 @@ import { eventDateBlock } from "@/lib/events/format";
 import { CATEGORY_BY_SLUG } from "@/data/categories";
 import { isEventLiveNow } from "@/lib/eventWhenLabel";
 import { isKeysEvent } from "@/lib/today/keysEvent";
+import { SoldOutLabel } from "@/components/event/SoldOutLabel";
+import { isSoldOut } from "@/lib/events/ticket-status";
 import KeysCard from "@/components/today/KeysCard";
 import TodayHeadlineCard from "./TodayHeadlineCard";
 import { eventCardVisual, type EventCardVisual } from "@/components/event/eventVisuals";
@@ -63,6 +65,7 @@ export function TonightHeadlineContent({
 }: TonightHeadlineProps & { approvedVisual: EventCardVisual | null }) {
   const live = isEventLiveNow(event, now);
   const displayTitle = eventDisplayTitle(event);
+  const soldOut = isSoldOut(event);
   const date = eventDateBlock(event);
   const accent = CATEGORY_BY_SLUG[event.category]?.color ?? "#7A7975";
   const tonight = !event.is_all_day && easternStartHour(event.starts_at) >= 17;
@@ -94,7 +97,7 @@ export function TonightHeadlineContent({
             lead: {
               kind: "event",
               title: displayTitle,
-              detail: [live ? "On now when saved" : date.time, where].filter(Boolean).join(" · "),
+              detail: [live ? "On now when saved" : date.time, soldOut && "Sold out when saved", where].filter(Boolean).join(" · "),
               href: `/events/${event.slug}`,
             },
           }}
@@ -134,8 +137,9 @@ export function TonightHeadlineContent({
             >
               {live ? "On now" : date.time || `${date.weekday} ${date.month} ${date.day}`}
             </span>
+            {soldOut && <SoldOutLabel className="ml-1.5" />}
             {where && <span style={{ color: "var(--app-ink-3)" }}> · {where}</span>}
-            {event.is_free && <span style={{ color: "var(--app-cool-text)" }}> · Free</span>}
+            {!soldOut && event.is_free && <span style={{ color: "var(--app-cool-text)" }}> · Free</span>}
           </p>
           {physical && eventHasPreciseDisplayLocation(event) ? (
             <EventWalkTime dest={event.geom} />

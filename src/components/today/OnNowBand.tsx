@@ -4,6 +4,7 @@ import HappyHourWallet from "@/components/today/HappyHourWallet";
 import TodaysDeals from "@/components/today/TodaysDeals";
 import MarketsTodayBeat from "@/components/today/MarketsTodayBeat";
 import TonightParkingPlan from "@/components/today/TonightParkingPlan";
+import { isSoldOut } from "@/lib/events/ticket-status";
 import { parkingPlanForToday } from "@/lib/parking-forecast";
 import { PARKING_GARAGES } from "@/data/parking-garages";
 import { marketsOpenToday } from "@/lib/markets-today";
@@ -114,7 +115,7 @@ export default async function OnNowBand({
   const marketTodayCount = marketTimings.filter((timing) => timing === "today").length;
   const happy = happyHourAvailability(now);
   const parkingCandidate = parkingPlanForToday(
-    publicEvents.map((e) => ({ slug: e.slug, title: e.title, starts_at: e.starts_at, geom: e.geom, category: e.category })),
+    publicEvents,
     PARKING_GARAGES,
     now,
   );
@@ -140,6 +141,7 @@ export default async function OnNowBand({
         eventTitle={parking.event.title}
         eventSlug={parking.event.slug}
         eventStartsAt={parking.event.starts_at}
+        soldOut={publicEvents.some(event => event === parking.event && isSoldOut(event))}
         primaryGarageName={parking.primaryGarage.name}
         alternatives={parking.alternatives}
       />

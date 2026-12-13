@@ -1,3 +1,4 @@
+import { SoldOutLabel } from "@/components/event/SoldOutLabel";
 import Link from "next/link";
 import { ArrowRight, CircleParking } from "lucide-react";
 
@@ -16,12 +17,14 @@ export default function TonightParkingPlan({
   eventTitle,
   eventSlug,
   eventStartsAt,
+  soldOut,
   primaryGarageName,
   alternatives,
 }: {
   eventTitle: string;
   eventSlug: string;
   eventStartsAt: string;
+  soldOut?: boolean;
   primaryGarageName: string;
   alternatives: string[];
 }) {
@@ -57,8 +60,9 @@ export default function TonightParkingPlan({
           <CircleParking className="h-5 w-5" strokeWidth={2} aria-hidden />
         </span>
         <div className="min-w-0">
-          <p className="mb-1 font-mono text-[10px] font-semibold uppercase tracking-[0.1em]" style={{ color: "var(--app-ink-3)" }}>
-            Later today · {eventTime}
+          <p className="mb-1 flex flex-wrap items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em]" style={{ color: "var(--app-ink-3)" }}>
+            <span>Later today · {eventTime}</span>
+            {soldOut && <SoldOutLabel />}
           </p>
           <p className="text-[13px] leading-snug" style={{ color: "var(--app-ink-2)" }}>
             <span className="font-semibold" style={{ color: "var(--app-ink)" }}>

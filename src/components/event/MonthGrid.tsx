@@ -1,5 +1,6 @@
 "use client";
 
+import { SoldOutLabel } from "./SoldOutLabel";
 import { useMemo } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
@@ -260,6 +261,7 @@ export default function MonthGrid({
                     </span>
                     <span className="h-8 w-1 shrink-0 rounded-full" style={{ background: muniColor(e.municipality) }} aria-hidden />
                     <div className="min-w-0 flex-1">
+                      {e.soldOut && <SoldOutLabel />}
                       <p className="truncate text-sm font-semibold" style={{ color: "var(--app-ink)" }}>{e.title}</p>
                       <p className="truncate text-[11px]" style={{ color: "var(--app-ink-3)" }}>
                         {e.municipality}{e.category ? ` · ${e.category}` : ""}

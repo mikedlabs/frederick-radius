@@ -124,6 +124,8 @@ export type LiveEvent = {
   source_label: string;
   url: string;
   is_free: boolean;
+  /** Explicit evidence for this occurrence only. Never infer from price or a ticket URL. */
+  ticket_status?: import("@/lib/events/ticket-status").TicketStatus;
   /** Real ticket floor when the source publishes one ("From $28").
    *  Ticketed feeds (Ticketmaster, SeatGeek) fetch this and previously
    *  threw it away; EventCard already renders it. Never guessed. */

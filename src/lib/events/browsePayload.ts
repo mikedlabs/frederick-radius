@@ -95,6 +95,7 @@ export function slimEventForBrowse(e: EventWithMeta): EventWithMeta {
     online_url: e.online_url,
     rsvp_url: e.rsvp_url,
     ticket_url: e.ticket_url,
+    ...(e.ticket_status ? { ticket_status: e.ticket_status } : {}),
     source_url: e.source_url,
     source: e.source,
     hero_image: e.hero_image,
@@ -129,7 +130,8 @@ export function collapseLaterSeries(
     const horizon = horizonOf(event, bounds);
     // Do not serialize already-ended rows merely for the client to discard.
     if (!horizon) continue;
-    if (horizon !== "later" && !event.is_recurring) {
+    // A full house for one performance says nothing about the rest of the run.
+    if (event.ticket_status === "sold_out" || (horizon !== "later" && !event.is_recurring)) {
       out.push(event);
       continue;
     }

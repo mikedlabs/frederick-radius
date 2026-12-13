@@ -290,7 +290,7 @@ const imagelessRows: TodayEvent[] = [
   relativeRows[1],
   {
     ...eventFixture, slug: "offline-later-fixture", title: "Offline later fixture",
-    presenter: undefined, time: "8:30 PM", moment: "Tonight", free: false,
+    presenter: undefined, time: "8:30 PM", moment: "Tonight", free: false, ticket_status: "sold_out",
   },
 ];
 export const ImagelessFollowUps390: Story = {
@@ -334,6 +334,8 @@ export const ImagelessFollowUps390: Story = {
     await expect(timeColor("Now · 9:17 AM")).toBe(live);
     await expect(timeColor("7:00 PM")).toBe(live);
     await expect(timeColor("8:30 PM")).toBe(live);
+    await expect(within(followUps[1]).getByText("Sold out")).toBeVisible();
+    await expect(canvas.getAllByText("Sold out")).toHaveLength(1);
     await assertReadable(canvasElement);
     await assertControls(canvasElement);
     // Keyboard focus rings the whole card from the article, which its own

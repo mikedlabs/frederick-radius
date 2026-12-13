@@ -60,6 +60,31 @@ describe("native venue publication through the real collector assembly", () => {
     expect(result.reviewRequired).toBe(false); expect(result.sourceState).toEqual(emptyVenueSourceState());
     expect(modelReady).not.toHaveBeenCalled();
   });
+  it("requires review when only a performance ticket status changes, including a later reopening", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const baseline = await run();
+    const dependencies = deps();
+    const read = dependencies.fetchWeinbergEventsResult;
+    let status: "sold_out" | "check_tickets" = "sold_out";
+    dependencies.fetchWeinbergEventsResult = async (url, options) => {
+      const result = await read(url, options);
+      if (result.status === "failure" || options.venueFilter !== "new-spire-arts") return result;
+      return { ...result, events: result.events.map(event => ({ ...event, ticket_status: status })) };
+    };
+    const sold = await run(baseline.sourceInventory, dependencies);
+    expect(sold).toMatchObject({ reviewRequired: true, futureAdditions: 1, futureRemovals: 1 });
+    for (const rows of [sold.sourceInventory, sold.publishedEvents]) {
+      expect(rows.find(row => row.venue_slug === "new-spire")).toMatchObject({
+        ticket_status: "sold_out", source: { fetchedAt: NOW.toISOString() },
+      });
+      expect(rows.find(row => row.venue_slug === "weinberg-center")).not.toHaveProperty("ticket_status");
+    }
+    status = "check_tickets";
+    const updated = await run(sold.sourceInventory, dependencies);
+    expect(updated).toMatchObject({ reviewRequired: true, futureAdditions: 1, futureRemovals: 1 });
+    expect(updated.publishedEvents.find(row => row.venue_slug === "new-spire")?.ticket_status).toBe("check_tickets");
+  });
+
   it("makes a complete empty native inventory a review-required future removal", async () => {
     vi.spyOn(console, "log").mockImplementation(() => undefined);
     const baseline = await run(); const dependencies = deps();

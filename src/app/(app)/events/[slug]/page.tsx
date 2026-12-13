@@ -9,6 +9,8 @@ import Link from "next/link";
 import { AlertTriangle, ArrowRight, Ban, Calendar, Captions, ChevronDown, ExternalLink, MapPin, Navigation, Ticket, Utensils, Wine } from "lucide-react";
 import { EVENTS } from "@/data/events";
 import { isJojosWineSpecial, JOJOS_WINE_SPECIAL } from "@/data/jojos-wine-special";
+import { SoldOutLabel } from "@/components/event/SoldOutLabel";
+import { isSoldOut } from "@/lib/events/ticket-status";
 import { formatEventWhen, seriesOccurrenceLabel, eventDateBlock } from "@/lib/loaders/events";
 import {
   isOperationalEventResolutionError,
@@ -130,7 +132,7 @@ function SeriesDateRow({
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-semibold" style={{ color: "var(--app-ink)" }}>{label}</span>
         <span className="block truncate text-xs" style={{ color: "var(--app-ink-3)" }}>
-          {date.time} · {event.venue_name}
+          {date.time}{isSoldOut(event) && <SoldOutLabel className="ml-1" />} · {event.venue_name}
           {tag ? ` · ${tag}` : ""}
           {isPast ? " · Past" : ""}
         </span>
@@ -309,6 +311,9 @@ export default async function EventPage({
   const attendance = eventAttendanceMode(event);
   const physicalAttendance = hasPhysicalAttendance(event);
   const onlineActionUrl = eventOnlineActionUrl(event);
+  const soldOut = isSoldOut(event);
+  const ticketLabel = soldOut ? "Ticket details" : "Tickets";
+  const rsvpLabel = soldOut ? "RSVP details" : "RSVP";
   const ticketUrl = isLikelyEventActionUrl(event.ticket_url) ? event.ticket_url : null;
   const rsvpUrl = isLikelyEventActionUrl(event.rsvp_url) ? event.rsvp_url : null;
   const attendanceLabel = eventDecisionLocation(event);
@@ -404,9 +409,12 @@ export default async function EventPage({
       : event.price_text || ticketUrl
         ? { isAccessibleForFree: false }
         : {}),
-    offers: event.is_free
-      ? { "@type": "Offer", price: "0", priceCurrency: "USD", availability: "https://schema.org/InStock" }
-      : ticketUrl ? { "@type": "Offer", url: ticketUrl, availability: "https://schema.org/InStock" } : undefined,
+    offers: event.is_free || ticketUrl ? {
+      "@type": "Offer",
+      ...(event.is_free ? { price: "0", priceCurrency: "USD" } : {}),
+      ...(ticketUrl ? { url: ticketUrl } : {}),
+      ...(soldOut ? { availability: "https://schema.org/SoldOut" } : {}),
+    } : undefined,
   };
 
   const when = formatEventWhen(event);
@@ -661,6 +669,7 @@ export default async function EventPage({
                       {whenTime}
                     </span>
                   )}
+                  {soldOut && <SoldOutLabel />}
                 </span>
                 {timeCaution && <span className="mt-1 block text-[13px] leading-relaxed" style={{ color: "var(--app-ink-2)" }}>{timeCaution}</span>}
                 {event.is_recurring && event.recurrence_text && (
@@ -716,7 +725,7 @@ export default async function EventPage({
                 </div>
               );
             })()}
-            {(event.is_free || event.price_text) && (
+            {!soldOut && (event.is_free || event.price_text) && (
               <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-3 border-b py-3" style={{ borderColor: "var(--app-border)" }}>
                 <dt className="pt-0.5 text-[13px] font-semibold uppercase tracking-[0.06em]" style={{ color: "var(--app-ink-2)" }}>Price</dt>
                 <dd className="min-w-0 break-words text-[15px] leading-snug tabular-nums" style={{ color: "var(--app-ink)" }}>{event.is_free ? "Free" : event.price_text}</dd>
@@ -856,8 +865,8 @@ export default async function EventPage({
         // Tickets -> RSVP -> Venue -> Official; if the event has none of those,
         // Directions is promoted so there's always exactly one lead action.
         const thirdAction =
-          ticketUrl ? { href: ticketUrl, external: true, Icon: Ticket, label: "Tickets" } :
-          rsvpUrl ? { href: rsvpUrl, external: true, Icon: ExternalLink, label: "RSVP" } :
+          ticketUrl ? { href: ticketUrl, external: true, Icon: Ticket, label: ticketLabel } :
+          rsvpUrl ? { href: rsvpUrl, external: true, Icon: ExternalLink, label: rsvpLabel } :
           attendance !== "physical" && onlineActionUrl ? { href: onlineActionUrl, external: true, Icon: ExternalLink, label: "Online details" } :
           multipleSites && sourceHref ? { href: sourceHref, external: true, Icon: ExternalLink, label: sourceLabel } :
           goDirectionsUrl ? null :
@@ -1243,15 +1252,15 @@ export default async function EventPage({
               <MobileBarLink
                 href={ticketUrl}
                 icon={Ticket}
-                label="Tickets"
-                ariaLabel={`Tickets for ${eventDisplayTitle(event)}`}
+                label={ticketLabel}
+                ariaLabel={`${ticketLabel} for ${eventDisplayTitle(event)}`}
                 external
                 primary={barPrimary === "tickets"}
                 decisionAction="ticket"
               />
             )}
             {!ticketUrl && rsvpUrl && (
-              <MobileBarLink href={rsvpUrl} icon={Ticket} label="RSVP" ariaLabel={`RSVP for ${eventDisplayTitle(event)}`} external primary={barPrimary === "rsvp"} decisionAction="reservation" />
+              <MobileBarLink href={rsvpUrl} icon={Ticket} label={rsvpLabel} ariaLabel={`${rsvpLabel} for ${eventDisplayTitle(event)}`} external primary={barPrimary === "rsvp"} decisionAction="reservation" />
             )}
             {!ticketUrl && !rsvpUrl && attendance !== "physical" && onlineActionUrl && (
               <MobileBarLink
