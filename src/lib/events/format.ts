@@ -29,7 +29,7 @@ const EASTERN_DAY_KEY = new Intl.DateTimeFormat("en-CA", {
 // Timed events that simply run past midnight should still read like one
 // outing. Longer spans keep the calmer date-range treatment used by festivals,
 // exhibitions, and conferences whose individual daily hours are not encoded.
-const SHORT_OVERNIGHT_MAX_MS = 18 * 60 * 60 * 1000;
+export const SHORT_OVERNIGHT_MAX_MS = 18 * 60 * 60 * 1000;
 
 export function formatEventWhen(e: Event): string {
   const start = new Date(e.starts_at);

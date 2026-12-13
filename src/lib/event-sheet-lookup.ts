@@ -10,7 +10,7 @@ export async function fetchEventSheetLookup(
   timeoutMs = EVENT_LOOKUP_TIMEOUT_MS,
 ): Promise<EventWithMeta | null> {
   const payload = await fetchSheetLookupJson(
-    `/api/events/${encodeURIComponent(slug)}/summary?v=attendance-2`,
+    `/api/events/${encodeURIComponent(slug)}/summary?v=travel-1`,
     parentSignal,
     timeoutMs,
   ) as { event?: EventWithMeta } | null;
