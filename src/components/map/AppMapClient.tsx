@@ -440,7 +440,7 @@ export default function AppMapClient({
   children?: ReactNode;
 }) {
   const hasMapboxToken = Boolean(process.env.NEXT_PUBLIC_MAPBOX_TOKEN?.trim());
-  const [sovereignWebglUnavailable, setSovereignWebglUnavailable] = useState(false);
+  const [sovereignListOnly, setSovereignListOnly] = useState(false);
   // Keep the branded map scene in this light wrapper, outside the deferred
   // Mapbox bundle. That makes it part of the initial HTML instead of waiting
   // several seconds for the large GL chunk before showing any map content.
@@ -489,7 +489,7 @@ export default function AppMapClient({
     // Standardize /map on the single SovereignCountyCanvas + SpatialInstrumentOverlay shell
     // (no MapDock dual-mount regardless of whether NEXT_PUBLIC_MAPBOX_TOKEN is set).
     if (usesSovereignCanvas) {
-      if (sovereignWebglUnavailable && initialAmenityGroups?.length) {
+      if (sovereignListOnly && initialAmenityGroups?.length) {
         return (
           <div className="h-full w-full overflow-y-auto bg-[var(--app-bg)] pb-24">
             <AmenityFallbackList
@@ -503,9 +503,12 @@ export default function AppMapClient({
           </div>
         );
       }
-      const unavailable = () => {
-        setSovereignWebglUnavailable(true);
-        onWebglUnavailable?.();
+      // Both hard failures must keep an amenity deep link in its own
+      // list. The parent still distinguishes them from a slow download.
+      const unavailable = (reason: "graphics" | "module") => {
+        setSovereignListOnly(true);
+        if (reason === "graphics") onWebglUnavailable?.();
+        else onCanvasFailure?.();
       };
       const canvas = (
           <SovereignCountyCanvas
@@ -526,7 +529,7 @@ export default function AppMapClient({
             onPickEventSlug={onPickEventSlug}
             onPickCluster={onPickCluster}
             onPickLandmark={onPickLandmark}
-            onWebglUnavailable={unavailable}
+            onWebglUnavailable={() => unavailable("graphics")}
             onCanvasLoaded={onCanvasLoaded}
           />
       );
@@ -535,7 +538,7 @@ export default function AppMapClient({
       return (
         <div className="relative h-full w-full overflow-hidden" data-map-delayed={canvasDelayed || undefined}>
           {children ? (
-            <MapChunkBoundary onFailure={() => onCanvasFailure?.()} fallback={
+            <MapChunkBoundary onFailure={() => unavailable("module")} fallback={
               <p className="sr-only" role="status" data-map-chunk-failure>The interactive map did not load.</p>
             }>
               {canvas}

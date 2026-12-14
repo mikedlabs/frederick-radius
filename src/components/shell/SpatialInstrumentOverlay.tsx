@@ -188,14 +188,16 @@ export default function SpatialInstrumentOverlay({
   // Only lift an untouched phone peek. Never change the URL, a shared
   // height or a deliberate snap, even when the canvas finishes late.
   const [readingList, setReadingList] = useState(false);
-  const showDelayedList = (canvasDelayed || readingList) && !isDesktopDeck && !userAdjustedSnap &&
-    snap === "peek" && !sp.has("snap");
+  const requestedSnap = sp.get("snap");
+  const sharedHeight = requestedSnap === "peek" || requestedSnap === "half" || requestedSnap === "expanded";
+  const automatic = !userAdjustedSnap && !sharedHeight && !isDesktopDeck;
+  const showDelayedList = automatic && (canvasDelayed || readingList) && snap === "peek";
   const keepListOpen = (event: React.SyntheticEvent) => {
     if (showDelayedList && !readingList && event.target instanceof Element &&
       event.target.closest("[data-sheet-scroll-body]")) setReadingList(true);
   };
   const effectiveSnap: SheetSnapPoint =
-    showDelayedList || (!userAdjustedSnap && (webglUnavailable || canvasFailed)) ? "expanded" : snap;
+    showDelayedList || (automatic && (webglUnavailable || canvasFailed)) ? "expanded" : snap;
   const [measuredSheetPx, setMeasuredSheetPx] = useState<number | undefined>(undefined);
   const [openNowOnly, setOpenNowOnly] = useState<boolean>(
     () => sp.get("open") === "now" || sp.get("open") === "true",

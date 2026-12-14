@@ -149,13 +149,33 @@ describe("browse map startup", () => {
     expect(host.querySelector("[data-map-delayed]")).toBeNull();
   });
 
-  it("leaves the list usable when the canvas chunk fails without declaring WebGL unavailable", async () => {
+  async function mountWithFailedModule() {
     edge.chunkFails = true;
     await act(async () => root.unmount());
     const caught = vi.fn();
     root = createRoot(host, { onCaughtError: caught });
     await mount();
     expect(caught).toHaveBeenCalledWith(expect.objectContaining({ message: "Map module unavailable" }), expect.anything());
+  }
+
+  it("keeps the requested amenity list on a failed map download", async () => {
+    edge.params.set("amenity", "restroom");
+    await mountWithFailedModule();
+    const list = host.querySelector("[data-map-amenity-list]");
+    expect(list?.querySelector("h2")?.textContent).toMatch(/restroom/i);
+    expect(list?.textContent).toContain("Reload map");
+    expect(sheet()).toBeNull();
+  });
+
+  it.each(["peek", "half", "expanded"])("keeps a shared %s height on a failed map download", async snap => {
+    edge.params.set("snap", snap);
+    await mountWithFailedModule();
+    await advance();
+    expect(sheet().dataset.sheetSnap).toBe(snap);
+  });
+
+  it("leaves the list usable when the canvas chunk fails without declaring WebGL unavailable", async () => {
+    await mountWithFailedModule();
     await loaded();
     await advance();
     expect(host.querySelector("[data-map-chunk-failure]")).not.toBeNull();
