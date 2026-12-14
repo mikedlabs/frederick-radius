@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { SavedRef } from "@/hooks/useSaved";
+import { Suspense } from "react";
+import DashboardPlan from "./DashboardPlan";
 import DashboardPlanView from "./DashboardPlanView";
 import type { DashboardEvent } from "./DashboardPicksTime";
 import { TodayEventsRecoveryView } from "./TodayEventsRecovery";
@@ -8,13 +10,16 @@ import { CoverLink } from "./TodayCover";
 import { readLinkedEventMap } from "@/components/event/linkedEventLocation";
 
 vi.mock("./DayScenes", () => ({ DayPhoto: () => null }));
-const device = vi.hoisted(() => ({ saved: [] as SavedRef[] }));
+const device = vi.hoisted(() => ({ saved: [] as SavedRef[], waiting: false }));
 vi.mock("@/hooks/useSaved", () => ({ useSavedList: () => device.saved }));
 vi.mock("@/hooks/useSavedOutings", () => ({ useSavedOutings: () => ({ status: "ready", outings: [] }) }));
 vi.mock("@/hooks/useFollows", () => ({ useFollowedSlugs: () => ({ slugs: new Set(), loading: false }) }));
 vi.mock("./DayPreview", () => ({ useDayPreview: () => ({ now: new Date("2026-12-12T21:00:00Z") }) }));
 vi.mock("./DashboardPicksMedia", () => ({
-  useDashboardOrigin: () => ({ returnTo: "/today?in=brunswick#day-plan" }),
+  useDashboardOrigin: () => {
+    if (device.waiting) throw new Promise<never>(() => {});
+    return { returnTo: "/today?in=brunswick#day-plan" };
+  },
   useDashboardPhoto: () => ({ media: null, credit: null }),
 }));
 
@@ -41,6 +46,25 @@ const show: DashboardEvent = {
   visual: null, ticket_status: "sold_out", parkingSlug: "test-garage",
   walk: { name: "Theatre", point: { lat: 39.41, lng: -77.41 }, until: Date.parse("2026-12-13T02:00:00Z") },
 };
+
+it("renders the public agenda even when the personal plan is waiting for the browser URL", async () => {
+  const eventsPromise = Promise.resolve({
+    publicEvents: [], unified: [], sourceHealth: { degraded: false, unavailable: [], issues: [] },
+  });
+  const plan = await DashboardPlan({
+    initialScope: "county", now: new Date("2026-12-12T21:00:00Z"), eventsPromise,
+    children: <TodayEventsRecoveryView response={null} />,
+  });
+  device.waiting = true;
+  try {
+    const html = renderToStaticMarkup(<Suspense fallback={null}>{plan}</Suspense>);
+    expect(html.match(/data-today-event-recovery="true"/g)).toHaveLength(1);
+    expect(html).toContain("All events on the calendar");
+    expect(html).not.toContain("My plan");
+  } finally {
+    device.waiting = false;
+  }
+});
 
 describe("Returning for a show", () => {
   it("keeps the next exact time once, links to that map pin and preserves calendar status", () => {

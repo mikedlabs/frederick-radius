@@ -1,4 +1,5 @@
 import { chooseTodayArea, todayArea } from "./today-controls";
+import { registerWebkitLoopbackDocumentSeam } from "./webkit-loopback-document";
 import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
 import { getOwnedPlacePhoto } from "../src/lib/owned-place-photos";
 import { downtownFeatureForToday } from "../src/lib/today/local-outing-guides";
@@ -10,6 +11,7 @@ import {
 } from "../src/lib/return-bridge";
 
 test.use({ serviceWorkers: "block" });
+registerWebkitLoopbackDocumentSeam();
 
 // This layout check needs only the app and its own local image assets.
 test.beforeEach(async ({ context, baseURL }) => {
@@ -862,6 +864,11 @@ test.describe("Today without client scripts", () => {
   test("renders the first-visit creek, a saved town and the explicit area directly in the document", async ({ page, context, baseURL }) => {
     test.setTimeout(90_000);
     await page.goto("/today", { waitUntil: "commit" });
+    // The county ISR document must support opening the calendar before
+    // the personal plan can read browser state. Do not count flight data.
+    const agenda = page.locator('#day-picks [data-today-event-recovery="true"]');
+    await expect(agenda).toHaveCount(1);
+    await expect(agenda.getByRole("link", { name: /^All events/ })).toBeVisible();
     const discovery = page.getByRole("region", { name: "Explore local", exact: true });
     const outings = discovery.getByRole("navigation", { name: "Local outings", exact: true });
     const hero = outings.locator("[data-today-feature-photo]").filter({ visible: true });
@@ -923,6 +930,7 @@ test.describe("Today compiled event heading and compact weather at enlarged root
       const request = route.request();
       const url = new URL(request.url());
       if (url.origin !== origin || !["GET", "HEAD"].includes(request.method())) return route.abort();
+      if (request.isNavigationRequest() && request.resourceType() === "document") return route.fallback();
       if (url.pathname.startsWith("/api/place-photo")) return route.abort();
       if (url.pathname === "/_next/image") {
         const raw = url.searchParams.get("url");

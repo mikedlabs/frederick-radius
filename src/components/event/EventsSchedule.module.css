@@ -76,6 +76,31 @@
   .heading { padding-bottom: var(--app-space-2); }
 }
 
+/* A day and its date form one label. Keep the separator from wrapping
+   onto a line of its own when the visitor enlarges text. */
+@container (width < 14rem) {
+  .heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .125rem .25rem;
+    padding-block: .5rem;
+    font-size: 1rem;
+    line-height: 1.2;
+    font-weight: 650;
+    letter-spacing: -.015em;
+    overflow-wrap: anywhere;
+  }
+  .heading time span { display: none; }
+  .heading time {
+    font-size: .75rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--app-ink-2);
+  }
+}
+
 /* When the page has room for a date column, keep it aligned with the
    first start. A container query lets enlarged type revert to stacked days. */
 @container (min-width: 33rem) {

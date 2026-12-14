@@ -454,7 +454,22 @@ if (!LIVE) {
       const { evidence, goto } = await prepare(context, page, baseURL, [matinee, tomorrow, tonight]);
       await goto("/events?in=frederick");
       await expect(page.locator('[data-events-complete="true"][data-events-interaction-ready="true"]')).toBeVisible({ timeout: 40_000 });
-      if (width === 320) await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+      if (width === 320) {
+        await page.evaluate(() => document.fonts.ready);
+        await page.locator("[data-events-panorama] img").evaluate(node => (node as HTMLImageElement).decode());
+        await screen(page, info, "events-dated-320-standard");
+        await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+        const tabs = page.locator('[data-bottom-nav-shell] nav[aria-label="Primary"] a');
+        await expect(tabs).toHaveCount(4);
+        const edges = await tabs.evaluateAll(links => links.map(link => {
+          const label = link.querySelector("[data-press-face] > span")!;
+          const range = document.createRange();
+          range.selectNodeContents(label);
+          const box = range.getBoundingClientRect();
+          return { left: box.left, right: box.right };
+        }));
+        for (let i = 1; i < edges.length; i++) expect(edges[i].left - edges[i - 1].right).toBeGreaterThanOrEqual(3);
+      }
       const schedule = page.locator("[data-events-schedule]");
       const rows = schedule.locator('article[data-event-card-layout="schedule"]');
       await expect(rows).toHaveCount(3);
@@ -522,6 +537,13 @@ if (!LIVE) {
       }
       const open = first.getByRole("link", { name: tonight.title, exact: true });
       const before = page.url();
+      if (width === 320) {
+        // An enlarged schedule needs room for the first title after Save.
+        // A 44px tap must reach the event even when its top edge is near Reset.
+        await expect(page.locator(".eb-dock")).toHaveCSS("position", "relative");
+        const board = page.locator("[data-dated-board]");
+        expect(await board.evaluate(node => node.clientWidth / parseFloat(getComputedStyle(document.documentElement).fontSize))).toBeLessThan(14);
+      }
       await nativeTarget(open);
       await open.tap();
       const dialog = page.getByRole("dialog", { name: tonight.title, exact: true });

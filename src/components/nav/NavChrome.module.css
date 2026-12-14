@@ -650,7 +650,7 @@
   /* Keep the town and report side by side when enlarged text would force
      both onto separate lines. Long town names may wrap within their half. */
   .bar[data-guide-header]:not([data-today-header]) .context {
-    grid-template-columns: minmax(0, 1fr) min(9.75rem, 48vw);
+    grid-template-columns: minmax(0, 1fr) min(9.75rem, 45vw);
     column-gap: 6px;
   }
   .bar[data-guide-header] .context :global([data-location-chip]) {
@@ -690,6 +690,9 @@
     .context :global([data-pulse-short-state]) { display: inline; }
     .context :global([data-pulse-short-state]),
     .context :global([data-pulse-mobile-state]) { font-size: .6875rem; }
+  }
+  @container guide-status (width < 5rem) {
+    .context :global([data-pulse-indicator]) > span[aria-hidden] { display: none; }
   }
   .bar[data-guide-header] .actions .search,
   .bar[data-guide-header] .actions :global([data-find-density="header"]) a,
@@ -751,6 +754,13 @@
 }
 .dockShell[data-guide-dock] .destination[data-selected="true"] { color: var(--app-link); }
 .dockShell[data-guide-dock] .destinationLabel { font-size: 0.75rem; }
+.dockShell[data-guide-dock] .dock { container: guide-tabs / inline-size; }
+/* At enlarged sizes give the longer labels a share of Map's extra
+   space. Keep the full text size, tap height and four destinations. */
+@container guide-tabs (width < 12rem) {
+  .dock > ul { grid-template-columns: 1fr .8fr 1.12fr 1.08fr; }
+  .dockShell[data-guide-dock] .destinationLabel { letter-spacing: -.025em; }
+}
 .dockShell[data-guide-dock] .destination svg { width: 22px; height: 22px; }
 
 @media (forced-colors: active) {
