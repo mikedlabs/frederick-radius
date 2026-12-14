@@ -140,6 +140,34 @@ describe("the Events overview", () => {
     });
   });
 
+  it("keeps matinee and evening in one day card even when the evening wins Tonight", () => {
+    const common = { title: "Concert", ticket_url: "https://example.org/shows/concert", venue_name: "New Spire Arts" };
+    const early = show("early", "2026-11-19T14:00-05:00", "2026-11-19T15:30-05:00", { ...common, ticket_status: "sold_out" });
+    const evening = { ...late, ...common };
+    const picks = selectEventHighlights([evening, early], bounds);
+    expect(picks.tonightWindow).toBe("today");
+    expect(picks.tonight).toMatchObject([{ showtimes: [
+      { slug: early.slug, ticket_status: "sold_out" }, { slug: evening.slug },
+    ] }]);
+    expect(picks.weekend).toHaveLength(0);
+    const scoped = selectEventHighlights([evening, early].filter(row => eventMatchesTonight(row, thursday)), bounds);
+    expect(scoped.tonight).toEqual([evening]);
+    expect(scoped.tonightWindow).toBe("tonight");
+  });
+
+  it("keeps the evening pick after a matinee with an unconfirmed end has started", () => {
+    const common = { title: "Concert", ticket_url: "https://example.org/shows/concert" };
+    const early = show("early", "2026-11-19T14:00-05:00", "2026-11-19T23:59-05:00", common);
+    const evening = { ...late, ...common };
+    const current = buildHorizonBounds(new Date("2026-11-19T14:05-05:00"));
+    expect(selectEventHighlights([early], current).tonight).toEqual([]);
+    const picks = selectEventHighlights([early, evening], current);
+    expect(picks.tonight).toMatchObject([{ showtimes: [{ slug: early.slug }, { slug: evening.slug }] }]);
+    expect(picks.tonightWindow).toBe("today");
+    const after = buildHorizonBounds(new Date("2026-11-19T18:05-05:00"));
+    expect(selectEventHighlights([early, evening], after).tonight).toEqual([evening]);
+  });
+
   it("keeps a distinct later showing with the same event slug", () => {
     const repeat = { ...saturday, slug: late.slug };
     expect(selectEventHighlights([late, repeat], bounds)).toEqual({

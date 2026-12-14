@@ -6,6 +6,10 @@ import { Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { getScope, parseScope, scopeLabel as areaLabel, scopeToParam, scopeTownSlug, subscribeScopeChange, type Scope } from "@/lib/scope";
 import { withBrowseReturnTo } from "@/lib/browse-return";
+import { ShowtimeCard } from "@/components/event/ShowtimeCard";
+import { isResolvableEventSlug } from "@/lib/events/resolvable-event-slug";
+import { formatEventTime } from "@/lib/format/eventTime";
+import { easternDayKey } from "@/lib/tz";
 import { SoldOutLabel } from "@/components/event/SoldOutLabel";
 import { isSoldOut } from "@/lib/events/ticket-status";
 import TodayHeadlineCard from "./TodayHeadlineCard";
@@ -39,6 +43,36 @@ const EVENT_SLUG = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
 
 type TodayEventFacts = Omit<TodayEvent, "visual">;
 
+/** Older responses contain standalone picks. Only a complete, internally
+ * consistent set of sibling links may replace one of those picks. */
+function validShowtimes(event: Partial<TodayEvent>): boolean {
+  const rows = event.showtimes;
+  if (rows === undefined) return true;
+  if (!Array.isArray(rows) || rows.length < 2 || event.moment === "Today") return false;
+  const slugs = new Set<string>();
+  const clocks = new Set<string>();
+  let day: string | undefined;
+  let previous = -Infinity;
+  for (const row of rows) {
+    if (!row || !isResolvableEventSlug(row.slug) || slugs.has(row.slug) ||
+        typeof row.starts_at !== "string" || !/T.*(?:Z|[+-]\d\d:\d\d)$/.test(row.starts_at) ||
+        (row.ticket_status !== undefined && row.ticket_status !== "sold_out" && row.ticket_status !== "check_tickets") ||
+        (row.price !== undefined && typeof row.price !== "string") ||
+        (row.endTime !== undefined && typeof row.endTime !== "string")) return false;
+    const start = Date.parse(row.starts_at);
+    if (!Number.isFinite(start) || start <= previous || formatEventTime(row.starts_at) !== row.time ||
+        clocks.has(row.time)) return false;
+    const localDay = easternDayKey(new Date(start));
+    if (day && localDay !== day) return false;
+    day = localDay;
+    previous = start;
+    slugs.add(row.slug);
+    clocks.add(row.time);
+  }
+  const first = rows[0];
+  return first.slug === event.slug && first.time === event.time && first.ticket_status === event.ticket_status;
+}
+
 function isTodayEvent(value: unknown): value is TodayEventFacts {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const event = value as Partial<TodayEvent>;
@@ -56,7 +90,8 @@ function isTodayEvent(value: unknown): value is TodayEventFacts {
     typeof event.moment === "string" &&
     TODAY_EVENT_MOMENTS.has(event.moment) &&
     (typeof event.image === "string" || event.image === null) &&
-    typeof event.free === "boolean"
+    typeof event.free === "boolean" &&
+    validShowtimes(event)
   );
 }
 
@@ -78,7 +113,9 @@ function parseResponse(value: unknown): TodayEventResponse | null {
     return { ...fields, ...(visual ? { visual } : {}) };
   });
   const next = candidate.tomorrow;
-  const tomorrow = isTodayEvent(next) && next.moment !== "Now" && !events.some(row => row.slug === next.slug)
+  const shown = new Set(events.flatMap(event => event.showtimes?.map(row => row.slug) ?? [event.slug]));
+  const tomorrow = isTodayEvent(next) && next.moment !== "Now" &&
+    !shown.has(next.slug) && !next.showtimes?.some(row => shown.has(row.slug))
     ? next : undefined;
   return { events, tomorrow, partial: candidate.partial };
 }
@@ -91,6 +128,10 @@ function rowTime(event: TodayEvent): string {
 
 /** Optional media and a separate save target never displace the actual showtime. */
 export function TodayEventBriefCard({ event, visual, lead = false }: { event: TodayEvent; visual: EventCardVisual | null; lead?: boolean }) {
+  if (event.showtimes) {
+    return <ShowtimeCard title={eventDisplayTitle(event)} venue={event.venue}
+      showtimes={event.showtimes} surface="today" visual={visual} lead={lead} />;
+  }
   const soldOut = isSoldOut(event);
   const timeId = `today-choice-time-${event.slug}`;
   const facts = <div className={choiceStyles.facts}>

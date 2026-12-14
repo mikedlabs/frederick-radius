@@ -1,3 +1,7 @@
+import { groupShowtimes, hasShowtimes } from "@/lib/events/showtimes";
+import { ShowtimeCard } from "./ShowtimeCard";
+import { SoldOutLabel } from "./SoldOutLabel";
+import { isSoldOut } from "@/lib/events/ticket-status";
 import type { EventWithMeta } from "@/lib/loaders/events";
 import { eventDisplayTitle } from "@/lib/events/display-title";
 import { eventDateBlock, runningRangeStart } from "@/lib/events/format";
@@ -11,13 +15,13 @@ export function eventsForRestorePreview(events: readonly EventWithMeta[], nowISO
   const now = new Date(nowISO);
   if (!Number.isFinite(now.getTime())) return [];
   const seen = new Set<string>();
-  const rows = events.filter(event => {
+  const rows = groupShowtimes(events.filter(event => {
     if (!isResolvableEventSlug(event.slug) || !event.title.trim()
       || !Number.isFinite(Date.parse(event.starts_at)) || isEventListingEnded(event, now)
       || seen.has(event.slug)) return false;
     seen.add(event.slug);
     return true;
-  });
+  }));
   // The list arrives sorted by start, so an exhibit that opened in September
   // would lead a November preview. A range in its run has no day of its own
   // to lead with: dated listings come first, in their order, and a running
@@ -57,6 +61,11 @@ export default function EventsRestorePreview({ events, nowISO, degraded }: {
         <ol className="border-t" style={{ borderColor: "var(--app-border)" }} aria-label="Public county calendar preview">
           {preview.map(event => {
             const date = eventDateBlock(event);
+            if (hasShowtimes(event)) return <li key={event.slug}>
+              <ShowtimeCard title={eventDisplayTitle(event)} venue={eventDecisionLocation(event)}
+                surface="events" showtimes={event.showtimes} preview headingLevel={2}
+                dateLabel={`${date.weekday}, ${date.month} ${date.day}`} />
+            </li>;
             const status = statusLabel(event.status ?? "scheduled");
             // A running range prints its closing date only. Its first day is
             // not this row's date, and the row makes no claim about hours.
@@ -73,6 +82,7 @@ export default function EventsRestorePreview({ events, nowISO, degraded }: {
                     <>
                       <time dateTime={event.starts_at}>{date.weekday} {date.month} {date.day}</time>
                       <span data-events-preview-time> · {eventDecisionTime(event, now)}</span>
+                      {isSoldOut(event) && <SoldOutLabel className="ml-1" />}
                     </>
                   )}
                 </p>

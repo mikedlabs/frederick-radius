@@ -1,4 +1,5 @@
 import { eventCardVisual } from "@/components/event/eventVisuals";
+import { groupShowtimes } from "./showtimes";
 import { isUtilityEvent } from "@/lib/event-kind";
 import { isRangeListing, RANGE_LISTING_MS, type HorizonBounds } from "@/lib/eventHorizon";
 import {
@@ -18,7 +19,7 @@ export type EventHighlights = {
   weekendIncludesTonight: boolean;
   /** "upcoming" when no evening pick remains tonight and the slot shows the
    *  next upcoming public pick instead of printing an empty Tonight box. */
-  tonightWindow: "tonight" | "upcoming";
+  tonightWindow: "tonight" | "today" | "upcoming";
   /** "next" when the current weekend has no remaining picks and the slot rolls
    *  forward to the following weekend. */
   weekendWindow: "this" | "next";
@@ -108,15 +109,29 @@ export function selectEventHighlights(
   const eligible: EventWithMeta[] = [];
   const identities = new Set<string>();
   const media = new Map<EventWithMeta, number>();
-  for (const event of events) {
-    if (!hasRecommendationAttendance(event) || !isPublicEvent(event) || isUtilityEvent(event)) continue;
+  // Choose by production before either window spends its limited slots.
+  // A matinee can have a later sibling eligible for Tonight. Neither may
+  // appear a second time on the weekend shelf or in the list below it.
+  // Keep the same visible starts as the calendar. A started matinee with
+  // no reliable end cannot qualify on its own, but its clock still belongs
+  // on a card picked for the evening. Never call that matinee live.
+  const possible = events.filter(row => Number.isFinite(Date.parse(row.starts_at)) && !isEventEnded(row, now));
+  const originals = new Map(possible.map(row => [row.slug, row]));
+  const members = new Map<EventWithMeta, EventWithMeta[]>();
+  const promoted = new Set(featured);
+  for (const event of groupShowtimes(possible)) {
+    const times = event.showtimes?.map(time => originals.get(time.slug))
+      .filter((row): row is EventWithMeta => !!row) ?? [event];
+    if (event.showtimes && times.length !== event.showtimes.length) continue;
     const id = event.slug + "@" + Date.parse(event.starts_at);
     if (identities.has(id)) continue;
     identities.add(id);
-    const inEvening = eventMatchesTonight(event, now, from);
-    const inWeekend = eventMatchesHighlightWeekend(event, bounds);
-    const inUpcoming = inEvening || inWeekend || eventMatchesUpcomingFallback(event, now);
-    if (!inUpcoming) continue;
+    if (!times.every(row => hasRecommendationAttendance(row) && isPublicEvent(row) && !isUtilityEvent(row))) continue;
+    const inEvening = times.some(row => eventMatchesTonight(row, now, from));
+    const inWeekend = times.some(row => eventMatchesHighlightWeekend(row, bounds));
+    if (!inEvening && !inWeekend && !times.some(row => eventMatchesUpcomingFallback(row, now))) continue;
+    if (times.some(row => featured?.has(row.slug))) promoted.add(event.slug);
+    members.set(event, times);
     media.set(event, highlightVisualRank(event));
     eligible.push(event);
     if (inEvening) tonightCandidates.push(event);
@@ -127,11 +142,12 @@ export function selectEventHighlights(
   // Source arbitration uses canonical slugs. Break exact ranking ties the
   // same way even when a refresh returns the same archive in a new order.
   const bySlug = (a: EventWithMeta, b: EventWithMeta) => a.slug.localeCompare(b.slug);
-  let tonight = rankRecommendations(tonightCandidates.sort(bySlug), { featured, visualRank, limit: 1 }).slice(0, 1);
-  let tonightWindow: EventHighlights["tonightWindow"] = "tonight";
+  let tonight = rankRecommendations(tonightCandidates.sort(bySlug), { featured: promoted, visualRank, limit: 1 }).slice(0, 1);
+  let tonightWindow: EventHighlights["tonightWindow"] =
+    tonight[0] && !eventMatchesTonight(tonight[0], now, from) ? "today" : "tonight";
   const weekendIncludesTonight = tonight.length > 0 && weekendCandidates.includes(tonight[0]);
   const remaining = weekendCandidates.filter((event) => event !== tonight[0]);
-  let weekend = rankRecommendations(remaining.sort(bySlug), { featured, visualRank, limit: 2, previouslySelected: tonight }).slice(0, 2);
+  let weekend = rankRecommendations(remaining.sort(bySlug), { featured: promoted, visualRank, limit: 2, previouslySelected: tonight }).slice(0, 2);
   let weekendWindow: EventHighlights["weekendWindow"] = "this";
   let effectiveWeekendStart = bounds.weekendStart;
 
@@ -145,11 +161,11 @@ export function selectEventHighlights(
       weekendEnd: shiftEasternWallMs(bounds.weekendEnd, 7, 0, 0),
     };
     const nextWeekendCandidates = eligible.filter(
-      (event) => event !== tonight[0] && eventMatchesHighlightWeekend(event, nextWeekendBounds),
+      (event) => event !== tonight[0] && members.get(event)!.some(row => eventMatchesHighlightWeekend(row, nextWeekendBounds)),
     );
     if (nextWeekendCandidates.length > 0) {
       weekend = rankRecommendations(nextWeekendCandidates.sort(bySlug), {
-        featured,
+        featured: promoted,
         visualRank,
         limit: 2,
         previouslySelected: tonight,
@@ -169,7 +185,7 @@ export function selectEventHighlights(
     const fallbackPool = beforeWeekend.length > 0 ? beforeWeekend : nonWeekendUpcoming;
     if (fallbackPool.length > 0) {
       tonight = rankRecommendations(fallbackPool.sort(bySlug), {
-        featured,
+        featured: promoted,
         visualRank,
         limit: 1,
         previouslySelected: weekend,

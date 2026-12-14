@@ -8,6 +8,7 @@ import {
 import { countByIntent, type IntentId } from "@/lib/events/intents";
 import { isUtilityEvent } from "@/lib/event-kind";
 import { easternDayKey } from "@/lib/tz";
+import { groupShowtimes, hasShowtimes } from "./showtimes";
 import { rankRecommendations } from "@/lib/events/lead-rank";
 
 /** Number of immediately useful cards sent for each human time horizon. */
@@ -15,8 +16,9 @@ export const INITIAL_EVENTS_PER_HORIZON = 6;
 const INITIAL_UTILITY_EVENTS = 12;
 
 export type EventBrowseSummary = {
-  /** Complete post-collapse count, not merely the initial preview length. */
+  /** Raw occurrence count for preview completeness, filters and maps. */
   totalCount: number;
+  /** Grouped cards before Recommended folds recurring series. */
   horizonCounts: Record<Horizon, number>;
   utilityCount: number;
   intentCounts: Record<IntentId, number>;
@@ -131,7 +133,7 @@ export function collapseLaterSeries(
     // Do not serialize already-ended rows merely for the client to discard.
     if (!horizon) continue;
     // A full house for one performance says nothing about the rest of the run.
-    if (event.ticket_status === "sold_out" || (horizon !== "later" && !event.is_recurring)) {
+    if (hasShowtimes(event) || event.ticket_status === "sold_out" || (horizon !== "later" && !event.is_recurring)) {
       out.push(event);
       continue;
     }
@@ -233,13 +235,20 @@ export function initialEventsForBrowse(
   // represented by their next occurrence here. The complete occurrence corpus
   // remains behind /api/events/browse for Calendar, day filters, alternate
   // sorts, and maps.
-  const displayEvents = collapseLaterSeries(events, bounds);
+  const cards = groupShowtimes(events);
+  const displayEvents = collapseLaterSeries(cards, bounds);
   const crowd = displayEvents.filter((event) => !isUtilityEvent(event));
   const utility = displayEvents.filter(isUtilityEvent).slice(0, INITIAL_UTILITY_EVENTS);
   const selected = new Map<string, EventWithMeta>();
+  const cardFeatures = new Set(featured);
+  if (featured?.size) {
+    for (const card of cards) {
+      if (card.showtimes?.some(time => featured.has(time.slug))) cardFeatures.add(card.slug);
+    }
+  }
 
   for (const group of groupByHorizon(crowd, bounds)) {
-    const ranked = rankRecommendations(group.events, { featured, limit: perHorizon });
+    const ranked = rankRecommendations(group.events, { featured: cardFeatures, limit: perHorizon });
     for (const event of ranked.slice(0, perHorizon)) {
       selected.set(eventIdentity(event), event);
     }
@@ -250,6 +259,16 @@ export function initialEventsForBrowse(
   // or its horizon has filled its quota. Emit selections in input order,
   // retaining folded representatives and only taking highlights in this set.
   const highlightIds = new Set(highlights.map(eventIdentity));
+  // A later performance can win a highlight even if the earlier one was
+  // outside the window. Ship each sibling as its original slim row so a
+  // date, time or price filter can regroup only the matching performances.
+  for (const card of cards) {
+    if (!card.showtimes) continue;
+    const ids = card.showtimes.map(eventIdentity);
+    if (!ids.some(id => selected.has(id) || highlightIds.has(id))) continue;
+    selected.delete(eventIdentity(card));
+    for (const id of ids) highlightIds.add(id);
+  }
   const preview: EventWithMeta[] = [];
   for (const event of events) {
     const identity = eventIdentity(event);
@@ -274,7 +293,7 @@ export function summarizeEventsForBrowse(
     week: 0,
     later: 0,
   };
-  for (const group of groupByHorizon(crowd, bounds)) {
+  for (const group of groupByHorizon(groupShowtimes(crowd), bounds)) {
     horizonCounts[group.key] = group.events.length;
   }
 

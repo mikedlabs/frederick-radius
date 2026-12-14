@@ -33,6 +33,34 @@ describe("calendar coverage copy", () => {
     expect(host.querySelector('a[aria-label="Previous month"]')?.className).toContain("h-11 w-11");
   });
 
+  it("shows one selected-day card with two native links and marks only the sold-out time", () => {
+    const host = document.createElement("div");
+    const title = "Stage Company: Winter Lights (School Show)";
+    const day = "2026-11-02";
+    const startUtc = "2026-11-02T19:00:00Z";
+    host.innerHTML = renderToStaticMarkup(
+      <MonthGrid month="2026-11" initialDay={day} total={1} byDay={{ [day]: [{
+        id: "winter-matinee", title, venue: "New Spire Arts · Frederick", startUtc, allDay: false,
+        municipality: "Frederick", category: "Theater", href: "/events/winter-matinee", source: "archive",
+        showtimes: [
+          { slug: "winter-matinee", starts_at: startUtc, time: "2:00 PM", ticket_status: "sold_out" },
+          { slug: "winter-evening", starts_at: "2026-11-03T00:30:00Z", time: "7:30 PM", ticket_status: "check_tickets" },
+        ],
+      }] }} />,
+    );
+    expect(host.querySelector('[aria-current="date"]')?.getAttribute("aria-label")).toBe("1 event on 2026-11-02");
+    expect(host.querySelectorAll("section > ul > li")).toHaveLength(1);
+    const card = host.querySelector("[data-showtime-card]");
+    expect(card?.querySelector("header h3")?.textContent).toBe(title);
+    expect(card?.querySelector("header")?.textContent).toContain("New Spire Arts · Frederick");
+    const links = Array.from(host.querySelectorAll("section a"));
+    expect(links.map(link => [link.getAttribute("href"), link.querySelector("time")?.textContent])).toEqual([
+      ["/events/winter-matinee", "2:00 PM"], ["/events/winter-evening", "7:30 PM"],
+    ]);
+    expect(links[0].querySelector("[data-sold-out]")?.textContent).toBe("Sold out");
+    expect(links[1].textContent).not.toContain("Sold out");
+  });
+
   it("follows changed server selection props instead of retaining a previous client day", async () => {
     const host = document.createElement("div");
     document.body.append(host);

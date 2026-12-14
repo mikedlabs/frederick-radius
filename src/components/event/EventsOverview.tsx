@@ -1,5 +1,6 @@
 "use client";
 
+import { hasShowtimes } from "@/lib/events/showtimes";
 import { buildDaySchedule, type EventScheduleMark } from "@/lib/events/day-schedule";
 import { easternDayKey } from "@/lib/tz";
 import { ArrowRight } from "lucide-react";
@@ -16,7 +17,7 @@ type Props = {
   tonight: readonly EventWithMeta[];
   weekend: readonly EventWithMeta[];
   weekendIncludesTonight?: boolean;
-  tonightWindow?: "tonight" | "upcoming";
+  tonightWindow?: "tonight" | "today" | "upcoming";
   weekendWindow?: "this" | "next";
   nowISO: string;
   coverage: EventsOverviewCoverage;
@@ -26,19 +27,19 @@ type Props = {
 
 function WindowHeading({ window, tonightWindow, weekendWindow, onSelectWindow }: {
   window: OverviewWindow;
-  tonightWindow: "tonight" | "upcoming";
+  tonightWindow: "tonight" | "today" | "upcoming";
   weekendWindow: "this" | "next";
   onSelectWindow?: Props["onSelectWindow"];
 }) {
   const tonight = window === "tonight";
   const heading = tonight
-    ? tonightWindow === "upcoming" ? "Coming up next" : "Tonight"
+    ? tonightWindow === "upcoming" ? "Coming up next" : tonightWindow === "today" ? "Today" : "Tonight"
     : weekendWindow === "next" ? "Next weekend" : "This weekend";
-  const canFilterWindow = Boolean(onSelectWindow) && (tonight ? tonightWindow === "tonight" : weekendWindow === "this");
+  const canFilterWindow = Boolean(onSelectWindow) && (tonight ? tonightWindow !== "upcoming" : weekendWindow === "this");
   return <div className={styles.headingRow}>
     <h2 id={`events-overview-${window}`}>{heading}</h2>
     {canFilterWindow && onSelectWindow && <button type="button" className={styles.windowLink} data-events-window-link={window}
-      aria-label={tonight ? "See all events tonight" : "See all events this weekend"} onClick={() => onSelectWindow(window)}>
+      aria-label={tonight ? `See all events ${tonightWindow}` : "See all events this weekend"} onClick={() => onSelectWindow(window)}>
       See all <ArrowRight size={15} strokeWidth={1.9} aria-hidden="true" />
     </button>}
   </div>;
@@ -77,7 +78,7 @@ export default function EventsOverview({
   }
   const leadTonight = tonight[0];
   const timed = schedule ?? buildDaySchedule(
-    tonightWindow === "tonight" ? tonight.slice(0, 1) : [],
+    tonightWindow !== "upcoming" ? tonight.slice(0, 1).filter(row => !hasShowtimes(row)) : [],
     easternDayKey(now),
   );
   const weekendPicks = weekend.slice(0, 2);
@@ -124,8 +125,8 @@ export default function EventsOverview({
     const visual = primary.get(event) ?? null;
     const allowVenueFallback = visual?.presentation === "artwork" && Boolean(reserve(reviewedEventVenuePhoto(eventVenuePhotoSlug(event))));
     return <div key={`${event.slug}:${event.starts_at}`} className={isLead ? styles.lead : styles.supporting} data-events-overview-pick={isLead ? "lead" : "supporting"}>
-      <EventPosterCard event={event} visual={visual} schedule={event === leadTonight && tonightWindow === "tonight" ? timed.get(event) : undefined} venuePhotos="free-reviewed" allowVenueFallback={allowVenueFallback}
-        concise headingLevel={3} priorityImage={isLead} layout={isLead ? "hero" : "shelf"} nowISO={nowISO} live={isEventLiveNow(event, now)} saveControl={!isLead} />
+      <EventPosterCard event={event} visual={visual} schedule={event === leadTonight && tonightWindow !== "upcoming" ? timed.get(event) : undefined} venuePhotos="free-reviewed" allowVenueFallback={allowVenueFallback}
+        concise headingLevel={3} priorityImage={isLead} layout={isLead ? "hero" : "shelf"} nowISO={nowISO} live={isEventLiveNow(event, now)} saveControl={!isLead || hasShowtimes(event)} />
     </div>;
   }
   return <div data-events-overview className={styles.overview} data-has-lead={Boolean(lead)}>

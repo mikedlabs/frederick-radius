@@ -1,3 +1,4 @@
+import { groupShowtimes } from "@/lib/events/showtimes";
 import { isRangeListing } from "@/lib/eventHorizon";
 import { isUtilityEvent } from "@/lib/event-kind";
 import type { EventWithMeta } from "@/lib/loaders/events";
@@ -12,9 +13,10 @@ export function chronoKey(event: EventWithMeta, now: number): number {
 }
 
 // A recommendation window can skip earlier starts or fold a repeat.
-// Include the actual first page of dated events before deferring the rest.
+// Count visible cards here. The browse projection expands every selected
+// representative back to its separate, independently addressable starts.
 export function firstScheduleRows(events: readonly EventWithMeta[], now: number): EventWithMeta[] {
-  return events.filter(event => !isUtilityEvent(event))
-    .sort((a, b) => chronoKey(a, now) - chronoKey(b, now))
-    .slice(0, SCHEDULE_PREVIEW_SIZE);
+  const sorted = events.filter(event => !isUtilityEvent(event))
+    .sort((a, b) => chronoKey(a, now) - chronoKey(b, now));
+  return groupShowtimes(sorted).slice(0, SCHEDULE_PREVIEW_SIZE);
 }

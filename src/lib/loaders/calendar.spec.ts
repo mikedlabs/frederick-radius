@@ -27,6 +27,44 @@ describe("canonical calendar loader", () => {
     expect(result.byDay["2026-11-02"].map(e => e.id)).toEqual(["earlier", "later"]);
     expect(result.byDay["2026-11-02"][0]).toMatchObject({ allDay: true, href: "/events/earlier", source: "archive" });
   });
+  it("counts a production once and retains its presenter, venue and individual Eastern showtimes", async () => {
+    const show = {
+      title: "Winter Lights (School Show)", presenter: "Stage Company",
+      venue_name: "New Spire Arts", venue_place_slug: "new-spire-arts", address: "15 W Patrick St",
+      source: "venue-extract", ticket_url: "https://example.test/shows/winter-lights",
+      category: "theater", audience: [], published_time: "start",
+    };
+    const early = "2026-11-02T19:00:00Z";
+    const late = "2026-11-03T00:30:00Z";
+    mocks.snapshot.mockResolvedValue({ unified: [
+      event("winter-evening", late, { ...show, ends_at: late, ticket_status: "check_tickets" }),
+      event("winter-matinee", early, { ...show, ends_at: early, ticket_status: "sold_out" }),
+    ], sourceHealth: health });
+    const result = await getMonthEvents(new Date("2026-11-01T12:00:00Z"), NOW);
+    expect(result.total).toBe(1);
+    expect(result.byDay["2026-11-02"]).toHaveLength(1);
+    const [card] = result.byDay["2026-11-02"];
+    expect(card).toMatchObject({
+      id: "winter-matinee", href: "/events/winter-matinee", startUtc: early,
+      title: "Stage Company: Winter Lights (School Show)", venue: "New Spire Arts · Frederick",
+    });
+    expect(card.soldOut).toBeUndefined();
+    expect(card.showtimes).toEqual([
+      { slug: "winter-matinee", starts_at: early, time: "2:00 PM", ticket_status: "sold_out" },
+      { slug: "winter-evening", starts_at: late, time: "7:30 PM", ticket_status: "check_tickets" },
+    ]);
+  });
+  it("preserves the presenter and school-show qualifier for a single performance", async () => {
+    mocks.snapshot.mockResolvedValue({ unified: [
+      event("winter-solo", "2026-11-02T19:00:00Z", {
+        title: "Winter Lights (School Show)", presenter: "Stage Company", ticket_status: "sold_out",
+      }),
+    ], sourceHealth: health });
+    const result = await getMonthEvents(new Date("2026-11-01T12:00:00Z"), NOW);
+    expect(result.byDay["2026-11-02"][0]).toMatchObject({
+      title: "Stage Company: Winter Lights (School Show)", soldOut: true, href: "/events/winter-solo",
+    });
+  });
   it.each(["cancelled", "postponed"])("withholds %s records without discarding scheduled siblings", async status => {
     mocks.snapshot.mockResolvedValue({ unified: [
       event("scheduled", "2026-11-02T15:00:00Z"), event("changed", "2026-11-02T16:00:00Z", { status }),

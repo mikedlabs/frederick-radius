@@ -407,8 +407,9 @@ function easternStartHour(iso: string): number {
 /** The same bounded, source-verified shortlist powers server paint and client recovery. */
 async function WhatsOn({ eventsPromise, now, initialScope }: { eventsPromise: EventsPromise; now: Date; initialScope: Scope }) {
   const snapshot = await eventsPromise;
-  const events = selectTodayEvents(snapshot.publicEvents, now, 1, (event) =>
-    parseRecoveryEventVisual(eventCardVisual(event, { venuePhotos: "free-reviewed" })),
+  const events = selectTodayEvents(snapshot.publicEvents, now, 1,
+    (event) => parseRecoveryEventVisual(eventCardVisual(event, { venuePhotos: "free-reviewed" })),
+    "cards",
   );
   const tomorrow = selectTomorrowEvent(snapshot.publicEvents, now, events);
   const initialResponse = snapshot.sourceHealth.degraded && events.length === 0 && !tomorrow

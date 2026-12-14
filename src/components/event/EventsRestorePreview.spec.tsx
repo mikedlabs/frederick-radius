@@ -23,6 +23,20 @@ function render(events = [event()], degraded = false, nowISO = NOW) {
 afterEach(() => { vi.useRealTimers(); localStorage.clear(); document.cookie = "fr_scope=; path=/; max-age=0"; history.replaceState(null, "", "/"); });
 
 describe("public restore-preview server HTML", () => {
+  it("offers native links for every grouped start in the public preview without save controls", () => {
+    const same = { title: "Baker Park concert", ticket_url: "https://example.test/shows/concert" };
+    const first = event("first", { ...same, ticket_status: "sold_out" });
+    const last = event("last", { ...same, starts_at: "2030-04-19T00:30:00Z", ends_at: "2030-04-19T02:30:00Z" });
+    const root = render([last, first]);
+    expect(root.querySelectorAll("[data-showtime-card]")).toHaveLength(1);
+    const links = [...root.querySelectorAll<HTMLAnchorElement>("a[data-events-preview-link]")];
+    expect(links.map(a => a.getAttribute("href"))).toEqual(["/events/first", "/events/last"]);
+    expect(links.map(a => a.querySelector("[data-events-preview-time]")?.textContent)).toEqual(["6:00 PM", "8:30 PM"]);
+    expect(links.every(a => a.querySelector("[data-events-preview-location]")?.textContent === "Baker Park · Frederick")).toBe(true);
+    expect(links.map(a => a.querySelector("[data-sold-out]")?.textContent)).toEqual(["Sold out", undefined]);
+    expect(root.querySelector("[data-save-ref]")).toBeNull();
+  });
+
   it("contains usable canonical anchors before effects or client JavaScript, with honest countywide scope", () => {
     const root = render();
     const preview = root.querySelector("[data-events-restore-preview]")!;

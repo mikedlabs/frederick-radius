@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { EventWithMeta } from "@/lib/loaders/events";
 import { buildHorizonBounds, groupByHorizon } from "@/lib/eventHorizon";
+import { firstScheduleRows, SCHEDULE_PREVIEW_SIZE } from "@/components/event/scheduleOrder";
+import { groupShowtimes } from "./showtimes";
 import { hasRecommendationAttendance } from "./attendance";
 import {
   collapseLaterSeries,
@@ -47,6 +49,70 @@ function event(
     ...overrides,
   };
 }
+
+describe("showtime previews", () => {
+  function performance(slug: string, start: string, overrides: Partial<EventWithMeta> = {}) {
+    return event(slug, start, {
+      source: "venue-extract",
+      title: "Concert fixture",
+      venue_name: "New Spire Arts",
+      venue_place_slug: "new-spire-arts",
+      category: "theater",
+      source_url: "https://weinbergcenter.org/performances/?venue=new-spire-arts",
+      ticket_url: "https://weinbergcenter.org/shows/concert-fixture/",
+      ...overrides,
+    });
+  }
+
+  const matinee = performance("matinee", "2026-07-14T18:00:00Z", { ticket_status: "sold_out" });
+  const evening = performance("evening", "2026-07-14T23:30:00Z", { ticket_status: "check_tickets" });
+
+  it("includes a final card's later performance beyond the schedule cutoff in raw source order", () => {
+    const earlier = Array.from({ length: SCHEDULE_PREVIEW_SIZE - 1 }, (_, i) =>
+      event("early-" + i, new Date(BOUNDS.now + (i + 1) * 60_000).toISOString()));
+    const rows = prepareEventsForBrowse([
+      evening, ...earlier, matinee, event("between", "2026-07-14T19:00:00Z"),
+    ], BOUNDS);
+    const schedule = firstScheduleRows(rows, BOUNDS.now);
+    expect(schedule).toHaveLength(SCHEDULE_PREVIEW_SIZE);
+    expect(schedule.at(-1)?.slug).toBe("matinee");
+    const preview = initialEventsForBrowse(rows, BOUNDS, 0, undefined, schedule);
+    expect(preview).toEqual(rows.slice(0, -1));
+    expect(preview.every(row => !("showtimes" in row))).toBe(true);
+    expect(preview[0].ticket_status).toBe("check_tickets");
+    expect(preview.at(-1)?.ticket_status).toBe("sold_out");
+  });
+
+  it("fills twelve cards even if two early starts are one show", () => {
+    const later = Array.from({ length: SCHEDULE_PREVIEW_SIZE }, (_, i) =>
+      event("late-" + i, new Date(Date.parse(evening.starts_at) + (i + 1) * 60_000).toISOString()));
+    const rows = prepareEventsForBrowse([matinee, evening, ...later], BOUNDS);
+    const schedule = firstScheduleRows(rows, BOUNDS.now);
+    expect(schedule.map(row => row.slug)).toEqual(["matinee", ...later.slice(0, -1).map(row => row.slug)]);
+    const summary = summarizeEventsForBrowse(rows, BOUNDS);
+    expect(summary.totalCount).toBe(rows.length);
+    expect(summary.dayCounts["2026-07-14"]).toBe(rows.length);
+    expect(summary.horizonCounts.today).toBe(rows.length - 1);
+  });
+
+  it("expands both a featured evening and a highlighted evening to the exact sibling set", () => {
+    const rows = prepareEventsForBrowse([matinee, event("other", "2026-07-14T16:00:00Z"), evening], BOUNDS);
+    const pair = [rows[0], rows[2]];
+    expect(initialEventsForBrowse(rows, BOUNDS, 1, new Set(["evening"]))).toEqual(pair);
+    expect(initialEventsForBrowse(rows, BOUNDS, 0, undefined, [rows[2], rows[2]])).toEqual(pair);
+  });
+
+  it("keeps different multi-show days independent in the long-tail series fold", () => {
+    const rows = prepareEventsForBrowse([
+      performance("first-a", "2026-08-08T18:00:00Z"), performance("first-b", "2026-08-08T23:00:00Z"),
+      performance("next-a", "2026-08-09T18:00:00Z"), performance("next-b", "2026-08-09T23:00:00Z"),
+    ], BOUNDS);
+    const cards = collapseLaterSeries(groupShowtimes(rows), BOUNDS);
+    expect(cards.map(card => card.slug)).toEqual(["first-a", "next-a"]);
+    expect(initialEventsForBrowse(rows, BOUNDS, 2)).toEqual(rows);
+    expect(initialEventsForBrowse(rows, BOUNDS, 1)).toEqual(rows.slice(0, 2));
+  });
+});
 
 describe("events browse payload", () => {
   it("keeps browse provenance while removing detail-only fields and clamping descriptions", () => {

@@ -1,5 +1,8 @@
 /** The calendar uses the same bounded canonical archive as the Events list. */
 import { loadEventArchiveSnapshot, type EventArchiveSourceHealth } from "./todayEventSnapshot";
+import { groupShowtimes, type Showtime } from "@/lib/events/showtimes";
+import { eventDisplayTitle } from "@/lib/events/display-title";
+import { eventDecisionLocation } from "@/lib/events/decision-facts";
 import { isSoldOut } from "@/lib/events/ticket-status";
 import { easternParts, easternWallToUtcISO } from "@/lib/tz";
 import { classifyEvent, isPublicEvent } from "@/lib/events/classify";
@@ -8,6 +11,8 @@ export type CalEvent = {
   id: string;
   title: string;
   soldOut?: boolean;
+  showtimes?: Showtime[];
+  venue?: string;
   startUtc: string;
   allDay: boolean;
   municipality: string;
@@ -47,19 +52,23 @@ export async function getMonthEvents(
     cache: true,
   });
   const byDay: Record<string, CalEvent[]> = {};
-  let total = 0;
-  for (const event of snapshot.unified) {
+  const eligible = snapshot.unified.filter(event => {
     const lane = classifyEvent(event);
     // The monthly calendar also carries the civic/reminder lanes retained by
     // the archive writer. Private bookings and non-events remain withheld.
-    if (!isPublicEvent(event) && lane !== "civic_meeting" && lane !== "town_reminder") continue;
+    if (!isPublicEvent(event) && lane !== "civic_meeting" && lane !== "town_reminder") return false;
     const start = Date.parse(event.starts_at);
-    if (event.status === "cancelled" || event.status === "postponed" ||
-        !Number.isFinite(start) || start < from.getTime() || start >= to.getTime()) continue;
+    return event.status !== "cancelled" && event.status !== "postponed" &&
+      start >= from.getTime() && start < to.getTime();
+  });
+  const cards = groupShowtimes(eligible);
+  for (const event of cards) {
     const row: CalEvent = {
       id: event.slug,
-      title: event.title,
-      ...(isSoldOut(event) ? { soldOut: true } : {}),
+      title: eventDisplayTitle(event),
+      ...(event.showtimes
+        ? { showtimes: event.showtimes, venue: eventDecisionLocation(event) }
+        : isSoldOut(event) ? { soldOut: true } : {}),
       startUtc: event.starts_at,
       allDay: Boolean(event.is_all_day),
       municipality: event.municipality_name ?? event.municipality,
@@ -68,10 +77,9 @@ export async function getMonthEvents(
       source: "archive",
     };
     (byDay[nyDayKey(row.startUtc)] ??= []).push(row);
-    total += 1;
   }
   for (const rows of Object.values(byDay)) {
     rows.sort((a, b) => Date.parse(a.startUtc) - Date.parse(b.startUtc));
   }
-  return { byDay, total, sourceHealth: snapshot.sourceHealth };
+  return { byDay, total: cards.length, sourceHealth: snapshot.sourceHealth };
 }

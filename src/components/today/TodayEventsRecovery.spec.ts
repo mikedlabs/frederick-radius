@@ -240,6 +240,55 @@ describe("TodayEventsRecovery", () => {
     }
   });
 
+  it("recovers one card with independent showtime links and suppresses repeated slugs tomorrow", async () => {
+    const first = { slug: event.slug, starts_at: "2026-08-27T21:00:00Z", time: event.time };
+    const second = { slug: "later", starts_at: "2026-08-28T00:00:00Z", time: "8:00 PM", ticket_status: "sold_out" };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true, json: async () => ({ partial: false,
+        events: [{ ...event, showtimes: [first, second] }],
+        tomorrow: { ...event, slug: "later", moment: "Later" },
+      }),
+    }));
+    const { container, root } = await mountRecovery();
+    try {
+      await vi.waitFor(() => expect(container.querySelectorAll("[data-showtime-card]")).toHaveLength(1));
+      const card = container.querySelector("[data-showtime-card]")!;
+      const rows = card.querySelectorAll("[data-showtime]");
+      expect(rows).toHaveLength(2);
+      expect(card.querySelectorAll('a[href^="/events/"]')).toHaveLength(2);
+      expect(Array.from(rows, row => {
+        const link = row.querySelector('a[href^="/events/"]');
+        return {
+          slug: row.getAttribute("data-showtime"),
+          href: link?.getAttribute("href"),
+          time: link?.querySelector("time")?.textContent,
+          badge: link?.querySelector("[data-sold-out]")?.textContent,
+        };
+      })).toEqual([
+        { slug: first.slug, href: `/events/${first.slug}`, time: first.time, badge: undefined },
+        { slug: second.slug, href: `/events/${second.slug}`, time: second.time, badge: "Sold out" },
+      ]);
+      expect(card.querySelectorAll("[data-sold-out]")).toHaveLength(1);
+      expect(container.querySelector('[aria-label="Tomorrow"]')).toBeNull();
+    } finally { await act(async () => root.unmount()); }
+  });
+
+  it.each([
+    { slug: "../other" }, { slug: event.slug }, { time: "7:00 PM" },
+    { starts_at: "2026-08-29T00:00Z" }, { ticket_status: "yes" }, { price: {} },
+  ])("rejects a malformed performance before rendering a link (%o)", async patch => {
+    const first = { slug: event.slug, starts_at: "2026-08-27T21:00:00Z", time: event.time };
+    const second = { slug: "later", starts_at: "2026-08-28T00:00:00Z", time: "8:00 PM", ...patch };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true, json: async () => ({ partial: false, events: [{ ...event, showtimes: [first, second] }] }),
+    }));
+    const { container, root } = await mountRecovery();
+    try {
+      await vi.waitFor(() => expect(container.textContent).toContain("Event picks are unavailable here"));
+      expect(container.querySelector('a[href^="/events/"]')).toBeNull();
+    } finally { await act(async () => root.unmount()); }
+  });
+
   it("recovers a sellout without treating unknown ticket data on another showing as a sellout", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
       ok: true,

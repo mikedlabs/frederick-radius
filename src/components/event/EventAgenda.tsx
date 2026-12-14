@@ -1,3 +1,6 @@
+import { ShowtimeCard } from "./ShowtimeCard";
+import { hasShowtimes } from "@/lib/events/showtimes";
+import { eventDisplayTitle } from "@/lib/events/display-title";
 import { SoldOutLabel } from "./SoldOutLabel";
 import { isSoldOut } from "@/lib/events/ticket-status";
 import Link from "next/link";
@@ -105,7 +108,7 @@ export default function EventAgenda({
   const days = eventAgendaGroups(events, nowMs, maxDays);
   const today = easternDayKey(new Date(nowMs));
   const todayGroup = days.find(day => !day.ongoing && easternDayKey(new Date(day.events[0].starts_at)) === today);
-  const schedule = buildDaySchedule(todayGroup?.events ?? [], today);
+  const schedule = buildDaySchedule(todayGroup?.events.filter(e => !hasShowtimes(e)) ?? [], today);
 
   if (days.length === 0) {
     return (
@@ -166,6 +169,12 @@ export default function EventAgenda({
             style={{ borderColor: "var(--app-border)" }}
           >
             {d.events.map((e, i) => {
+              if (hasShowtimes(e)) return (
+                <li key={e.slug} className="px-3">
+                  <ShowtimeCard title={eventDisplayTitle(e)} venue={eventDecisionLocation(e)}
+                    surface="events" showtimes={e.showtimes} />
+                </li>
+              );
               const cat = CATEGORY_BY_SLUG[e.category];
               const mark = schedule.get(e);
               const scheduleId = `agenda-time-${e.slug}-${Date.parse(e.starts_at)}`;

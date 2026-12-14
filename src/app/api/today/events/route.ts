@@ -75,6 +75,7 @@ export async function GET(request: Request) {
   const pool = (snapshot?.publicEvents ?? allUpcoming(selectionTime)).filter((event) => !town || event.municipality === town);
   const events = selectTodayEvents(pool, selectionTime, 1,
     (event) => parseRecoveryEventVisual(eventCardVisual(event, { venuePhotos: "free-reviewed" })),
+    "cards",
   );
   const sourceHealth = publicEventArchiveSourceHealth(snapshot?.sourceHealth);
   const degraded = sourceHealth.degraded;
