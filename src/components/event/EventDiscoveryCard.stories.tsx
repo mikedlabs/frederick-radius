@@ -94,7 +94,7 @@ async function card(context: Context, expectedSource: string) {
   const source = new URL(image.currentSrc || image.src, document.baseURI);
   expect(decodeURIComponent(source.searchParams.get("url") ?? source.pathname)).toBe(expectedSource);
   expect(getComputedStyle(image).objectFit).toBe("cover");
-  // Keep a decoded square in both layouts. The compact row moves the
+  // Keep a decoded square at every width. The compact row moves the
   // photograph beside the clock so the title can use the entire measure.
   const frame = article.querySelector("figure")!.getBoundingClientRect();
   expect(frame.width / frame.height).toBeCloseTo(1, 2);
@@ -112,6 +112,11 @@ async function card(context: Context, expectedSource: string) {
     expect(Math.min(frame.bottom, clock.bottom)).toBeGreaterThan(Math.max(frame.top, clock.top));
   } else {
     expect(frame.left).toBeGreaterThanOrEqual(titleBox.right - 1);
+    if (row.width <= 26 * rem) {
+      expect(clock.bottom).toBeLessThanOrEqual(article.querySelector("[data-event-card-heading]")!.getBoundingClientRect().top + 1);
+      expect(titleBox.left).toBeCloseTo(row.left, 0);
+      expect(titleBox.width).toBeGreaterThanOrEqual(row.width - frame.width - rem - 1);
+    }
   }
   expect(article.textContent).toContain(context.args.event.title);
   expect(article.querySelector("[data-event-row-when]")?.textContent).toBe("7:00PMWed OCT 10");
