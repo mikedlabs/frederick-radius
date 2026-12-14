@@ -952,8 +952,7 @@ export default function EventsExplorer({
     [browsingOverview, filtered, bounds, featured],
   );
   const highlighted = useMemo(() => new Set(
-    highlights ? [...highlights.tonight, ...highlights.weekend].flatMap(event =>
-      hasShowtimes(event) ? event.showtimes.map(eventIdentity) : [eventIdentity(event)]) : [],
+    highlights ? [...highlights.tonight, ...highlights.weekend].map(eventIdentity) : [],
   ), [highlights]);
   // Once the server's pick ends, another occurrence can still be beyond the
   // preview quota. Only the full calendar can establish a newly empty window.
@@ -1152,11 +1151,8 @@ export default function EventsExplorer({
     // Recommended promotes only usable attendance. An all-ambiguous
     // horizon remains ordinary listings with unchanged counts/access.
     // Alternate sorts retain their original first-row treatment.
-    // A stricter pick can start at the evening show while the calendar
-    // still includes an earlier start. Never repeat that pick below.
-    const remaining = g.events.filter(event => hasShowtimes(event)
-      ? !event.showtimes.some(show => highlighted.has(eventIdentity(show)))
-      : !highlighted.has(eventIdentity(event)));
+    // A promoted card carries all the same starts as its schedule row.
+    const remaining = g.events.filter(event => !highlighted.has(eventIdentity(event)));
     const moved = g.events.length - remaining.length;
     const { lead, rest } = splitHorizonLead(remaining, sort);
     const leadVariant = highlighted.size ? "glance" : horizonLeadVariant(groupIdx);

@@ -160,9 +160,12 @@ describe("the Events overview", () => {
     const early = show("early", "2026-11-19T14:00-05:00", "2026-11-19T23:59-05:00", common);
     const evening = { ...late, ...common };
     const current = buildHorizonBounds(new Date("2026-11-19T14:05-05:00"));
+    expect(selectEventHighlights([early], current).tonight).toEqual([]);
     const picks = selectEventHighlights([early, evening], current);
-    expect(picks.tonight).toEqual([evening]);
-    expect(picks.tonightWindow).toBe("tonight");
+    expect(picks.tonight).toMatchObject([{ showtimes: [{ slug: early.slug }, { slug: evening.slug }] }]);
+    expect(picks.tonightWindow).toBe("today");
+    const after = buildHorizonBounds(new Date("2026-11-19T18:05-05:00"));
+    expect(selectEventHighlights([early, evening], after).tonight).toEqual([evening]);
   });
 
   it("keeps a distinct later showing with the same event slug", () => {

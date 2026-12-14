@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { EventWithMeta } from "@/lib/loaders/events";
+import { groupShowtimes } from "@/lib/events/showtimes";
 import EventCard from "./EventCard";
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -34,6 +35,16 @@ function card(props: Partial<ComponentProps<typeof EventCard>> & { event?: Event
 }
 
 describe("showtime labels on short rows", () => {
+  it("keeps grouped showtimes under the section heading and honors an explicit row level", () => {
+    const [event] = groupShowtimes([
+      fixture({ slug: "early", starts_at: "2026-11-25T19:00:00Z", ends_at: "2026-11-25T20:00:00Z" }),
+      fixture({ slug: "late", starts_at: "2026-11-26T00:30:00Z", ends_at: "2026-11-26T01:30:00Z" }),
+    ]);
+    for (const variant of ["glance", "discovery", "tile", "compact", "utility", "schedule"] as const) {
+      expect(card({ event, variant }).querySelector("[data-showtime-card] h3")?.textContent).toBe(event.title);
+    }
+    expect(card({ event, variant: "row", headingLevel: 2 }).querySelector("h2")?.textContent).toBe(event.title);
+  });
   it.each(["compact", "utility"] as const)("keeps availability separate from lifecycle in %s", variant => {
     const event = fixture({ is_free: true, ticket_status: "sold_out" });
     const row = card({ event, variant });

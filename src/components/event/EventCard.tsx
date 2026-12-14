@@ -192,7 +192,7 @@ export default function EventCard({
     const media = illustrated ? eventCardVisual(event, { venuePhotos: variant === "discovery" ? "free-reviewed" : venuePhotos }) : null;
     return <ShowtimeCard title={displayTitle} venue={venueLabel} surface="events"
       accessLabel={communicationAccessLabels(event)[0]}
-      showtimes={event.showtimes} visual={media} headingLevel={headingLevel}
+      showtimes={event.showtimes} visual={media} headingLevel={variant === "row" ? headingLevel : 3}
       compact={variant === "compact" || variant === "utility"} save={variant === "row" || saveControl}
       fallbackVenueSlug={media?.presentation === "artwork" ? eventVenuePhotoSlug(event) : undefined}
       dateLabel={showDate && !hideDate ? `${date.weekday}, ${date.month} ${date.day}` : undefined} />;
