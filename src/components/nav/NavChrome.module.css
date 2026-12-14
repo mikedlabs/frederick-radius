@@ -173,10 +173,6 @@
     padding: 10px 10px 0;
     border-top: 1px solid var(--app-border);
   }
-  .railShell:not([data-collapsed="true"]) .railTownBtn {
-    min-height: 32px;
-    padding: 4px 10px;
-  }
   .railShell:not([data-collapsed="true"]) .railSection .railSectionLabel,
   .railShell:not([data-collapsed="true"]) .railFooter .railSectionLabel {
     padding-inline: 10px;
@@ -189,13 +185,6 @@
   }
 }
 
-/* Map height reserves the same h-14 tab row and shell border that are
-   actually drawn. Both grow with the reader's text-size setting. */
-@media (max-width: 47.999rem) {
-  :global(html):has(.dockShell[data-map-bottom-nav="true"]) {
-    --app-bottomnav-reserve: calc(14 * var(--spacing) + 1px);
-  }
-}
 .dockShell {
   background: var(--app-bg);
   border-top: 1px solid var(--app-border);
@@ -292,7 +281,7 @@
   --masthead-stroke: var(--app-border-strong);
   --masthead-hover: var(--app-ink-tint-6);
   --header-gutter: 16px;
-  --header-bottom-space: calc(14 * var(--spacing) + 1px + env(safe-area-inset-bottom, 0px));
+  --header-bottom-space: calc(var(--app-bottomnav-reserve) + env(safe-area-inset-bottom, 0px));
   --header-panel-room: max(44px, calc(100dvh - env(safe-area-inset-top, 0px) - var(--app-topbar-h) - var(--header-bottom-space) - 8px));
   --header-start: max(var(--header-gutter), env(safe-area-inset-left, 0px));
   --header-end: max(var(--header-gutter), env(safe-area-inset-right, 0px));
@@ -551,9 +540,6 @@
   .context .todayHeaderTrigger[data-today-area-trigger] > svg:first-child,
   .context :global([data-location-chip]) > svg:first-child { display: none; }
 }
-@media (min-width: 768px) {
-  .bar { --header-bottom-space: env(safe-area-inset-bottom, 0px); }
-}
 @media (min-width: 768px) and (max-width: 1023.98px) {
   .context :global([data-pulse-indicator]) { min-inline-size: min(9.5rem, 38vw); }
 }
@@ -769,4 +755,11 @@
 
 @media (forced-colors: active) {
   .bar, .context, .search { border-block-end: 1px solid CanvasText; }
+}
+
+/* The sticky detail toolbar already owns one edge on phones and tablets. */
+@media (width < 64rem) {
+  :global(html:has([data-mobile-action-bar])) .bar[data-tall-header] {
+    position: relative;
+  }
 }

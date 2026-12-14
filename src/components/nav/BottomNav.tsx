@@ -1,27 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { canonicalRoutePathname } from "@/lib/canonical-pathname";
-import { useEffect, useState } from "react";
-import { haptic } from "@/lib/haptics";
 import { usePrimaryTabLoading } from "./usePrimaryTabLoading";
-import { cancelPrimaryTabResume, preparePrimaryTabResume, rememberPrimaryTab } from "@/lib/primary-tab-session";
 import { TABS, tabIndexForPath } from "./tabs";
 import styles from "./NavChrome.module.css";
-
-type NavigationGesture = Pick<
-  MouseEvent,
-  "altKey" | "button" | "ctrlKey" | "metaKey" | "shiftKey"
->;
-
-export function isPlainPrimaryNavigation(event: NavigationGesture): boolean {
-  return event.button === 0
-    && !event.altKey
-    && !event.ctrlKey
-    && !event.metaKey
-    && !event.shiftKey;
-}
 
 export function shouldShowBottomNav(
   _pathname: string,
@@ -40,16 +24,9 @@ export function shouldShowBottomNav(
  */
 export default function BottomNav() {
   const pathname = canonicalRoutePathname(usePathname());
-  const router = useRouter();
   const realIdx = tabIndexForPath(pathname);
   const activeTab = TABS[realIdx]?.href;
-  const { linkPrefetch, warm } = usePrimaryTabLoading(pathname);
-  const [pendingIdx, setPendingIdx] = useState<number | null>(null);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- pathname completion clears the optimistic destination
-    setPendingIdx(null);
-  }, [pathname]);
+  const { tabProps, pendingHref } = usePrimaryTabLoading(pathname);
 
   if (!shouldShowBottomNav(pathname)) return null;
 
@@ -69,7 +46,6 @@ export default function BottomNav() {
       <div
         data-bottom-nav-shell
         data-guide-dock={activeTab === "/today" || activeTab === "/events" || undefined}
-        data-map-bottom-nav={pathname === "/map" ? "true" : undefined}
         className={`${styles.dockShell} fixed inset-x-0 bottom-0 md:hidden`}
         style={{
           zIndex: "var(--z-nav)",
@@ -80,74 +56,22 @@ export default function BottomNav() {
       >
         <nav
           aria-label="Primary"
-          aria-busy={pendingIdx !== null}
+          aria-busy={pendingHref !== null}
           className={`${styles.dock} relative mx-auto max-w-screen-md`}
         >
           <ul className="mx-auto grid max-w-screen-md grid-cols-4">
             {TABS.map(({ href, label, icon: Icon, prefetch, fillOnActive }, idx) => {
               const isAtDestination = pathname === href || pathname.startsWith(`${href}/`);
-              const isRealActive = realIdx === idx;
-              // A requested destination is pending until its pathname commits.
-              const active = isRealActive;
-
-              const handleActivate = (event: React.MouseEvent<HTMLAnchorElement>) => {
-                if (event.defaultPrevented || !isPlainPrimaryNavigation(event.nativeEvent)) {
-                  setPendingIdx(null);
-                  return;
-                }
-                rememberPrimaryTab(`${window.location.pathname}${window.location.search}${window.location.hash}`, window.scrollY);
-                // Reselecting this root keeps the current filters and position.
-                // A nested route can still return to its remembered root.
-                if (pathname === href) {
-                  event.preventDefault();
-                  cancelPrimaryTabResume();
-                  setPendingIdx(null);
-                  return;
-                }
-                const resume = preparePrimaryTabResume(href);
-                const destination = resume?.href ?? href;
-                const navigate = () => resume ? router.push(destination, { scroll: false }) : router.push(destination);
-                setPendingIdx(idx);
-                haptic("light");
-                if (typeof document !== "undefined" && "startViewTransition" in document) {
-                  event.preventDefault();
-                  const doc = document as Document & {
-                    startViewTransition?: (callback: () => void) => unknown;
-                  };
-                  doc.startViewTransition?.(navigate);
-                } else if (resume) {
-                  event.preventDefault();
-                  navigate();
-                }
-              };
+              const active = realIdx === idx;
 
               return (
                 <li key={href} className="flex">
                   <Link
                     href={href}
-                    prefetch={linkPrefetch(href, prefetch)}
-                    onPointerEnter={() => warm(href)}
-                    onFocus={() => warm(href)}
-                    onPointerDown={(event) => {
-                      if (
-                        !isAtDestination
-                        && isPlainPrimaryNavigation(event.nativeEvent)
-                      ) {
-                        warm(href);
-                        setPendingIdx(idx);
-                      }
-                    }}
-                    onPointerCancel={() => setPendingIdx(null)}
-                    onPointerLeave={(event) => {
-                      // Pointer cancellation is not guaranteed for a mouse
-                      // drag that leaves the link. Clear the optimistic mark
-                      // without affecting an ordinary post-click hover exit.
-                      if (event.buttons !== 0) setPendingIdx(null);
-                    }}
-                    onClick={handleActivate}
+                    {...tabProps(href, prefetch)}
                     aria-current={isAtDestination ? "page" : undefined}
                     data-press-target="tab"
-                    data-pending={pendingIdx === idx ? "true" : "false"}
+                    data-pending={pendingHref === href ? "true" : "false"}
                     className={`${styles.destination} relative flex h-14 w-full flex-col items-center justify-center gap-1 text-center transition-colors duration-[var(--app-dur-fast)] ease-[var(--app-ease-out)]`}
                     data-selected={active ? "true" : "false"}
                   >

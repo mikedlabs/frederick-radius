@@ -62,6 +62,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+async function expectBottomClearance(canvasElement: HTMLElement) {
+  const bar = canvasElement.querySelector<HTMLElement>("[data-mobile-action-bar]")!;
+  const main = within(canvasElement).getByRole("main");
+  const padding = parseFloat(getComputedStyle(main).paddingBottom);
+  await expect(Math.abs(padding - bar.getBoundingClientRect().height - 15)).toBeLessThanOrEqual(1);
+}
+
 async function expectFlatAttachedBar(canvasElement: HTMLElement) {
   const bar = canvasElement.querySelector<HTMLElement>("[data-mobile-action-bar]");
   if (!bar) throw new Error("The action bar must render.");
@@ -75,6 +82,7 @@ async function expectFlatAttachedBar(canvasElement: HTMLElement) {
   await expect(style.boxShadow).toBe("none");
   await expect(style.borderTopWidth).toBe("1px");
   await expect(Math.round(box.height)).toBe(MOBILE_ACTION_BAR_HEIGHT_PX);
+  await expectBottomClearance(canvasElement);
 
   const toolbar = within(bar).getByRole("toolbar", { name: "Actions for Baker Park" });
   const toolbarBox = toolbar.getBoundingClientRect();
@@ -166,6 +174,7 @@ async function expectDirectionsPrimary(canvasElement: HTMLElement, enlarged: boo
   const doc = canvasElement.ownerDocument;
   const view = doc.defaultView!;
   await doc.fonts.ready;
+  await expectBottomClearance(canvasElement);
   const toolbar = within(canvasElement).getByRole("toolbar", { name: "Actions for Family Fun Day" });
   const cells = [...toolbar.children] as HTMLElement[];
   await expect(cells).toHaveLength(3);
@@ -195,6 +204,7 @@ async function expectNoCellOverflow(canvasElement: HTMLElement, enlarged: boolea
   const doc = canvasElement.ownerDocument;
   const view = doc.defaultView!;
   await doc.fonts.ready;
+  await expectBottomClearance(canvasElement);
   const toolbar = within(canvasElement).getByRole("toolbar", { name: "Actions for the Baker Park concert" });
   const cells = [...toolbar.children] as HTMLElement[];
   await expect(cells).toHaveLength(4);
@@ -233,6 +243,12 @@ export const EventFourActions320: Story = {
   render: () => <EventBar />,
   globals: { viewport: { value: "radiusMobileNarrow", isRotated: false } },
   play: async ({ canvasElement }) => expectNoCellOverflow(canvasElement, false),
+};
+
+/** On a tablet the rail replaces the dock, but the action row still needs room. */
+export const EventFourActionsTablet: Story = {
+  ...EventFourActions320,
+  globals: { viewport: { value: "radiusTablet", isRotated: false } },
 };
 
 /** The same bar with the reader's text size at 200 percent. */

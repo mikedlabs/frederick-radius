@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { canonicalRoutePathname } from "@/lib/canonical-pathname";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import {
@@ -18,10 +18,8 @@ import {
 import { MUNICIPALITIES } from "@/data/municipalities";
 import { haptic } from "@/lib/haptics";
 import { usePrimaryTabLoading } from "./usePrimaryTabLoading";
-import { cancelPrimaryTabResume, preparePrimaryTabResume, rememberPrimaryTab } from "@/lib/primary-tab-session";
 import { getScope, scopeTownSlug, subscribeScopeChange, type Scope } from "@/lib/scope";
 import { commitLocationScope } from "./locationScopeNavigation";
-import { isPlainPrimaryNavigation } from "./BottomNav";
 import { TABS, tabIndexForPath } from "./tabs";
 import styles from "./NavChrome.module.css";
 
@@ -68,20 +66,13 @@ const UTILITY_LINKS = [
  */
 export default function SideRail() {
   const pathname = canonicalRoutePathname(usePathname());
-  const router = useRouter();
   const realIdx = tabIndexForPath(pathname);
-  const { linkPrefetch, warm } = usePrimaryTabLoading(pathname);
-  const [pendingIdx, setPendingIdx] = useState<number | null>(null);
+  const { router, tabProps, pendingHref } = usePrimaryTabLoading(pathname);
   const [collapsed, setCollapsed] = useState(false);
   const [showAllTowns, setShowAllTowns] = useState(false);
   const activeScope = useSyncExternalStore(subscribeScopeChange, getScope, () => null);
   const activeTown = scopeTownSlug(activeScope);
   const activeInMoreTowns = Boolean(activeTown && !PRIMARY_TOWN_SLUGS.has(activeTown));
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- pathname completion clears the optimistic destination
-    setPendingIdx(null);
-  }, [pathname]);
 
   useEffect(() => {
     try {
@@ -165,52 +156,24 @@ export default function SideRail() {
 
         <nav
           aria-label="Primary"
+          aria-busy={pendingHref !== null}
           className={styles.railPrimaryNav}
         >
           <ul className={styles.railList}>
             {TABS.map(({ href, label, icon: Icon, prefetch, fillOnActive }, idx) => {
               const isAtDestination = pathname === href || pathname.startsWith(`${href}/`);
               const isRealActive = realIdx === idx;
-              const active = isRealActive || pendingIdx === idx;
+              const active = isRealActive || pendingHref === href;
 
               return (
                 <li key={href} className="flex">
                   <Link
                     href={href}
-                    prefetch={linkPrefetch(href, prefetch)}
-                    onPointerEnter={() => warm(href)}
-                    onFocus={() => warm(href)}
-                    onPointerDown={event => {
-                      if (!isAtDestination && isPlainPrimaryNavigation(event.nativeEvent)) {
-                        warm(href);
-                        setPendingIdx(idx);
-                      }
-                    }}
-                    onClick={(event) => {
-                      if (event.defaultPrevented || !isPlainPrimaryNavigation(event.nativeEvent)) { setPendingIdx(null); return; }
-                      rememberPrimaryTab(`${window.location.pathname}${window.location.search}${window.location.hash}`, window.scrollY);
-                      if (pathname === href) {
-                        event.preventDefault(); cancelPrimaryTabResume(); setPendingIdx(null); return;
-                      }
-                      const resume = preparePrimaryTabResume(href);
-                      const destination = resume?.href ?? href;
-                      const navigate = () => resume ? router.push(destination, { scroll: false }) : router.push(destination);
-                      setPendingIdx(idx);
-                      haptic("light");
-                      if (typeof document !== "undefined" && "startViewTransition" in document) {
-                        event.preventDefault();
-                        const doc = document as Document & {
-                          startViewTransition?: (callback: () => void) => unknown;
-                        };
-                        doc.startViewTransition?.(navigate);
-                      } else if (resume) {
-                        event.preventDefault(); navigate();
-                      }
-                    }}
+                    {...tabProps(href, prefetch)}
                     aria-current={isAtDestination ? "page" : undefined}
                     className={`${styles.destination} ${styles.railDestination} relative flex items-center transition`}
                     data-selected={isRealActive ? "true" : "false"}
-                    data-pending={pendingIdx === idx && !isRealActive ? "true" : "false"}
+                    data-pending={pendingHref === href && !isRealActive ? "true" : "false"}
                   >
                     <span aria-hidden data-destination-rule className={styles.railRule} />
                     <Icon

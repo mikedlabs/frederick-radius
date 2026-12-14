@@ -235,7 +235,9 @@
      row height when the browser lays out wrapping text or a safe area. */
   --app-topbar-h: 88px;
   --app-topbar-offset: var(--app-topbar-h);
-  --app-bottomnav-reserve: 57px;
+  /* Both the h-14 dock and the padded h-12 action row include one hairline. */
+  --app-bottom-bar-height: calc(14 * var(--spacing) + 1px);
+  --app-bottomnav-reserve: var(--app-bottom-bar-height);
   --app-rail-w: 0px;
   --app-browse-map-height: calc(
     100dvh - var(--app-topbar-h) - var(--app-bottomnav-reserve) -
@@ -285,6 +287,14 @@
   :root {
     --app-bottomnav-reserve: 0px;
     --app-rail-w: 72px;
+  }
+}
+
+/* The phone dock gives way to the rail at md. A detail page can still
+   have a bottom toolbar all the way to lg, including after streaming. */
+@media (48rem <= width < 64rem) {
+  :root:has([data-mobile-action-bar]) {
+    --app-bottomnav-reserve: var(--app-bottom-bar-height);
   }
 }
 
@@ -653,12 +663,9 @@ html:has([data-spatial-viewport-lock="true"]) body {
 }
 
 @media (max-width: 63.999rem) {
-  /* The last content must scroll clear of the bottom bar: 57px bar + 15px of
-     air = 72px (4.5rem). Nothing floats above the bar at these widths now
-     that feedback opens from More tools. MobileActionBar.spec pins the
-     floor. */
+  /* Preserve the ordinary reading gutter on tablets without a bottom bar. */
   .app-main-reading[data-bottom-nav-reserve="true"] {
-    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(max(2.5rem, var(--app-bottomnav-reserve) + 15px) + env(safe-area-inset-bottom, 0px));
   }
 
   /* A modal sheet owns the full mobile viewport, including the bottom band.
@@ -8835,23 +8842,6 @@ input[type="range"]:active::-moz-range-thumb { transform: scale(1.18); }
    several equally heavy paper cards over the geography.
    ======================================================================== */
 @media (max-width: 1023.98px) {
-  [data-map-bottom-nav="true"] {
-    padding-right: 0 !important;
-    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
-    padding-left: 0 !important;
-    background: color-mix(in srgb, var(--app-bg-elevated-solid) 96%, transparent);
-    backdrop-filter: blur(18px) saturate(1.08);
-    -webkit-backdrop-filter: blur(18px) saturate(1.08);
-  }
-  [data-map-bottom-nav="true"] nav {
-    max-width: none;
-    border: 0 !important;
-    border-top: 1px solid color-mix(in srgb, var(--app-ink) 13%, transparent) !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    box-shadow: 0 -10px 30px rgba(35, 29, 22, 0.07) !important;
-  }
-
   .dock {
     right: max(8px, env(safe-area-inset-right, 0px));
     bottom: 7px;
@@ -9676,17 +9666,6 @@ input[type="range"]:active::-moz-range-thumb { transform: scale(1.18); }
 }
 
 @media (max-width: 1023.98px) {
-  [data-map-bottom-nav="true"] {
-    background: var(--app-bg);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-  /* The shell already draws the hairline; the nav must not add a second
-     line or a lift. */
-  [data-map-bottom-nav="true"] nav {
-    border-top: 0 !important;
-    box-shadow: none !important;
-  }
   .map-reset-fab {
     border-color: var(--app-control-border);
     background: var(--app-bg-elevated-solid);
@@ -9817,9 +9796,15 @@ input[type="range"]:active::-moz-range-thumb { transform: scale(1.18); }
 [data-mobile-action-toolbar] {
   container: app-action-bar / inline-size;
 }
+/* The standalone Save control comes with its own 52px minimum and padding.
+   Inside this toolbar it shares the same height as Directions and Tickets. */
+[data-mobile-action-toolbar] > .app-bar-cell {
+  min-height: max(44px, 3rem);
+  padding-block: 0;
+}
 @container app-action-bar (max-width: 18.75rem) {
   .app-bar-cell-quiet {
-    min-width: 0;
+    min-width: 44px;
     gap: 0;
     padding-inline: 0;
     font-size: 0;
@@ -9829,11 +9814,23 @@ input[type="range"]:active::-moz-range-thumb { transform: scale(1.18); }
     height: 20px;
   }
   .app-bar-cell-primary {
+    flex-basis: max-content;
+    min-width: 44px;
+    overflow-wrap: anywhere;
     gap: 6px;
     padding-inline: 8px;
     text-align: center;
   }
   .app-bar-cell-primary > span {
     white-space: normal;
+  }
+}
+/* Leave the full remaining width to the label beside three icon buttons. */
+@container app-action-bar (max-width: 12rem) {
+  .app-bar-cell-primary {
+    padding-inline: 0;
+  }
+  .app-bar-cell-primary > svg {
+    display: none;
   }
 }

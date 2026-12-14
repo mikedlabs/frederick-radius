@@ -6,20 +6,25 @@ import type { ComponentProps, MouseEvent } from "react";
 
 type Props = Omit<ComponentProps<typeof Link>, "href"> & { href: string };
 
-function canAnimateNavigation(event: MouseEvent<HTMLAnchorElement>): boolean {
-  if (
-    event.defaultPrevented ||
-    event.button !== 0 ||
-    event.metaKey ||
-    event.ctrlKey ||
-    event.shiftKey ||
-    event.altKey ||
-    event.currentTarget.target === "_blank" ||
-    event.currentTarget.hasAttribute("download")
-  ) {
-    return false;
-  }
-  return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+type NavigationGesture = Pick<
+  MouseEvent,
+  "altKey" | "button" | "ctrlKey" | "metaKey" | "shiftKey"
+>;
+
+export function isPlainPrimaryNavigation(event: NavigationGesture): boolean {
+  return event.button === 0
+    && !event.altKey
+    && !event.ctrlKey
+    && !event.metaKey
+    && !event.shiftKey;
+}
+
+/** Return false for a normal Next handoff, including reduced motion. */
+export function startNavigationTransition(navigate: () => void): boolean {
+  if (typeof document.startViewTransition !== "function" ||
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return false;
+  document.startViewTransition(navigate);
+  return true;
 }
 
 /** A normal Next link with the shared, main-content-only route handoff. */
@@ -35,14 +40,9 @@ export default function AppTransitionLink({
       href={href}
       onClick={(event) => {
         onClick?.(event);
-        if (!canAnimateNavigation(event) || !("startViewTransition" in document)) {
-          return;
-        }
-        event.preventDefault();
-        const doc = document as Document & {
-          startViewTransition?: (callback: () => void) => unknown;
-        };
-        doc.startViewTransition?.(() => router.push(href));
+        if (event.defaultPrevented || !isPlainPrimaryNavigation(event) ||
+            event.currentTarget.target === "_blank" || event.currentTarget.hasAttribute("download")) return;
+        if (startNavigationTransition(() => router.push(href))) event.preventDefault();
       }}
       {...props}
     />

@@ -1,9 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import {
-  isPlainPrimaryNavigation,
-  shouldShowBottomNav,
-} from "./BottomNav";
+import { isPlainPrimaryNavigation } from "./AppTransitionLink";
+import { shouldShowBottomNav } from "./BottomNav";
 
 describe("BottomNav contextual chrome", () => {
   it("yields the bottom edge only to a real contextual action bar", () => {
@@ -69,11 +67,5 @@ describe("BottomNav contextual chrome", () => {
     // Every destination keeps a 56px row and a visible focus ring.
     expect(source).toContain("relative flex h-14 w-full");
     expect(chrome).toContain(".destination:focus-visible { outline: 2px solid var(--app-brand); outline-offset: -3px; }");
-  });
-
-  it("clears optimistic state when a touch gesture is cancelled", () => {
-    const source = readFileSync("src/components/nav/BottomNav.tsx", "utf8");
-    expect(source).toContain("onPointerCancel={() => setPendingIdx(null)}");
-    expect(source).toContain("if (event.buttons !== 0) setPendingIdx(null)");
   });
 });

@@ -19,7 +19,7 @@ import type { DecisionAction } from "@/lib/decision/telemetry";
  *     the primary nav.
  *   - PLAIN TOOL: a flat bar attached to the screen's bottom edge, the page
  *     ground with one top hairline. No floating offset, card, radius or
- *     shadow. Its height (4px + a 48px cell row + 4px + the 1px hairline)
+ *     shadow. Its height (two spacing units + a 12-unit row + 1px)
  *     equals the shared `--app-bottomnav-reserve`, so toasts clear it exactly
  *     as they clear the tab bar.
  *   - The reading column reserves more than that height plus the bottom safe
@@ -38,9 +38,8 @@ import type { DecisionAction } from "@/lib/decision/telemetry";
 export const MOBILE_BOTTOM_CHROME_RESERVE =
   "var(--app-bottomnav-reserve, 84px)";
 
-/** Bar content height without the bottom safe area: 4px padding, a 48px cell
- * row, 4px padding and the 1px top hairline. Kept equal to the 57px
- * `--app-bottomnav-reserve` so the two bottom bars share one clearance. */
+/** Reference height at 16px root text, excluding the bottom safe area.
+ * The runtime reserve scales with the same spacing units as the cells. */
 export const MOBILE_ACTION_BAR_HEIGHT_PX = 57;
 
 export function MobileActionBar({
