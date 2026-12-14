@@ -115,6 +115,8 @@ function buildInitialTelemetry(townSlug: string | null): SpatialTelemetryState {
 
 export default function SpatialInstrumentOverlay({
   places,
+  linkedPlaces = places,
+  linkedLabel,
   placesStatus = "ready",
   showParking = false,
   webglUnavailable = false,
@@ -137,6 +139,8 @@ export default function SpatialInstrumentOverlay({
   onSpatialFilterChange,
 }: {
   places: MapPinPlace[];
+  linkedPlaces?: MapPinPlace[];
+  linkedLabel?: string;
   placesStatus?: "loading" | "ready" | "error";
   showParking?: boolean;
   webglUnavailable?: boolean;
@@ -279,6 +283,7 @@ export default function SpatialInstrumentOverlay({
         snap?: SheetSnapPoint;
         loop?: string[];
         openNow?: boolean;
+        clearCollection?: boolean;
       },
       options: { push?: boolean } = {},
     ) => {
@@ -313,13 +318,22 @@ export default function SpatialInstrumentOverlay({
           url.searchParams.delete("loop");
         }
       }
+      if (patch.clearCollection) {
+        if (url.searchParams.get("intent") !== "parking") url.searchParams.delete("intent");
+        url.searchParams.delete("sub");
+        url.searchParams.delete("deals");
+      }
       if ("openNow" in patch) {
         if (patch.openNow) url.searchParams.set("open", "now");
         else url.searchParams.delete("open");
       }
       const nextHref = `${url.pathname}${url.search}${url.hash}`;
       const currentHref = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-      if (options.push && nextHref !== currentHref) {
+      if (patch.clearCollection) {
+        // The parent reads the linked collection via useSearchParams. Let
+        // Next sync it instead of passing through a router-owned state object.
+        window.history.replaceState(null, "", nextHref);
+      } else if (options.push && nextHref !== currentHref) {
         window.history.pushState(window.history.state, "", nextHref);
       } else {
         window.history.replaceState(window.history.state, "", nextHref);
@@ -479,7 +493,7 @@ export default function SpatialInstrumentOverlay({
 
   // Compute Temporal Now ranking + Anti-Ghost-Town Elastic Radius Fallback
   const { elasticEnvelope } = useMemo(() => {
-    const candidates = places.map((p) => ({
+    const candidates = linkedPlaces.map((p) => ({
       slug: p.slug,
       name: p.name,
       category: p.category,
@@ -582,7 +596,7 @@ export default function SpatialInstrumentOverlay({
     });
 
     return { elasticEnvelope: elastic };
-  }, [catFilter, openNowOnly, placeBySlug, places, searchQuery, selectedTownSlug, telemetry.nws]);
+  }, [catFilter, openNowOnly, placeBySlug, linkedPlaces, searchQuery, selectedTownSlug, telemetry.nws]);
 
   // Compute active multi-stop Radius Loop
   const activeLoop = useMemo(() => {
@@ -873,8 +887,8 @@ export default function SpatialInstrumentOverlay({
   const handleResetFilters = useCallback(() => {
     setOpenNowOnly(false);
     setCatFilter("all");
-    syncShallowUrl({ openNow: false });
-  }, [syncShallowUrl]);
+    syncShallowUrl({ openNow: false, clearCollection: Boolean(linkedLabel) });
+  }, [syncShallowUrl, linkedLabel]);
 
   useEffect(() => {
     if (externalClusterPick && snap === "peek") {
@@ -927,6 +941,8 @@ export default function SpatialInstrumentOverlay({
 
   const sharedProps = {
     parkingLink,
+    linkedLabel,
+    onClearCollection: () => syncShallowUrl({ clearCollection: true }),
     selectedTownSlug,
     onSelectTown: handleSelectTown,
     openNowOnly,
@@ -1009,7 +1025,7 @@ export default function SpatialInstrumentOverlay({
             >
               {showDelayedList && canvasDelayed
                 ? <span role="status">Map is still loading</span>
-                : canvasFailed ? "Map unavailable" : webglUnavailable ? "List view" : telemetry.temporal.headline}
+                : linkedLabel || (canvasFailed ? "Map unavailable" : webglUnavailable ? "List view" : telemetry.temporal.headline)}
             </p>
             <p
               className="editorial-heading truncate text-[14px] font-extrabold"

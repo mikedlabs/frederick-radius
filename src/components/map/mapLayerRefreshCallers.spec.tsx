@@ -47,9 +47,9 @@ function demand(active: MapLayerGroup[]): void {
 async function flush(): Promise<void> {
   await act(async () => { await vi.advanceTimersByTimeAsync(0); });
 }
-async function mountBrowse(): Promise<void> {
+async function mountBrowse(dealSlugsToday: string[] = []): Promise<void> {
   await act(async () => root.render(createElement(BrowseMapClient, {
-    dealSlugsToday: [], countyBoundary: { type: "FeatureCollection", features: [] }, marcStations: [],
+    dealSlugsToday, countyBoundary: { type: "FeatureCollection", features: [] }, marcStations: [],
   })));
   await flush();
 }
@@ -101,6 +101,41 @@ describe("Map refresh through its real callers", () => {
       }
     },
   );
+  it.each(["show=parking", "mode=browse&intent=parking"])("opens %s at downtown garage scale", async query => {
+    edge.params = new URLSearchParams(query);
+    await mountBrowse();
+    expect(edge.mapProps.initialCenter).toEqual([-77.4105, 39.4143]);
+    expect(edge.mapProps.initialZoom).toBeGreaterThanOrEqual(13.2);
+    expect(groups()).toEqual(["context", "parking"]);
+  });
+
+  it("keeps an explicit garage coordinate", async () => {
+    edge.params = new URLSearchParams("show=parking&at=39.42,-77.43");
+    await mountBrowse();
+    expect(edge.mapProps.initialCenter).toEqual([-77.43, 39.42]);
+  });
+
+  it.each([
+    ["intent=coffee", ["cafe", "bread"]],
+    ["intent=coffee&sub=coffee-shops", ["cafe"]],
+    ["deals=today", ["bread", "park"]],
+    ["intent=coffee&deals=today", ["bread"]],
+    ["intent=invalid", ["cafe", "bread", "park"]],
+  ] as const)("filters the actual county pins and linked collection for %s", async (query, expected) => {
+    const places = [["cafe", "coffee"], ["bread", "bakery"], ["park", "park"]].map(([slug, category]) => ({
+      name: slug, slug, category, municipality: "frederick", subcategories: [],
+      geom: { lat: 39.41, lng: -77.41 }, open_status: { state: "unknown" },
+    }));
+    edge.params = new URLSearchParams(query);
+    edge.places.mockResolvedValue({ generatedAt: new Date().toISOString(), places });
+    await mountBrowse(["bread", "park"]);
+    const pins = edge.mapProps.places as { slug: string }[];
+    expect(pins.map(pin => pin.slug)).toEqual(expected);
+    const overlay = edge.mapProps.children as { props: { places: unknown; linkedPlaces: unknown } };
+    expect(overlay.props.linkedPlaces).toBe(pins);
+    expect(overlay.props.places).toEqual(places);
+  });
+
   it("refreshes visible places without clearing pins or carrying old hours through an outage", async () => {
     const pin = {
       slug: "test", name: "Test", category: "coffee", municipality: "frederick",

@@ -4,7 +4,7 @@ import { QUICK_INTENTS, findQuickAnswers } from "@/lib/answers/intents";
 describe("findQuickAnswers (extracted SearchOverlay logic, single source)", () => {
   it("matches a known phrase to its intent", () => {
     expect(findQuickAnswers("anything open right now?")[0]?.status).toBe("open-now");
-    expect(findQuickAnswers("where to park downtown")[0]?.key).toBe("parking");
+    expect(findQuickAnswers("where to park downtown")[0]).toMatchObject({ key: "parking", href: "/map?show=parking" });
     expect(findQuickAnswers("next marc train")[0]?.key).toBe("transit");
     expect(findQuickAnswers("nearest blue mailbox")[0]?.href).toBe("/search?q=shipping");
     expect(findQuickAnswers("where is a water fountain")[0]?.href).toBe("/amenities?need=water");

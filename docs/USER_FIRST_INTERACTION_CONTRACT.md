@@ -128,6 +128,12 @@ prefetch another page. Route geometry and vehicle controls belong on Transit.
 Compass keeps routine bus activity out of the main recommendation. Road
 incidents and serious conditions still take precedence over events.
 
+A parking link opens at garage scale downtown unless a coordinate or town was
+specified. A failed map still links to the downtown garage directory. Place
+shortcuts filter pins and the list together. Clearing a shortcut preserves the
+town, position, and any existing search. A saved loop keeps its full set of
+stops while the list is filtered.
+
 Event directions lead with walking and driving when the venue is confirmed.
 A linked garage includes the walk to the venue and a way to find the car
 afterward. Riders can expand bus and train details, including service changes.

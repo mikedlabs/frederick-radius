@@ -60,7 +60,7 @@ export const QUICK_INTENTS: QuickIntent[] = [
     title: "Parking",
     sub: "Garages, lots & street parking",
     chip: "Parking",
-    href: "/map?mode=browse&intent=parking",
+    href: "/map?show=parking",
     icon: "pin",
     status: "parking",
   },

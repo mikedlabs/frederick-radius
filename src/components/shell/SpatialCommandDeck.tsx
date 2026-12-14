@@ -93,6 +93,8 @@ interface SpatialIntelligenceProps {
   bundledPhotosOnly?: boolean;
   compactControls?: boolean;
   parkingLink?: ReactNode;
+  linkedLabel?: string;
+  onClearCollection?: () => void;
   selectedTownSlug: string | null;
   onSelectTown: (slug: string | null) => void;
   openNowOnly: boolean;
@@ -157,6 +159,8 @@ export function SpatialIntelligenceContent({
   bundledPhotosOnly = false,
   compactControls = false,
   parkingLink,
+  linkedLabel,
+  onClearCollection,
   selectedTownSlug,
   openNowOnly,
   onToggleOpenNow,
@@ -286,7 +290,7 @@ export function SpatialIntelligenceContent({
 
   return (
     <div ref={feed} className="min-w-0 max-w-full space-y-[10px] pb-4" data-spatial-intelligence-feed>
-      {(returnToHref && returnToLabel) || searchQuery.trim() ? (
+      {(returnToHref && returnToLabel) || searchQuery.trim() || linkedLabel ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
           {returnToHref && returnToLabel && (
             <Link
@@ -301,6 +305,17 @@ export function SpatialIntelligenceContent({
               <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden />
               <span>{returnToLabel}</span>
             </Link>
+          )}
+          {linkedLabel && onClearCollection && (
+            <button
+              type="button"
+              onClick={onClearCollection}
+              aria-label={`Clear filter for ${linkedLabel}`}
+              className="tap-44 inline-flex min-h-11 max-w-full items-center gap-2 text-sm font-semibold"
+            >
+              <span className="truncate">{linkedLabel}</span>
+              <X className="h-4 w-4 shrink-0" aria-hidden />
+            </button>
           )}
           {searchQuery.trim() && (
             <div

@@ -111,9 +111,36 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1366, height: 900 
       await garageLink.click();
       await expect(page).toHaveURL(/\/parking$/);
       await expect(page.getByRole("heading", { name: "Downtown parking", exact: true })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Parking map", exact: true })).toHaveAttribute("href", "/map?show=parking");
       const checksAfterLeaving = requests.length;
       await page.clock.fastForward(120_000);
       expect(requests).toHaveLength(checksAfterLeaving);
     });
   });
 }
+
+test("the Coffee link narrows the fallback list and clears without losing the town", async ({ page, baseURL }) => {
+  if (!baseURL || !["localhost", "127.0.0.1"].includes(new URL(baseURL).hostname)) throw new Error("Local fixtures only");
+  await page.setViewportSize({ width: 320, height: 680 });
+  const places = [["cafe", "coffee"], ["grove", "park"]].map(([slug, category]) => ({
+    slug, name: slug, category, municipality: "frederick", subcategories: [], source: "manual",
+    geom: { lat: 39.4143, lng: -77.4105 }, is_verified: false, open_status: { state: "unknown" },
+  }));
+  await page.route("**/*", route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.origin !== new URL(baseURL).origin || request.method() !== "GET") return route.abort();
+    if (url.pathname === "/api/map/places") return route.fulfill({ json: { generatedAt: new Date().toISOString(), places } });
+    if (url.pathname.startsWith("/api/") || url.pathname === "/_next/image") return route.fulfill({ status: 503, json: {} });
+    return route.continue();
+  });
+  await page.goto("/map?intent=coffee&in=frederick&snap=expanded", { waitUntil: "domcontentloaded" });
+  const list = page.locator("[data-spatial-bottom-sheet]");
+  await expect(list.locator('[data-spatial-venue-row="cafe"]')).toBeVisible();
+  await expect(list.locator('[data-spatial-venue-row="grove"]')).toHaveCount(0);
+  await list.getByRole("button", { name: "Clear filter for Coffee" }).click();
+  await expect(list.locator('[data-spatial-venue-row="grove"]')).toBeVisible();
+  const query = new URL(page.url()).searchParams;
+  expect(query.has("intent")).toBe(false);
+  expect(query.get("in")).toBe("frederick");
+});
