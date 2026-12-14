@@ -112,6 +112,8 @@ export default function SpatialInstrumentOverlay({
   places,
   placesStatus = "ready",
   webglUnavailable = false,
+  canvasDelayed = false,
+  canvasFailed = false,
   onRetryPlaces,
   events,
   adapter,
@@ -131,6 +133,8 @@ export default function SpatialInstrumentOverlay({
   places: MapPinPlace[];
   placesStatus?: "loading" | "ready" | "error";
   webglUnavailable?: boolean;
+  canvasDelayed?: boolean;
+  canvasFailed?: boolean;
   onRetryPlaces?: () => void;
   events: EventPin[];
   adapter: MapAdapter;
@@ -176,8 +180,24 @@ export default function SpatialInstrumentOverlay({
       : "peek";
   });
   const [userAdjustedSnap, setUserAdjustedSnap] = useState(false);
+  const isDesktopDeck = useSyncExternalStore(
+    subscribeDesktopDeck,
+    getDesktopDeckSnapshot,
+    getDesktopDeckServerSnapshot,
+  );
+  // Only lift an untouched phone peek. Never change the URL, a shared
+  // height or a deliberate snap, even when the canvas finishes late.
+  const [readingList, setReadingList] = useState(false);
+  const requestedSnap = sp.get("snap");
+  const sharedHeight = requestedSnap === "peek" || requestedSnap === "half" || requestedSnap === "expanded";
+  const automatic = !userAdjustedSnap && !sharedHeight && !isDesktopDeck;
+  const showDelayedList = automatic && (canvasDelayed || readingList) && snap === "peek";
+  const keepListOpen = (event: React.SyntheticEvent) => {
+    if (showDelayedList && !readingList && event.target instanceof Element &&
+      event.target.closest("[data-sheet-scroll-body]")) setReadingList(true);
+  };
   const effectiveSnap: SheetSnapPoint =
-    !userAdjustedSnap && webglUnavailable ? "expanded" : snap;
+    showDelayedList || (automatic && (webglUnavailable || canvasFailed)) ? "expanded" : snap;
   const [measuredSheetPx, setMeasuredSheetPx] = useState<number | undefined>(undefined);
   const [openNowOnly, setOpenNowOnly] = useState<boolean>(
     () => sp.get("open") === "now" || sp.get("open") === "true",
@@ -196,11 +216,6 @@ export default function SpatialInstrumentOverlay({
   const returnToLabel = useMemo(
     () => browseReturnLabel(returnToHref),
     [returnToHref],
-  );
-  const isDesktopDeck = useSyncExternalStore(
-    subscribeDesktopDeck,
-    getDesktopDeckSnapshot,
-    getDesktopDeckServerSnapshot,
   );
   const [loopSlugs, setLoopSlugs] = useState<string[]>(() =>
     parseLoopParam(sp.get("loop")),
@@ -890,20 +905,21 @@ export default function SpatialInstrumentOverlay({
     onClearSearchQuery: handleClearSearchQuery,
   };
 
-  const scopeTitle = selectedTownSlug
-    ? MUNICIPALITY_BY_SLUG[selectedTownSlug]?.name ?? "Frederick County"
-    : "Frederick County";
+  const placeCount = elasticEnvelope.results.length;
 
   return (
     <div
       data-spatial-viewport-lock="true"
       data-spatial-instrument="active"
+      onFocusCapture={keepListOpen}
+      onScrollCapture={keepListOpen}
+      onPointerDownCapture={keepListOpen}
       className="pointer-events-none absolute inset-0"
       style={{ zIndex: "var(--z-map-drawer)" }}
     >
       {/* Mobile (< lg) Floating Top Status Capsule */}
       <div
-        className="pointer-events-none absolute inset-x-2.5 top-2.5 lg:hidden"
+        className="pointer-events-none absolute inset-x-[10px] top-[10px] lg:hidden"
         style={{ zIndex: "var(--z-sticky)" }}
       >
         <FloatingStatusCapsule
@@ -933,7 +949,9 @@ export default function SpatialInstrumentOverlay({
               className="telemetry-mono truncate text-[10px] font-bold uppercase tracking-[0.1em]"
               style={{ color: "var(--app-live-text)" }}
             >
-              {telemetry.temporal.headline} · {telemetry.goldenHour.badge}
+              {showDelayedList && canvasDelayed
+                ? <span role="status">Map is still loading</span>
+                : canvasFailed ? "Map unavailable" : webglUnavailable ? "List view" : telemetry.temporal.headline}
             </p>
             <p
               className="editorial-heading truncate text-[14px] font-extrabold"
@@ -942,12 +960,16 @@ export default function SpatialInstrumentOverlay({
               {activeClusterIndex
                 ? `${activeClusterIndex.totalCount} places · ${activeClusterIndex.townLabel}`
                 : selectedLandmark?.title ?? selectedPlace?.name
-                  ?? `${scopeTitle} · ${elasticEnvelope.results.length} ${elasticEnvelope.results.length === 1 ? "place shown" : "places shown"}`}
+                  ?? (placesStatus === "loading" ? "Finding places" : `${placeCount} ${placeCount === 1 ? "place" : "places"}`)}
             </p>
           </div>
         }
       >
-        <SpatialIntelligenceContent {...sharedProps} />
+        <SpatialIntelligenceContent
+          {...sharedProps}
+          compactControls
+          bundledPhotosOnly={showDelayedList || (canvasFailed && !userAdjustedSnap)}
+        />
       </SpatialBottomSheet>
     </div>
   );

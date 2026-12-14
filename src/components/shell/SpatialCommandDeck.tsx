@@ -17,6 +17,7 @@ import {
   Plus,
   Route,
   Sparkles,
+  SlidersHorizontal,
   Sun,
   X,
 } from "lucide-react";
@@ -32,6 +33,7 @@ import type { ThenNowLandmark } from "@/data/then-now-landmarks";
 import { DESKTOP_COMMAND_DECK_WIDTH } from "@/hooks/useViewportPaddingSync";
 import {
   CATEGORY_FAMILIES,
+  CATEGORY_FAMILY_BY_ID,
   matchesCategoryFamily,
   type CategoryFamilyId,
 } from "@/lib/category-visuals";
@@ -75,6 +77,8 @@ export type SpatialClusterIndex = {
 };
 
 interface SpatialIntelligenceProps {
+  bundledPhotosOnly?: boolean;
+  compactControls?: boolean;
   selectedTownSlug: string | null;
   onSelectTown: (slug: string | null) => void;
   openNowOnly: boolean;
@@ -136,6 +140,8 @@ export function matchesSpatialVisualCategory(
  * so there are zero overwhelming text walls.
  */
 export function SpatialIntelligenceContent({
+  bundledPhotosOnly = false,
+  compactControls = false,
   selectedTownSlug,
   openNowOnly,
   onToggleOpenNow,
@@ -178,6 +184,7 @@ export function SpatialIntelligenceContent({
   const [internalTab, setInternalTab] = useState<DeckTab>("spots");
   const [internalCatFilter, setInternalCatFilter] = useState<VisualFilterKey>("all");
   const [expandedRadarId, setExpandedRadarId] = useState<string | null>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [showAllSpots, setShowAllSpots] = useState(false);
 
   const tab = activeTab ?? internalTab;
@@ -194,6 +201,8 @@ export function SpatialIntelligenceContent({
     setInternalCatFilter(next);
     onCatFilterChange?.(next);
   };
+  const activeLayers = [showWalkingRings, showHistoricLayer, showPhotosLayer].filter(Boolean).length;
+  const filterName = catFilter === "all" ? "Filters" : CATEGORY_FAMILY_BY_ID[catFilter].chipLabel;
   const civicItemCount =
     Math.min(2, telemetry.gauges.length) + Math.min(3, telemetry.radar.length);
 
@@ -209,8 +218,8 @@ export function SpatialIntelligenceContent({
   const displayedSpots = showAllSpots ? visibleSpots.slice(0, 14) : visibleSpots.slice(0, 6);
 
   const townPhoto = selectedTownSlug ? getTownPhoto(selectedTownSlug) : null;
-  const townBannerSrc = townPhoto ? curatedPhotoUrl(townPhoto, 480) : null;
-  const selectedPhoto = useSpatialPlacePhoto(selectedPlace?.slug, 720);
+  const townBannerSrc = townPhoto && (!bundledPhotosOnly || townPhoto.localSrc) ? curatedPhotoUrl(townPhoto, 480) : null;
+  const selectedPhoto = useSpatialPlacePhoto(selectedPlace?.slug, 720, bundledPhotosOnly);
 
   const feed = useRef<HTMLDivElement>(null);
   const selectedVenueCard = useRef<HTMLElement>(null);
@@ -235,8 +244,33 @@ export function SpatialIntelligenceContent({
     }
   }, [pickedSlugs, placeSlug, landmarkId]);
 
+  const walkToggle = (
+    <button
+      type="button"
+      data-filter-walking-rings
+      aria-pressed={showWalkingRings}
+      aria-label="Short walks (3, 5, and 8 minute walking rings)"
+      title="Show 3, 5, and 8 minute walking rings"
+      onClick={() => {
+        haptic("light");
+        onToggleWalkingRings();
+      }}
+      className="tap-44 tactile-press inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-[var(--app-radius-md)] border px-2.5 text-[12px] font-bold"
+      style={{
+        borderColor: showWalkingRings ? "var(--app-signal)" : "var(--app-border)",
+        background: showWalkingRings
+          ? "var(--app-ink)"
+          : "var(--app-surface-interactive)",
+        color: showWalkingRings ? "var(--app-bg)" : "var(--app-ink)",
+      }}
+    >
+      <Footprints className="h-3.5 w-3.5 shrink-0" aria-hidden />
+      <span>Short walks</span>
+    </button>
+  );
+
   return (
-    <div ref={feed} className="min-w-0 max-w-full space-y-3.5 pb-4" data-spatial-intelligence-feed>
+    <div ref={feed} className="min-w-0 max-w-full space-y-[10px] pb-4" data-spatial-intelligence-feed>
       {(returnToHref && returnToLabel) || searchQuery.trim() ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
           {returnToHref && returnToLabel && (
@@ -287,7 +321,7 @@ export function SpatialIntelligenceContent({
       <div
         role="tablist"
         aria-label="Spatial deck mode"
-        className="grid grid-cols-3 gap-1 rounded-[var(--app-radius-md)] border p-1"
+        className="grid grid-cols-3 gap-[4px] rounded-[var(--app-radius-md)] border p-[4px]"
         style={{
           borderColor: "var(--app-border)",
           background: "var(--app-bg-sunken)",
@@ -330,7 +364,7 @@ export function SpatialIntelligenceContent({
                   document.getElementById(`${tablistUid}-tab-${nextKey}`)?.focus();
                 }
               }}
-              className="tap-44 tactile-press flex min-h-11 items-center justify-center gap-1.5 rounded-[var(--app-radius-sm)] px-2 text-[12.5px] font-bold"
+              className="tap-44 tactile-press flex min-h-[44px] flex-wrap items-center justify-center gap-x-[4px] rounded-[var(--app-radius-sm)] px-[3px] text-[12.5px] font-bold"
               style={{
                 background: active ? "var(--app-surface-interactive)" : "transparent",
                 color: active ? "var(--app-ink)" : "var(--app-ink-2)",
@@ -339,7 +373,7 @@ export function SpatialIntelligenceContent({
             >
               <span>{label}</span>
               <span
-                className="telemetry-mono rounded px-1.5 py-0.5 text-[10.5px]"
+                className="telemetry-mono rounded px-[4px] py-[2px] text-[10.5px]"
                 style={{
                   background: active ? "var(--app-brand-tint-14)" : "transparent",
                   color: active ? "var(--app-link)" : "var(--app-ink-3)",
@@ -683,10 +717,10 @@ export function SpatialIntelligenceContent({
           role="tabpanel"
           id={`${tablistUid}-panel-spots`}
           aria-labelledby={`${tablistUid}-tab-spots`}
-          className="space-y-3"
+          className="space-y-[8px]"
         >
           {/* Optional Town Visual Header Photo when scoped to a town */}
-          {townBannerSrc && selectedTownSlug && !selectedPlace && (
+          {!compactControls && townBannerSrc && selectedTownSlug && !selectedPlace && (
             <div
               className="relative h-20 overflow-hidden rounded-[var(--app-radius-lg)] border"
               style={{ borderColor: "var(--app-border)" }}
@@ -714,8 +748,8 @@ export function SpatialIntelligenceContent({
             </div>
           )}
 
-          {/* Quick Tactile Pills: Open Right Now + Walk Rings */}
-          <div className="flex items-center gap-1.5" data-spatial-quick-filters>
+          {/* Keep results above the fold when the map shares a phone screen. */}
+          <div className="flex items-center gap-[6px]" data-spatial-quick-filters>
             <button
               type="button"
               data-filter-open-right-now
@@ -724,145 +758,143 @@ export function SpatialIntelligenceContent({
                 haptic("light");
                 onToggleOpenNow();
               }}
-              className="tap-44 tactile-press inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-[var(--app-radius-md)] border px-2.5 text-[12px] font-bold"
+              className="tap-44 tactile-press inline-flex min-h-[44px] flex-1 items-center justify-center gap-[6px] rounded-[var(--app-radius-md)] border px-[8px] text-[12px] font-bold"
               style={{
                 borderColor: openNowOnly ? "var(--app-signal)" : "var(--app-border)",
                 background: openNowOnly ? "var(--app-ink)" : "var(--app-surface-interactive)",
                 color: openNowOnly ? "var(--app-bg)" : "var(--app-ink)",
               }}
             >
-              <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden />
-              <span>Open Right Now</span>
+              <Clock className="h-[16px] w-[16px] shrink-0" aria-hidden />
+              <span>Open now</span>
             </button>
-
-            <button
-              type="button"
-              data-filter-walking-rings
-              aria-pressed={showWalkingRings}
-              aria-label="Short walks (3, 5, and 8 minute walking rings)"
-              title="Show 3, 5, and 8 minute walking rings"
-              onClick={() => {
-                haptic("light");
-                onToggleWalkingRings();
-              }}
-              className="tap-44 tactile-press inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-[var(--app-radius-md)] border px-2.5 text-[12px] font-bold"
-              style={{
-                borderColor: showWalkingRings ? "var(--app-signal)" : "var(--app-border)",
-                background: showWalkingRings
-                  ? "var(--app-ink)"
-                  : "var(--app-surface-interactive)",
-                color: showWalkingRings ? "var(--app-bg)" : "var(--app-ink)",
-              }}
-            >
-              <Footprints className="h-3.5 w-3.5 shrink-0" aria-hidden />
-              <span>Short walks</span>
-            </button>
-          </div>
-
-          {/* Opt-in Historic & Local Photo Layers (OFF by default on cold /map load) */}
-          {(onToggleHistoricLayer || onTogglePhotosLayer) && (
-            <div className="flex items-center gap-1.5" data-opt-in-map-layers>
-              {onToggleHistoricLayer && (
-                <button
-                  type="button"
-                  data-layer-toggle="historic"
-                  aria-pressed={showHistoricLayer}
-                  onClick={() => {
-                    haptic("light");
-                    onToggleHistoricLayer();
-                  }}
-                  className="tap-44 tactile-press inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-[var(--app-radius-md)] border px-2.5 text-[12px] font-semibold"
-                  style={{
-                    borderColor: showHistoricLayer ? "var(--app-amber)" : "var(--app-border)",
-                    background: showHistoricLayer ? "var(--app-ink)" : "var(--app-bg-sunken)",
-                    color: showHistoricLayer ? "var(--app-bg)" : "var(--app-ink-2)",
-                  }}
-                >
-                  <Landmark className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                  <span>Historic (12)</span>
-                </button>
-              )}
-              {onTogglePhotosLayer && (
-                <button
-                  type="button"
-                  data-layer-toggle="photos"
-                  aria-pressed={showPhotosLayer}
-                  onClick={() => {
-                    haptic("light");
-                    onTogglePhotosLayer();
-                  }}
-                  className="tap-44 tactile-press inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-[var(--app-radius-md)] border px-2.5 text-[12px] font-semibold"
-                  style={{
-                    borderColor: showPhotosLayer ? "var(--app-amber)" : "var(--app-border)",
-                    background: showPhotosLayer ? "var(--app-ink)" : "var(--app-bg-sunken)",
-                    color: showPhotosLayer ? "var(--app-bg)" : "var(--app-ink-2)",
-                  }}
-                >
-                  <Camera className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                  <span>Then &amp; Now</span>
-                </button>
-              )}
-            </div>
-          )}
-
-          {/* Unified 7-Family Color + Shape + Icon Filter Strip & Map Key */}
-          <div className="space-y-2" data-map-category-legend>
-            <div
-              className="flex flex-wrap gap-1.5"
-              role="group"
-              aria-label="Filter spots by category"
-            >
+            {compactControls ? (
               <button
                 type="button"
-                aria-pressed={catFilter === "all"}
-                onClick={() => {
-                  haptic("light");
-                  setCatFilter("all");
-                }}
-                className="tap-44 tactile-press inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold"
-                style={{
-                  borderColor: catFilter === "all" ? "var(--app-ink)" : "var(--app-border)",
-                  background: catFilter === "all" ? "var(--app-ink)" : "var(--app-bg-sunken)",
-                  color: catFilter === "all" ? "var(--app-bg)" : "var(--app-ink-2)",
-                }}
+                data-spatial-filters
+                aria-controls={`${tablistUid}-filters`}
+                aria-expanded={filtersOpen}
+                onClick={() => setFiltersOpen(value => !value)}
+                className="tactile-press inline-flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-[6px] rounded-[var(--app-radius-md)] border px-[8px] text-[12px] font-semibold"
+                style={{ color: "var(--app-ink)", borderColor: "var(--app-border)", background: "var(--app-surface-interactive)" }}
               >
-                <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                <span>All</span>
+                <SlidersHorizontal className="h-[16px] w-[16px] shrink-0" aria-hidden />
+                <span className="min-w-0 [overflow-wrap:anywhere]">
+                  {catFilter !== "all" && <span className="sr-only">Filters, </span>}
+                  {filterName}{activeLayers > 0 && ` +${activeLayers}`}
+                </span>
+                <ChevronDown aria-hidden className={`h-[16px] w-[16px] shrink-0 ${filtersOpen ? "rotate-180" : ""}`} />
               </button>
-              {CATEGORY_FAMILIES.map((family) => {
-                const active = catFilter === family.id;
-                return (
+            ) : walkToggle}
+          </div>
+
+          <div id={`${tablistUid}-filters`} className="space-y-3" hidden={compactControls && !filtersOpen}>
+            {compactControls && <div className="flex">{walkToggle}</div>}
+            {/* Opt-in Historic & Local Photo Layers (OFF by default on cold /map load) */}
+            {(onToggleHistoricLayer || onTogglePhotosLayer) && (
+              <div className="flex items-center gap-[6px]" data-opt-in-map-layers>
+                {onToggleHistoricLayer && (
                   <button
-                    key={family.id}
                     type="button"
-                    data-category-filter={family.id}
-                    aria-pressed={active}
-                    title={`${family.label} (${family.shape})`}
+                    data-layer-toggle="historic"
+                    aria-pressed={showHistoricLayer}
                     onClick={() => {
                       haptic("light");
-                      setCatFilter(active ? "all" : family.id);
+                      onToggleHistoricLayer();
                     }}
-                    className="tap-44 tactile-press inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[12px] font-semibold"
+                    className="tap-44 tactile-press inline-flex min-h-[44px] flex-1 items-center justify-center gap-[6px] rounded-[var(--app-radius-md)] border px-[8px] text-[12px] font-semibold"
                     style={{
-                      borderColor: active ? family.fillVar : "var(--app-border)",
-                      background: active ? family.tintVar : "var(--app-bg-sunken)",
-                      color: active ? family.textVar : "var(--app-ink-2)",
+                      borderColor: showHistoricLayer ? "var(--app-amber)" : "var(--app-border)",
+                      background: showHistoricLayer ? "var(--app-ink)" : "var(--app-bg-sunken)",
+                      color: showHistoricLayer ? "var(--app-bg)" : "var(--app-ink-2)",
                     }}
                   >
-                    <CategoryShapeGlyph familyId={family.id} size="sm" />
-                    <span>{family.chipLabel}</span>
+                    <Landmark className="h-[16px] w-[16px] shrink-0" aria-hidden />
+                    <span>Historic (12)</span>
                   </button>
-                );
-              })}
+                )}
+                {onTogglePhotosLayer && (
+                  <button
+                    type="button"
+                    data-layer-toggle="photos"
+                    aria-pressed={showPhotosLayer}
+                    onClick={() => {
+                      haptic("light");
+                      onTogglePhotosLayer();
+                    }}
+                    className="tap-44 tactile-press inline-flex min-h-[44px] flex-1 items-center justify-center gap-[6px] rounded-[var(--app-radius-md)] border px-[8px] text-[12px] font-semibold"
+                    style={{
+                      borderColor: showPhotosLayer ? "var(--app-amber)" : "var(--app-border)",
+                      background: showPhotosLayer ? "var(--app-ink)" : "var(--app-bg-sunken)",
+                      color: showPhotosLayer ? "var(--app-bg)" : "var(--app-ink-2)",
+                    }}
+                  >
+                    <Camera className="h-[16px] w-[16px] shrink-0" aria-hidden />
+                    <span>Then &amp; Now</span>
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* Unified 7-Family Color + Shape + Icon Filter Strip & Map Key */}
+            <div className="space-y-2" data-map-category-legend>
+              <div
+                className="flex flex-wrap gap-[6px]"
+                role="group"
+                aria-label="Filter spots by category"
+              >
+                <button
+                  type="button"
+                  aria-pressed={catFilter === "all"}
+                  onClick={() => {
+                    haptic("light");
+                    setCatFilter("all");
+                  }}
+                  className="tap-44 tactile-press inline-flex min-h-[44px] shrink-0 items-center gap-[6px] rounded-full border px-3 text-[12px] font-semibold"
+                  style={{
+                    borderColor: catFilter === "all" ? "var(--app-ink)" : "var(--app-border)",
+                    background: catFilter === "all" ? "var(--app-ink)" : "var(--app-bg-sunken)",
+                    color: catFilter === "all" ? "var(--app-bg)" : "var(--app-ink-2)",
+                  }}
+                >
+                  <Sparkles className="h-[16px] w-[16px] shrink-0" aria-hidden />
+                  <span>All</span>
+                </button>
+                {CATEGORY_FAMILIES.map((family) => {
+                  const active = catFilter === family.id;
+                  return (
+                    <button
+                      key={family.id}
+                      type="button"
+                      data-category-filter={family.id}
+                      aria-pressed={active}
+                      title={`${family.label} (${family.shape})`}
+                      onClick={() => {
+                        haptic("light");
+                        setCatFilter(active ? "all" : family.id);
+                      }}
+                      className="tap-44 tactile-press inline-flex min-h-[44px] shrink-0 items-center gap-[6px] rounded-full border px-[8px] text-[12px] font-semibold"
+                      style={{
+                        borderColor: active ? family.fillVar : "var(--app-border)",
+                        background: active ? family.tintVar : "var(--app-bg-sunken)",
+                        color: active ? family.textVar : "var(--app-ink-2)",
+                      }}
+                    >
+                      <CategoryShapeGlyph familyId={family.id} size="sm" />
+                      <span>{family.chipLabel}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="flex items-center gap-[6px] text-[11px]" style={{ color: "var(--app-ink-3)" }}>
+                <span
+                  aria-hidden
+                  className="inline-block h-2.5 w-2.5 shrink-0 rounded-full border-2"
+                  style={{ borderColor: "var(--state-open)", background: "transparent" }}
+                />
+                <span>Map pins match each category shape and color. Green outline marks verified open now.</span>
+              </p>
             </div>
-            <p className="flex items-center gap-1.5 text-[11px]" style={{ color: "var(--app-ink-3)" }}>
-              <span
-                aria-hidden
-                className="inline-block h-2.5 w-2.5 shrink-0 rounded-full border-2"
-                style={{ borderColor: "var(--state-open)", background: "transparent" }}
-              />
-              <span>Map pins match each category shape and color. Green outline marks verified open now.</span>
-            </p>
           </div>
 
           {/* Compact Elastic Corridor Pill (when smaller town expands to 10-min drive) */}
@@ -979,7 +1011,7 @@ export function SpatialIntelligenceContent({
                 MUNICIPALITY_BY_SLUG[item.municipality]?.name ?? item.municipality;
 
               return (
-                <SpatialPhotoRow key={item.slug} slug={item.slug} name={item.name} category={item.category}>
+                <SpatialPhotoRow key={item.slug} slug={item.slug} name={item.name} category={item.category} bundledOnly={bundledPhotosOnly}>
                   {(thumbnail) => (
                     <button
                       type="button"
@@ -988,7 +1020,7 @@ export function SpatialIntelligenceContent({
                         haptic("light");
                         onSelectPlaceSlug(item.slug);
                       }}
-                      className="tactile-press flex w-full items-center gap-3 rounded-[var(--app-radius-lg)] border p-2.5 text-left"
+                      className="tactile-press flex w-full items-center gap-[12px] rounded-[var(--app-radius-lg)] border px-[10px] py-[6px] text-left"
                       style={{
                         borderColor: isSelected
                           ? "var(--app-signal)"
@@ -1001,7 +1033,7 @@ export function SpatialIntelligenceContent({
                       {thumbnail}
                       <div className="min-w-0 flex-1">
                         <p
-                          className="truncate text-[14.5px] font-bold leading-tight"
+                          className="text-[14.5px] font-bold leading-tight [overflow-wrap:anywhere]"
                           style={{ color: "var(--app-ink)" }}
                         >
                           {item.name}

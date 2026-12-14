@@ -541,6 +541,18 @@ test("event filters acknowledge taps and the map retains requested layer intent 
   if ((await sheet.getAttribute("data-sheet-snap")) === "peek") {
     await sheet.locator('[data-sheet-snap-btn="half"]').click();
   }
+  await page.setViewportSize({ width: 382, height: 580 });
+  await sheet.locator('[data-sheet-snap-btn="expanded"]').click();
+  await expect(sheet).toHaveAttribute("data-sheet-snap", "expanded");
+  await expect.poll(async () => {
+    const top = await instrument.locator("[data-floating-status-capsule]:visible").first().boundingBox();
+    const panel = await sheet.boundingBox();
+    return top && panel ? panel.y - (top.y + top.height) : -1;
+  }).toBeGreaterThanOrEqual(4);
+  const filters = sheet.getByRole("button", { name: "Filters", exact: true });
+  await expect(filters).toHaveAttribute("aria-expanded", "false");
+  await filters.click();
+  await expect(filters).toHaveAttribute("aria-expanded", "true");
   const historicLayer = sheet.locator('[data-layer-toggle="historic"]');
   await expect(historicLayer).toBeVisible();
   await expect(historicLayer).toHaveAttribute("aria-pressed", "false");

@@ -664,6 +664,7 @@ export default function SovereignCountyCanvas({
   onPickCluster,
   onPickLandmark,
   onWebglUnavailable,
+  onCanvasLoaded,
 }: {
   places: MapPinPlace[];
   events?: EventPin[];
@@ -683,6 +684,7 @@ export default function SovereignCountyCanvas({
   onPickCluster?: (cluster: SovereignClusterPick) => void;
   onPickLandmark?: (landmarkId: string) => void;
   onWebglUnavailable?: () => void;
+  onCanvasLoaded?: () => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<maplibregl.Map | null>(null);
@@ -708,6 +710,7 @@ export default function SovereignCountyCanvas({
   const onPickLandmarkRef = useRef(onPickLandmark);
   const onMapInstanceRef = useRef(onMapInstance);
   const onWebglUnavailableRef = useRef(onWebglUnavailable);
+  const onCanvasLoadedRef = useRef(onCanvasLoaded);
 
   useEffect(() => {
     onPickRef.current = onPickPlaceSlug;
@@ -716,7 +719,8 @@ export default function SovereignCountyCanvas({
     onPickLandmarkRef.current = onPickLandmark;
     onMapInstanceRef.current = onMapInstance;
     onWebglUnavailableRef.current = onWebglUnavailable;
-  }, [onMapInstance, onPickCluster, onPickEventSlug, onPickLandmark, onPickPlaceSlug, onWebglUnavailable]);
+    onCanvasLoadedRef.current = onCanvasLoaded;
+  }, [onCanvasLoaded, onMapInstance, onPickCluster, onPickEventSlug, onPickLandmark, onPickPlaceSlug, onWebglUnavailable]);
 
   const appearance = useSyncExternalStore<Appearance>(
     subscribeAppearance,
@@ -825,13 +829,16 @@ export default function SovereignCountyCanvas({
       webglOk = false;
     }
 
-    if (!webglOk) {
+    let disposed = false;
+    const failStartup = () => {
       queueMicrotask(() => {
+        if (disposed) return;
         setWebglUnavailable(true);
         onWebglUnavailableRef.current?.();
       });
-      return;
-    }
+      return () => { disposed = true; };
+    };
+    if (!webglOk) return failStartup();
 
     let map: maplibregl.Map;
     try {
@@ -846,11 +853,7 @@ export default function SovereignCountyCanvas({
         attributionControl: false,
       });
     } catch {
-      queueMicrotask(() => {
-        setWebglUnavailable(true);
-        onWebglUnavailableRef.current?.();
-      });
-      return;
+      return failStartup();
     }
     map.on("error", () => {
       // Keep the spatial overlay responsive even when basemap tiles or WebGL fail.
@@ -966,6 +969,7 @@ export default function SovereignCountyCanvas({
     };
 
     map.on("load", () => {
+      if (disposed) return;
       if (!initialCenter) {
         map.fitBounds(FREDERICK_COUNTY_BOUNDS, {
           padding:
@@ -977,6 +981,7 @@ export default function SovereignCountyCanvas({
       }
       mountOverlays();
       el.dataset.mapLoaded = "true";
+      onCanvasLoadedRef.current?.();
     });
 
     map.on("style.load", () => {
@@ -1110,6 +1115,7 @@ export default function SovereignCountyCanvas({
     mapInstanceRef.current = map;
     return () => {
       tapGeneration++;
+      disposed = true;
       delete el.dataset.mapLoaded;
       mapInstanceRef.current = null;
       map.remove();
