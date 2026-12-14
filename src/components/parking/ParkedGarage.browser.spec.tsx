@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import { createRoot, hydrateRoot, type Root } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PARKING_GARAGES } from "@/data/parking-garages";
 import { PARKED_GARAGE_KEY as KEY } from "@/hooks/useParkedGarage";
@@ -46,6 +47,21 @@ describe("the parked garage on this device", () => {
     const a = Array.from(host.querySelectorAll("a")).find(link => link.textContent?.trim() === name)!;
     return new URL(a.href).searchParams;
   }
+  it("keeps the server button disabled until the first tap can save the garage", async () => {
+    await act(async () => root.unmount());
+    const control = <ParkHere slug={garage.slug} />;
+    host.innerHTML = renderToString(control);
+    const button = host.querySelector("button")!;
+    expect(button.disabled).toBe(true);
+
+    await act(async () => { root = hydrateRoot(host, control); });
+    expect(host.querySelector("button")).toBe(button);
+    expect(button.disabled).toBe(false);
+    await tap("I parked here");
+    expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual(marker);
+    expect(host.querySelector("[data-parked-garage]")).not.toBeNull();
+  });
+
   it("saves only on confirmation, independently expires the venue, and offers the return after navigation", async () => {
     const travel = {
       garage: { ...garage, geom: garage.geom!, distance: "500 ft", rates: "Test rate" },

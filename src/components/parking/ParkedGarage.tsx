@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight, CarFront } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { changeParking, cityGarage, useParkedGarage } from "@/hooks/useParkedGarage";
+import { useMounted } from "@/hooks/useSaved";
 import type { LngLat } from "@/lib/geo";
 import { tripDirections } from "@/lib/map/tripDirections";
 
@@ -14,11 +15,12 @@ const buttonSize = "h-auto min-h-11 max-w-full whitespace-normal px-3 py-1 text-
 
 export function ParkHere({ slug }: { slug: string }) {
   const parked = useParkedGarage();
+  const ready = useMounted();
   const garage = cityGarage(slug);
   if (!garage) return null;
   if (parked?.garage.slug === slug) return <ParkedGarage />;
   return (
-    <Button variant="secondary" className={buttonSize} aria-label={`I parked here at ${garage.name}`}
+    <Button variant="secondary" className={buttonSize} disabled={!ready} aria-label={`I parked here at ${garage.name}`}
       onClick={() => changeParking(slug)}>
       I parked here
     </Button>
