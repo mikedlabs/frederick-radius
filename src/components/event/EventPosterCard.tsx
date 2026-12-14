@@ -1,5 +1,7 @@
 "use client";
 
+import { ShowtimeCard } from "./ShowtimeCard";
+import { hasShowtimes } from "@/lib/events/showtimes";
 import Image from "next/image";
 import type { EventScheduleMark } from "@/lib/events/day-schedule";
 import { CATEGORY_BY_SLUG } from "@/data/categories";
@@ -101,6 +103,12 @@ export default function EventPosterCard({ event, visual, venuePhotos, allowVenue
   const cat = CATEGORY_BY_SLUG[event.category];
   const categoryLabel = cat?.name ?? (event.category || "Event");
   const venueLabel = eventDecisionLocation(event);
+  if (hasShowtimes(event)) {
+    return <ShowtimeCard title={eventDisplayTitle(event)} venue={venueLabel} surface="events"
+      accessLabel={communicationAccessLabels(event)[0]}
+      showtimes={event.showtimes} headingLevel={headingLevel} visual={approved} fallbackVenueSlug={fallbackSlug}
+      lead={layout === "hero"} dateLabel={`${date.weekday}, ${date.month} ${date.day}`} />;
+  }
   const status = event.status ?? "scheduled";
   const statusText = statusLabel(status);
   const isCancelled = status === "cancelled";

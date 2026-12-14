@@ -93,6 +93,38 @@ describe("Today event shortlist", () => {
       .toMatchObject({ time: "6:00 PM", moment: "Later" });
   });
 
+  it("groups eligible performances before the single-card cut, keeping My Plan occurrence-based", () => {
+    const shared = { title: "Concert", venue_place_slug: "baker-park-bandshell", venue_name: "Baker Park Bandshell",
+      ticket_url: "https://example.test/shows/concert" };
+    const matinee = { ...event({ ...shared, slug: "matinee", starts_at: "2026-07-16T18:00Z",
+      ends_at: "2026-07-16T20:00Z" }), ticket_status: "sold_out" as const };
+    const evening = { ...event({ ...shared, slug: "evening", starts_at: "2026-07-16T23:30Z",
+      ends_at: "2026-07-17T01:30Z" }), ticket_status: "check_tickets" as const };
+    const pool = [
+      evening, matinee,
+      { ...matinee, slug: "cancelled", status: "cancelled" as const, starts_at: "2026-07-16T18:15Z" },
+      { ...matinee, slug: "stale", last_verified_at: null, starts_at: "2026-07-16T18:30Z" },
+      { ...matinee, slug: "ended", starts_at: "2026-07-16T12:00Z", ends_at: "2026-07-16T13:00Z" },
+    ];
+    const resolveVisual = vi.fn(() => null);
+    const cards = selectTodayEvents(pool, now, 1, resolveVisual, "cards");
+    expect(resolveVisual).toHaveBeenCalledTimes(1);
+    expect(cards).toHaveLength(1);
+    expect(cards[0].showtimes?.map(row => [row.slug, row.time, row.ticket_status])).toEqual([
+      ["matinee", "2:00 PM", "sold_out"], ["evening", "7:30 PM", "check_tickets"],
+    ]);
+    expect(selectTodayEvents(pool, now, 16).map(row => row.slug)).toEqual(["matinee", "evening"]);
+    expect(selectTodayEvents(pool, new Date("2026-07-16T21:00Z"), 1, undefined, "cards"))
+      .toMatchObject([{ slug: "evening" }]);
+    const tomorrow = [
+      { ...matinee, slug: "next-early", starts_at: "2026-07-17T18:00Z", ends_at: "2026-07-17T20:00Z" },
+      { ...evening, slug: "next-late", starts_at: "2026-07-17T23:30Z", ends_at: "2026-07-18T01:30Z" },
+      { ...evening, starts_at: "2026-07-17T21:00Z", ends_at: "2026-07-17T22:00Z" },
+    ];
+    expect(selectTomorrowEvent(tomorrow, now, cards)?.showtimes?.map(row => row.slug))
+      .toEqual(["next-early", "next-late"]);
+  });
+
   it("builds a useful now, later, tonight sequence", () => {
     const result = selectTodayEvents([
       event({ slug: "live", title: "Lunch Concert", starts_at: "2026-07-16T17:00:00.000Z", ends_at: "2026-07-16T18:30:00.000Z" }),

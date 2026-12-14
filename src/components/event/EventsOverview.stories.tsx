@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, waitFor, within } from "storybook/test";
 import type { EventWithMeta } from "@/lib/loaders/events";
+import { groupShowtimes } from "@/lib/events/showtimes";
 import EventsOverview from "./EventsOverview";
 
 const tonight: EventWithMeta = {
@@ -34,6 +35,26 @@ async function viewport(width: number, height: number) {
     await browser.page.viewport(width, height);
   }
 }
+
+const concert = { ...tonight, title: "Bandshell concert", ticket_url: "https://example.test/shows/summer" };
+export const MatineeAndEvening: Story = {
+  args: {
+    nowISO: "2026-11-19T11:15:00-05:00", tonightWindow: "today", weekend: [weekend],
+    tonight: groupShowtimes<EventWithMeta>([
+      { ...concert, slug: "matinee", starts_at: "2026-11-19T14:00:00-05:00", ends_at: "2026-11-19T16:00:00-05:00", ticket_status: "sold_out" },
+      concert,
+    ]),
+  },
+  play: async ({ canvasElement }) => {
+    await viewport(382, 580);
+    const card = canvasElement.querySelector<HTMLElement>("[data-showtime-card]")!;
+    await expect(card).toBeVisible();
+    await expect(within(card).getByRole("link", { name: /2:00 PM.*Sold out/ })).toHaveAttribute("href", "/events/matinee");
+    await expect(within(card).getByRole("link", { name: /7:00 PM.*Free/ })).toHaveAttribute("href", `/events/${concert.slug}`);
+    await expect(within(card).getAllByText("Sold out")).toHaveLength(1);
+    await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth + 1);
+  },
+};
 
 export const SoldOutPerformance: Story = {
   args: { tonight: [{ ...tonight, ticket_status: "sold_out" }] },

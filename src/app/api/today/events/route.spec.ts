@@ -156,6 +156,34 @@ describe("GET /api/today/events", () => {
     expect(mocks.loadTodayEventSnapshot).not.toHaveBeenCalled();
   });
 
+  it("returns one scoped card with the matinee and evening links across UTC midnight", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-19T15:00Z"));
+    const shared = {
+      title: "Concert fixture", description: "Declared ticket fixture.", timezone: "America/New_York",
+      venue_name: "Theatre fixture", venue_place_slug: "theatre-fixture", address: "Frederick, MD", municipality: "frederick",
+      geom: { lng: -77.4, lat: 39.4 }, category: "theater", audience: [], is_free: false,
+      source: "manual", is_verified: true, confidence: "curated", source_url: "https://example.test/shows/theatre",
+      ticket_url: "https://example.test/shows/theatre", last_verified_at: "2026-12-19T14:00Z",
+    };
+    mocks.loadTodayEventSnapshot.mockResolvedValue({
+      publicEvents: [
+        { ...shared, slug: "evening", starts_at: "2026-12-20T00:30Z", ends_at: "2026-12-20T02:30Z", ticket_status: "check_tickets" },
+        { ...shared, slug: "matinee", starts_at: "2026-12-19T19:00Z", ends_at: "2026-12-19T21:00Z", ticket_status: "sold_out" },
+        { ...shared, slug: "elsewhere", municipality: "brunswick", starts_at: "2026-12-19T18:00Z", ends_at: "2026-12-19T20:00Z" },
+      ],
+      sourceHealth: { degraded: false, unavailable: [] },
+    });
+    const response = await GET(new Request("https://frederickradius.app/api/today/events?in=frederick"));
+    const { events } = await response.json();
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({ slug: "matinee", showtimes: [
+      { slug: "matinee", time: "2:00 PM", ticket_status: "sold_out" },
+      { slug: "evening", time: "7:30 PM", ticket_status: "check_tickets" },
+    ] });
+    expect(mocks.loadTodayEventSnapshot).toHaveBeenCalledTimes(1);
+  });
+
   it("filters the selected town before capping the shortlist and keeps the response cache scoped by URL", async () => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-10-18T18:00:00Z"));

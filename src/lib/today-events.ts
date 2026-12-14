@@ -1,3 +1,4 @@
+import { formatEventTime as clock } from "@/lib/format/eventTime";
 import { nextEasternMidnight } from "@/lib/today/tomorrow";
 import { eventPublisherArtwork } from "@/components/event/eventVisuals";
 import type { Event } from "@/data/events";
@@ -9,6 +10,7 @@ import { eventDecisionVerification } from "@/lib/events/decision-verification";
 import { eventAttendanceLabel, hasRecommendationAttendance } from "@/lib/events/attendance";
 import { scopeLabel as areaLabel } from "@/lib/scope";
 
+import { groupShowtimes, type Showtime } from "@/lib/events/showtimes";
 import type { TicketStatus } from "@/lib/events/ticket-status";
 
 export type TodayEventCandidate = Event & { confidence: SourceConfidence; ticket_status?: TicketStatus };
@@ -16,6 +18,8 @@ export type TodayEventCandidate = Event & { confidence: SourceConfidence; ticket
 export type TodayEventMoment = "Now" | "Later" | "Tonight" | "Today";
 
 export type TodayEvent = {
+  /** Present only for a source-matched group. Keep the first occurrence usable by older clients. */
+  showtimes?: Showtime[];
   ticket_status?: TicketStatus;
   slug: string;
   title: string;
@@ -95,14 +99,6 @@ function easternHour(date: Date): number {
   }).format(date));
 }
 
-function clock(iso: string): string {
-  return new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/New_York",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(new Date(iso));
-}
-
 function momentFor(event: Event, now: Date): TodayEventMoment {
   if (isEventLiveNow(event, now)) return "Now";
   if (event.is_all_day) return "Today";
@@ -128,29 +124,38 @@ export function isStrongTodayEvent(event: TodayEventCandidate, now: Date, starts
   return true;
 }
 
+type Selection = "occurrences" | "cards";
+
+/** Saved plans need individual slugs. Only the public briefing combines showtimes. */
 export function selectTodayEvents(
   pool: readonly TodayEventCandidate[], now = new Date(), limit = 3,
   resolveLeadVisual?: (event: TodayEventCandidate) => EventCardVisual | null,
+  selection: Selection = "occurrences",
 ): TodayEvent[] {
-  return selectDay(pool, now, now, limit, resolveLeadVisual);
+  return selectDay(pool, now, now, limit, selection, resolveLeadVisual);
 }
 
 /** The preview and Today share one snapshot and one verification clock.
  * Advance the Eastern calendar date only, even on a 23- or 25-hour day. */
 export function selectTomorrowEvent(pool: readonly TodayEventCandidate[], now: Date, today: readonly TodayEvent[]): TodayEvent | undefined {
   const midnight = nextEasternMidnight(now);
-  const distinct = pool.filter(event => !today.some(row => row.slug === event.slug));
-  const pick = selectDay(distinct, now, midnight, 1)[0];
+  const seen = new Set(today.flatMap(row => row.showtimes?.map(show => show.slug) ?? [row.slug]));
+  const distinct = pool.filter(event => !seen.has(event.slug));
+  const pick = selectDay(distinct, now, midnight, 1, "cards")[0];
   return pick && { ...pick, moment: "Later" };
 }
 
 function selectDay(
   pool: readonly TodayEventCandidate[], now: Date, startsOn: Date, limit: number,
+  selection: Selection,
   resolveLeadVisual?: (event: TodayEventCandidate) => EventCardVisual | null,
 ): TodayEvent[] {
-  const candidates = pool
-    .filter((event) => isStrongTodayEvent(event, now, startsOn))
-    .map((event) => ({ event, moment: momentFor(event, now) }));
+  // Each occurrence must pass on its own. Group before bucketing or capping so
+  // a matinee cannot crowd out its evening show in the one-card briefing.
+  const eligible = pool.filter(event => isStrongTodayEvent(event, now, startsOn));
+  const rows: Array<TodayEventCandidate & { showtimes?: Showtime[] }> =
+    selection === "cards" ? groupShowtimes(eligible) : eligible;
+  const candidates = rows.map(event => ({ event, moment: momentFor(event, now) }));
 
   const grouped = new Map<TodayEventMoment, typeof candidates>([
     ["Now", []],
@@ -185,6 +190,7 @@ function selectDay(
     }
     return {
       slug: event.slug,
+      ...(event.showtimes ? { showtimes: event.showtimes } : {}),
       ...(event.ticket_status ? { ticket_status: event.ticket_status } : {}),
       title: event.title,
       ...(typeof event.presenter === "string" && event.presenter.trim() ? { presenter: event.presenter } : {}),

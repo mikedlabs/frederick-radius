@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { groupShowtimes, hasShowtimes } from "@/lib/events/showtimes";
 import { featuredEventSlugs } from "@/lib/events/featured";
 import Link from "next/link";
 import { ArrowRight, ChevronDown, LocateFixed, X } from "lucide-react";
@@ -924,19 +925,23 @@ export default function EventsExplorer({
     ? availableTowns.length
     : filteredTownCount;
 
+  // Keep every occurrence in the sheet and map. Group only after applying
+  // the user's day, time, price and other filters, before display quotas.
+  const cards = useMemo(() => groupShowtimes(filtered), [filtered]);
+
   // Collapse repeated series only for the untouched Recommended list. The
   // master `filtered` collection deliberately keeps every dated occurrence so
   // Calendar, day links, map, search, and explicit filters can reach them.
   const defaultListEvents = useMemo(
     () =>
       eventsForDefaultList({
-        events: filtered,
+        events: cards,
         view,
         sort,
         anyFilter: contentFilterActive,
         bounds,
       }),
-    [contentFilterActive, filtered, view, sort, bounds],
+    [contentFilterActive, cards, view, sort, bounds],
   );
 
   const browsingOverview = urlReady && view === "list" && sort === "recommended" &&
@@ -1192,7 +1197,7 @@ export default function EventsExplorer({
     firstRows.push(group.leadMovedBeforeRail ? rows.slice(1) : rows);
     displayedToday.push(...rows);
   }
-  const schedule = buildDaySchedule(displayedToday, todayKey);
+  const schedule = buildDaySchedule(displayedToday.filter(event => !hasShowtimes(event)), todayKey);
   for (const rows of firstRows) {
     const first = rows.find(event => schedule.has(event));
     if (first) schedule.get(first)!.showAxis = true;
@@ -1342,7 +1347,7 @@ export default function EventsExplorer({
           coverage={completeHighlights ? "complete" : loadingAll ? "loading" : "partial"}
           onSelectWindow={(window) => {
             setTime(window === "tonight" ? "today" : "weekend");
-            setTod(window === "tonight" ? "evening" : null);
+            setTod(window === "tonight" && highlights.tonightWindow === "tonight" ? "evening" : null);
             setDay(null);
             document.querySelector<HTMLButtonElement>(`button[data-events-preset="${window}"]`)?.focus({ preventScroll: true });
           }}
@@ -1434,7 +1439,7 @@ export default function EventsExplorer({
       {/* Results */}
       <div aria-busy={loadingAll} className="space-y-3">
       {view === "calendar" && filtered.length > 0 ? (
-        <EventAgenda events={filtered} nowMs={now} />
+        <EventAgenda events={cards} nowMs={now} />
       ) : view === "map" && filtered.length > 0 ? (
         <LinkedEventsMap events={filtered} nowISO={nowISO} selectedId={selectedOccurrence}
           onSelect={setWantedOccurrence} returnTo={linkedEventReturnTo(boardPath, wantedOccurrence ?? "")} />
@@ -1447,12 +1452,12 @@ export default function EventsExplorer({
           className="max-w-[720px] border-t"
           style={{ borderColor: "var(--app-border)" }}
         >
-          {filtered.slice(0, 200).map((e) => (
+          {cards.slice(0, 200).map((e) => (
             <li key={`${e.slug}-${e.starts_at}`}>
               <EventCard event={e} variant="compact" nowISO={nowISO} />
             </li>
           ))}
-          {filtered.length > 200 && (
+          {cards.length > 200 && (
             <li
               className="px-3 py-3 text-center text-[11px]"
               style={{ color: "var(--app-ink-3)" }}
@@ -1558,12 +1563,12 @@ export default function EventsExplorer({
         // hairline, and a second column let rows of different heights
         // stagger those rules.
         <ul data-events-sorted-list={sort} className="grid max-w-[720px] grid-cols-1">
-          {filtered.slice(0, 100).map((e) => (
+          {cards.slice(0, 100).map((e) => (
             <li key={`${e.slug}-${e.starts_at}`}>
               <EventCard event={e} nowISO={nowISO} saveControl />
             </li>
           ))}
-          {filtered.length > 100 && (
+          {cards.length > 100 && (
             <li
               className="col-span-full pt-2 text-center text-[11px]"
               style={{ color: "var(--app-ink-3)" }}

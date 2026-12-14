@@ -162,6 +162,19 @@
   align-items: center;
 }
 .schedule :global(.eb-masthead) { grid-area: title; }
+/* The phone panorama reaches both safe edges. Mask its sides as it scrolls
+   under the sticky toolbar without moving the controls or the filter sheet. */
+@media (max-width: 639.98px) {
+  .schedule:global(.eb-dock)::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: calc(-1 * max(1rem, env(safe-area-inset-left, 0px)));
+    right: calc(-1 * max(1rem, env(safe-area-inset-right, 0px)));
+    background: var(--app-bg);
+    pointer-events: none;
+  }
+}
 .schedule:global(.eb-dock) :global(.eb-title) {
   font-family: var(--font-sans, system-ui, sans-serif);
   font-size: clamp(2.125rem, 4vw, 3rem);

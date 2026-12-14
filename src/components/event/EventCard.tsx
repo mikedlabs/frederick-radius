@@ -1,3 +1,5 @@
+import { ShowtimeCard } from "./ShowtimeCard";
+import { hasShowtimes } from "@/lib/events/showtimes";
 import { SoldOutLabel } from "./SoldOutLabel";
 import { isSoldOut } from "@/lib/events/ticket-status";
 import Link from "next/link";
@@ -185,6 +187,15 @@ export default function EventCard({
       ? { ...event, municipality_name: "" }
       : event,
   );
+  if (hasShowtimes(event)) {
+    const illustrated = variant === "discovery" || variant === "glance" || variant === "tile" || variant === "row";
+    const media = illustrated ? eventCardVisual(event, { venuePhotos: "free-reviewed" }) : null;
+    return <ShowtimeCard title={displayTitle} venue={venueLabel} surface="events"
+      accessLabel={communicationAccessLabels(event)[0]}
+      showtimes={event.showtimes} visual={media}
+      fallbackVenueSlug={media?.presentation === "artwork" ? eventVenuePhotoSlug(event) : undefined}
+      dateLabel={showDate && !hideDate ? `${date.weekday}, ${date.month} ${date.day}` : undefined} />;
+  }
   // Accent MUST be a hex literal — used in templates like `${accent}38`
   // to compose color-with-alpha. A CSS var() fallback would produce
   // invalid CSS. An unrecognized/blank category resolves to a NEUTRAL

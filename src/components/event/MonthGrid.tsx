@@ -1,5 +1,6 @@
 "use client";
 
+import { ShowtimeCard } from "./ShowtimeCard";
 import { SoldOutLabel } from "./SoldOutLabel";
 import { useMemo } from "react";
 import Link from "next/link";
@@ -250,6 +251,10 @@ export default function MonthGrid({
           ) : (
             <ul className="border-t" style={{ borderColor: "var(--app-border)" }}>
               {selectedEvents.map((e) => {
+                if (e.showtimes) return <li key={e.id}>
+                  <ShowtimeCard title={e.title} venue={e.venue ?? e.municipality}
+                    surface="events" showtimes={e.showtimes} />
+                </li>;
                 const time = e.allDay ? "All day" : formatEventTime(e.startUtc);
                 const Inner = (
                   <div

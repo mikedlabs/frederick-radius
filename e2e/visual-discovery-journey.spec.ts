@@ -151,7 +151,13 @@ async function prepare(context: BrowserContext, page: Page, baseURL: string | un
           visual: eventCardVisual(event, { venuePhotos: "free-reviewed" }),
         });
         return route.fulfill({ status: 200, json: {
-          partial: false, events: sameDay ? fixtures.map(row => summary(row, "Later")) : [summary(fixtures[0], "Now")],
+          partial: false, events: sameDay ? [{
+            ...summary(fixtures[0], "Later"),
+            showtimes: fixtures.map(row => ({
+              slug: row.slug, starts_at: row.starts_at, time: summary(row, "Later").time,
+              ticket_status: row.ticket_status, price: row.price_text,
+            })),
+          }] : [summary(fixtures[0], "Now")],
           tomorrow: !sameDay && fixtures[1] ? summary(fixtures[1], "Later") : undefined,
         } });
       }
@@ -285,7 +291,7 @@ if (!LIVE) {
     );
     // Today uses just the two local clock labels. Events needs a future pair
     // regardless of the CI runner's clock. The box office URL is shared.
-    const show = { ...first, title: "Concert fixture", ticket_url: "https://example.test/concert" };
+    const show = { ...first, title: "Concert fixture", ticket_url: "https://example.test/shows/concert", price_text: "$12" };
     const pair: EventWithMeta[] = [
       { ...show, slug: "fixture-matinee", starts_at: at(14), ends_at: at(16), ticket_status: "sold_out" },
       { ...show, slug: "fixture-evening", starts_at: at(19, 30), ends_at: at(21, 30), ticket_status: "check_tickets" },
@@ -293,31 +299,40 @@ if (!LIVE) {
     const { goto, evidence } = await prepare(context, page, baseURL, pair, false, true);
     await goto(TODAY_PATH);
     const today = page.locator("[data-today-event-shortlist]");
-    const picks = today.getByRole("link", { name: show.title, exact: true });
-    await expect(picks).toHaveCount(2, { timeout: 30_000 });
-    await expect(picks.first()).toHaveAccessibleDescription(/2:00 PM.*Sold out/);
-    await expect(picks.last()).toHaveAccessibleDescription(/7:30 PM/);
-    await expect(picks.last().locator("[data-sold-out]")).toHaveCount(0);
-    await picks.first().scrollIntoViewIfNeeded();
-    await screen(page, info, "today-tickets");
-    await aa(today, page);
-
+    async function checkGroup(scope: Locator, name: string) {
+      const card = scope.locator("[data-showtime-card]");
+      await expect(card).toHaveCount(1, { timeout: 30_000 });
+      await expect(scope.getByRole("heading", { name: show.title, exact: true })).toHaveCount(1);
+      const choices = card.locator("[data-showtime]");
+      await expect(choices).toHaveCount(2);
+      await expect(choices.first().getByRole("link")).toHaveAccessibleName(/2:00 PM.*Sold out/);
+      await expect(choices.last().getByRole("link")).toHaveAccessibleName(/7:30 PM/);
+      await expect(choices.last().locator("[data-sold-out]")).toHaveCount(0);
+      await expect(choices.first().locator("[data-sold-out]")).toBeVisible();
+      for (const [i, choice] of (await choices.all()).entries()) {
+        await expect(choice.getByRole("link")).toHaveAttribute("href", "/events/" + pair[i].slug);
+        await expect(choice.locator("[data-save-ref]")).toHaveAttribute("data-save-ref", "event:" + pair[i].slug);
+      }
+      await card.evaluate(row => row.scrollIntoView({ block: "center", behavior: "instant" }));
+      await screen(page, info, name);
+      await aa(card, page);
+      return choices;
+    }
+    const picks = await checkGroup(today, "today-tickets");
+    const bookmark = picks.last().locator("[data-save-ref]");
+    await bookmark.evaluate(node => node.scrollIntoView({ block: "center", behavior: "instant" }));
+    await nativeTarget(bookmark);
+    await bookmark.tap();
+    await expect(bookmark).toHaveAttribute("aria-pressed", "true");
+    await expect(picks.first().locator("[data-save-ref]")).toHaveAttribute("aria-pressed", "false");
     await goto("/events?in=frederick");
     await expect(page.locator('[data-events-complete="true"][data-events-interaction-ready="true"]')).toBeVisible({ timeout: 40_000 });
     const schedule = page.locator("[data-events-schedule]");
-    const rows = schedule.locator("article[data-event-row]");
-    await expect(rows).toHaveCount(2);
-    await expect(rows.first().locator("[data-sold-out]")).toBeVisible();
-    await expect(rows.last().locator("[data-sold-out]")).toHaveCount(0);
-    await expect(rows.first().locator("[data-event-row-when]")).toContainText(/2:00\s*PM/);
-    await expect(rows.last().locator("[data-event-row-when]")).toContainText(/7:30\s*PM/);
-    // WebKit considers a row behind the fixed tab bar to be in view.
-    // Bring the pair into the reading area before checking both tap targets.
-    await rows.first().evaluate(row => row.scrollIntoView({ block: "center", behavior: "instant" }));
-    await screen(page, info, "events-tickets");
-    await aa(schedule, page);
+    const rows = await checkGroup(schedule, "events-tickets");
+    await expect(rows.last().locator("[data-save-ref]")).toHaveAttribute("aria-pressed", "true");
+    await expect(rows.first().locator("[data-save-ref]")).toHaveAttribute("aria-pressed", "false");
     for (const [index, row] of (await rows.all()).entries()) {
-      const open = row.getByRole("link", { name: show.title, exact: true });
+      const open = row.getByRole("link");
       await open.evaluate(link => link.scrollIntoView({ block: "center", behavior: "instant" }));
       await nativeTarget(open);
       await open.tap();
@@ -328,11 +343,22 @@ if (!LIVE) {
       await expect.poll(() => page.evaluate(() => window.history.state?.__frederickRadiusLayer)).toMatch(/^event-sheet:/);
       await page.goBack();
       await expect(dialog).toHaveCount(0);
+      await expect(open).toBeFocused();
     }
-    await page.setViewportSize({ width: 320, height: 568 });
-    await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
-    await expect(rows.first().locator("[data-sold-out]")).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    for (const [width, height] of [[951, 585], [320, 568]]) {
+      await page.setViewportSize({ width, height });
+      if (width === 320) await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+      await expect(rows).toHaveCount(2);
+      await rows.first().evaluate(node => node.scrollIntoView({ block: "center", behavior: "instant" }));
+      await screen(page, info, "events-" + width);
+      for (const row of await rows.all()) {
+        const [link, save] = await Promise.all([row.getByRole("link").boundingBox(), row.locator("[data-save-ref]").boundingBox()]);
+        expect(link!.width).toBeGreaterThanOrEqual(44);
+        expect(link!.height).toBeGreaterThanOrEqual(44);
+        expect(link!.x + link!.width).toBeLessThanOrEqual(save!.x + 1);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
     expect(evidence.errors).toEqual([]);
   });
 

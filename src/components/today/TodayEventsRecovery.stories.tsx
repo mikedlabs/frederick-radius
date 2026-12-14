@@ -382,6 +382,31 @@ export const EnlargedTextOnlyRelative320: Story = {
   },
 };
 
+export const GroupedPerformances320: Story = {
+  globals: { viewport: { value: "radiusMobileNarrow", isRotated: false } },
+  args: { response: { partial: false, events: [{
+    ...eventFixture, free: false, slug: "fixture-early", time: "2:00 PM", moment: "Later", ticket_status: "sold_out",
+    showtimes: [
+      { slug: "fixture-early", starts_at: "2026-12-19T19:00:00Z", time: "2:00 PM", ticket_status: "sold_out" },
+      { slug: "fixture-late", starts_at: "2026-12-20T00:30:00Z", time: "7:30 PM", ticket_status: "check_tickets" },
+    ],
+  }] } },
+  play: async ({ canvasElement }) => {
+    const card = canvasElement.querySelector("[data-showtime-card]")!;
+    await expect(card).toBeVisible();
+    const early = card.querySelector('a[href="/events/fixture-early"]')!;
+    const late = card.querySelector('a[href="/events/fixture-late"]')!;
+    await expect(early).toHaveTextContent("2:00 PM");
+    await expect(early).toHaveTextContent("Sold out");
+    await expect(late).toHaveTextContent("7:30 PM");
+    await expect(late).not.toHaveTextContent("Sold out");
+    for (const link of [early, late]) {
+      await expect(link.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    }
+    await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth + 1);
+  },
+};
+
 export const WeekendAcrossMonths: Story = {
   globals: { viewport: { value: "radiusMobileNarrow", isRotated: false } },
   args: { response: { partial: false, events: [] }, weekendFriday: "2026-10-30", eventsHref: "/events?in=brunswick" },
