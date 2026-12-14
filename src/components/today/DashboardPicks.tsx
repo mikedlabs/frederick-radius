@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { savedTrip } from "@/lib/today/saved-trip";
 import type { loadTodayEventSnapshot } from "@/lib/loaders/todayEventSnapshot";
 import { eventVenuePhotoSlug, reviewedEventVenuePhoto } from "@/components/event/eventVisuals";
 import { isResolvableEventSlug } from "@/lib/events/resolvable-event-slug";
@@ -43,11 +44,13 @@ export const dashboardProgram = cache(async (
     const { verificationExpiresAt } = eventDecisionVerification(event, now);
     if (!verificationExpiresAt) continue;
     const photo = reviewedEventVenuePhoto(eventVenuePhotoSlug(event));
+    const verifiedUntil = Date.parse(verificationExpiresAt);
     events.push({
+      ...savedTrip(event, now, verifiedUntil),
       slug: row.slug, title: eventDisplayTitle(row), venue: row.venue,
       municipality: row.municipality, time: row.time, starts_at: event.starts_at,
       ends_at: event.ends_at ?? null, visual: photo, ticket_status: row.ticket_status,
-      verifiedUntil: Date.parse(verificationExpiresAt),
+      verifiedUntil,
     });
   }
   // A town or editorial cutoff must not decide which saved time belongs to

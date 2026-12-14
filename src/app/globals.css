@@ -9272,16 +9272,11 @@ input[type="range"]:active::-moz-range-thumb { transform: scale(1.18); }
 /* Type carries the hierarchy the boxes used to. Page titles are the top step
    of one ladder: 40px heavy titles, 28px lead clocks, 20px section and lead
    headings, 17px row titles and 14px supporting lines. */
-[data-app-primary-tab="/today"] h1[data-today-title],
-[data-app-primary-tab="/today"] [data-today-masthead] h1 {
+[data-app-primary-tab="/today"] h1[data-today-title] {
   font-size: clamp(2rem, 8.6vw, 2.5rem);
   font-weight: 750;
   line-height: 1.05;
   letter-spacing: -0.055em;
-}
-
-@media (min-width: 640px) {
-  [data-app-primary-tab="/today"] [data-today-masthead] h1 { font-size: 3rem; }
 }
 
 /* Events dock: a flat header on the page ground with one hairline under it.

@@ -1,5 +1,9 @@
 "use client";
 
+import ParkedGarage from "@/components/parking/ParkedGarage";
+import { useParkedGarage } from "@/hooks/useParkedGarage";
+import { eventDecisionVerification } from "@/lib/events/decision-verification";
+import { eventWalkTarget } from "@/lib/events/parking-walk";
 import { townAccent } from "@/lib/townAccent";
 import { useSyncExternalStore, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import {
@@ -453,6 +457,7 @@ export default function SavedList({
 }) {
   const mounted = useMounted();
   const items = useSavedList();
+  const parked = useParkedGarage();
   const savedOutings = useSavedOutings();
   const { stores, stops: savedTransitStops, buses: savedTransitBuses, pending: ridesPending, unavailable: ridesUnavailable } = useSavedRides();
   const SavedTransitSection = stores?.Section;
@@ -609,6 +614,9 @@ export default function SavedList({
   // looking at: the newly requested slug lands when it resolves, and every
   // card already hydrated keeps rendering in the meantime.
   const [eventsResolved, setEventsResolved] = useState(false);
+  // Keep the existing response by reference. A restored cache alone can
+  // populate the wallet, but cannot start directions from the parked garage.
+  const [confirmedEvents, setConfirmedEvents] = useState<readonly EventWithMeta[]>([]);
   const [unresolvedEventSlugs, setUnresolvedEventSlugs] = useState<string[]>([]);
   const [missingEventSlugs, setMissingEventSlugs] = useState<string[]>([]);
   // The notice's Try again asks for the same slugs a second time.
@@ -649,6 +657,7 @@ export default function SavedList({
       .then((result) => {
         if (ctrl.signal.aborted) return;
         cacheSavedEvents(result);
+        setConfirmedEvents(result.events);
         setEventsBySlug((previous) =>
           mergeSavedEventHydration(previous, result),
         );
@@ -661,6 +670,7 @@ export default function SavedList({
         // Only our own abort supersedes this request. Even a transport
         // timeout called AbortError must release the deck and offer Retry.
         if (!ctrl.signal.aborted) {
+          setConfirmedEvents([]);
           setUnresolvedEventSlugs(eventSlugsToFetch);
           setMissingEventSlugs([]);
           setEventsRetrying(false);
@@ -1088,6 +1098,7 @@ export default function SavedList({
     return (
       <div aria-busy="true" className="space-y-4">
         <Masthead stand="Loading saved places" />
+        <ParkedGarage />
         {savedOutings.status !== "loading" && <SavedOutings snapshot={savedOutings} />}
         <div className="space-y-3">
           <Skeleton.Block height={46} round="var(--app-radius-sm)" />
@@ -1116,9 +1127,8 @@ export default function SavedList({
   ) {
     return (
       <div className="space-y-4">
-        <Masthead stand="Nothing saved yet" />
-        <EmptyState />
-        <KeepRadiusCard variant="row" />
+        <Masthead stand={parked ? "Parking saved on this device" : "Nothing saved yet"} />
+        {parked ? <ParkedGarage /> : <><EmptyState /><KeepRadiusCard variant="row" /></>}
       </div>
     );
   }
@@ -1325,6 +1335,17 @@ export default function SavedList({
     </section>
   );
 
+  // Use the open wallet row only. A garage never stores the show or its
+  // location, and an unresolved cached performance cannot supply a route.
+  const selected = parked && eventsResolved && !eventsRetrying
+    ? upcomingEvents.find(event => event.slug === journey.eventSlug) : null;
+  const verification = selected && confirmedEvents.includes(selected)
+    && !unresolvedSavedIds.has(savedIdByEventSlug[selected.slug] ?? selected.slug)
+    ? eventDecisionVerification(selected, now) : null;
+  const target = selected && verification?.sourceVerified ? eventWalkTarget(selected) : null;
+  const venue = target && verification?.verificationExpiresAt
+    ? { ...target, until: Math.min(target.until, Date.parse(verification.verificationExpiresAt)) } : null;
+
   return (
     <div className="space-y-4">
       <Masthead
@@ -1338,6 +1359,8 @@ export default function SavedList({
           </>
         }
       />
+
+      <ParkedGarage venue={venue} />
 
       <SavedOutings snapshot={savedOutings} />
 

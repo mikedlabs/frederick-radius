@@ -6,6 +6,7 @@ import { canonicalRoutePathname } from "@/lib/canonical-pathname";
 import { Loader2 } from "lucide-react";
 import { haptic } from "@/lib/haptics";
 
+const DIRECTION_SLOP = 10;   // Ignore a small amount of fingertip drift.
 const PULL_THRESHOLD = 70;   // px before we trigger refresh
 const MAX_PULL = 110;        // px cap on visual stretch
 
@@ -29,7 +30,6 @@ export default function PullToRefresh() {
   const [reduceMotion, setReduceMotion] = useState(false);
   const reduceMotionRef = useRef(false);
   const [announcement, setAnnouncement] = useState("");
-  const startY = useRef<number | null>(null);
   const triggered = useRef(false);
   const pullRef = useRef(0);
 
@@ -53,8 +53,9 @@ export default function PullToRefresh() {
   }, [refreshRequested, isPending, pathname]);
 
   useEffect(() => {
+    let start: { x: number; y: number } | null = null;
     const clearGesture = () => {
-      startY.current = null;
+      start = null;
       triggered.current = false;
       pullRef.current = 0;
       setPull(0);
@@ -77,15 +78,22 @@ export default function PullToRefresh() {
         || window.scrollY > 0 || e.touches.length !== 1) return;
       const target = e.target instanceof Element ? e.target : null;
       if (target?.closest("input, textarea, select, button, [role='dialog'], [data-pull-refresh-ignore]")) return;
-      startY.current = e.touches[0].clientY;
+      start = { x: e.touches[0].clientX, y: e.touches[0].clientY };
     };
     const onTouchMove = (e: TouchEvent) => {
-      if (startY.current === null) return;
+      if (!start) return;
       if (document.visibilityState === "hidden" || window.scrollY > 0 || e.touches.length !== 1) {
         clearGesture();
         return;
       }
-      const dy = e.touches[0].clientY - startY.current;
+      const dx = Math.abs(e.touches[0].clientX - start.x);
+      const dy = e.touches[0].clientY - start.y;
+      // A sideways swipe owns the rest of that touch, even if the thumb
+      // curves down at the end. Never interrupt native horizontal scrolling.
+      if (dx >= DIRECTION_SLOP && dx >= Math.abs(dy)) {
+        clearGesture();
+        return;
+      }
       const decayed = Math.max(0, Math.min(MAX_PULL, dy * 0.55));
       pullRef.current = decayed;
       if (!reduceMotionRef.current) setPull(decayed);
@@ -95,7 +103,7 @@ export default function PullToRefresh() {
       }
     };
     const onTouchEnd = () => {
-      if (startY.current === null) return;
+      if (!start) return;
       const fired = pullRef.current >= PULL_THRESHOLD;
       clearGesture();
       if (!fired || document.visibilityState === "hidden" || requestInFlight.current || pendingRef.current) return;

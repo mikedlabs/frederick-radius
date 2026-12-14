@@ -20,10 +20,28 @@ describe("Today pull refresh feedback", () => {
   afterEach(async () => {
     await act(async () => root.unmount()); container.remove(); vi.useRealTimers(); vi.unstubAllGlobals();
   });
-  function touch(type: string, y: number) {
-    const event = new Event(type, { bubbles: true }); Object.defineProperty(event, "touches", { value: type === "touchend" ? [] : [{ clientY: y }] }); container.dispatchEvent(event);
+  function touch(type: string, y: number, x = 0) {
+    const event = new Event(type, { bubbles: true }); Object.defineProperty(event, "touches", { value: type === "touchend" ? [] : [{ clientY: y, clientX: x }] }); container.dispatchEvent(event);
   }
   function gesture() { touch("touchstart", 0); touch("touchmove", 150); touch("touchend", 150); }
+  it.each([-1, 1])("leaves sideways swipes alone even if the finger then curves down (direction %s)", async direction => {
+    await act(async () => root.render(createElement(PullToRefresh)));
+    await act(async () => {
+      touch("touchstart", 0, 160);
+      touch("touchmove", 6, 160 + direction * 90);
+      touch("touchmove", 160, 160 + direction * 105);
+      touch("touchend", 160);
+    });
+    expect(harness.refresh).not.toHaveBeenCalled();
+    expect(container.querySelector('[role="status"]')?.textContent).toBe("");
+    await act(async () => {
+      touch("touchstart", 0, 160);
+      touch("touchmove", 2, 160 + direction * 4);
+      touch("touchmove", 160, 160 + direction * 24);
+      touch("touchend", 160);
+    });
+    expect(harness.refresh).toHaveBeenCalledTimes(1);
+  });
   it("acknowledges a refresh request without claiming that sources are up to date", async () => {
     await act(async () => root.render(createElement(PullToRefresh)));
     await act(async () => gesture()); expect(harness.refresh).toHaveBeenCalledTimes(1);

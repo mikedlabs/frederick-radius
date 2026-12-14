@@ -1,6 +1,9 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { tripDirections as directions } from "@/lib/map/tripDirections";
+import ParkedGarage, { ParkHere } from "@/components/parking/ParkedGarage";
+import { useParkedGarage } from "@/hooks/useParkedGarage";
 import Link from "next/link";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import type { EventTravel } from "@/lib/events/event-travel";
@@ -9,18 +12,6 @@ import { MARC_HOLIDAY_URL } from "@/lib/transit-service-calendar";
 import styles from "./GettingThere.module.css";
 
 const COUNTY_SCHEDULES = "https://www.frederickcountymd.gov/207/Transit-Routes-Schedule-Information";
-
-// The only coordinates we send on a tap are public, fixed locations.
-// Maps asks for the other end of the trip. Radius never needs a home address.
-function directions(mode: "driving" | "walking" | "transit" | null, from?: LngLat, to?: LngLat) {
-  const params = new URLSearchParams({
-    api: "1",
-    ...(mode && { travelmode: mode }),
-    ...(from && { origin: `${from.lat},${from.lng}` }),
-    ...(to && { destination: `${to.lat},${to.lng}` }),
-  });
-  return `https://www.google.com/maps/dir/?${params}`;
-}
 
 function Out({ href, children }: { href: string; children: ReactNode }) {
   return <a href={href} target="_blank" rel="noopener noreferrer">{children}<ArrowUpRight size={15} aria-hidden /></a>;
@@ -76,18 +67,24 @@ function BusTrip({ bus, point }: { bus: Bus; point: LngLat }) {
 
 export default function GettingThere({ travel }: { travel: EventTravel }) {
   const { garage, note, point, bus, rail, endLabel } = travel;
+  const parked = useParkedGarage();
+  const active = garage && parked;
   const transitLabel = bus && rail ? "Bus and train" : bus ? "By bus" : "By train";
   const railNotice = rail?.outbound || rail?.returning;
   const serviceChange = bus?.outbound || bus?.returning || railNotice;
   return (
     <section aria-label="Getting there" className={styles.trip}>
       <h2>Getting there</h2>
-      <div className={styles.actions}>
-        <Out href={directions("walking", undefined, point)}>Walk to venue</Out>
-        <Out href={directions("driving", undefined, garage?.geom ?? point)}>
-          {garage ? "Drive to garage" : "Drive to venue"}
-        </Out>
-      </div>
+      {active ? (
+        <ParkedGarage venue={travel.walkUntil ? { point, until: travel.walkUntil } : undefined} />
+      ) : (
+        <div className={styles.actions}>
+          <Out href={directions("walking", undefined, point)}>Walk to venue</Out>
+          <Out href={directions("driving", undefined, garage?.geom ?? point)}>
+            {garage ? "Drive to garage" : "Drive to venue"}
+          </Out>
+        </div>
+      )}
       {note && (
         <>
           <strong>Venue parking</strong>
@@ -98,22 +95,25 @@ export default function GettingThere({ travel }: { travel: EventTravel }) {
           </div>
         </>
       )}
-      {garage && (
+      {garage && !active && (
         <>
           <strong>{garage.name}</strong>
           <p>{garage.address}</p>
           <p>It’s {garage.distance} from the venue in a straight line. Spaces aren’t guaranteed.</p>
-          <Out href={directions("walking", garage.geom, point)}>Walk from garage to venue</Out>
+          <div className={styles.actions}>
+            <ParkHere slug={garage.slug} />
+            <Out href={directions("walking", garage.geom, point)}>Walk from garage to venue</Out>
+          </div>
         </>
       )}
-      <Fold label={garage ? "Getting home and garage rates" : "Getting home"}>
+      <Fold label={active ? "Garage rates and details" : garage ? "Getting home and garage rates" : "Getting home"}>
         {endLabel && <p>Event ends {endLabel}.</p>}
         {garage ? (
           <>
-            <Out href={directions("walking", point, garage.geom)}>Walk back to {garage.name}</Out>
+            {!active && <Out href={directions("walking", point, garage.geom)}>Walk back to {garage.name}</Out>}
             <p>{garage.rates}</p>
             <div className={styles.actions}>
-              <Link prefetch={false} href={`/places/${garage.slug}`}>Garage details</Link>
+              <Link prefetch={false} href={`/places/${active?.garage.slug ?? garage.slug}`}>Garage details</Link>
               <Link prefetch={false} href="/parking">All garages</Link>
             </div>
           </>

@@ -468,12 +468,24 @@ if (!LIVE) {
       await expect(end).toBeVisible();
       await expect(end).toHaveText(/^Until /);
       await expect(rows.locator("img, [data-event-what-happens], [data-event-row-glyph]")).toHaveCount(0);
-      // Even a one-line title cannot let subsequent facts run under Save.
+      // At enlarged sizes the title gets its own line above the clock.
+      // Keep Save separate both vertically and beside the clock.
+      const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
       for (const row of await rows.all()) {
-        const [facts, save] = await Promise.all([
-          row.locator("[data-event-card-heading]").boundingBox(), row.locator("[data-save-ref]").boundingBox(),
+        const [frame, facts, save, clock] = await Promise.all([
+          row.boundingBox(), row.locator("[data-event-card-heading]").boundingBox(),
+          row.locator("[data-save-ref]").boundingBox(), row.locator("[data-event-row-when]").boundingBox(),
         ]);
-        expect(facts!.x + facts!.width).toBeLessThanOrEqual(save!.x + 1);
+        expect(facts!.width).toBeGreaterThan(0);
+        expect(save!.width).toBeGreaterThanOrEqual(44);
+        expect(save!.height).toBeGreaterThanOrEqual(44);
+        expect(clock!.x + clock!.width).toBeLessThanOrEqual(save!.x + 1);
+        if (frame!.width <= 22 * rem) {
+          expect(facts!.width).toBeCloseTo(frame!.width, 0);
+          expect(facts!.y + facts!.height).toBeLessThanOrEqual(Math.min(clock!.y, save!.y) + 1);
+        } else {
+          expect(facts!.x + facts!.width).toBeLessThanOrEqual(save!.x + 1);
+        }
       }
       const scene = page.locator("[data-events-panorama] img");
       await expect(scene).toHaveAttribute("alt", "");

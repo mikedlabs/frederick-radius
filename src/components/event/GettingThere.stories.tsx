@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, within } from "storybook/test";
+import { PARKED_GARAGE_KEY } from "@/hooks/useParkedGarage";
 import GettingThere from "./GettingThere";
 
 const meta = {
@@ -35,5 +36,24 @@ export const BusDetails: Story = {
     expect(canvas.getByRole("link", { name: "Plan bus ride home" })).toBeVisible();
     expect(canvas.getByRole("link", { name: "Walk to venue" })).toBeVisible();
     expect(canvas.getByRole("link", { name: "Drive to garage" })).toBeVisible();
+  },
+};
+
+export const ParkedForAShow: Story = {
+  args: { travel: { ...meta.args.travel, walkUntil: Date.parse("2099-01-01T00:00:00Z") } },
+  beforeEach: () => {
+    const previous = localStorage.getItem(PARKED_GARAGE_KEY);
+    localStorage.removeItem(PARKED_GARAGE_KEY);
+    return () => {
+      if (previous !== null) localStorage.setItem(PARKED_GARAGE_KEY, previous);
+      else localStorage.removeItem(PARKED_GARAGE_KEY);
+    };
+  },
+  play: async ({ canvasElement, userEvent }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: /I parked here/ }));
+    expect(canvas.getByRole("link", { name: "Walk to venue" })).toBeVisible();
+    expect(canvas.getByRole("link", { name: "Walk back" })).toBeVisible();
+    expect(canvas.getByRole("button", { name: /Clear parking/ })).toBeVisible();
   },
 };

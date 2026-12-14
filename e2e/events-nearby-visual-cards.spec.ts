@@ -248,8 +248,8 @@ async function exactImage(card: Locator, expected: string, ratio: number) {
   return image;
 }
 
-/** An Events row's photograph is a square thumbnail at the right of the row,
- * filled edge to edge, beside the title rather than above it. */
+/** Square thumbnails stay clear of the heading. Narrow rows put the
+ * image beside the time, leaving the complete title above both. */
 async function exactThumbnail(card: Locator, expected: string) {
   const image = card.locator("img").filter({ visible: true }).first();
   await image.scrollIntoViewIfNeeded();
@@ -264,14 +264,23 @@ async function exactThumbnail(card: Locator, expected: string) {
     const frame = photo.getBoundingClientRect();
     const heading = photo.closest("article")!.querySelector("h3")!.getBoundingClientRect();
     return { source: decodeURIComponent(url.searchParams.get("url") ?? url.pathname), naturalWidth: photo.naturalWidth,
-      naturalHeight: photo.naturalHeight, frame: { left: frame.left, width: frame.width, height: frame.height },
-      headingRight: heading.right, fit: getComputedStyle(photo).objectFit };
+      naturalHeight: photo.naturalHeight, frame: { top: frame.top, left: frame.left, right: frame.right, width: frame.width, height: frame.height },
+      rowWidth: photo.closest("article")!.getBoundingClientRect().width,
+      clockLeft: photo.closest("article")!.querySelector("[data-event-row-when]")!.getBoundingClientRect().left,
+      rem: parseFloat(getComputedStyle(document.documentElement).fontSize), headingWidth: heading.width,
+      headingRight: heading.right, headingBottom: heading.bottom, fit: getComputedStyle(photo).objectFit };
   });
   receipts.get(card.page())!.measurements[`thumbnail:${expected}`] = measurement;
   expect(measurement.source, "The actual decoded photograph must identify this exact venue or place").toBe(expected);
   expect(measurement.frame.width / measurement.frame.height).toBeCloseTo(1, 1);
   expect(measurement.frame.width).toBeGreaterThanOrEqual(56);
-  expect(measurement.frame.left).toBeGreaterThanOrEqual(measurement.headingRight);
+  if (measurement.rowWidth <= 22 * measurement.rem) {
+    expect(measurement.headingWidth).toBeCloseTo(measurement.rowWidth, 0);
+    expect(measurement.frame.top).toBeGreaterThanOrEqual(measurement.headingBottom);
+    expect(measurement.frame.right).toBeLessThanOrEqual(measurement.clockLeft);
+  } else {
+    expect(measurement.frame.left).toBeGreaterThanOrEqual(measurement.headingRight);
+  }
   expect(measurement.fit).toBe("cover");
   return image;
 }

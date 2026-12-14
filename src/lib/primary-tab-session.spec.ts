@@ -126,6 +126,19 @@ describe("bounded primary-tab session memory", () => {
     expect(JSON.stringify({ ...sessionStorage })).not.toContain(view.q);
     cancelPrimaryTabResume(); expect(readResumedEventsTabView(href, now + 6)).toBeNull();
   });
+  it("accepts the mirrored Events marker for scroll restoration but drops the pin when the area changes", () => {
+    const board = "/events?in=thurmont";
+    const mapHash = "#events-map=winter-show%40%402026-12-14T19%3A00%3A00Z";
+    setScope("town:thurmont");
+    rememberPrimaryTab(board + mapHash, 410, undefined, now);
+    rememberEventsTabView(board + mapHash, { q: "show", view: "map", mapHash }, now);
+    preparePrimaryTabResume("/events", undefined, now + 1);
+    expect(consumePrimaryTabResume(board + mapHash, undefined, now + 2)?.scrollY).toBe(410);
+    setScope("county");
+    preparePrimaryTabResume("/events", undefined, now + 3);
+    expect(readResumedEventsTabView("/events?in=county", now + 4)).toEqual({ q: "show", view: "map" });
+    expect(JSON.stringify({ ...sessionStorage })).not.toContain("winter-show");
+  });
   it("keeps private Events and Map text with the view when the area was changed elsewhere", () => {
     setScope("town:thurmont");
     const events = "/events?in=thurmont&lens=weekend";

@@ -143,7 +143,9 @@
 .forecastDetails summary,
 .forecastLink {
   scroll-margin-block-start: calc(var(--app-topbar-h, 56px) + 8px + env(safe-area-inset-top, 0px));
-  scroll-margin-block-end: calc(3.5rem + 20px + env(safe-area-inset-bottom, 0px));
+  /* Reserve a line for text reflow between first focus and font settlement.
+     Bound the extra space when the phone rotates into landscape. */
+  scroll-margin-block-end: calc(3.5rem + clamp(20px, 10svh, 2rem) + env(safe-area-inset-bottom, 0px));
 }
 
 .forecastDetails summary {

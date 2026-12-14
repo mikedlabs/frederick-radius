@@ -4,18 +4,20 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installSavedLocks } from "../../../tests/helpers/saved-locks";
 import SavedList from "./SavedList";
+import { PARKING_GARAGES } from "@/data/parking-garages";
+import { PARKED_GARAGE_KEY } from "@/hooks/useParkedGarage";
 
 // The Saved page itself, with the real device store: the event notice's
 // Remove, Undo and Try again must reach the page's saved rows and its
 // catalog request, not only the notice rendered on its own.
-const mocks = vi.hoisted(() => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }), fetch: vi.fn() }));
+const mocks = vi.hoisted(() => ({ selected: null as string | null, toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }), fetch: vi.fn() }));
 vi.mock("sonner", () => ({ toast: mocks.toast }));
 vi.mock("next/link", () => ({ default: ({ href, children, prefetch: _prefetch, ...props }: { href: string; children: React.ReactNode; prefetch?: boolean }) => { void _prefetch; return <a href={href} {...props}>{children}</a>; } }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/my-radius", useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/hooks/useFollows", () => ({ useFollowedSlugs: () => ({ slugs: new Set<string>(), loading: false, authed: false, truncated: false }) }));
 vi.mock("@/components/pwa/KeepRadiusCard", () => ({ default: () => null }));
 vi.mock("@/lib/persistence", () => ({ ensurePersistentStorage: vi.fn() }));
-vi.mock("./useSavedJourney", () => ({ useSavedJourney: () => ({ journey: { sort: "town", view: "list", organizerOpen: false, selectedList: null, showPast: false, eventSlug: null, pastEventSlug: null, placeSlug: null, scrollY: 0 }, updateJourney: vi.fn() }) }));
+vi.mock("./useSavedJourney", () => ({ useSavedJourney: () => ({ journey: { sort: "town", view: "list", organizerOpen: false, selectedList: null, showPast: false, eventSlug: mocks.selected, pastEventSlug: null, placeSlug: null, scrollY: 0 }, updateJourney: vi.fn() }) }));
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const KEY = "fr:saved:v1";
@@ -32,6 +34,7 @@ describe("the Saved page acts on saved events the catalog cannot show", () => {
     locks = installSavedLocks();
     vi.clearAllMocks();
     mocks.fetch.mockReset();
+    mocks.selected = null;
     vi.stubGlobal("fetch", mocks.fetch);
     host = document.createElement("div");
     document.body.append(host);
@@ -57,6 +60,46 @@ describe("the Saved page acts on saved events the catalog cannot show", () => {
     expect(host.textContent).toContain("Try again");
     expect(mocks.fetch).toHaveBeenCalledTimes(1);
     expect(host.textContent).not.toContain("Nothing saved yet");
+  });
+
+  it("keeps the walk back on Saved when there are no saved events or places", async () => {
+    const garage = PARKING_GARAGES[0];
+    localStorage.setItem(PARKED_GARAGE_KEY, JSON.stringify({ garageId: garage.slug, expiresAt: Date.now() + 60_000 }));
+    await act(async () => root.render(<SavedList />));
+    await settle();
+    expect(host.querySelector("[data-parked-garage]")?.textContent).toContain(garage.name);
+    expect(host.textContent).toContain("Walk back");
+    expect(host.textContent).not.toContain("Nothing saved yet");
+    expect(localStorage.getItem(KEY)).toBeNull();
+  });
+
+  it.each([
+    ["current", {}, true],
+    ["stale source", { last_verified_at: "2020-12-01T12:00:00Z" }, false],
+    ["unknown location", { geo_confidence: "area" }, false],
+    ["cancelled", { status: "cancelled" }, false],
+    ["online", { attendance_mode: "online" }, false],
+  ] as const)("only walks to the selected saved show when safe (%s)", async (label, overrides, actionable) => {
+    const garage = PARKING_GARAGES[0];
+    const id = "downtown-recital-" + label.replaceAll(" ", "-");
+    mocks.selected = id;
+    const event = {
+      slug: id, title: "Recital", venue_name: "Concert Hall", category: "music", municipality: "frederick",
+      source: "manual", source_url: "https://example.org/recital", confidence: "curated", published_time: "range",
+      geom: { lat: 39.4141261, lng: -77.4116974 }, geo_confidence: "venue_match",
+      starts_at: new Date(Date.now() + 60_000).toISOString(), ends_at: new Date(Date.now() + 3_600_000).toISOString(),
+      last_verified_at: new Date().toISOString(), ...overrides,
+    };
+    localStorage.setItem(KEY, JSON.stringify([{ type: "event", id, saved_at: SAVED_AT }]));
+    localStorage.setItem(PARKED_GARAGE_KEY, JSON.stringify({ garageId: garage.slug, expiresAt: Date.now() + 60_000 }));
+    mocks.fetch.mockImplementation(async () => Response.json({ events: [event], missingSlugs: [], unresolvedSlugs: [] }));
+    await act(async () => root.render(<SavedList />));
+    await settle();
+    const parking = host.querySelector("[data-parked-garage]")!;
+    expect(parking.textContent).toContain("Walk back");
+    expect(parking.textContent?.includes("Walk to Concert Hall")).toBe(actionable);
+    expect(eventRequests()).toHaveLength(1);
+    expect(JSON.parse(eventRequests()[0][1].body)).toEqual({ slugs: [id] });
   });
 
   it("removes an unlisted event's saved row from the page and puts it back from Undo", async () => {
