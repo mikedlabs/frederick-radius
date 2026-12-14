@@ -189,10 +189,11 @@ export default function EventCard({
   );
   if (hasShowtimes(event)) {
     const illustrated = variant === "discovery" || variant === "glance" || variant === "tile" || variant === "row";
-    const media = illustrated ? eventCardVisual(event, { venuePhotos: "free-reviewed" }) : null;
+    const media = illustrated ? eventCardVisual(event, { venuePhotos: variant === "discovery" ? "free-reviewed" : venuePhotos }) : null;
     return <ShowtimeCard title={displayTitle} venue={venueLabel} surface="events"
       accessLabel={communicationAccessLabels(event)[0]}
-      showtimes={event.showtimes} visual={media}
+      showtimes={event.showtimes} visual={media} headingLevel={headingLevel}
+      compact={variant === "compact" || variant === "utility"} save={variant === "row" || saveControl}
       fallbackVenueSlug={media?.presentation === "artwork" ? eventVenuePhotoSlug(event) : undefined}
       dateLabel={showDate && !hideDate ? `${date.weekday}, ${date.month} ${date.day}` : undefined} />;
   }

@@ -107,7 +107,8 @@ export default function EventPosterCard({ event, visual, venuePhotos, allowVenue
     return <ShowtimeCard title={eventDisplayTitle(event)} venue={venueLabel} surface="events"
       accessLabel={communicationAccessLabels(event)[0]}
       showtimes={event.showtimes} headingLevel={headingLevel} visual={approved} fallbackVenueSlug={fallbackSlug}
-      lead={layout === "hero"} dateLabel={`${date.weekday}, ${date.month} ${date.day}`} />;
+      lead={layout === "hero"} priorityImage={priorityImage} save={saveControl}
+      dateLabel={`${date.weekday}, ${date.month} ${date.day}`} />;
   }
   const status = event.status ?? "scheduled";
   const statusText = statusLabel(status);

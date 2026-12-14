@@ -400,6 +400,7 @@ export const GroupedPerformances320: Story = {
     await expect(early).toHaveTextContent("Sold out");
     await expect(late).toHaveTextContent("7:30 PM");
     await expect(late).not.toHaveTextContent("Sold out");
+    await expect(late).toHaveTextContent("Check tickets");
     for (const link of [early, late]) {
       await expect(link.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
     }

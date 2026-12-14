@@ -112,20 +112,30 @@ export function selectEventHighlights(
   // Choose by production before either window spends its limited slots.
   // A matinee can have a later sibling eligible for Tonight. Neither may
   // appear a second time on the weekend shelf or in the list below it.
-  const originals = new Map(events.map(row => [row.slug, row]));
+  // Screen each occurrence before grouping. A started matinee with only a
+  // placeholder end cannot suppress a separately eligible evening show.
+  const eveningRows = new Set<EventWithMeta>();
+  const weekendRows = new Set<EventWithMeta>();
+  const possible = events.filter(row => {
+    if (!hasRecommendationAttendance(row) || !isPublicEvent(row) || isUtilityEvent(row)) return false;
+    const evening = eventMatchesTonight(row, now, from);
+    const weekend = eventMatchesHighlightWeekend(row, bounds);
+    if (evening) eveningRows.add(row);
+    if (weekend) weekendRows.add(row);
+    return evening || weekend || eventMatchesUpcomingFallback(row, now);
+  });
+  const originals = new Map(possible.map(row => [row.slug, row]));
   const members = new Map<EventWithMeta, EventWithMeta[]>();
   const promoted = new Set(featured);
-  for (const event of groupShowtimes(events)) {
+  for (const event of groupShowtimes(possible)) {
     const times = event.showtimes?.map(time => originals.get(time.slug))
       .filter((row): row is EventWithMeta => !!row) ?? [event];
     if (event.showtimes && times.length !== event.showtimes.length) continue;
-    if (!times.every(row => hasRecommendationAttendance(row) && isPublicEvent(row) && !isUtilityEvent(row))) continue;
     const id = event.slug + "@" + Date.parse(event.starts_at);
     if (identities.has(id)) continue;
     identities.add(id);
-    const inEvening = times.some(row => eventMatchesTonight(row, now, from));
-    const inWeekend = times.some(row => eventMatchesHighlightWeekend(row, bounds));
-    if (!times.every(row => eventMatchesUpcomingFallback(row, now))) continue;
+    const inEvening = times.some(row => eveningRows.has(row));
+    const inWeekend = times.some(row => weekendRows.has(row));
     if (times.some(row => featured?.has(row.slug))) promoted.add(event.slug);
     members.set(event, times);
     media.set(event, highlightVisualRank(event));

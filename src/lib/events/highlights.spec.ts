@@ -155,6 +155,16 @@ describe("the Events overview", () => {
     expect(scoped.tonightWindow).toBe("tonight");
   });
 
+  it("keeps the evening pick after a matinee with an unconfirmed end has started", () => {
+    const common = { title: "Concert", ticket_url: "https://example.org/shows/concert" };
+    const early = show("early", "2026-11-19T14:00-05:00", "2026-11-19T23:59-05:00", common);
+    const evening = { ...late, ...common };
+    const current = buildHorizonBounds(new Date("2026-11-19T14:05-05:00"));
+    const picks = selectEventHighlights([early, evening], current);
+    expect(picks.tonight).toEqual([evening]);
+    expect(picks.tonightWindow).toBe("tonight");
+  });
+
   it("keeps a distinct later showing with the same event slug", () => {
     const repeat = { ...saturday, slug: late.slug };
     expect(selectEventHighlights([late, repeat], bounds)).toEqual({

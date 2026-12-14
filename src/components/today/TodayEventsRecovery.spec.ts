@@ -252,9 +252,23 @@ describe("TodayEventsRecovery", () => {
     const { container, root } = await mountRecovery();
     try {
       await vi.waitFor(() => expect(container.querySelectorAll("[data-showtime-card]")).toHaveLength(1));
-      expect(container.querySelector('a[href="/events/later"]')?.textContent).toContain("8:00 PM");
-      expect(container.querySelector('a[href="/events/later"] [data-sold-out]')?.textContent).toBe("Sold out");
-      expect(container.querySelector(`a[href="/events/${event.slug}"] [data-sold-out]`)).toBeNull();
+      const card = container.querySelector("[data-showtime-card]")!;
+      const rows = card.querySelectorAll("[data-showtime]");
+      expect(rows).toHaveLength(2);
+      expect(card.querySelectorAll('a[href^="/events/"]')).toHaveLength(2);
+      expect(Array.from(rows, row => {
+        const link = row.querySelector('a[href^="/events/"]');
+        return {
+          slug: row.getAttribute("data-showtime"),
+          href: link?.getAttribute("href"),
+          time: link?.querySelector("time")?.textContent,
+          badge: link?.querySelector("[data-sold-out]")?.textContent,
+        };
+      })).toEqual([
+        { slug: first.slug, href: `/events/${first.slug}`, time: first.time, badge: undefined },
+        { slug: second.slug, href: `/events/${second.slug}`, time: second.time, badge: "Sold out" },
+      ]);
+      expect(card.querySelectorAll("[data-sold-out]")).toHaveLength(1);
       expect(container.querySelector('[aria-label="Tomorrow"]')).toBeNull();
     } finally { await act(async () => root.unmount()); }
   });

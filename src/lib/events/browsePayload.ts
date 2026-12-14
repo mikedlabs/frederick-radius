@@ -18,7 +18,7 @@ const INITIAL_UTILITY_EVENTS = 12;
 export type EventBrowseSummary = {
   /** Raw occurrence count for preview completeness, filters and maps. */
   totalCount: number;
-  /** Display rows for the Recommended section expansion controls. */
+  /** Grouped cards before Recommended folds recurring series. */
   horizonCounts: Record<Horizon, number>;
   utilityCount: number;
   intentCounts: Record<IntentId, number>;

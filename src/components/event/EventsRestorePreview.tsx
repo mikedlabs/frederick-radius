@@ -63,7 +63,7 @@ export default function EventsRestorePreview({ events, nowISO, degraded }: {
             const date = eventDateBlock(event);
             if (hasShowtimes(event)) return <li key={event.slug}>
               <ShowtimeCard title={eventDisplayTitle(event)} venue={eventDecisionLocation(event)}
-                surface="events" showtimes={event.showtimes} save={false} headingLevel={2}
+                surface="events" showtimes={event.showtimes} preview headingLevel={2}
                 dateLabel={`${date.weekday}, ${date.month} ${date.day}`} />
             </li>;
             const status = statusLabel(event.status ?? "scheduled");

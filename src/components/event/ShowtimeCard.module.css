@@ -31,6 +31,9 @@
   font-weight: 700;
   letter-spacing: -.02em;
 }
+.card[data-compact] { padding-block: .5rem; }
+.card[data-compact] .title { font-size: .9375rem; }
+.card[data-compact] .times { margin-top: .375rem; }
 .venue { margin: .2rem 0 0; font-size: .875rem; }
 .times {
   display: grid;
@@ -61,7 +64,7 @@
   align-items: center;
   justify-content: center;
   gap: .25rem .625rem;
-  padding: .45rem .375rem;
+  padding: .45rem .25rem;
   color: var(--app-link);
   font-variant-numeric: tabular-nums;
   font-size: .9375rem;

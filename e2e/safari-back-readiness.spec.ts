@@ -264,7 +264,14 @@ for (const holdExplorer of [false, true]) {
       await expect(board).toHaveAttribute("data-events-interaction-ready", "false");
       await expect(page.locator("[data-events-personalized-view]")).toBeHidden();
       const links = preview.locator("a[data-events-preview-link]"); const count = await links.count();
-      expect(count).toBeLessThanOrEqual(3);
+      // The preview budget is three event cards. Each independently
+      // addressable performance within a card keeps its own native link.
+      const cards = preview.locator("ol > li");
+      expect(await cards.count()).toBeLessThanOrEqual(3);
+      for (const card of await cards.all()) {
+        const shows = await card.locator("[data-showtime]").count();
+        expect(await card.locator("a[data-events-preview-link]").count()).toBe(shows || 1);
+      }
       if (count) {
         for (const link of await links.all()) {
           await expect(link).toHaveAttribute("href", /^\/events\/[^/?#]+$/); await raw44(link);

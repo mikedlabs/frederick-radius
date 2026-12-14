@@ -212,7 +212,7 @@ describe("Today decision hierarchy", () => {
     const events = todayPage.slice(eventsStart);
 
     expect(eventsStart).toBeGreaterThan(-1);
-    expect(events).toContain("selectTodayEvents(snapshot.publicEvents, now, 1");
+    expect(events).toMatch(/selectTodayEvents\(snapshot\.publicEvents,\s*now,\s*1,\s*[^;]+,\s*"cards",?\s*\);/);
     expect(events).toContain("selectTomorrowEvent(snapshot.publicEvents, now, events)");
     expect(events).toContain('venuePhotos: "free-reviewed"');
     expect(events).toContain("initialResponse={initialResponse} scoped");

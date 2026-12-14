@@ -65,7 +65,7 @@ export async function getMonthEvents(
   for (const event of cards) {
     const row: CalEvent = {
       id: event.slug,
-      title: event.showtimes ? eventDisplayTitle(event) : event.title,
+      title: eventDisplayTitle(event),
       ...(event.showtimes
         ? { showtimes: event.showtimes, venue: eventDecisionLocation(event) }
         : isSoldOut(event) ? { soldOut: true } : {}),
