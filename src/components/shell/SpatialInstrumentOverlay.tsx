@@ -113,6 +113,7 @@ export default function SpatialInstrumentOverlay({
   placesStatus = "ready",
   webglUnavailable = false,
   canvasDelayed = false,
+  canvasFailed = false,
   onRetryPlaces,
   events,
   adapter,
@@ -133,6 +134,7 @@ export default function SpatialInstrumentOverlay({
   placesStatus?: "loading" | "ready" | "error";
   webglUnavailable?: boolean;
   canvasDelayed?: boolean;
+  canvasFailed?: boolean;
   onRetryPlaces?: () => void;
   events: EventPin[];
   adapter: MapAdapter;
@@ -193,7 +195,7 @@ export default function SpatialInstrumentOverlay({
       event.target.closest("[data-sheet-scroll-body]")) setReadingList(true);
   };
   const effectiveSnap: SheetSnapPoint =
-    showDelayedList || (!userAdjustedSnap && webglUnavailable) ? "expanded" : snap;
+    showDelayedList || (!userAdjustedSnap && (webglUnavailable || canvasFailed)) ? "expanded" : snap;
   const [measuredSheetPx, setMeasuredSheetPx] = useState<number | undefined>(undefined);
   const [openNowOnly, setOpenNowOnly] = useState<boolean>(
     () => sp.get("open") === "now" || sp.get("open") === "true",
@@ -947,7 +949,7 @@ export default function SpatialInstrumentOverlay({
             >
               {showDelayedList && canvasDelayed
                 ? <span role="status">Map is still loading</span>
-                : webglUnavailable ? "List view" : telemetry.temporal.headline}
+                : canvasFailed ? "Map unavailable" : webglUnavailable ? "List view" : telemetry.temporal.headline}
             </p>
             <p
               className="editorial-heading truncate text-[14px] font-extrabold"
@@ -961,7 +963,7 @@ export default function SpatialInstrumentOverlay({
           </div>
         }
       >
-        <SpatialIntelligenceContent {...sharedProps} compactControls bundledPhotosOnly={showDelayedList} />
+        <SpatialIntelligenceContent {...sharedProps} compactControls bundledPhotosOnly={showDelayedList || canvasFailed} />
       </SpatialBottomSheet>
     </div>
   );

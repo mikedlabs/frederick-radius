@@ -180,7 +180,7 @@ export default function BrowseMapClient({
   const [canvasPickedLandmark, setCanvasPickedLandmark] = useState<string | null>(null);
   const [showHistoricLayer, setShowHistoricLayer] = useState(false);
   const [showPhotosLayer, setShowPhotosLayer] = useState(false);
-  const [canvasState, setCanvasState] = useState<"waiting" | "slow" | "loaded" | "unavailable">("waiting");
+  const [canvasState, setCanvasState] = useState<"waiting" | "slow" | "loaded" | "unavailable" | "failed">("waiting");
   const [spatialFilter, setSpatialFilter] = useState<{
     openNowOnly: boolean;
     catFilter: VisualFilterKey;
@@ -228,7 +228,7 @@ export default function BrowseMapClient({
     return () => window.clearTimeout(timer);
   }, [waitingForCanvas]);
   const onCanvasLoaded = useCallback(() => {
-    setCanvasState(state => state === "unavailable" ? state : "loaded");
+    setCanvasState(state => state === "unavailable" || state === "failed" ? state : "loaded");
   }, []);
 
   const [deferredLayers, setDeferredLayers] = useState(
@@ -676,6 +676,7 @@ export default function BrowseMapClient({
       }}
       onWebglUnavailable={() => setCanvasState("unavailable")}
       onCanvasLoaded={onCanvasLoaded}
+      onCanvasFailure={() => setCanvasState("failed")}
       canvasDelayed={canvasState === "slow"}
       showHistoricLayer={showHistoricLayer}
       showPhotosLayer={showPhotosLayer}
@@ -713,6 +714,7 @@ export default function BrowseMapClient({
         places={allPlaces}
         placesStatus={placeLoad.status}
         webglUnavailable={canvasState === "unavailable"}
+        canvasFailed={canvasState === "failed"}
         canvasDelayed={canvasState === "slow"}
         onRetryPlaces={() => {
           setCanvasState("waiting");

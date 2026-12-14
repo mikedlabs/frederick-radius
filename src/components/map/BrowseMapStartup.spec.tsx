@@ -8,6 +8,7 @@ import BrowseMapClient, { BROWSE_MAP_LIST_DELAY_MS } from "./BrowseMapClient";
 
 const edge = vi.hoisted(() => ({
   params: new URLSearchParams(),
+  chunkFails: false,
   places: vi.fn(),
   layers: vi.fn(),
   fetch: vi.fn(),
@@ -19,7 +20,10 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("next/dynamic", () => ({
   default: () => function PendingCanvas(props: typeof edge.canvas) {
-    if (props.onCanvasLoaded) edge.canvas = props;
+    if (props.onCanvasLoaded) {
+      edge.canvas = props;
+      if (edge.chunkFails) throw new Error("Map module unavailable");
+    }
     return null;
   },
 }));
@@ -44,6 +48,7 @@ describe("browse map startup", () => {
     vi.setSystemTime(new Date("2026-12-12T21:00:00Z"));
     vi.stubGlobal("innerWidth", 320);
     edge.params = new URLSearchParams();
+    edge.chunkFails = false;
     edge.canvas = {};
     edge.places.mockReset().mockResolvedValue(fixture);
     edge.layers.mockReset().mockReturnValue(new Promise(() => {}));
@@ -142,6 +147,23 @@ describe("browse map startup", () => {
     await advance();
     expect(sheet().dataset.sheetSnap).toBe("expanded");
     expect(host.querySelector("[data-map-delayed]")).toBeNull();
+  });
+
+  it("leaves the list usable when the canvas chunk fails without declaring WebGL unavailable", async () => {
+    edge.chunkFails = true;
+    await act(async () => root.unmount());
+    const caught = vi.fn();
+    root = createRoot(host, { onCaughtError: caught });
+    await mount();
+    expect(caught).toHaveBeenCalledWith(expect.objectContaining({ message: "Map module unavailable" }), expect.anything());
+    await loaded();
+    await advance();
+    expect(host.querySelector("[data-map-chunk-failure]")).not.toBeNull();
+    expect(host.querySelector("[data-map-delayed], [data-map-loaded]")).toBeNull();
+    expect(sheet().dataset.sheetSnap).toBe("expanded");
+    expect(sheet().textContent).toContain("Map unavailable");
+    expect(sheet().textContent).not.toContain("List view");
+    expect(row()?.disabled).toBe(false);
   });
 
   it("clears the startup deadline on unmount", async () => {

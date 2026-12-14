@@ -314,6 +314,7 @@ export default function AppMapClient({
   onPickLandmark,
   onWebglUnavailable,
   onCanvasLoaded,
+  onCanvasFailure,
   canvasDelayed = false,
   showHistoricLayer = false,
   showPhotosLayer = false,
@@ -430,6 +431,7 @@ export default function AppMapClient({
   onPickLandmark?: (landmarkId: string) => void;
   onWebglUnavailable?: () => void;
   onCanvasLoaded?: () => void;
+  onCanvasFailure?: () => void;
   canvasDelayed?: boolean;
   showHistoricLayer?: boolean;
   showPhotosLayer?: boolean;
@@ -533,7 +535,7 @@ export default function AppMapClient({
       return (
         <div className="relative h-full w-full overflow-hidden" data-map-delayed={canvasDelayed || undefined}>
           {children ? (
-            <MapChunkBoundary onFailure={unavailable} fallback={
+            <MapChunkBoundary onFailure={() => onCanvasFailure?.()} fallback={
               <p className="sr-only" role="status" data-map-chunk-failure>The interactive map did not load.</p>
             }>
               {canvas}
