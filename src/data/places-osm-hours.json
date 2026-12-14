@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-13T09:27:26.629Z",
+  "generated_at": "2026-12-14T09:34:28.804Z",
   "places": [
     {
       "slug": "abloom-ltd-flowers-and-events-walkersville",
@@ -450,8 +450,8 @@
       "osm_id": 438005965,
       "osm_name": "Bentztown",
       "raw_opening_hours": "Su 10:00-21:00; Tu-Th 11:00-22:00; Fr 11:00-23:00; Sa 10:00-23:00",
-      "observed_at": "2026-12-09T09:30:37.737Z",
-      "expires_at": "2026-12-16T09:30:37.737Z",
+      "observed_at": "2026-12-14T09:34:28.804Z",
+      "expires_at": "2026-12-21T09:34:28.804Z",
       "hours": {
         "mon": [],
         "tue": [
@@ -1607,8 +1607,8 @@
       "osm_id": 444091113,
       "osm_name": "Frederick Health Hospital",
       "raw_opening_hours": "24/7",
-      "observed_at": "2026-12-09T09:30:37.737Z",
-      "expires_at": "2026-12-16T09:30:37.737Z",
+      "observed_at": "2026-12-14T09:34:28.804Z",
+      "expires_at": "2026-12-21T09:34:28.804Z",
       "hours": {
         "mon": [
           {
@@ -1799,8 +1799,8 @@
       "osm_id": 368150378,
       "osm_name": "Giant Eagle",
       "raw_opening_hours": "Mo-Fr 06:00-22:00; Sa-Su 07:00-22:00",
-      "observed_at": "2026-12-09T09:30:37.737Z",
-      "expires_at": "2026-12-16T09:30:37.737Z",
+      "observed_at": "2026-12-14T09:34:28.804Z",
+      "expires_at": "2026-12-21T09:34:28.804Z",
       "hours": {
         "mon": [
           {
@@ -2332,8 +2332,8 @@
       "osm_id": 8279745918,
       "osm_name": "The Home Depot",
       "raw_opening_hours": "Mo-Sa 06:00-22:00; Su 08:00-20:00",
-      "observed_at": "2026-12-09T09:30:37.737Z",
-      "expires_at": "2026-12-16T09:30:37.737Z",
+      "observed_at": "2026-12-14T09:34:28.804Z",
+      "expires_at": "2026-12-21T09:34:28.804Z",
       "hours": {
         "mon": [
           {
@@ -2943,8 +2943,8 @@
       "osm_id": 4726959338,
       "osm_name": "Madrones American Grill",
       "raw_opening_hours": "Mo-Th 11:00-23:00; Fr 11:00-24:00; Sa 10:00-24:00; Su 10:00-22:30",
-      "observed_at": "2026-12-09T09:30:37.737Z",
-      "expires_at": "2026-12-16T09:30:37.737Z",
+      "observed_at": "2026-12-14T09:34:28.804Z",
+      "expires_at": "2026-12-21T09:34:28.804Z",
       "hours": {
         "mon": [
           {
@@ -2996,8 +2996,8 @@
       "osm_id": 8095412987,
       "osm_name": "Mangia e Bevi, Ristorante Italiano",
       "raw_opening_hours": "Mo-Sa 16:00-21:00; Su 12:00-21:00",
-      "observed_at": "2026-12-09T09:30:37.737Z",
-      "expires_at": "2026-12-16T09:30:37.737Z",
+      "observed_at": "2026-12-14T09:34:28.804Z",
+      "expires_at": "2026-12-21T09:34:28.804Z",
       "hours": {
         "mon": [
           {
@@ -3049,8 +3049,8 @@
       "osm_id": 185922383,
       "osm_name": "Mariachi",
       "raw_opening_hours": "Mo-Th,Su 11:00-21:00; Fr-Sa 11:00-22:00",
-      "observed_at": "2026-12-09T09:30:37.737Z",
-      "expires_at": "2026-12-16T09:30:37.737Z",
+      "observed_at": "2026-12-14T09:34:28.804Z",
+      "expires_at": "2026-12-21T09:34:28.804Z",
       "hours": {
         "mon": [
           {
@@ -3102,8 +3102,8 @@
       "osm_id": 3720819930,
       "osm_name": "Maxwell's",
       "raw_opening_hours": "Mo-Sa 11:30-21:00; Su 11:30-19:00",
-      "observed_at": "2026-12-09T09:30:37.737Z",
-      "expires_at": "2026-12-16T09:30:37.737Z",
+      "observed_at": "2026-12-14T09:34:28.804Z",
+      "expires_at": "2026-12-21T09:34:28.804Z",
       "hours": {
         "mon": [
           {
@@ -3155,8 +3155,8 @@
       "osm_id": 186077769,
       "osm_name": "May's Seafood Restaurant",
       "raw_opening_hours": "Mo,We-Th,Su 12:00-20:00; Tu off; Fr-Sa 12:00-21:00",
-      "observed_at": "2026-12-09T09:30:37.737Z",
-      "expires_at": "2026-12-16T09:30:37.737Z",
+      "observed_at": "2026-12-14T09:34:28.804Z",
+      "expires_at": "2026-12-21T09:34:28.804Z",
       "hours": {
         "mon": [
           {
@@ -3309,8 +3309,8 @@
       "osm_id": 238998019,
       "osm_name": "Mountain Gate Family Restaurant",
       "raw_opening_hours": "08:00-20:00",
-      "observed_at": "2026-12-09T09:30:37.737Z",
-      "expires_at": "2026-12-16T09:30:37.737Z",
+      "observed_at": "2026-12-14T09:34:28.804Z",
+      "expires_at": "2026-12-21T09:34:28.804Z",
       "hours": {
         "mon": [
           {
@@ -4266,8 +4266,8 @@
       "osm_id": 924971537,
       "osm_name": "Rutter's",
       "raw_opening_hours": "24/7",
-      "observed_at": "2026-12-09T09:30:37.737Z",
-      "expires_at": "2026-12-16T09:30:37.737Z",
+      "observed_at": "2026-12-14T09:34:28.804Z",
+      "expires_at": "2026-12-21T09:34:28.804Z",
       "hours": {
         "mon": [
           {
@@ -5146,8 +5146,8 @@
       "osm_id": 365397238,
       "osm_name": "Tractor Supply Company",
       "raw_opening_hours": "Mo-Sa 08:00-20:00; Su 09:00-19:00",
-      "observed_at": "2026-12-09T09:30:37.737Z",
-      "expires_at": "2026-12-16T09:30:37.737Z",
+      "observed_at": "2026-12-14T09:34:28.804Z",
+      "expires_at": "2026-12-21T09:34:28.804Z",
       "hours": {
         "mon": [
           {
@@ -5320,8 +5320,8 @@
       "osm_id": 8073094731,
       "osm_name": "Village Tavern",
       "raw_opening_hours": "Mo-Th 11:00-23:00; Fr-Sa 11:00-24:00",
-      "observed_at": "2026-12-09T09:30:37.737Z",
-      "expires_at": "2026-12-16T09:30:37.737Z",
+      "observed_at": "2026-12-14T09:34:28.804Z",
+      "expires_at": "2026-12-21T09:34:28.804Z",
       "hours": {
         "mon": [
           {
@@ -5708,8 +5708,8 @@
       "osm_id": 12213019414,
       "osm_name": "Widespread Country Market",
       "raw_opening_hours": "We-Th 10:00-19:00; Fr-Sa 10:00-20:00; Su 10:00-17:00",
-      "observed_at": "2026-12-09T09:30:37.737Z",
-      "expires_at": "2026-12-16T09:30:37.737Z",
+      "observed_at": "2026-12-14T09:34:28.804Z",
+      "expires_at": "2026-12-21T09:34:28.804Z",
       "hours": {
         "mon": [],
         "tue": [],
@@ -6049,8 +6049,8 @@
       "osm_id": 1215190006,
       "osm_name": "Zebop",
       "raw_opening_hours": "Mo-Th,Su 12:00-18:00; Fr-Sa 11:00-19:00",
-      "observed_at": "2026-12-09T09:30:37.737Z",
-      "expires_at": "2026-12-16T09:30:37.737Z",
+      "observed_at": "2026-12-14T09:34:28.804Z",
+      "expires_at": "2026-12-21T09:34:28.804Z",
       "hours": {
         "mon": [
           {

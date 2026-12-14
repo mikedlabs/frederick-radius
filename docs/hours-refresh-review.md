@@ -10,7 +10,7 @@ This report is a review aid. It does not approve, reject, or change a place stat
 | Metric | Before | After | Change |
 | --- | ---: | ---: | ---: |
 | Public places | 1569 | 1569 | 0 |
-| Public places with publishable verified hours | 271 | 270 | -1 |
+| Public places with publishable verified hours | 270 | 270 | 0 |
 | Public places with qualified schedules | 5 | 5 | 0 |
 | Hours snapshot rows | 1522 | 1522 | 0 |
 | Fresh schedule rows in snapshot | 1160 | 1160 | 0 |

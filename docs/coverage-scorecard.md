@@ -7,7 +7,7 @@ currently allowed to support an open-now claim. Regenerate with
 `npm run coverage:scorecard`. The Downtown-Frederick centre of gravity
 (BACKLOG Cluster A) is the share of the dataset in the first row.
 
-_Generated 2026-12-13 — 1569 places._
+_Generated 2026-12-14 — 1569 places._
 
 Current checked schedules: 275. Current qualified schedules: 5.
 Qualified venue or service tables retain their conditions and expiry. They
