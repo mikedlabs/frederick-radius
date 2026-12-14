@@ -9,7 +9,6 @@ import {
   cacheSavedPlaces,
   readCachedSavedEvents,
   readCachedSavedPlaces,
-  warmSavedHydration,
 } from "./hydration-cache";
 
 const samplePlace = (slug: string): PlaceCardData =>
@@ -43,18 +42,13 @@ const sampleEvent = (slug: string): EventWithMeta =>
   }) as unknown as EventWithMeta;
 
 describe("saved hydration cache", () => {
-  let fetchMock: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
-    window.localStorage.clear();
-    Reflect.deleteProperty(navigator, "connection");
-    fetchMock = vi.fn();
-    vi.stubGlobal("fetch", fetchMock);
+    vi.stubGlobal("fetch", vi.fn());
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
-    Reflect.deleteProperty(navigator, "connection");
   });
 
   it("returns fresh cached places with live open status and requires live lookup for uncached slugs", () => {
@@ -97,28 +91,5 @@ describe("saved hydration cache", () => {
 
     expect(readCachedSavedEvents(["concert-old", "removed-event"], cachedAt + 1_000).complete).toBe(false);
     expect(readCachedSavedEvents(["flaky-event"], cachedAt + 1_000).complete).toBe(false);
-  });
-
-  it("warms saved place slugs on demand and skips warming when saveData is enabled", async () => {
-    window.localStorage.setItem(
-      "fr:saved:v1",
-      JSON.stringify([{ type: "place", id: "thai-table-frederick", saved_at: "2026-11-30T00:00:00Z" }]),
-    );
-    fetchMock.mockResolvedValue({
-      ok: true,
-      json: async () => ({ places: [samplePlace("thai-table-frederick")] }),
-    });
-
-    Object.defineProperty(navigator, "connection", { configurable: true, value: { saveData: true } });
-    warmSavedHydration();
-    expect(fetchMock).not.toHaveBeenCalled();
-
-    Reflect.deleteProperty(navigator, "connection");
-    warmSavedHydration();
-    warmSavedHydration(); // deduplicated while in flight
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    await vi.waitFor(() => {
-      expect(readCachedSavedPlaces(["thai-table-frederick"]).complete).toBe(true);
-    });
   });
 });

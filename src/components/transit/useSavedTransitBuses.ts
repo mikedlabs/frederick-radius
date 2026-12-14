@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
+import { signalTransitWrite } from "./savedTransitHint";
 import { ensurePersistentStorage } from "@/lib/persistence";
 import { CURRENT_TRANSIT_STOPS } from "@/lib/transit-static";
 import {
@@ -57,7 +58,7 @@ function emit(): void {
 }
 
 function onStorage(event: StorageEvent): void {
-  if (event.key !== SAVED_TRANSIT_BUSES_KEY) return;
+  if (event.key !== null && event.key !== SAVED_TRANSIT_BUSES_KEY) return;
   cachedRaw = undefined;
   storageBlocked = false;
   readSavedBuses();
@@ -99,6 +100,7 @@ function writeSavedBuses(buses: SavedTransitBus[]): boolean {
   cachedRaw = raw;
   cachedBuses = buses;
   emit();
+  signalTransitWrite();
   return persistent;
 }
 
@@ -107,6 +109,20 @@ export function shouldSignalSavedTransitBus(
 ): boolean {
   return result.saved && !result.limitReached;
 }
+
+const remove = (bus: TransitBusRef) => {
+  const watchId = transitBusWatchId(bus);
+  const current = readSavedBuses();
+  const next = current.filter((item) => item.watchId !== watchId);
+  if (next.length === current.length) {
+    return { removed: false, persistent: !storageBlocked };
+  }
+  const persistent = writeSavedBuses(next);
+  if (next.length === 0) cancelPendingReturnBridgeValue("transit-bus");
+  return { removed: true, persistent };
+};
+
+export const savedBusesStore = { subscribe, read: readSavedBuses, remove };
 
 export function useSavedTransitBuses(): {
   buses: SavedTransitBus[];
@@ -140,17 +156,5 @@ export function useSavedTransitBuses(): {
     }
     return { ...result, persistent };
   }, []);
-  const remove = useCallback((bus: TransitBusRef) => {
-    const watchId = transitBusWatchId(bus);
-    const current = readSavedBuses();
-    const next = current.filter((item) => item.watchId !== watchId);
-    if (next.length === current.length) {
-      return { removed: false, persistent: !storageBlocked };
-    }
-    const persistent = writeSavedBuses(next);
-    if (next.length === 0) cancelPendingReturnBridgeValue("transit-bus");
-    return { removed: true, persistent };
-  }, []);
-
   return { buses, toggle, remove };
 }

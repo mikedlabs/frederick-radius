@@ -193,7 +193,23 @@ test("Place field notes lead with visit decisions and disclose the rest", async 
   await expect(notes.getByRole("link", { name: "cafe-nola.com" }).first()).toBeVisible();
 });
 
+test("a saved pour is visible without opening an unrelated organizer", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("fr:saved:v1", JSON.stringify([{
+      type: "beer", id: "olde-mother-brewing-frederick::Impressionist", saved_at: "2026-12-12T20:35:15Z",
+    }]));
+  });
+  await page.goto("/my-radius", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("region", { name: "Saved pours" }).getByText("Impressionist", { exact: true })).toBeVisible();
+  await expect(page.locator("#saved-organizer")).toHaveCount(0);
+});
+
 test("Saved keeps organizer controls behind one disclosure", async ({ page }) => {
+  let predictions = 0;
+  await page.route("**/api/transit/stop-predictions?stop=162950", async route => {
+    predictions++;
+    await route.fulfill({ json: { predictions: [], status: "unavailable" } });
+  });
   await page.addInitScript(() => {
     window.localStorage.setItem(
       "fr:saved:v1",
@@ -230,7 +246,9 @@ test("Saved keeps organizer controls behind one disclosure", async ({ page }) =>
   expect((await savedTransit.boundingBox())?.y ?? 0).toBeGreaterThan(
     (await savedPlaces.boundingBox())?.y ?? 0,
   );
+  expect(predictions).toBe(0);
   await savedTransit.locator("summary").click();
+  await expect.poll(() => predictions).toBeGreaterThan(0);
   await expect(savedTransit.getByText("10th Street at Motter Avenue").first()).toBeVisible();
   expect(
     await page.evaluate(

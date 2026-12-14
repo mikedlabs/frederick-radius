@@ -49,6 +49,16 @@ describe("the Saved page acts on saved events the catalog cannot show", () => {
   const eventRequests = () => mocks.fetch.mock.calls.filter(([url]) => String(url) === "/api/events/by-slugs");
   const stand = () => host.querySelector(".sv-stand")?.textContent ?? "";
 
+  it("offers retry after a saved place lookup times out on its own", async () => {
+    localStorage.setItem(KEY, JSON.stringify([{ type: "place", id: "cafe-nola", saved_at: SAVED_AT }]));
+    mocks.fetch.mockRejectedValueOnce(new DOMException("Timed out", "AbortError"));
+    await act(async () => root.render(<SavedList />));
+    await settle();
+    expect(host.textContent).toContain("Try again");
+    expect(mocks.fetch).toHaveBeenCalledTimes(1);
+    expect(host.textContent).not.toContain("Nothing saved yet");
+  });
+
   it("removes an unlisted event's saved row from the page and puts it back from Undo", async () => {
     localStorage.setItem(KEY, JSON.stringify([{ type: "event", id: "gone-event", saved_at: SAVED_AT }]));
     mocks.fetch.mockImplementation(async () => answer({ missingSlugs: ["gone-event"] }));
