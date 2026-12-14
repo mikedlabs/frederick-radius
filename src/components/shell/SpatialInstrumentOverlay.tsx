@@ -965,7 +965,11 @@ export default function SpatialInstrumentOverlay({
           </div>
         }
       >
-        <SpatialIntelligenceContent {...sharedProps} compactControls bundledPhotosOnly={showDelayedList || canvasFailed} />
+        <SpatialIntelligenceContent
+          {...sharedProps}
+          compactControls
+          bundledPhotosOnly={showDelayedList || (canvasFailed && !userAdjustedSnap)}
+        />
       </SpatialBottomSheet>
     </div>
   );

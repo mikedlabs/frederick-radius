@@ -186,6 +186,25 @@ describe("browse map startup", () => {
     expect(row()?.disabled).toBe(false);
   });
 
+  it("keeps recovery local until the user changes the panel height after a module failure", async () => {
+    await mountWithFailedModule();
+    const button = row()!;
+    expect(button.querySelector("img")).toBeNull();
+    const calls = edge.places.mock.calls.length;
+    await act(async () => sheet().querySelector<HTMLButtonElement>('[data-sheet-snap-btn="half"]')!.click());
+    expect(sheet().dataset.sheetSnap).toBe("half");
+    expect(row()).toBe(button);
+    // This DOM fixture never downloads an image. An existing reviewed
+    // thumbnail should become eligible once someone chooses the list.
+    const img = button.querySelector("img");
+    expect(img).not.toBeNull();
+    expect(new URL(img!.src).protocol).toBe("https:");
+    await act(async () => img!.dispatchEvent(new Event("error")));
+    expect(button.querySelector("img")).toBeNull();
+    expect(button.disabled).toBe(false);
+    expect(edge.places).toHaveBeenCalledTimes(calls);
+  });
+
   it("clears the startup deadline on unmount", async () => {
     const timers = vi.spyOn(window, "setTimeout");
     const cancel = vi.spyOn(window, "clearTimeout");
