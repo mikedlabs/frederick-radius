@@ -118,7 +118,9 @@ export default function SpatialBottomSheet({
       style={{
         zIndex: "var(--z-map-drawer)",
         height: `calc(${heightCss} + ${dragOffsetPx}px)`,
-        maxHeight: "82dvh",
+        // The map pane excludes both navigation bars. Leave space for
+        // the town picker and its touch targets even on a short viewport.
+        maxHeight: "min(82dvh, calc(100% - 74px))",
         minHeight: "88px",
         borderColor: "var(--app-border)",
         background: "var(--app-bg-elevated-solid)",
@@ -135,19 +137,19 @@ export default function SpatialBottomSheet({
         onPointerMove={handlePointerMove}
         onPointerUp={finishDrag}
         onPointerCancel={finishDrag}
-        className="shrink-0 cursor-grab select-none border-b px-3 pb-2 pt-2 active:cursor-grabbing"
+        className="shrink-0 cursor-grab select-none border-b px-[12px] py-[8px] active:cursor-grabbing"
         style={{
           touchAction: "none",
           borderColor: "var(--app-border)",
         }}
       >
-        <div className="mx-auto mb-2 h-1 w-10 rounded-full" style={{ background: "var(--app-control-border)" }} />
-        <div className="flex items-center justify-between gap-2">
+        <div className="mx-auto mb-[8px] h-[4px] w-[40px] rounded-full" style={{ background: "var(--app-control-border)" }} />
+        <div className="flex items-center justify-between gap-[8px]">
           <div className="min-w-0 flex-1">{headerSummary}</div>
           <div
             role="group"
             aria-label="Sheet height"
-            className="flex shrink-0 items-center gap-1"
+            className="flex shrink-0 items-center gap-[4px]"
             onPointerDown={(e) => e.stopPropagation()}
           >
             {(
@@ -168,7 +170,7 @@ export default function SpatialBottomSheet({
                     haptic("light");
                     onSnapChange(key);
                   }}
-                  className="tap-44 tactile-press telemetry-mono inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--app-radius-sm)] border px-2 text-[11px] font-bold"
+                  className="tap-44 tactile-press telemetry-mono inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[var(--app-radius-sm)] border px-[6px] text-[max(11px,0.625rem)] font-bold"
                   style={{
                     borderColor: active ? "var(--app-signal)" : "var(--app-border)",
                     background: active ? "var(--app-ink)" : "var(--app-surface-interactive)",
@@ -187,7 +189,7 @@ export default function SpatialBottomSheet({
       {snap !== "peek" && (
         <div
           data-sheet-scroll-body
-          className="min-h-0 flex-1 px-3 py-3"
+          className="min-h-0 flex-1 px-[12px] py-[10px]"
           style={{
             overflowY: "auto",
             overscrollBehavior: "contain",

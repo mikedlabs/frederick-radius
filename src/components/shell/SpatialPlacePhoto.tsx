@@ -47,14 +47,15 @@ export function SpatialPhotoGlyph({ category, size }: { category: string; size: 
 
 /** The selection button and the photo credit can be used independently. Cluster
  * rows introduce only bundled files. A missing photo leaves the row selectable. */
-export function SpatialPhotoRow({ slug, name, category, cluster = false, children }: {
+export function SpatialPhotoRow({ slug, name, category, cluster = false, bundledOnly = false, children }: {
   slug: string;
   name: string;
   category: string;
   cluster?: boolean;
+  bundledOnly?: boolean;
   children: (thumbnail: ReactNode) => ReactNode;
 }) {
-  const photo = useSpatialPlacePhoto(slug, 200, cluster);
+  const photo = useSpatialPlacePhoto(slug, 200, cluster || bundledOnly);
   const size = cluster ? 40 : 48;
   const thumb = photo ? (
     <span className="relative shrink-0" style={{ width: size, height: size }}>
@@ -63,7 +64,7 @@ export function SpatialPhotoRow({ slug, name, category, cluster = false, childre
         className="h-full w-full rounded-[var(--app-radius-md)] border object-cover"
         style={{ borderColor: "var(--app-border)", objectPosition: photo.objectPosition }} />
       {!cluster && (
-        <span className="absolute -bottom-1 -right-1 rounded-full p-0.5" style={{ background: "var(--app-bg-elevated-solid)" }}>
+        <span className="absolute -bottom-[4px] -right-[4px] inline-flex rounded-full p-[2px]" style={{ background: "var(--app-bg-elevated-solid)" }}>
           <CategoryShapeGlyph familyId={categoryVisualForSlug(category).id} size="xs" showIcon={false} />
         </span>
       )}

@@ -313,6 +313,8 @@ export default function AppMapClient({
   onPickCluster,
   onPickLandmark,
   onWebglUnavailable,
+  onCanvasLoaded,
+  canvasDelayed = false,
   showHistoricLayer = false,
   showPhotosLayer = false,
   children,
@@ -427,6 +429,8 @@ export default function AppMapClient({
   onPickCluster?: (cluster: SovereignClusterPick) => void;
   onPickLandmark?: (landmarkId: string) => void;
   onWebglUnavailable?: () => void;
+  onCanvasLoaded?: () => void;
+  canvasDelayed?: boolean;
   showHistoricLayer?: boolean;
   showPhotosLayer?: boolean;
   /** Overlay content for the map column. (Historically the intent-chip
@@ -497,8 +501,11 @@ export default function AppMapClient({
           </div>
         );
       }
-      return (
-        <div className="relative h-full w-full overflow-hidden">
+      const unavailable = () => {
+        setSovereignWebglUnavailable(true);
+        onWebglUnavailable?.();
+      };
+      const canvas = (
           <SovereignCountyCanvas
             places={places}
             events={events}
@@ -517,11 +524,21 @@ export default function AppMapClient({
             onPickEventSlug={onPickEventSlug}
             onPickCluster={onPickCluster}
             onPickLandmark={onPickLandmark}
-            onWebglUnavailable={() => {
-              setSovereignWebglUnavailable(true);
-              onWebglUnavailable?.();
-            }}
+            onWebglUnavailable={unavailable}
+            onCanvasLoaded={onCanvasLoaded}
           />
+      );
+      // A rejected chunk must leave the browse list mounted. A delay alone
+      // says nothing about WebGL support or actual canvas readiness.
+      return (
+        <div className="relative h-full w-full overflow-hidden" data-map-delayed={canvasDelayed || undefined}>
+          {children ? (
+            <MapChunkBoundary onFailure={unavailable} fallback={
+              <p className="sr-only" role="status" data-map-chunk-failure>The interactive map did not load.</p>
+            }>
+              {canvas}
+            </MapChunkBoundary>
+          ) : canvas}
           {children}
         </div>
       );

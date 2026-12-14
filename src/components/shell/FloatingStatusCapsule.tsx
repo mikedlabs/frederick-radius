@@ -44,7 +44,7 @@ export default function FloatingStatusCapsule({
       className={
         compact
           ? "flex items-center justify-between gap-1.5"
-          : "pointer-events-auto flex items-center justify-between gap-1.5 rounded-[var(--app-radius-lg)] border px-2 py-1"
+          : "pointer-events-auto flex items-center justify-between gap-[6px] rounded-[var(--app-radius-lg)] border px-[8px] py-[4px]"
       }
       style={
         compact
@@ -68,7 +68,7 @@ export default function FloatingStatusCapsule({
             const val = e.target.value;
             onSelectTown(val === "county" ? null : val);
           }}
-          className="tap-44 tactile-press min-h-11 max-w-[148px] truncate rounded-[var(--app-radius-md)] border px-2.5 py-1.5 text-[12.5px] font-bold sm:max-w-[180px]"
+          className="tap-44 tactile-press h-[44px] min-w-0 max-w-[148px] truncate rounded-[var(--app-radius-md)] border px-[8px] py-[4px] text-[12.5px] font-bold sm:max-w-[180px]"
           style={{
             borderColor: "var(--app-border)",
             background: "var(--app-surface-interactive)",
@@ -87,7 +87,7 @@ export default function FloatingStatusCapsule({
       {/* 2. Live Golden Hour / Weather Telemetry Pill */}
       <div
         data-capsule-telemetry-pill
-        className="telemetry-mono hidden min-h-[34px] shrink-0 items-center rounded-[var(--app-radius-md)] border px-2 text-[11px] font-semibold min-[360px]:inline-flex"
+        className="telemetry-mono hidden min-h-[34px] shrink-0 items-center rounded-[var(--app-radius-md)] border px-[8px] text-[11px] font-semibold min-[360px]:inline-flex"
         style={{
           borderColor: hasWeatherAlert ? "var(--app-signal)" : "var(--app-border)",
           background: "var(--app-bg-sunken)",
@@ -98,7 +98,7 @@ export default function FloatingStatusCapsule({
       </div>
 
       {/* 3. Cmd+K Search + Obsidian/Daylight Toggle */}
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="flex shrink-0 items-center gap-[4px]">
         <button
           type="button"
           data-capsule-search-trigger
@@ -110,7 +110,7 @@ export default function FloatingStatusCapsule({
           className={
             compact
               ? "tap-44 tactile-press inline-flex h-11 w-11 items-center justify-center rounded-[var(--app-radius-md)] border text-[12px] font-semibold"
-              : "tap-44 tactile-press inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-[var(--app-radius-md)] border px-2.5 text-[12px] font-semibold"
+              : "tap-44 tactile-press inline-flex h-[44px] min-w-[44px] items-center justify-center gap-[6px] rounded-[var(--app-radius-md)] border px-[8px] text-[12px] font-semibold"
           }
           style={{
             borderColor: "var(--app-border)",
@@ -118,7 +118,7 @@ export default function FloatingStatusCapsule({
             color: "var(--app-ink)",
           }}
         >
-          <Search className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden />
+          <Search className="h-[18px] w-[18px] shrink-0" strokeWidth={2} aria-hidden />
           {!compact && <span className="telemetry-mono hidden text-[11px] sm:inline">⌘K</span>}
         </button>
 
@@ -131,7 +131,7 @@ export default function FloatingStatusCapsule({
             haptic("light");
             applyAppearance(isDark ? "light" : "dark");
           }}
-          className="tap-44 tactile-press inline-flex h-11 w-11 items-center justify-center rounded-[var(--app-radius-md)] border"
+          className="tap-44 tactile-press inline-flex h-[44px] w-[44px] items-center justify-center rounded-[var(--app-radius-md)] border"
           style={{
             borderColor: "var(--app-border)",
             background: "var(--app-surface-interactive)",

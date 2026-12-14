@@ -156,6 +156,8 @@ export function mapArrivalCarriesExplicitView(
     arrivalEntityKeys.some((key) => Boolean(sp.get(key)?.trim()));
 }
 
+export const BROWSE_MAP_LIST_DELAY_MS = 8_000;
+
 export default function BrowseMapClient({
   dealSlugsToday,
   countyBoundary,
@@ -178,7 +180,7 @@ export default function BrowseMapClient({
   const [canvasPickedLandmark, setCanvasPickedLandmark] = useState<string | null>(null);
   const [showHistoricLayer, setShowHistoricLayer] = useState(false);
   const [showPhotosLayer, setShowPhotosLayer] = useState(false);
-  const [webglUnavailable, setWebglUnavailable] = useState(false);
+  const [canvasState, setCanvasState] = useState<"waiting" | "slow" | "loaded" | "unavailable">("waiting");
   const [spatialFilter, setSpatialFilter] = useState<{
     openNowOnly: boolean;
     catFilter: VisualFilterKey;
@@ -215,6 +217,20 @@ export default function BrowseMapClient({
     | { status: "ready"; places: MapPinPlace[] }
     | { status: "error"; places: MapPinPlace[] }
   >({ status: "loading", places: [] });
+  // One clock includes the place snapshot and deferred canvas chunk. The
+  // place loader still owns its own error UI. A slow canvas can recover.
+  const waitingForCanvas = canvasState === "waiting" && placeLoad.status !== "error";
+  useEffect(() => {
+    if (!waitingForCanvas) return;
+    const timer = window.setTimeout(() => {
+      setCanvasState(state => state === "waiting" ? "slow" : state);
+    }, BROWSE_MAP_LIST_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [waitingForCanvas]);
+  const onCanvasLoaded = useCallback(() => {
+    setCanvasState(state => state === "unavailable" ? state : "loaded");
+  }, []);
+
   const [deferredLayers, setDeferredLayers] = useState(
     EMPTY_DEFERRED_BROWSE_LAYERS,
   );
@@ -564,6 +580,7 @@ export default function BrowseMapClient({
   if (placeLoad.status === "error") {
     const retryPlaces = () => {
       resetMapPlacesRequest();
+      setCanvasState("waiting");
       setPlaceLoad({ status: "loading", places: [] });
       setPlaceAttempt((attempt) => attempt + 1);
     };
@@ -657,7 +674,9 @@ export default function BrowseMapClient({
         setCanvasPickedCluster(null);
         setCanvasPickedLandmark(landmarkId);
       }}
-      onWebglUnavailable={() => setWebglUnavailable(true)}
+      onWebglUnavailable={() => setCanvasState("unavailable")}
+      onCanvasLoaded={onCanvasLoaded}
+      canvasDelayed={canvasState === "slow"}
       showHistoricLayer={showHistoricLayer}
       showPhotosLayer={showPhotosLayer}
       fullBleed
@@ -693,8 +712,10 @@ export default function BrowseMapClient({
       <SpatialInstrumentOverlay
         places={allPlaces}
         placesStatus={placeLoad.status}
-        webglUnavailable={webglUnavailable}
+        webglUnavailable={canvasState === "unavailable"}
+        canvasDelayed={canvasState === "slow"}
         onRetryPlaces={() => {
+          setCanvasState("waiting");
           setPlaceLoad({ status: "loading", places: [] });
           setPlaceAttempt((n) => n + 1);
         }}

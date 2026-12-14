@@ -1,0 +1,157 @@
+// @vitest-environment jsdom
+// Exercise the real browse shell, mobile list and callbacks without a map
+// provider, renderer, browser location request or live data.
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import BrowseMapClient, { BROWSE_MAP_LIST_DELAY_MS } from "./BrowseMapClient";
+
+const edge = vi.hoisted(() => ({
+  params: new URLSearchParams(),
+  places: vi.fn(),
+  layers: vi.fn(),
+  fetch: vi.fn(),
+  canvas: {} as { onCanvasLoaded?: () => void; onWebglUnavailable?: () => void },
+}));
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => edge.params,
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+}));
+vi.mock("next/dynamic", () => ({
+  default: () => function PendingCanvas(props: typeof edge.canvas) {
+    if (props.onCanvasLoaded) edge.canvas = props;
+    return null;
+  },
+}));
+vi.mock("./mapPlacesClient", () => ({ loadMapPlaces: edge.places, resetMapPlacesRequest: vi.fn() }));
+vi.mock("./mapLayersClient", () => ({ loadMapLayers: edge.layers }));
+vi.mock("@/components/place/PlaceSheetProvider", () => ({ usePlaceSheet: () => ({ openSheetBySlug: vi.fn() }) }));
+vi.mock("@/lib/haptics", () => ({ haptic: vi.fn() }));
+
+const slug = "monocacy-national-battlefield-frederick"; // Commons-only thumbnail
+const fixture = { places: [{
+  slug, name: "Monocacy National Battlefield", category: "park", municipality: "frederick",
+  geom: { lat: 39.38, lng: -77.4 }, subcategories: [], open_status: { state: "unknown" },
+  source: "manual", is_verified: true,
+}] };
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+
+describe("browse map startup", () => {
+  let host: HTMLDivElement;
+  let root: Root;
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-12T21:00:00Z"));
+    vi.stubGlobal("innerWidth", 320);
+    edge.params = new URLSearchParams();
+    edge.canvas = {};
+    edge.places.mockReset().mockResolvedValue(fixture);
+    edge.layers.mockReset().mockReturnValue(new Promise(() => {}));
+    edge.fetch.mockReset().mockResolvedValue({ ok: false });
+    vi.stubGlobal("fetch", edge.fetch);
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+  });
+  afterEach(async () => {
+    await act(async () => root.unmount());
+    host.remove();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+  async function mount() {
+    window.history.replaceState(null, "", "/map" + (edge.params.size ? "?" + edge.params : ""));
+    await act(async () => root.render(
+      <BrowseMapClient dealSlugsToday={[]} countyBoundary={{ type: "FeatureCollection", features: [] }}
+        transitStops={[]} marcStations={[]} />,
+    ));
+  }
+  const advance = (ms = BROWSE_MAP_LIST_DELAY_MS) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+  const sheet = () => host.querySelector<HTMLElement>("[data-spatial-bottom-sheet]")!;
+  const row = () => sheet().querySelector<HTMLButtonElement>("[data-spatial-venue-row]");
+  const loaded = () => act(async () => { edge.canvas.onCanvasLoaded!(); });
+
+  it("counts place loading once, opens a useful list and releases an untouched peek on actual load", async () => {
+    const pending = Promise.withResolvers<typeof fixture>();
+    edge.places.mockReturnValueOnce(pending.promise);
+    await mount();
+    await advance(4_000);
+    expect(edge.layers).not.toHaveBeenCalled();
+    await act(async () => pending.resolve(fixture));
+    const layerCount = edge.layers.mock.calls.length;
+    const requests = edge.fetch.mock.calls.length;
+    const original = sheet();
+    await advance(BROWSE_MAP_LIST_DELAY_MS - 4_001);
+    expect(sheet().dataset.sheetSnap).toBe("peek");
+    expect(row()).toBeNull();
+    await advance(1);
+    expect(sheet()).toBe(original);
+    expect(sheet().dataset.sheetSnap).toBe("expanded");
+    expect(sheet().textContent).toContain("Map is still loading");
+    expect(row()?.dataset.spatialVenueRow).toBe(slug);
+    expect(row()?.disabled).toBe(false);
+    expect(sheet().querySelector("img")).toBeNull();
+    expect(host.querySelector("[data-map-delayed]")).not.toBeNull();
+    expect(host.querySelector('[data-sovereign-webgl-map="unavailable"], [data-map-loaded]')).toBeNull();
+    await loaded();
+    expect(host.querySelector("[data-map-delayed]")).toBeNull();
+    expect(sheet().dataset.sheetSnap).toBe("peek");
+    expect(location.search).toBe("");
+    expect(edge.places).toHaveBeenCalledOnce();
+    expect(edge.layers).toHaveBeenCalledTimes(layerCount);
+    expect(edge.fetch).toHaveBeenCalledTimes(requests);
+  });
+
+  it.each(["focus", "scroll", "pointerdown"])("keeps results in place on late load after %s", async kind => {
+    await mount();
+    await advance();
+    const target = row()!;
+    await act(async () => {
+      if (kind === "focus") target.focus();
+      else if (kind === "scroll") sheet().querySelector("[data-sheet-scroll-body]")!.dispatchEvent(new Event("scroll"));
+      else target.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    });
+    await loaded();
+    expect(row()).toBe(target);
+    expect(sheet().dataset.sheetSnap).toBe("expanded");
+    expect(sheet().textContent).not.toContain("Map is still loading");
+    if (kind === "focus") expect(document.activeElement).toBe(target);
+    await act(async () => sheet().querySelector<HTMLButtonElement>('[data-sheet-snap-btn="peek"]')!.click());
+    expect(sheet().dataset.sheetSnap).toBe("peek");
+  });
+
+  it("respects an explicit height or a user adjustment before the deadline", async () => {
+    edge.params.set("snap", "half");
+    await mount();
+    expect(sheet().dataset.sheetSnap).toBe("half");
+    await act(async () => sheet().querySelector<HTMLButtonElement>('[data-sheet-snap-btn="peek"]')!.click());
+    await advance();
+    expect(sheet().dataset.sheetSnap).toBe("peek");
+    await loaded();
+    expect(sheet().dataset.sheetSnap).toBe("peek");
+  });
+
+  it("never reopens a loaded map or relabels a hard failure as a delay", async () => {
+    await mount();
+    await loaded();
+    await advance();
+    expect(sheet().dataset.sheetSnap).toBe("peek");
+    await act(async () => edge.canvas.onWebglUnavailable!());
+    await loaded();
+    await advance();
+    expect(sheet().dataset.sheetSnap).toBe("expanded");
+    expect(host.querySelector("[data-map-delayed]")).toBeNull();
+  });
+
+  it("clears the startup deadline on unmount", async () => {
+    const timers = vi.spyOn(window, "setTimeout");
+    const cancel = vi.spyOn(window, "clearTimeout");
+    await mount();
+    const index = timers.mock.calls.findIndex(([, delay]) => delay === BROWSE_MAP_LIST_DELAY_MS);
+    expect(index).toBeGreaterThanOrEqual(0);
+    const handle = timers.mock.results[index].value;
+    await act(async () => root.render(null));
+    expect(cancel).toHaveBeenCalledWith(handle);
+  });
+});
