@@ -41,11 +41,10 @@ import { eventCardVisual, parseRecoveryEventVisual } from "@/components/event/ev
 import LocalMapGuide from "@/components/today/LocalMapGuide";
 import TodayScopeStatus from "@/components/today/TodayScopeStatus";
 import Link from "next/link";
-import { BusFront, ChevronRight } from "lucide-react";
+import { Footprints, ChevronRight } from "lucide-react";
 import DashboardPlan from "@/components/today/DashboardPlan";
 import DayPreview from "@/components/today/DayPreview";
 import { DayPhoto } from "@/components/today/DayScenes";
-import TodayTransit from "@/components/transit/TodayTransit";
 import dashboard from "@/components/today/Dashboard.module.css";
 import TodayMasthead from "@/components/today/TodayMasthead";
 import TodayGeographicDoorway from "@/components/today/TodayGeographicDoorway";
@@ -212,13 +211,14 @@ export default async function HomePage({ searchParams }: {
                 <DashboardPlan eventsPromise={eventsPromise} now={now} initialScope={initialScope} />
               </Suspense>
             </div>
-            <details className={dashboard.transit} data-today-transport>
+            <details className={dashboard.travel} data-today-transport>
               <summary>
-                <BusFront size={21} aria-hidden />Transit &amp; parking
+                <Footprints size={21} aria-hidden />Getting around
                 <ChevronRight aria-hidden size={19} />
               </summary>
+              <Link href="/today/two-hours-downtown" prefetch={false}>Walk downtown <ChevronRight aria-hidden size={16} /></Link>
               <Link href="/parking" prefetch={false}>Find parking <ChevronRight aria-hidden size={16} /></Link>
-              <TodayTransit />
+              <Link href="/transit" prefetch={false}>Bus map &amp; MARC trains <ChevronRight aria-hidden size={16} /></Link>
             </details>
           </div>
         </div>

@@ -397,7 +397,7 @@ for (const width of [390, 320]) {
     const event = events.find((candidate) => candidate.slug === slug)!;
     const link = card.locator('a[data-decision-action="open"]');
     const appOrigin = new URL(baseURL!).origin;
-    const expectedMap = new URL(`/map?open=${encodeURIComponent(event.venue_place_slug!)}&intent=eat-drink`, appOrigin);
+    const expectedMap = new URL(`/map?place=${encodeURIComponent(event.venue_place_slug!)}`, appOrigin);
     const mapEvidence = {
       venue: event.venue_place_slug!, expectedHref: expectedMap.pathname + expectedMap.search,
       phases: [] as Array<{ phase: string; observedAt: string }>,
@@ -412,13 +412,13 @@ for (const width of [390, 320]) {
       mapEvidence.phases.push({ phase, observedAt: new Date().toISOString() });
     };
     const isMapDestination = (url: URL) => url.origin === appOrigin && url.pathname === "/map"
-      && url.searchParams.get("open") === event.venue_place_slug && url.searchParams.get("intent") === "eat-drink";
+      && url.searchParams.get("place") === event.venue_place_slug && !url.searchParams.has("open");
     context.on("request", (request) => {
       const url = new URL(request.url()), headers = request.headers();
       const segment = headers["next-router-segment-prefetch"] ?? null;
       // Next can prefetch a queried link's searchless /_tree as well. Attribute
       // that request only while the actual EventSheet Map CTA is exercised.
-      const searchlessTree = url.pathname === "/map" && !url.searchParams.has("open")
+      const searchlessTree = url.pathname === "/map" && !url.searchParams.has("place") && !url.searchParams.has("open")
         && !url.searchParams.has("intent") && segment === "/_tree";
       if (mapPhase && request.method() === "GET" && url.origin === appOrigin
         && headers["next-router-prefetch"] === "1" && (isMapDestination(url) || searchlessTree)) {
@@ -453,13 +453,13 @@ for (const width of [390, 320]) {
     await expect(save).toHaveAttribute("aria-pressed", "true");
     const saved = await page.evaluate((key) => localStorage.getItem(key), SAVED_KEY);
     expect(JSON.parse(saved!)).toEqual([{ type: "event", id: slug, saved_at: expect.any(String) }]);
-    const mapLink = dialog.getByRole("link", { name: "Eat & drink nearby", exact: true });
+    const mapLink = dialog.getByRole("link", { name: "Show venue on map", exact: true });
     await expect(mapLink).toHaveAttribute("href", mapEvidence.expectedHref);
     markMapPhase("around-venue-cta-exposed");
     mapEvidence.exposure.mapCTA = await target(mapLink);
     const fullLink = dialog.getByRole("link", { name: "Event details in Radius", exact: true });
     mapEvidence.exposure.fullPageFooter = await target(fullLink);
-    // Observe actual paints with the Around-the-venue/footer region exposed;
+    // Observe actual paints with the venue map/footer region exposed;
     // absence is tested against real Next scheduling, not a source-attribute mock.
     await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
     const full = new URL((await fullLink.getAttribute("href"))!, page.url());
@@ -478,7 +478,7 @@ for (const width of [390, 320]) {
     await page.goBack();
     await expect(dialog).toHaveCount(0);
     evidence.measurements.width = await noOverflow(page);
-    // Positive control: this same unchanged CTA still performs its real native
+    // Positive control: this same CTA still performs its real native
     // document navigation. The basemap transport remains blocked by the guard,
     // so this does not claim a rendered map or camera interaction.
     markMapPhase("map-cta-native-activation");
@@ -493,7 +493,7 @@ for (const width of [390, 320]) {
     await mapLink.tap();
     expect((await destination).status()).toBe(200);
     expect(mapEvidence.document).toEqual({ url: expect.any(String), status: 200 });
-    expect(mapEvidence.prefetches, "Native-owned Around-the-venue CTA must not launch unused queried or searchless Map prefetches").toEqual([]);
+    expect(mapEvidence.prefetches, "Native-owned venue map CTA must not launch unused queried or searchless Map prefetches").toEqual([]);
     expect(evidence.eventReads).toContain("browse");
     expect(evidence.eventReads).toContain(slug);
     expect(evidence.targetPrefetches, "Native-owned detail transitions must not launch unused Next prefetches").toEqual([]);

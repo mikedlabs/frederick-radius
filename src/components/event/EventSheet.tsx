@@ -20,6 +20,7 @@ import { eventHasPreciseLocation } from "@/lib/events/geo-confidence";
 import { isDateOnlyEventAnchor } from "@/lib/eventWhenLabel";
 import { isEventListingEnded } from "@/lib/eventHorizon";
 import GettingThere from "./GettingThere";
+import { mapPlaceHref } from "@/lib/map-url-state";
 import { withBrowseReturnTo, browseReturnFromLocation } from "@/lib/browse-return";
 import { statusLabel } from "@/lib/event-status";
 import { formatDistance } from "@/lib/geo";
@@ -397,30 +398,17 @@ function EventSheetContent({ event, onClose }: { event: EventWithMeta; onClose: 
             </p>
           )}
 
-          {/* Make a night of it — the workflow tap (app-like pass): the show
-           *  is the anchor, dinner is the question. One link lands on the
-           *  map with the venue's peek open and the Eat & drink lens on,
-           *  which also surfaces the nearest garage line. Only for events
-           *  at a KNOWN venue; a guessed point gets no plan built on it. */}
           {!multipleSites && preciseGeo && event.venue_place_slug && canAttend && (
-            <div className="mt-4 border-t pt-3" style={{ borderColor: "var(--app-border)" }}>
-              <p className="text-[14px] font-semibold" style={{ color: "var(--app-ink)" }}>
-                Around the venue
-              </p>
-              <p className="mt-1 text-[13px] leading-relaxed" style={{ color: "var(--app-ink-2)" }}>
-                See food, drinks, and parking around {event.venue_name || "the venue"} on the map.
-              </p>
-              <Link
-                href={`/map?open=${encodeURIComponent(event.venue_place_slug)}&intent=eat-drink`}
-                prefetch={false}
-                onClick={() => { haptic("light"); onClose(); }}
-                className="tap-44 mt-2 inline-flex items-center gap-1 text-[12.5px] font-semibold"
-                style={{ color: "var(--app-link)" }}
-              >
-                Eat &amp; drink nearby
-                <MapPin className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden />
-              </Link>
-            </div>
+            <Link
+              href={mapPlaceHref(event.venue_place_slug)}
+              prefetch={false}
+              onClick={() => { haptic("light"); onClose(); }}
+              className="tap-44 mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4"
+              style={{ color: "var(--app-link)" }}
+            >
+              <MapPin className="h-4 w-4 shrink-0" aria-hidden />
+              Show venue on map
+            </Link>
           )}
 
           {/* Footer — the committed tap: the real page, with getting-there,

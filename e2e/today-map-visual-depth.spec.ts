@@ -442,14 +442,14 @@ test("Daylight preview stays inside the forecast and never changes the current w
   await expect(page.locator(`[data-today-place-lead][data-decision-id="${creekSlug}"]`)).toBeVisible();
   const cover = await dashboardPhoto(page);
   const transport = page.locator("details[data-today-transport]");
-  const transit = transport.getByRole("link", { name: /Open the Frederick bus map/ });
+  const transit = transport.getByRole("link", { name: "Bus map & MARC trains" });
   await expect(transport).not.toHaveAttribute("open");
-  await expect(transport.locator("summary")).toHaveText("Transit & parking");
+  await expect(transport.locator("summary")).toHaveText("Getting around");
   await transport.locator("summary").click();
   await expect(transit).toBeVisible();
   await expect(transit).toHaveAttribute("href", "/transit");
   await expect(transport.getByRole("link", { name: "Find parking" })).toHaveAttribute("href", "/parking");
-  const routeLabel = await transit.getAttribute("aria-label");
+  const routeLabel = await transit.innerText();
   const weather = page.locator("[data-today-weather] [data-weather-state]");
   const facts = weather.locator("[data-weather-stats]");
   const currentReading = await facts.innerText();
@@ -486,7 +486,7 @@ test("Daylight preview stays inside the forecast and never changes the current w
   await controls.getByRole("button", { name: "Pause day preview" }).click();
   await expect(controls.getByRole("button", { name: "Play day preview" })).toBeVisible();
   expect(await facts.innerText()).toBe(currentReading);
-  expect(await transit.getAttribute("aria-label")).toBe(routeLabel);
+  expect(await transit.innerText()).toBe(routeLabel);
   await expect(transit).toHaveAttribute("href", "/transit");
   await controls.getByRole("button", { name: "Return to now" }).click();
   await expect(phase).not.toContainText("Preview");

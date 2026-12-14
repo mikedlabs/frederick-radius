@@ -287,7 +287,7 @@ for (const width of [320, 375, 390, 430, 768, 1366]) {
     await expect(board).toHaveText("All events");
     const transport = page.locator("[data-today-transport]");
     await expect(transport.locator("summary")).toBeVisible();
-    const transit = page.locator('section[aria-labelledby="today-transit-title"]');
+    const transit = transport.locator('a[href="/transit"]');
     await expect(transit).toBeHidden();
     await expect(transport.locator('a[href="/parking"]')).toHaveCount(1);
     const doorway = page.locator(`[data-today-geographic-place="${diningSubjects[0].slug}"]`);
@@ -645,15 +645,18 @@ for (const width of [320, 375, 390, 430, 768, 1366]) {
     await testInfo.attach("today-arrival-geometry", {
       contentType: "application/json",
       body: JSON.stringify({ width, mastheadBox, weatherBox, findBox, headerBox, captionBox, photoBox, doorwayBox, mosaicBox, subjects: geometry.subjects, quickNeedsBox, decisionBox, primaryNavBox, currentLayout, heldPhotoRequests, photoMetadataRequests,
-        note: "The dashboard leads with a local seasonal scene and the forecast. The event brief precedes the transit disclosure and the local guides, scoped places and news. The event link and next pick are measured from arrival. Utility reachability starts at its section." }),
+        note: "The dashboard leads with a local seasonal scene and the forecast. The event brief precedes the travel links and the local guides, scoped places and news. The event link and next pick are measured from arrival. Utility reachability starts at its section." }),
     });
     await page.screenshot({ path: testInfo.outputPath(`today-${width}.png`), fullPage: true });
     await page.screenshot({ path: testInfo.outputPath(`today-${width}-viewport.png`), fullPage: false });
     await transport.locator("summary").click();
     await expect(transit).toBeVisible();
-    await expect(transit.getByRole("link", { name: "Getting there" })).toHaveAttribute("href", "/transit#connections");
-    await expect(transit.getByRole("link", { name: /Open the Frederick bus map/ })).toHaveAttribute("href", "/transit");
-    await expect(transport.locator('a[href="/parking"]')).toBeVisible();
+    const travelLinks = transport.getByRole("link");
+    await expect(travelLinks).toHaveText(["Walk downtown", "Find parking", "Bus map & MARC trains"]);
+    for (const link of await travelLinks.all()) {
+      expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    }
+    await expect(transport.locator("svg image")).toHaveCount(0);
     await transport.locator("summary").click();
     await expect(transit).toBeHidden();
     await chooseTodayArea(page, "town:brunswick");

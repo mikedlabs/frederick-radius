@@ -318,11 +318,11 @@ export function commonCompassTasks(
 }
 
 export type CompassLiveSuggestion = {
-  itemId: "county-pulse" | "transit" | "events";
+  itemId: "county-pulse" | "events";
   label: string;
   href: string;
   reason: string;
-  eyebrow: "Needs attention" | "Moving now" | "On today";
+  eyebrow: "Needs attention" | "On today";
 };
 
 type DeckLiveFace = { value: string; label: string };
@@ -361,15 +361,11 @@ function activeCount(
 }
 
 /**
- * Choose one live interruption for Compass. Ordinary readings do not elbow
- * out the daypart suggestion: only a condition that changes a resident's next
- * move earns the slot. Commute-hour transit is the one lower-severity
- * exception because a moving vehicle is useful only while someone is likely
- * deciding how to travel.
+ * Reserve the recommendation for conditions that change the next decision.
+ * Routine bus positions remain available in Getting around.
  */
 export function liveSuggestionForDeck(
   keys: readonly DeckLiveKey[],
-  hour: number,
   now?: number,
 ): CompassLiveSuggestion | null {
   const byId = new Map(keys.filter((key) => currentDeckKey(key, now)).map((key) => [key.id, key] as const));
@@ -426,19 +422,6 @@ export function liveSuggestionForDeck(
     });
   }
 
-  const commuteHour = (hour >= 6 && hour < 10) || (hour >= 15 && hour < 19);
-  const busesMoving = activeCount(byId.get("buses"), /buses? moving/i);
-  if (commuteHour && busesMoving > 0) {
-    candidates.push({
-      itemId: "transit",
-      label: "Live transit",
-      href: "/transit",
-      reason: `${busesMoving} ${busesMoving === 1 ? "bus is" : "buses are"} reporting a live position now.`,
-      eyebrow: "Moving now",
-      priority: 100,
-    });
-  }
-
   return candidates.sort((a, b) => b.priority - a.priority)[0] ?? null;
 }
 
@@ -451,9 +434,8 @@ export function liveSuggestionForDeck(
  */
 export function groundedCompassSuggestion(
   keys: readonly DeckLiveKey[],
-  hour: number,
 ): CompassLiveSuggestion | null {
-  const interruption = liveSuggestionForDeck(keys, hour);
+  const interruption = liveSuggestionForDeck(keys);
   if (interruption) return interruption;
 
   const eventsToday = activeCount(
@@ -686,13 +668,7 @@ export default function CompassHub({ embeddedInToolsDrawer = false }: { embedded
     const item = itemById.get(id);
     return item ? [{ item, label }] : [];
   });
-  // Noon is the stable server/first-client snapshot. Once local settings are
-  // hydrated, the row quietly changes to the device's current daypart.
-  const localHour = hydrated ? new Date().getHours() : 12;
-  const contextualSuggestion = groundedCompassSuggestion(
-    deckLiveKeys,
-    localHour,
-  );
+  const contextualSuggestion = groundedCompassSuggestion(deckLiveKeys);
   const contextualBaseItem = contextualSuggestion
     ? itemById.get(contextualSuggestion.itemId) ?? null
     : null;

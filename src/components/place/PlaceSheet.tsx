@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { ExternalLink, Phone, Mail, Globe, Navigation, Expand, ChevronDown, ChevronRight, MapPin, Instagram, Footprints, Car, UtensilsCrossed, ShoppingBag, ParkingCircle, BookOpen } from "lucide-react";
+import { ExternalLink, Phone, Mail, Globe, Navigation, Expand, ChevronDown, ChevronRight, Instagram, UtensilsCrossed, ShoppingBag, ParkingCircle, BookOpen } from "lucide-react";
 import {
   groupPlaceActions,
   placeActions,
@@ -17,6 +17,7 @@ import { CATEGORY_BY_SLUG } from "@/data/categories";
 import { MUNICIPALITY_BY_SLUG } from "@/data/municipalities";
 import { isCityGarage } from "@/data/parking-garages";
 import DowntownGarageLine from "./DowntownGarageLine";
+import PlaceTravelTime from "./PlaceTravelTime";
 import CityGarageStatus from "./CityGarageStatus";
 import LiveOpenStatus from "./LiveOpenStatus";
 import GoogleHours from "./GoogleHours";
@@ -141,67 +142,12 @@ function PlaceSheetContent({
     return withBrowseReturnTo(`/places/${place.slug}`, returnTo);
   });
 
-  // Real walk/drive time from a fresh, consented device location. Without an
-  // origin, silence is more useful than a plausible-looking downtown proxy.
-  const travelOriginKey = travelOrigin
-    ? `${travelOrigin.lat.toFixed(5)},${travelOrigin.lng.toFixed(5)}`
-    : null;
-  const [travelResult, setTravelResult] = useState<{
-    originKey: string;
-    walkMin?: number;
-    driveMin?: number;
-  } | null>(null);
-  const travel = travelResult?.originKey === travelOriginKey
-    ? travelResult
-    : null;
-  const [travelStatus, setTravelStatus] = useState<
-    "idle" | "loading" | "unavailable"
-  >("idle");
   const [lightbox, setLightbox] = useState<{ sources: PlaceCardPhotoSource[]; startIndex: number; name: string } | null>(null);
   const [failedPhotos, setFailedPhotos] = useState<Set<string>>(() => new Set());
   const [loadedPhotos, setLoadedPhotos] = useState<Set<string>>(() => new Set());
   const [venueEvents, setVenueEvents] = useState<
     { slug: string; title: string; weekday: string; day: string; month: string; time: string }[]
   >([]);
-  const requestTravelTime = async () => {
-    if (!travelOrigin || Date.now() >= travelOrigin.expiresAt || !travelOriginKey || travelStatus === "loading") return;
-    setTravelStatus("loading");
-    const controller = new AbortController();
-    const timeout = globalThis.setTimeout(() => controller.abort(), 7_500);
-    try {
-      // Roughly 100 m precision is sufficient for a walking estimate and
-      // avoids sending an unnecessarily exact device fix to the route provider.
-      const response = await fetch("/api/travel-time", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          lat: Number(place.geom.lat.toFixed(5)),
-          lng: Number(place.geom.lng.toFixed(5)),
-          fromLat: Number(travelOrigin.lat.toFixed(3)),
-          fromLng: Number(travelOrigin.lng.toFixed(3)),
-        }),
-        signal: controller.signal,
-      });
-      const data = response.ok
-        ? await response.json() as { walkMin?: number; driveMin?: number }
-        : null;
-      if (data && (data.walkMin != null || data.driveMin != null)) {
-        setTravelResult({
-          originKey: travelOriginKey,
-          walkMin: data.walkMin,
-          driveMin: data.driveMin,
-        });
-        setTravelStatus("idle");
-      } else {
-        setTravelStatus("unavailable");
-      }
-    } catch {
-      setTravelStatus("unavailable");
-    } finally {
-      globalThis.clearTimeout(timeout);
-    }
-  };
-
   // On-demand Google enrichment for the long-tail (DFP) places that have no
   // build-time enrichment. Curated places already carry google_photo_url.
   const [extra, setExtra] = useState<{
@@ -477,61 +423,7 @@ function PlaceSheetContent({
             the feature activates (COF_PARCELS + City approval) it belongs in a
             dedicated Land-records section on /places/[slug], not this overlay. */}
 
-        {/* Real travel time from the user's consented location (Routes API) */}
-        {travel && (travel.walkMin != null || travel.driveMin != null) && (
-          <div
-            // Travel time is information, so it is a plain line, not a capsule.
-            className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] font-medium"
-            style={{ color: "var(--app-ink-2)" }}
-          >
-            {travel.walkMin === 0 ? (
-              /* A sub-minute walk should not turn into "0 min." */
-              <span className="inline-flex items-center gap-1">
-                <MapPin className="h-3.5 w-3.5" strokeWidth={2} style={{ color: "var(--app-cool-text)" }} aria-hidden />
-                You are here
-              </span>
-            ) : (
-              <>
-                {/* A walk leg only reads as advice when walking is plausible:
-                    skip the degenerate 0 (handled above), and past 35 minutes
-                    the drive leg carries the message alone ("498 min walk" is a
-                    data readout, not a recommendation — the 2026-06 audit). */}
-                {travel.walkMin != null && travel.walkMin >= 1 && travel.walkMin <= 35 && (
-                  <span className="inline-flex items-center gap-1">
-                    <Footprints className="h-3.5 w-3.5" strokeWidth={2} style={{ color: "var(--app-cool-text)" }} aria-hidden />
-                    <span className="font-mono tabular-nums">{travel.walkMin}</span> min walk
-                  </span>
-                )}
-                {travel.driveMin != null && (
-                  <span className="inline-flex items-center gap-1">
-                    <Car className="h-3.5 w-3.5" strokeWidth={2} style={{ color: "var(--app-brand-text)" }} aria-hidden />
-                    <span className="font-mono tabular-nums">{travel.driveMin}</span> min drive
-                  </span>
-                )}
-                <span style={{ color: "var(--app-ink-3)" }}>from you</span>
-              </>
-            )}
-          </div>
-        )}
-        {travelOrigin && !travel && (
-          <button
-            type="button"
-            onClick={() => void requestTravelTime()}
-            disabled={travelStatus === "loading"}
-            className="tap-44 mt-3 inline-flex min-h-11 items-center gap-2 rounded-[var(--app-radius-md)] border px-3 text-[14px] font-semibold disabled:opacity-60"
-            style={{
-              borderColor: "var(--app-control-border)",
-              color: "var(--app-ink)",
-            }}
-          >
-            <Footprints className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
-            {travelStatus === "loading"
-              ? "Checking travel time…"
-              : travelStatus === "unavailable"
-                ? "Try travel time again"
-                : "Check walk and drive time"}
-          </button>
-        )}
+        {travelOrigin && <PlaceTravelTime origin={travelOrigin} destination={place.geom} />}
 
         {/* Blurb — gated by the copy-quality detector so scraped junk
             (phone numbers, contact CTAs, addresses) never shows. */}

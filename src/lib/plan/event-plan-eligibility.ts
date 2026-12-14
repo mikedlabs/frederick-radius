@@ -3,10 +3,7 @@ import { eventDecisionVerification } from "@/lib/events/decision-verification";
 import type { Place } from "@/data/places";
 import type { Event } from "@/data/events";
 import { isRangeListing } from "@/lib/eventHorizon";
-import {
-  eventHasTrustworthyEnd,
-  isDateOnlyEventAnchor,
-} from "@/lib/eventWhenLabel";
+import { publishedEventTime } from "@/lib/events/published-time";
 import { hasPhysicalAttendance } from "@/lib/events/attendance";
 import { isPublicEvent } from "@/lib/events/classify";
 import {
@@ -32,11 +29,14 @@ export type EventPlanEligibility =
         | "venue_closed";
     };
 
-/** The entry and server resolver must agree before reserving an event slot. */
-export function eventPlanEligibility(
-  event: Event & { geo_confidence?: GeoConfidence; confidence?: SourceConfidence },
-  options: { nowMs: number; hasResolvedVenue?: boolean; venueOperational?: Place["is_operational"] },
-): EventPlanEligibility {
+type Candidate = Event & { geo_confidence?: GeoConfidence; confidence?: SourceConfidence };
+type Conditions = { nowMs: number; hasResolvedVenue?: boolean; venueOperational?: Place["is_operational"] };
+
+/** A meal before a show needs a real arrival deadline, but does not use the end. */
+export function eventArrivalEligibility(
+  event: Candidate,
+  options: Conditions,
+): { eligible: true } | Extract<EventPlanEligibility, { eligible: false }> {
   if (event.status === "cancelled" || event.status === "postponed") {
     return { eligible: false, reason: event.status };
   }
@@ -56,16 +56,15 @@ export function eventPlanEligibility(
   ) {
     return { eligible: false, reason: "location_unknown" };
   }
+  const startMs = Date.parse(event.starts_at);
   if (
     !Number.isFinite(options.nowMs) ||
-    event.is_all_day ||
-    isDateOnlyEventAnchor(event) ||
+    !Number.isFinite(startMs) ||
     isRangeListing(event) ||
-    !eventHasTrustworthyEnd(event)
+    publishedEventTime(event) === "date"
   ) {
     return { eligible: false, reason: "timing_unknown" };
   }
-  const startMs = Date.parse(event.starts_at);
   if (startMs <= options.nowMs) {
     return { eligible: false, reason: "already_started" };
   }
@@ -76,8 +75,16 @@ export function eventPlanEligibility(
   if (!eventDecisionVerification({ ...event, confidence }, new Date(options.nowMs)).sourceVerified) {
     return { eligible: false, reason: "source_unconfirmed" };
   }
+  return { eligible: true };
+}
+
+/** Reserving the entire performance also requires an end the publisher supplied. */
+export function eventPlanEligibility(event: Candidate, options: Conditions): EventPlanEligibility {
+  const arrival = eventArrivalEligibility(event, options);
+  if (!arrival.eligible) return arrival;
+  if (publishedEventTime(event) !== "range") return { eligible: false, reason: "timing_unknown" };
   return {
     eligible: true,
-    durationMinutes: Math.ceil((Date.parse(event.ends_at) - startMs) / 60_000),
+    durationMinutes: Math.ceil((Date.parse(event.ends_at) - Date.parse(event.starts_at)) / 60_000),
   };
 }
