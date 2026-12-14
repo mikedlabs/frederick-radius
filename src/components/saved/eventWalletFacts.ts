@@ -5,11 +5,8 @@
  * (starts_at, ends_at, is_all_day, is_free, price_text, source,
  * source_url) so a card's facts can be spec'd without a DOM.
  *
- * The headline export is `eventLipFact`: a closed event card's row
- * carries the serif title and exactly ONE mono fact, chosen by VALUE —
- * "it's happening this minute" (a vermilion live dot, the only place
- * vermilion is allowed here) beats the compact when. The raised stub's
- * mono ledger carries the rest (full when, venue, admission).
+ * The closed row pairs its compact date or live indicator with the same
+ * Eastern time, all-day or unknown-time wording as the expanded ledger.
  *
  * Data-free by contract: imports only the DATA-FREE event formatters,
  * source labels, source URL guard, and liveness gates (format.ts /
@@ -20,6 +17,8 @@
  */
 import type { Event } from "@/data/events";
 import { eventDateBlock } from "@/lib/events/format";
+import { publishedEventTime } from "@/lib/events/published-time";
+import { isRangeListing } from "@/lib/eventHorizon";
 import { eventSourceLabel } from "@/lib/events/source-label";
 import { isEventLiveNow, isEventToday } from "@/lib/eventWhenLabel";
 
@@ -34,15 +33,18 @@ export type EventLipFact = {
 };
 
 /**
- * The ONE fact a closed event row shows, by value:
+ * The leading fact on a closed event row:
  *   1. live right now  -> "On now" (vermilion live dot)
  *   2. today, upcoming -> "FRI JUL 8" (salient, not dimmed)
  *   3. later           -> "SAT JUL 12" (dimmed)
  * Never asserts liveness the data doesn't support (isEventLiveNow is the
- * shared, all-day-safe gate). The clock lives in the raised stub ledger.
+ * shared, all-day-safe gate). A placeholder end cannot prove a show is live.
  */
 export function eventLipFact(e: Event, now: Date): EventLipFact {
-  if (isEventLiveNow(e, now)) return { text: "On now", live: true, dim: false };
+  if ((e.status ?? "scheduled") === "scheduled" && isEventLiveNow(e, now) &&
+      publishedEventTime(e) === "range" && !isRangeListing(e)) {
+    return { text: "On now", live: true, dim: false };
+  }
   const d = eventDateBlock(e);
   const today = isEventToday(e.starts_at, now);
   // eventDateBlock.month is already uppercase; .sw-lipfact uppercases the

@@ -73,6 +73,26 @@ describe("the Saved page acts on saved events the catalog cannot show", () => {
     expect(mocks.toast.error).not.toHaveBeenCalled();
   });
 
+  it("keeps a single event request when only an unrelated device save changes", async () => {
+    const saved = { type: "event", id: "a-show", saved_at: SAVED_AT };
+    localStorage.setItem(KEY, JSON.stringify([saved]));
+    mocks.fetch.mockImplementation(async () => answer({ unresolvedSlugs: ["a-show"] }));
+    await act(async () => root.render(<SavedList />));
+    await settle();
+    expect(eventRequests()).toHaveLength(1);
+    async function update(ref: typeof saved) {
+      const newValue = JSON.stringify([saved, ref]);
+      localStorage.setItem(KEY, newValue);
+      await act(async () => { window.dispatchEvent(new StorageEvent("storage", { key: KEY, newValue })); });
+      await settle();
+    }
+    await update({ ...saved, type: "place", id: "a-place" });
+    expect(eventRequests()).toHaveLength(1);
+    await update({ ...saved, id: "another-show" });
+    expect(eventRequests()).toHaveLength(2);
+    expect(JSON.parse(String(eventRequests()[1][1]?.body))).toEqual({ slugs: ["a-show", "another-show"] });
+  });
+
   it("asks the catalog again from Try again and lets it be pressed once the answer arrives", async () => {
     localStorage.setItem(KEY, JSON.stringify([{ type: "event", id: "slow-event", saved_at: SAVED_AT }]));
     let second!: (response: Response) => void;

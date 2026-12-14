@@ -11,6 +11,7 @@ import {
   fetchSavedEventsHydration,
   mergeSavedEventHydration,
   savedEventRowIds,
+  savedEventCards,
   mergeSavedPlaceHydration,
   SavedPlaceRefreshNotice,
   fetchSavedPlacesBySlugs,
@@ -71,6 +72,18 @@ describe("SavedList empty state", () => {
     expect(html).not.toContain('href="/events"');
     expect(html).not.toContain('href="/ask"');
     expect(html).not.toContain("min-h-[34rem]");
+  });
+
+  it("shows a canonical save once while keeping the separate evening performance", () => {
+    const early = { slug: "matinee", ticket_status: "sold_out" } as EventWithMeta;
+    const late = { slug: "evening", ticket_status: "check_tickets" } as EventWithMeta;
+    const ids = ["old", "matinee", "missing", "evening"];
+    const bindings = new Map([["matinee", early], ["old", early], ["evening", late]]);
+    expect(savedEventCards(ids, bindings)).toEqual([early, late]);
+    expect(savedEventRowIds(ids.map(id => ({ type: "event", id })), bindings))
+      .toEqual({ matinee: "old", evening: "evening" });
+    expect(savedEventCards(ids.slice(1), bindings)).toEqual([early, late]);
+    expect(savedEventCards([], bindings)).toEqual([]);
   });
 
   it("leads with useful saved content and keeps transit quiet before one organizer reveal", () => {

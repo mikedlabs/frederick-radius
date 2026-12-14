@@ -1,28 +1,12 @@
 "use client";
 
 /**
- * SavedEventWallet — the user's saved EVENTS as a fan of laminated cards,
- * the sibling deck of SavedWallet (places). One collection: it reuses the
- * exact .sw-* lamination / foil edge / lip / stub / tap affordance so a
- * deck of place cards above and a deck of event cards below read as the
- * same wallet, just for events (owner ask 2026-07-08).
- *
- * Neutral card faces keep event details readable in both themes. Published
- * lifecycle changes and genuinely live events keep their status treatment.
- *
- * The deck: each closed card is one ruled row (serif title + ONE mono fact by
- * value — "On now" beats the compact when). A dedicated disclosure control
- * opens the card (accordion, one at a time); the event title and explicit
- * action open /events/[slug].
- * The raised card tears out the same cream SPECIMEN-LABEL STUB places use,
- * where the mono ledger prints the full when, venue, town, kind, admission,
- * and saved date, plus who published the listing and when it was last
- * checked at its source (the shared FreshnessChip), then the actions (Open event · Directions · Tickets).
- *
- * Pure presentation over already-assembled, already-sorted Events. Reuses
- * the shared event helpers (eventLipFact / eventWhenParts / eventPriceLabel,
- * built on eventDateBlock + isEventLiveNow) so no claim outruns the data.
+ * Each saved performance links to its own event page. Its date, time and
+ * ticket notice stay together under the title so they can wrap independently
+ * of the 44px disclosure. The expanded ledger keeps the same event identity.
  */
+import { SoldOutLabel } from "@/components/event/SoldOutLabel";
+import { isSoldOut, type TicketStatus } from "@/lib/events/ticket-status";
 import { eventDisplayTitle } from "@/lib/events/display-title";
 import { useRef, useState } from "react";
 import { notifyError, notifyRemoved } from "@/lib/feedback/notify";
@@ -40,10 +24,15 @@ import { walletFocusAfterRemoval } from "@/components/saved/SavedWallet";
 import { useToggleSave, savedChangeDescription } from "@/hooks/useSaved";
 import { eventLipFact, eventListingNote, eventPriceLabel, eventWhenParts } from "@/components/saved/eventWalletFacts";
 import EventSourceLink from "@/components/event/EventSourceLink";
+import { eventHasPreciseDisplayLocation, type GeoConfidence } from "@/lib/events/geo-confidence";
+import { hasPhysicalAttendance, isLikelyEventActionUrl } from "@/lib/events/attendance";
 import { eventDetailDestinations } from "@/lib/events/detail-destinations";
 import FreshnessChip from "@/components/ui/FreshnessChip";
 import { statusLabel } from "@/lib/event-status";
 import { withBrowseReturnTo } from "@/lib/browse-return";
+import styles from "./SavedEventWallet.module.css";
+
+type WalletEvent = Event & { ticket_status?: TicketStatus; geo_confidence?: GeoConfidence };
 
 /**
  * The background MOTIF per event-category family — reuses the place wallet's
@@ -71,7 +60,7 @@ function Card({
   now,
   onToggle,
 }: {
-  event: Event;
+  event: WalletEvent;
   /** The id of the saved row this card stands for. A row saved under an
    *  older event slug resolves to the renamed event, so this can differ
    *  from `event.slug`. Removal and Undo must target the row itself. */
@@ -91,12 +80,11 @@ function Card({
   const toggleSave = useToggleSave("event", savedId);
   const removingRef = useRef(false);
   const [removing, setRemoving] = useState(false);
-  // The app already pushes a cancellation notice to this reader's phone, and
-  // /api/events/by-slugs runs a 60-second edge window specifically so a
-  // cancelled row cannot sit stale in a saved deck. The card then never read
-  // the field, so the notice arrived and the card still said FRI JUL 8. A
-  // saved event is the one place a person is relying on the app to have
-  // noticed, so this outranks the lip's normal fact.
+  // Lifecycle changes outrank a ticket notice. A sold-out show can still
+  // go ahead for someone who already has tickets.
+  const soldOut = isSoldOut(event);
+  const title = eventDisplayTitle(event);
+  const summaryId = `swe-summary-${event.slug}`;
   const status = event.status ?? "scheduled";
   const statusText = statusLabel(status);
   // Cream ON a filled chip, not colored text. Both tokens are sized for cream
@@ -108,12 +96,14 @@ function Card({
     status === "cancelled" ? "var(--app-danger)" : "var(--app-warning-press)";
   const when = eventWhenParts(event);
   const price = eventPriceLabel(event);
-  const listingNote = eventListingNote(event);
+  const listingNote = open ? eventListingNote(event) : null;
   // The same link rule and provider-named label as the event page and sheet.
-  const { sourceHref, sourceLabel } = eventDetailDestinations(event);
-  const saved = savedDateLabel(savedAt);
-  const hasGeom =
-    Boolean(event.geom) && Number.isFinite(event.geom.lat) && Number.isFinite(event.geom.lng);
+  const destination = open ? eventDetailDestinations(event) : null;
+  const saved = open ? savedDateLabel(savedAt) : null;
+  // Area pins, online events and multi-site listings are not directions
+  // to a doorstep. Keep the named listing link for those cases.
+  const canRoute = destination && status === "scheduled" && !destination.multipleSites &&
+    hasPhysicalAttendance(event) && eventHasPreciseDisplayLocation(event);
   const dash = "Not available";
 
   function toggle() {
@@ -150,42 +140,45 @@ function Card({
           sizing grows. Keep vertical padding at 16px; horizontal padding
           continues to use the shared spacing token. */}
       <div className="sw-face" style={{ paddingBlock: 16 }}>
-        {/* Lockup — category glyph "logo" + serif title left. Right slot: the
-            ONE mono lip fact while closed; the category TIER wordmark when open. */}
         <div className="sw-top">
           <Link
+            prefetch={false}
             href={withBrowseReturnTo(`/events/${event.slug}`, "/my-radius")}
             className="sw-brand min-h-[44px]"
+            aria-label={title}
+            aria-describedby={!open || statusText ? summaryId : undefined}
             onClick={() =>
               track("saved_event_wallet_open", { category: event.category })
             }
           >
             <CategoryIcon slug={event.category} className="h-[21px] w-[21px]" strokeWidth={2.25} />
-            <span className={`sw-name${statusText ? " is-struck" : ""}`}>
-              {eventDisplayTitle(event)}
+            <span className={styles.identity}>
+              <span className={`sw-name${statusText ? " is-struck" : ""}${open ? "" : " line-clamp-2"}`}>
+                {title}
+              </span>
+              {statusText ? (
+                <span id={summaryId} className="sw-lipfact is-status"
+                  style={{ display: "inline-flex", background: statusFill, color: "var(--app-on-brand)" }}>
+                  {statusText}
+                </span>
+              ) : !open && (
+                <span id={summaryId} className={styles.summary}>
+                  {fact.live && <span className="sw-lipfact"><b className="sw-dot" aria-hidden />{fact.text}</span>}
+                  <span className={`sw-lipfact${fact.dim ? " is-dim" : ""}`}>{fact.live ? when.date : fact.text}</span>
+                  <span>{when.time}</span>
+                  {soldOut && <SoldOutLabel />}
+                </span>
+              )}
             </span>
           </Link>
-          <span className="sw-card-summary">
-            {statusText ? (
-              // Replaces the lip fact rather than joining it. A cancelled show
-              // has no useful "when" left, and the struck title beside this
-              // carries the same meaning for anyone who reads shape before text.
-              <span className="sw-lipfact is-status" style={{ background: statusFill, color: "var(--app-on-brand)" }}>
-                {statusText}
-              </span>
-            ) : (
-              <span className={`sw-lipfact${fact.dim ? " is-dim" : ""}`}>
-                {fact.live && <b className="sw-dot" aria-hidden />}
-                {fact.text}
-              </span>
-            )}
-            <span className="sw-tier">{kind.toUpperCase()}</span>
+          <span className="sw-card-summary self-center">
             <button
               type="button"
               className="sw-disclosure tap-44"
               aria-expanded={open}
               aria-controls={`swe-stub-${event.slug}`}
-              aria-label={`${open ? "Hide" : "Show"} details for ${eventDisplayTitle(event)}`}
+              aria-label={`${open ? "Hide" : "Show"} details for ${title}`}
+              aria-describedby={!open || statusText ? summaryId : undefined}
               onClick={toggle}
             >
               <ChevronDown aria-hidden className="h-4 w-4" strokeWidth={2.2} />
@@ -197,116 +190,119 @@ function Card({
       {/* THE STUB — the same cream specimen label the place cards tear out,
           with the event's mono ledger printed in ink on paper. */}
       <div className="sw-stub" id={`swe-stub-${event.slug}`}>
-        <div className="sw-stub-grid">
-          <dl className="sw-ledger">
-            <div className="sw-cell sw-cell-wide">
-              {/* Past tense in the label, not a second copy of the state: the
-                  lip chip and the struck title already say which state it is,
-                  and a "Cancelled" label over a date would not describe its
-                  own value. */}
-              <dt>{statusText ? "Was" : "When"}</dt>
-              <dd>
-                {when.date}
-                {when.time ? ` · ${when.time}` : ""}
-              </dd>
-            </div>
-            <div className="sw-cell sw-cell-wide">
-              <dt>Where</dt>
-              <dd>{event.venue_name || dash}</dd>
-            </div>
-            <div className="sw-cell">
-              <dt>Town</dt>
-              <dd>{town ?? dash}</dd>
-            </div>
-            <div className="sw-cell">
-              <dt>Kind</dt>
-              <dd>{kind}</dd>
-            </div>
-            <div className="sw-cell sw-cell-wide">
-              <dt>Admission</dt>
-              <dd>{price ?? dash}</dd>
-            </div>
-            {saved && (
+        {open && <>
+          <div className="sw-stub-grid">
+            <dl className="sw-ledger">
+              <div className="sw-cell sw-cell-wide">
+                {/* Past tense in the label, not a second copy of the state: the
+                    lip chip and the struck title already say which state it is,
+                    and a "Cancelled" label over a date would not describe its
+                    own value. */}
+                <dt>{statusText ? "Was" : "When"}</dt>
+                <dd className={styles.when}>
+                  {when.date}
+                  {when.time ? ` · ${when.time}` : ""}
+                </dd>
+              </div>
+              <div className="sw-cell sw-cell-wide">
+                <dt>Where</dt>
+                <dd>{event.venue_name || dash}</dd>
+              </div>
               <div className="sw-cell">
-                <dt>Saved</dt>
-                <dd>{saved}</dd>
+                <dt>Town</dt>
+                <dd>{town ?? dash}</dd>
               </div>
-            )}
-          </dl>
-        </div>
-        {listingNote ? (
-          <div data-event-listing-note className="mt-3">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <p
-                className="text-[14px] leading-[1.5]"
-                style={{ color: "var(--app-ink-2)" }}
-              >
-                {listingNote.sentence}
-              </p>
-              <FreshnessChip iso={event.last_verified_at ?? undefined} subject="Event" />
-            </div>
-            {sourceHref && sourceLabel ? (
-              <div className="mt-1 text-[13px]">
-                <EventSourceLink href={sourceHref} label={sourceLabel} />
+              <div className="sw-cell">
+                <dt>Kind</dt>
+                <dd>{kind}</dd>
               </div>
-            ) : null}
+              <div className="sw-cell sw-cell-wide">
+                <dt>Admission</dt>
+                <dd>{soldOut ? <SoldOutLabel /> : price ?? dash}</dd>
+              </div>
+              {saved && (
+                <div className="sw-cell">
+                  <dt>Saved</dt>
+                  <dd>{saved}</dd>
+                </div>
+              )}
+            </dl>
           </div>
-        ) : null}
-        <div className="sw-actions">
-          <Link href={withBrowseReturnTo(`/events/${event.slug}`, "/my-radius")} className="sw-act-primary">
-            Open event
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </Link>
-          {hasGeom && (
-            <a
-              href={googleMapsDirections(event.geom.lat, event.geom.lng)}
-              target="_blank"
-              rel="noopener noreferrer"
+          {listingNote ? (
+            <div data-event-listing-note className="mt-3">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <p
+                  className="text-[14px] leading-[1.5]"
+                  style={{ color: "var(--app-ink-2)" }}
+                >
+                  {listingNote.sentence}
+                </p>
+                <FreshnessChip iso={event.last_verified_at ?? undefined} subject="Event" />
+              </div>
+              {destination?.sourceHref && destination.sourceLabel ? (
+                <div className="mt-1 text-[13px]">
+                  <EventSourceLink href={destination.sourceHref} label={destination.sourceLabel} />
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+          <div className="sw-actions">
+            <Link prefetch={false} href={withBrowseReturnTo(`/events/${event.slug}`, "/my-radius")} className="sw-act-primary">
+              Open event
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </Link>
+            {canRoute && (
+              <a
+                href={googleMapsDirections(event.geom.lat, event.geom.lng)}
+                aria-label={destination.directionsLabel}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="sw-act-quiet"
+              >
+                Directions
+              </a>
+            )}
+            {isLikelyEventActionUrl(event.ticket_url) && (
+              <a
+                href={event.ticket_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="sw-act-quiet"
+              >
+                {soldOut || statusText ? "Ticket details" : "Tickets"}
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={async (click) => {
+                if (removingRef.current) return;
+                removingRef.current = true;
+                const moveFocus = walletFocusAfterRemoval(click.currentTarget);
+                setRemoving(true);
+                try {
+                  if (await toggleSave(false)) throw new Error("Removal not confirmed");
+                  haptic("light");
+                  notifyRemoved({ label: title, onUndo: () => void restore(), item: { type: "event", id: savedId } });
+                  moveFocus();
+                } catch (error) {
+                  notifyError({ title: "Could not remove from Saved", description: savedChangeDescription(error) });
+                } finally {
+                  setRemoving(false);
+                  removingRef.current = false;
+                }
+              }}
+              disabled={removing}
+              aria-busy={removing}
               className="sw-act-quiet"
+              style={{ marginLeft: "auto" }}
+              aria-label={`Remove ${title} from saved`}
             >
-              Directions
-            </a>
-          )}
-          {event.ticket_url && (
-            <a
-              href={event.ticket_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="sw-act-quiet"
-            >
-              Tickets
-            </a>
-          )}
-          <button
-            type="button"
-            onClick={async (click) => {
-              if (removingRef.current) return;
-              removingRef.current = true;
-              const moveFocus = walletFocusAfterRemoval(click.currentTarget);
-              setRemoving(true);
-              try {
-                if (await toggleSave(false)) throw new Error("Removal not confirmed");
-                haptic("light");
-                notifyRemoved({ label: eventDisplayTitle(event), onUndo: () => void restore(), item: { type: "event", id: savedId } });
-                moveFocus();
-              } catch (error) {
-                notifyError({ title: "Could not remove from Saved", description: savedChangeDescription(error) });
-              } finally {
-                setRemoving(false);
-                removingRef.current = false;
-              }
-            }}
-            disabled={removing}
-            aria-busy={removing}
-            className="sw-act-quiet"
-            style={{ marginLeft: "auto" }}
-            aria-label={`Remove ${eventDisplayTitle(event)} from saved`}
-          >
-            {removing ? "Removing…" : "Remove"}
-          </button>
-        </div>
+              {removing ? "Removing…" : "Remove"}
+            </button>
+          </div>
+        </>}
       </div>
     </div>
   );
@@ -321,7 +317,7 @@ export default function SavedEventWallet({
   openSlug: controlledSlug,
   onOpenSlug,
 }: {
-  events: Event[];
+  events: WalletEvent[];
   /** saved_at ISO per saved row id, for the stub ledger's Saved cell. */
   savedAt?: Record<string, string>;
   /** The saved row id per event slug, when a row saved under an older slug

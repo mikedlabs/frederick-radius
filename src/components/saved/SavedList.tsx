@@ -1,6 +1,5 @@
 "use client";
 
-import { eventDisplayTitle } from "@/lib/events/display-title";
 import { townAccent } from "@/lib/townAccent";
 import { useSyncExternalStore, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import {
@@ -125,12 +124,6 @@ export async function fetchSavedEventsBySlugs(
   return (await fetchSavedEventsHydration(slugs, signal)).events;
 }
 
-/**
- * Reconcile one saved-event refresh without turning uncertainty into loss.
- * Confirmed missing slugs are removed so a previously hydrated card cannot
- * stay stale forever. Unresolved slugs are deliberately untouched, preserving
- * the last known card while a provider or archive is temporarily unavailable.
- */
 /** The saved row id per resolved event slug. A row saved under an older
  * event slug hydrates to the renamed event, so its card must remove and
  * restore that row and not write a new one under the current slug. */
@@ -380,39 +373,18 @@ export function SavedEventRefresh({
   );
 }
 
-/** Compact event date/time parts for the sv-evrow calendar plate,
- *  rendered in Frederick's timezone regardless of the device. */
-function evParts(iso: string): { day: string; mon: string; time: string } | null {
-  const t = Date.parse(iso);
-  if (Number.isNaN(t)) return null;
-  const d = new Date(t);
-  const day = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", day: "numeric" }).format(d);
-  const mon = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "short" }).format(d);
-  const time = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" })
-    .format(d)
-    .replace(":00 ", " ");
-  return { day, mon, time };
-}
-
-/** One compact saved-event row: date plate + serif title + mono where/when. */
-function EventRow({ event, today }: { event: DecoratedEvent; today: boolean }) {
-  const parts = evParts(event.starts_at);
-  const where = [today ? "Today" : null, event.venue_name || null, parts?.time ?? null]
-    .filter(Boolean)
-    .join(" · ");
-  return (
-    <Link href={withBrowseReturnTo(`/events/${event.slug}`, "/my-radius")} className="sv-evrow tactile-interactive">
-      <span className="cal" aria-hidden>
-        <b>{parts?.day ?? ""}</b>
-        <span>{parts?.mon ?? ""}</span>
-      </span>
-      <span className="who">
-        <b>{eventDisplayTitle(event)}</b>
-        {where && <span className={today ? "is-today" : undefined}>{where}</span>}
-      </span>
-      <span className="arr" aria-hidden><ArrowRight className="ml-1 inline h-3.5 w-3.5 -translate-y-px" strokeWidth={2.25} /></span>
-    </Link>
-  );
+/** Match the request order, keeping an alias and its canonical route from
+ * producing duplicate controls. Storage and removal still use the saved ID. */
+export function savedEventCards(ids: readonly string[], byId: ReadonlyMap<string, EventWithMeta>) {
+  const seen = new Set<string>();
+  const result: EventWithMeta[] = [];
+  for (const id of ids) {
+    const row = byId.get(id);
+    if (!row || seen.has(row.slug)) continue;
+    seen.add(row.slug);
+    result.push(row);
+  }
+  return result;
 }
 
 /**
@@ -621,13 +593,12 @@ export default function SavedList({
   // ── Saved events, hydrated the same way. Events are device-local by
   // contract, so the local refs ARE the truth about which slugs to ask for;
   // the server owns what each slug resolves to.
-  const eventSlugsToFetch = useMemo(
-    () =>
-      normalizeRequestedEventSlugList(
-        items.filter((i) => i.type === "event").map((i) => i.id),
-      ),
-    [items],
-  );
+  // A place save also changes items. Only a change to the validated event
+  // IDs should restart the event request. Slugs cannot contain commas.
+  const eventKey = useMemo(() => normalizeRequestedEventSlugList(
+    items.filter(item => item.type === "event").map(item => item.id),
+  ).join(","), [items]);
+  const eventSlugsToFetch = useMemo(() => eventKey ? eventKey.split(",") : [], [eventKey]);
 
   const [eventsBySlug, setEventsBySlug] = useState<Map<string, EventWithMeta>>(
     () => new Map(),
@@ -668,6 +639,7 @@ export default function SavedList({
     const ctrl = new AbortController();
     fetchSavedEventsHydration(eventSlugsToFetch, ctrl.signal)
       .then((result) => {
+        if (ctrl.signal.aborted) return;
         cacheSavedEvents(result);
         setEventsBySlug((previous) =>
           mergeSavedEventHydration(previous, result),
@@ -681,7 +653,7 @@ export default function SavedList({
         // AbortError = navigated/unmounted; ignore. Any other failure keeps
         // whatever already hydrated and releases the section, so a degraded
         // events API costs the reader a card, never the whole page.
-        if (err && err.name !== "AbortError") {
+        if (!ctrl.signal.aborted && err && err.name !== "AbortError") {
           setUnresolvedEventSlugs(eventSlugsToFetch);
           setMissingEventSlugs([]);
           setEventsRetrying(false);
@@ -824,9 +796,30 @@ export default function SavedList({
       .filter((p): p is PlaceCardData => Boolean(p));
   }, [beenSlugs, placesBySlug]);
 
-  // One render-stable "now" for the actionable lead (open-now + today's events).
-  // A single value per mount is plenty — Saved isn't a live ticker.
-  const now = useMemo(() => new Date(), []);
+  // Refresh the day and the live/ended boundary when the tab comes back.
+  // While visible, only a wallet with events needs a minute clock. This
+  // updates presentation without refetching saved places or event details.
+  const [now, setNow] = useState(() => new Date());
+  const hasSavedEvents = eventSlugsToFetch.length > 0;
+  useEffect(() => {
+    if (!hasSavedEvents) return;
+    let timer: number | undefined;
+    function sync() {
+      window.clearTimeout(timer);
+      if (document.hidden) return;
+      const instant = new Date();
+      setNow(instant);
+      timer = window.setTimeout(sync, 60_000 - instant.getTime() % 60_000);
+    }
+    sync();
+    window.addEventListener("pageshow", sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pageshow", sync);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [hasSavedEvents]);
 
   // ── ON NOW IN YOUR RADIUS — the actionable lead. Saved places OPEN right now
   // (closing-soonest first, so the page reads as a "go" tool, not an archive),
@@ -859,16 +852,7 @@ export default function SavedList({
   const effectiveList =
     activeList && availableLists.some(([l]) => l === activeList) ? activeList : null;
 
-  const { places, events, byCategory, byTown, townTally } = useMemo(() => {
-    if (!placesBySlug) {
-      return {
-        places: [] as PlaceCardData[],
-        events: [] as DecoratedEvent[],
-        byCategory: new Map<string, PlaceCardData[]>(),
-        byTown: new Map<string, PlaceCardData[]>(),
-        townTally: new Map<string, number>(),
-      };
-    }
+  const { places, byCategory, byTown, townTally } = useMemo(() => {
     // Build (ref, place) tuples so we can sort by saved_at when the
     // user picks "Recent". Other sorts only need the place itself.
     const placeRefs = placeRefsAll
@@ -925,14 +909,6 @@ export default function SavedList({
     }
     const places = sorted.map((x) => x.place);
 
-    // Saved-order in, saved-order out. A slug the API could not resolve is
-    // simply absent; it is not rendered as a broken card and it does not
-    // block the ones that did resolve.
-    const events = items
-      .filter((i) => i.type === "event")
-      .map((i) => eventsBySlug.get(i.id))
-      .filter((event): event is DecoratedEvent => Boolean(event));
-
     // Bucket places by their top-level category — gives the page a
     // "shape" so the user can scan what kind of Frederick they're
     // collecting (mostly food, mostly outdoors, a mix). Only used
@@ -962,19 +938,11 @@ export default function SavedList({
       byTown.set(p.municipality, arr);
     }
 
-    return { places, events, byCategory, byTown, townTally };
-  }, [items, eventsBySlug, placeRefsAll, placesBySlug, sort, homeOrigin, savedTags, effectiveList]);
+    return { places, byCategory, byTown, townTally };
+  }, [placeRefsAll, placesBySlug, sort, homeOrigin, savedTags, effectiveList]);
 
-  // Saved events happening TODAY — the other half of the actionable lead. The
-  // full Events section below keeps the whole saved set; this is just "tonight".
-  const eventsToday = useMemo(
-    () =>
-      events.filter((event) => {
-        if (!isEventToday(event.starts_at, now)) return false;
-        return isUpcomingEvent(event, now);
-      }),
-    [events, now],
-  );
+  // Event refreshes and place re-sorting are independent.
+  const events = useMemo(() => savedEventCards(eventSlugsToFetch, eventsBySlug), [eventSlugsToFetch, eventsBySlug]);
 
   // Saved-event hygiene: upcoming (soonest first) vs past (most-recent first).
   // A saved event whose end is behind us is "past" — kept, not deleted, but
@@ -991,6 +959,9 @@ export default function SavedList({
     return { upcomingEvents: up, pastEvents: pa };
   }, [events, now]);
 
+  // Keep a single actionable card per performance. When time matters, put
+  // the chronological wallet before places instead of duplicating a teaser.
+  const eventsFirst = upcomingEvents.some(e => isEventToday(e.starts_at, now));
   // Shareable read-only "radius": the ordered saved PLACE slugs, encoded into a
   // /radius/shared link. Places only (events are time-bound; a shared list is a
   // "here's my Frederick" recommendation, which is about places).
@@ -1074,10 +1045,6 @@ export default function SavedList({
   // Their tail can reach the durable archive for a long-past save, and no
   // reader should wait on that to see their places, notes, or transit saves.
   const eventsPending = eventSlugsToFetch.length > 0 && !eventsResolved;
-  // The section renders whenever the device HAS saved events, even before any
-  // resolve, so it can own its own loading and failure states instead of
-  // disappearing and reappearing under the reader.
-  const hasSavedEvents = eventSlugsToFetch.length > 0;
   // The server already knows whether this request belongs to an account.
   // Use that signal to prevent a signed-in visitor from seeing the anonymous
   // empty state while /api/follows is still hydrating. Anonymous visitors do
@@ -1162,6 +1129,148 @@ export default function SavedList({
   // disclosure and explicitly keeps that preference.
   const organizerView: "list" | "map" = view === "map" ? "map" : "list";
 
+  const usefulNow = liveNowPlaces.length > 0 && (
+    <section aria-labelledby="saved-useful-now" className="space-y-2">
+      <h2
+        id="saved-useful-now"
+        className="font-mono text-[10px] font-bold uppercase tracking-[0.12em]"
+        style={{ color: "var(--app-ink-3)" }}
+      >
+        Useful now
+      </h2>
+      {/* Saved places open this minute, closing-soonest first; each name
+        raises its card in the wallet below. */}
+      <div className="sv-onnow" role="group" aria-label="Open right now">
+        <span className="sv-onnow-label">
+          <span aria-hidden className="sw-dot" />
+          Open
+        </span>
+        <div className="sv-onnow-scroll">
+          {liveNowPlaces.map((p) => {
+            const allDay = p.open_status.state === "open" && p.open_status.allDay;
+            const till =
+              !allDay && (p.open_status.state === "open" || p.open_status.state === "closing-soon")
+                ? fmtClockShort(p.open_status.closesAt)
+                : null;
+            const when = allDay ? "24 hours" : till ? `till ${till}` : "open now";
+            return (
+              <button
+                key={p.slug}
+                type="button"
+                className="sv-onnow-chip"
+                onClick={() => raiseCard(p.slug)}
+                aria-label={`${p.name}, open now${allDay ? ", 24 hours" : till ? ` till ${till}` : ""}. Raise its card`}
+              >
+                <b>{p.name}</b>
+                {when}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+  const placeDeck = places.length > 0 && (
+    <section key="places" aria-labelledby="saved-places-heading" className="space-y-3">
+      <NamedOutingCard places={places} />
+      <header className="flex items-baseline gap-2.5">
+        <h2
+          id="saved-places-heading"
+          className="text-[13px] font-semibold uppercase tracking-[0.09em]"
+          style={{ color: "var(--app-ink)" }}
+        >
+          Saved places
+        </h2>
+        <span className="font-mono text-[11px] tabular-nums" style={{ color: "var(--app-ink-3)" }}>
+          {places.length}
+        </span>
+      </header>
+      {!placeRefreshFailed && missingPlaceSlugs.length === 0 && <PlaceTownSummary tally={townTally} label="Saved places by town" />}
+      <SavedWallet
+        places={places}
+        savedAt={savedAtBySlug}
+        openSlug={raisedSlug}
+        onOpenSlug={setRaisedSlug}
+      />
+    </section>
+  );
+  const eventDeck = (events.length > 0 || hasSavedEvents) && (
+    <section key="events"
+      aria-label="Upcoming saved events"
+      className="space-y-2"
+      aria-busy={eventsPending || undefined}
+    >
+      <header className="flex items-baseline gap-2.5">
+        <h2
+          id={SAVED_UPCOMING_HEADING_ID}
+          tabIndex={-1}
+          className="text-[13px] font-semibold uppercase tracking-[0.09em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--app-focus)]"
+          style={{ color: "var(--app-ink-3)" }}
+        >
+          Upcoming
+        </h2>
+        {!eventsPending && (
+          <span className="font-mono text-[11px] tabular-nums" style={{ color: "var(--app-ink-3)" }}>
+            {upcomingEvents.length}
+          </span>
+        )}
+      </header>
+      {eventsPending ? (
+        <div className="space-y-2">
+          <Skeleton.Block height={62} round="var(--app-radius-md)" />
+          <Skeleton.Block height={62} round="var(--app-radius-md)" />
+        </div>
+      ) : upcomingEvents.length > 0 ? (
+        <SavedEventWallet events={upcomingEvents} savedAt={savedAtByEventSlug} savedIds={savedIdByEventSlug} now={now} openSlug={journey.eventSlug} onOpenSlug={(eventSlug) => updateJourney({ eventSlug })} />
+      ) : pastEvents.length > 0 && !unresolvedEventSlugs.length && !missingEventRows.length ? (
+        <p className="px-0.5 text-[12.5px]" style={{ color: "var(--app-ink-3)" }}>
+          Your saved events have all passed.
+        </p>
+      ) : unresolvedEventSlugs.length === 0 && missingEventRows.length === 0 ? (
+        // Defensive fallback for an invalid/legacy empty response. Normal
+        // misses now carry unresolved or missing status below.
+        <p className="px-0.5 text-[12.5px]" style={{ color: "var(--app-ink-3)" }}>
+          We could not load your saved events right now. Reload the page to
+          try again.
+        </p>
+      ) : null}
+      {!eventsPending && (
+        <SavedEventRefresh
+          missing={missingEventRows}
+          unresolvedCount={unresolvedEventSlugs.length}
+          retrying={eventsRetrying}
+          onRetry={() => { setEventsRetrying(true); setEventRetry((value) => value + 1); }}
+        />
+      )}
+      {pastEvents.length > 0 && (
+        <div className="space-y-2">
+          <button
+            type="button"
+            onClick={() => updateJourney({ showPast: !showPast })}
+            className="tap-44 text-[11px] font-semibold underline-offset-2 hover:underline"
+            style={{ color: "var(--app-ink-3)" }}
+            aria-expanded={showPast}
+          >
+            {showPast ? "Hide" : "Show"} {pastEvents.length} past event{pastEvents.length === 1 ? "" : "s"}
+          </button>
+          {showPast && (
+            <div className="opacity-70">
+              <SavedEventWallet
+                events={pastEvents}
+                savedAt={savedAtByEventSlug}
+                savedIds={savedIdByEventSlug}
+                now={now}
+                startRaised={false}
+                openSlug={journey.pastEventSlug}
+                onOpenSlug={(pastEventSlug) => updateJourney({ pastEventSlug })}
+              />
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
+
   return (
     <div className="space-y-4">
       <Masthead
@@ -1199,162 +1308,8 @@ export default function SavedList({
         </p>
       )}
 
-      {(liveNowPlaces.length > 0 || eventsToday.length > 0) && (
-        <section aria-labelledby="saved-useful-now" className="space-y-2">
-          <h2
-            id="saved-useful-now"
-            className="font-mono text-[10px] font-bold uppercase tracking-[0.12em]"
-            style={{ color: "var(--app-ink-3)" }}
-          >
-            Useful now
-          </h2>
-          {/* Saved places open this minute, closing-soonest first; each name
-              raises its card in the wallet below. */}
-          {liveNowPlaces.length > 0 && (
-            <div className="sv-onnow" role="group" aria-label="Open right now">
-              <span className="sv-onnow-label">
-                <span aria-hidden className="sw-dot" />
-                Open
-              </span>
-              <div className="sv-onnow-scroll">
-                {liveNowPlaces.map((p) => {
-                  const allDay = p.open_status.state === "open" && p.open_status.allDay;
-                  const till =
-                    !allDay && (p.open_status.state === "open" || p.open_status.state === "closing-soon")
-                      ? fmtClockShort(p.open_status.closesAt)
-                      : null;
-                  const when = allDay ? "24 hours" : till ? `till ${till}` : "open now";
-                  return (
-                    <button
-                      key={p.slug}
-                      type="button"
-                      className="sv-onnow-chip"
-                      onClick={() => raiseCard(p.slug)}
-                      aria-label={`${p.name}, open now${allDay ? ", 24 hours" : till ? ` till ${till}` : ""}. Raise its card`}
-                    >
-                      <b>{p.name}</b>
-                      {when}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-          {eventsToday.length > 0 && (
-            <ul className="space-y-2">
-              {eventsToday.slice(0, 3).map((e) => (
-                <li key={`${e.slug}-${e.starts_at}`}>
-                  <EventRow event={e} today />
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
-
-      {places.length > 0 && (
-        <section aria-labelledby="saved-places-heading" className="space-y-3">
-          <NamedOutingCard places={places} />
-          <header className="flex items-baseline gap-2.5">
-            <h2
-              id="saved-places-heading"
-              className="text-[13px] font-semibold uppercase tracking-[0.09em]"
-              style={{ color: "var(--app-ink)" }}
-            >
-              Saved places
-            </h2>
-            <span className="font-mono text-[11px] tabular-nums" style={{ color: "var(--app-ink-3)" }}>
-              {places.length}
-            </span>
-          </header>
-          {!placeRefreshFailed && missingPlaceSlugs.length === 0 && <PlaceTownSummary tally={townTally} label="Saved places by town" />}
-          <SavedWallet
-            places={places}
-            savedAt={savedAtBySlug}
-            openSlug={raisedSlug}
-            onOpenSlug={setRaisedSlug}
-          />
-        </section>
-      )}
-
-      {/* Upcoming remains part of the default page, before any organizer or
-          collection-history controls. */}
-      {(events.length > 0 || hasSavedEvents) && (
-        <section
-          aria-label="Upcoming saved events"
-          className="space-y-2"
-          aria-busy={eventsPending || undefined}
-        >
-          <header className="flex items-baseline gap-2.5">
-            <h2
-              id={SAVED_UPCOMING_HEADING_ID}
-              tabIndex={-1}
-              className="text-[13px] font-semibold uppercase tracking-[0.09em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--app-focus)]"
-              style={{ color: "var(--app-ink-3)" }}
-            >
-              Upcoming
-            </h2>
-            {!eventsPending && (
-              <span className="font-mono text-[11px] tabular-nums" style={{ color: "var(--app-ink-3)" }}>
-                {upcomingEvents.length}
-              </span>
-            )}
-          </header>
-          {eventsPending ? (
-            <div className="space-y-2">
-              <Skeleton.Block height={62} round="var(--app-radius-md)" />
-              <Skeleton.Block height={62} round="var(--app-radius-md)" />
-            </div>
-          ) : upcomingEvents.length > 0 ? (
-            <SavedEventWallet events={upcomingEvents} savedAt={savedAtByEventSlug} savedIds={savedIdByEventSlug} now={now} openSlug={journey.eventSlug} onOpenSlug={(eventSlug) => updateJourney({ eventSlug })} />
-          ) : events.length > 0 ? (
-            <p className="px-0.5 text-[12.5px]" style={{ color: "var(--app-ink-3)" }}>
-              There are no upcoming events. Your saved events have all passed.
-            </p>
-          ) : unresolvedEventSlugs.length === 0 && missingEventRows.length === 0 ? (
-            // Defensive fallback for an invalid/legacy empty response. Normal
-            // misses now carry unresolved or missing status below.
-            <p className="px-0.5 text-[12.5px]" style={{ color: "var(--app-ink-3)" }}>
-              We could not load your saved events right now. Reload the page to
-              try again.
-            </p>
-          ) : null}
-          {!eventsPending && (
-            <SavedEventRefresh
-              missing={missingEventRows}
-              unresolvedCount={unresolvedEventSlugs.length}
-              retrying={eventsRetrying}
-              onRetry={() => { setEventsRetrying(true); setEventRetry((value) => value + 1); }}
-            />
-          )}
-          {pastEvents.length > 0 && (
-            <div className="space-y-2">
-              <button
-                type="button"
-                onClick={() => updateJourney({ showPast: !showPast })}
-                className="tap-44 text-[11px] font-semibold underline-offset-2 hover:underline"
-                style={{ color: "var(--app-ink-3)" }}
-                aria-expanded={showPast}
-              >
-                {showPast ? "Hide" : "Show"} {pastEvents.length} past event{pastEvents.length === 1 ? "" : "s"}
-              </button>
-              {showPast && (
-                <div className="opacity-70">
-                  <SavedEventWallet
-                    events={pastEvents}
-                    savedAt={savedAtByEventSlug}
-                    savedIds={savedIdByEventSlug}
-                    now={now}
-                    startRaised={false}
-                    openSlug={journey.pastEventSlug}
-                    onOpenSlug={(pastEventSlug) => updateJourney({ pastEventSlug })}
-                  />
-                </div>
-              )}
-            </div>
-          )}
-        </section>
-      )}
+      {usefulNow}
+      {eventsFirst ? [eventDeck, placeDeck] : [placeDeck, eventDeck]}
 
       {/* Transit is useful personal context, but a delayed live feed must not
           outrank the places and events the person explicitly came to Saved to

@@ -1,10 +1,12 @@
 import type { SavedRef } from "@/hooks/useSaved";
+import { MUNICIPALITY_BY_SLUG } from "@/data/municipalities";
+import { formatEventTime } from "@/lib/format/eventTime";
 import { readCachedSavedEvents } from "@/lib/saved/hydration-cache";
 import { withBrowseReturnTo } from "@/lib/browse-return";
 import { savedOutingDetails, savedOutingHref, type SavedOuting } from "@/lib/saved-outings";
 import { localDiscoveryPlace } from "@/lib/today/discovery-places";
 import { easternDayKey } from "@/lib/tz";
-import { availableEvents, type DashboardEvent, type DashboardPick } from "./DashboardPicksTime";
+import { availableEvents, type DashboardEvent, type DashboardPick, type SavedTime } from "./DashboardPicksTime";
 
 type PlanRow = {
   key: string; title: string; detail: string; href: string;
@@ -16,10 +18,10 @@ const clock = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", h
  * appointments for each place. Only the draft start and the actual published
  * event start may carry a clock. Private names stay off the URL. */
 export function dashboardPlanRows({
-  outings, saved, places, events, now, selected, returnTo,
+  outings, saved, places, events, savedTimes = [], now, selected, returnTo,
 }: {
   outings: readonly SavedOuting[]; saved: SavedRef[]; places: Set<string>;
-  events: DashboardEvent[]; now: Date; selected: Date; returnTo: string;
+  events: DashboardEvent[]; savedTimes?: readonly SavedTime[]; now: Date; selected: Date; returnTo: string;
 }) {
   const scheduled: PlanRow[] = [];
   const drafts: PlanRow[] = [];
@@ -47,11 +49,22 @@ export function dashboardPlanRows({
   const ids = saved.filter(item => item.type === "event").map(item => item.id);
   const bindings = readCachedSavedEvents(ids, now.getTime()).events;
   const savedEvents = new Set(ids.map(id => bindings.get(id)?.slug ?? id));
-  for (const event of availableEvents(events, now, now)) {
-    if (!savedEvents.has(event.slug)) continue;
+  // A warm alias can identify a save, but only this snapshot supplies the
+  // occurrence, ticket status and clock. A deleted event stays missing.
+  const matches = events.filter(event => savedEvents.has(event.slug));
+  for (const [slug, title, venue, municipality, start, end, verifiedUntil, status] of savedTimes) {
+    if (!savedEvents.has(slug)) continue;
+    matches.push({
+      slug, title, venue, municipality, starts_at: start, ends_at: end, verifiedUntil,
+      time: formatEventTime(start), visual: null, ticket_status: status ?? undefined,
+    });
+  }
+  for (const event of availableEvents(matches, now, now)) {
+    const town = event.venue === "Online" ? undefined : MUNICIPALITY_BY_SLUG[event.municipality]?.name;
+    const detail = town && town !== event.venue ? `${event.venue} · ${town}` : event.venue;
     scheduled.push({
       key: `event:${event.slug}`, href: withBrowseReturnTo(`/events/${event.slug}`, returnTo),
-      title: event.title, detail: event.venue, startsAt: event.starts_at, time: event.time,
+      title: event.title, detail, startsAt: event.starts_at, time: event.time,
       pick: { type: "event", slug: event.slug, title: event.title, subtitle: event.venue, event },
     });
   }

@@ -357,6 +357,44 @@ export const MultipleCollapsedEventsAt320WithEnlargedRoot: Story = {
   },
 };
 
+export const SavedShowtimesAt320: Story = {
+  globals: { viewport: { value: "radiusMobileNarrow", isRotated: false } },
+  beforeEach: () => sample(),
+  render: () => {
+    const show = {
+      ...eventSample, title: "Community concert at New Spire Arts", is_free: false,
+      ticket_url: "https://example.test/tickets/concert",
+    };
+    return (
+      <div data-app-primary-tab="/my-radius" style={{ width: 320, maxWidth: "100%" }} className="p-4">
+        <SavedEventWallet now={eventNow} events={[
+          { ...show, ticket_status: "sold_out" },
+          { ...show, slug: "workshop-evening", starts_at: "2029-10-10T19:30:00-04:00",
+            ends_at: "2029-10-10T21:30:00-04:00", ticket_status: "check_tickets" },
+        ]} />
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const [matinee, evening] = within(canvasElement).getAllByRole("listitem");
+    const first = within(matinee.querySelector<HTMLElement>(".sw-face")!);
+    const second = within(evening.querySelector<HTMLElement>(".sw-face")!);
+    await expect(first.getByText("2:00 PM")).toBeVisible();
+    await expect(first.getByText("Sold out")).toBeVisible();
+    await expect(second.getByText("7:30 PM")).toBeVisible();
+    await expect(second.queryByText("Sold out")).toBeNull();
+    for (const row of [first, second]) {
+      const opener = row.getByRole("link");
+      await expect(opener.scrollWidth).toBeLessThanOrEqual(opener.clientWidth + 1);
+      await physicalWalletTarget(opener);
+      await physicalWalletTarget(row.getByRole("button"));
+    }
+    await userEvent.click(first.getByRole("button"));
+    await waitFor(() => expect(within(matinee).getByRole("link", { name: "Ticket details" })).toBeVisible());
+    await expect(within(matinee).getByText("Sold out")).toBeVisible();
+  },
+};
+
 const sourcedEvent = {
   ...eventSample,
   slug: "weinberg-sourced-event",

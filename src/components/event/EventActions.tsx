@@ -2,20 +2,17 @@
 
 import { useState } from "react";
 import { CalendarPlus, Share2, Check } from "lucide-react";
+import { eventHasTrustworthyEnd } from "@/lib/eventWhenLabel";
+import { eventShareText, type EventShareInput } from "@/lib/events/share-text";
 import { buildIcs } from "@/lib/ics";
 import { haptic } from "@/lib/haptics";
 import { track } from "@/lib/track";
 
 /** Structural subset of EventWithMeta — callers pass the event directly. */
-type EventActionsEvent = {
+type EventActionsEvent = EventShareInput & {
   slug: string;
-  title: string;
-  starts_at: string;
-  ends_at: string;
   description?: string;
-  venue_name?: string;
   address?: string;
-  is_all_day?: boolean;
 };
 
 const ICON = "grid h-11 w-11 place-items-center rounded-[var(--app-radius-sm)] transition-colors hover:bg-[var(--app-bg-sunken)] active:scale-95";
@@ -52,7 +49,7 @@ export default function EventActions({
       uid: event.slug,
       title: event.title,
       starts_at: event.starts_at,
-      ends_at: event.ends_at,
+      ends_at: eventHasTrustworthyEnd(event) ? event.ends_at : event.starts_at,
       description: event.description,
       venue_name: event.venue_name,
       address: event.address,
@@ -76,7 +73,7 @@ export default function EventActions({
     const origin =
       typeof window !== "undefined" ? window.location.origin : "https://frederickradius.app";
     const url = `${origin}/events/${event.slug}`;
-    const text = event.venue_name ? `${event.title} · ${event.venue_name}` : event.title;
+    const text = eventShareText(event);
 
     // Share the generated Story card as an image file when the platform
     // supports it — this is what surfaces Instagram (Stories/feed),
@@ -93,8 +90,10 @@ export default function EventActions({
             return;
           }
         }
-      } catch {
-        // fall through to the URL share below
+      } catch (error) {
+        // Dismissing the image share must not open a second share sheet.
+        if (error && typeof error === "object" && "name" in error && error.name === "AbortError") return;
+        // Fall through to the URL share if the file was unsupported.
       }
     }
 
@@ -107,7 +106,7 @@ export default function EventActions({
       return;
     }
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(`${text}\n${url}`);
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {
@@ -137,8 +136,8 @@ export default function EventActions({
         <button
           type="button"
           onClick={share}
-          aria-label={copied ? "Link copied" : `Share ${event.title}`}
-          title={copied ? "Link copied" : "Share"}
+          aria-label={copied ? "Details copied" : `Share ${event.title}`}
+          title={copied ? "Details copied" : "Share"}
           className={labeled ? LABELED_EVENT_ACTION_CLASS : ICON}
           style={{
             color: copied
@@ -154,7 +153,7 @@ export default function EventActions({
           ) : (
             <Share2 className="h-4 w-4" strokeWidth={1.75} aria-hidden />
           )}
-          {labeled ? <span>{copied ? "Link copied" : "Share"}</span> : null}
+          {labeled ? <span>{copied ? "Details copied" : "Share"}</span> : null}
         </button>
       )}
     </div>
