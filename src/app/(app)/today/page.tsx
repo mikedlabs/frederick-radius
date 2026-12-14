@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { socialMetadata } from "@/lib/seo/social-metadata";
 import { cookies } from "next/headers";
 import { parseScope, SCOPE_COOKIE, type Scope } from "@/lib/scope";
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import TodayCard from "@/components/today/TodayCard";
 import { WeatherPending } from "@/components/today/TodayWeatherView";
 import TodayPlanTonightLink from "@/components/today/TodayPlanTonightLink";
@@ -142,12 +142,13 @@ export default async function HomePage({ searchParams }: {
     </div>
   );
 
-  // The event program streams inside its own Suspense boundary.
+  // Include the agenda in the cached county document. A stream segment
+  // would need a client script to move it into place. On a scoped request
+  // the shared snapshot can still stream separately from the masthead.
+  const AgendaBoundary = staticRoute ? Fragment : Suspense;
   const whatsOn = (
     <div id="whats-on" style={{ scrollMarginTop: "calc(var(--app-topbar-h, 56px) + 12px)" }}>
-      <Suspense fallback={null}>
-        <WhatsOn eventsPromise={eventsPromise} now={now} initialScope={initialScope} />
-      </Suspense>
+      <WhatsOn eventsPromise={eventsPromise} now={now} initialScope={initialScope} />
     </div>
   );
 
@@ -201,11 +202,11 @@ export default async function HomePage({ searchParams }: {
               }
             />
             <div data-today-events id="day-picks" className={dashboard.picks}>
-              <Suspense fallback={null}>
+              <AgendaBoundary>
                 <DashboardPlan eventsPromise={eventsPromise} now={now} initialScope={initialScope}>
                   {whatsOn}
                 </DashboardPlan>
-              </Suspense>
+              </AgendaBoundary>
             </div>
             <details className={dashboard.travel} data-today-transport>
               <summary>
