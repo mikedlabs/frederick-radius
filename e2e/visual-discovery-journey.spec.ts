@@ -711,6 +711,8 @@ if (!LIVE) {
       await expect(page).toHaveURL(/\/my-radius/);
       const saved = page.locator(`[id="swe-slot-${events[0].slug}"]`);
       await expect(saved).toContainText(events[0].title);
+      // Useful now and Upcoming previously rendered the same performance twice.
+      await expect(page.locator(`main a[href^="/events/${events[0].slug}"]`)).toHaveCount(1);
       // The actual title link must remain a physical target, including the
       // 320px enlarged-text document retained from the discovery journey.
       await nativeTarget(saved.locator('a[href^="/events/"]').first());

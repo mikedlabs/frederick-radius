@@ -17,7 +17,7 @@ import { eventPlanEligibility } from "@/lib/plan/event-plan-eligibility";
 import { eventDateBlock } from "@/lib/events/format";
 import { eventDecisionLocation, eventDecisionTime, eventTimeCaution } from "@/lib/events/decision-facts";
 import { eventHasPreciseLocation } from "@/lib/events/geo-confidence";
-import { eventHasTrustworthyEnd, isDateOnlyEventAnchor } from "@/lib/eventWhenLabel";
+import { isDateOnlyEventAnchor } from "@/lib/eventWhenLabel";
 import { isEventListingEnded } from "@/lib/eventHorizon";
 import GettingThere from "./GettingThere";
 import { withBrowseReturnTo, browseReturnFromLocation } from "@/lib/browse-return";
@@ -369,7 +369,7 @@ function EventSheetContent({ event, onClose }: { event: EventWithMeta; onClose: 
                 narrow phone. */}
             <div data-event-sheet-actions className="flex flex-wrap items-center gap-2 pt-1">
               <ItineraryButton eventId={event.slug} eventName={eventDisplayTitle(event)} appearance="labeled" />
-              <EventActions event={{ ...event, ends_at: eventHasTrustworthyEnd(event) ? event.ends_at : event.starts_at }} actions={canAttend && !isDateOnlyEventAnchor(event) ? ["calendar", "share"] : ["share"]} labeled className="contents!" />
+              <EventActions event={event} actions={canAttend && !isDateOnlyEventAnchor(event) ? ["calendar", "share"] : ["share"]} labeled className="contents!" />
             </div>
           </div>
 

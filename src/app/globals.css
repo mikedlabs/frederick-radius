@@ -583,15 +583,6 @@ html:has([data-spatial-viewport-lock="true"]) body {
 }
 [data-app-primary-tab="/my-radius"] .sv-planline .go,
 [data-app-primary-tab="/my-radius"] .sv-colophon-row .v.link { color: var(--app-link); }
-[data-app-primary-tab="/my-radius"] .sv-evrow {
-  gap: var(--app-space-3);
-  padding: var(--app-space-3) 0;
-  border-width: 0 0 1px;
-  border-radius: 0;
-  background: transparent;
-}
-[data-app-primary-tab="/my-radius"] .sv-evrow .cal span,
-[data-app-primary-tab="/my-radius"] .sv-evrow .who span.is-today { color: var(--app-ink-3); }
 /* The standfirst under "Saved" is plain supporting text: sentence case, 14px
    muted sans, no tracked uppercase. */
 [data-app-primary-tab="/my-radius"] .sv-stand {
@@ -3431,30 +3422,6 @@ input[type="range"]:active::-moz-range-thumb { transform: scale(1.18); }
 .sv-planline .txt { min-width: 0; flex: 1; font-size: 12.5px; color: var(--app-ink-2); line-height: 1.35; }
 .sv-planline .txt b { color: var(--app-ink); font-weight: 600; }
 .sv-planline .go { flex: none; font-size: 12.5px; font-weight: 700; color: var(--app-forest-text); white-space: nowrap; }
-
-/* Compact saved-event rows: date plate + sans title + tabular where/when. */
-.sv-evrow {
-  display: flex; align-items: center; gap: 11px;
-  background: var(--app-bg-elevated); border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-md); padding: 11px 13px; min-height: 56px;
-  text-decoration: none; color: inherit;
-}
-.sv-evrow .cal { flex: none; width: 34px; text-align: center; font-family: var(--font-mono, monospace); }
-.sv-evrow .cal b { display: block; font-size: 15px; font-weight: 700; color: var(--app-ink); line-height: 1; }
-.sv-evrow .cal span { display: block; margin-top: 1px; font-size: 8px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--app-link); }
-.sv-evrow .who { min-width: 0; flex: 1; }
-.sv-evrow .who b {
-  display: block; font-family: var(--font-sans-base), ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 14px;
-  font-weight: 600; color: var(--app-ink);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.sv-evrow .who span {
-  display: block; margin-top: 2px; font-family: var(--font-mono, monospace); font-size: 9.5px;
-  letter-spacing: .05em; text-transform: uppercase; color: var(--app-ink-3);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.sv-evrow .who span.is-today { color: var(--app-link); }
-.sv-evrow .arr { flex: none; color: var(--app-ink-3); font-weight: 700; font-size: 12px; }
 
 /* The almanac colophon: every teaser demoted to one quiet ledger. */
 .sv-colophon { border-top: 2px solid var(--app-ink); padding-top: 3px; }

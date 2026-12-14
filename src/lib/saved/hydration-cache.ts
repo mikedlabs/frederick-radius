@@ -3,7 +3,7 @@ import type { EventWithMeta } from "@/lib/loaders/events";
 import type { EventsBySlugsResolution } from "@/lib/loaders/eventsBySlugs";
 import { getOpenStatus } from "@/lib/hours";
 import { MAX_FOLLOWED_PLACES } from "@/lib/follows-contract";
-import { normalizeRequestedEventSlugList } from "@/lib/events/eventSlugBatch";
+import { savedEventPage } from "@/lib/events/eventSlugBatch";
 import { fetchSavedEventsHydration } from "@/lib/events/saved-event-hydration";
 
 export const SAVED_HYDRATION_CACHE_TTL_MS = 180_000;
@@ -192,7 +192,7 @@ function readLocalSavedSlugs(): { placeSlugs: string[]; eventSlugs: string[] } {
   }
   return {
     placeSlugs: Array.from(placeSet),
-    eventSlugs: normalizeRequestedEventSlugList(eventList),
+    eventSlugs: savedEventPage(eventList).ids,
   };
 }
 

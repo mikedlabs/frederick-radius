@@ -73,6 +73,121 @@ describe("the Saved page acts on saved events the catalog cannot show", () => {
     expect(mocks.toast.error).not.toHaveBeenCalled();
   });
 
+  it("marks a stale saved alias, distinguishes a confirmed miss and clears the warning after a refresh", async () => {
+    const saved = { type: "event", id: "old-show", saved_at: SAVED_AT };
+    const show = {
+      slug: "renamed-show", title: "Concert", starts_at: "2099-07-08T23:00:00Z", ends_at: "2099-07-09T01:00:00Z",
+      venue_name: "Concert Hall", category: "music", municipality: "frederick", source: "manual",
+      ticket_url: "https://example.test/shows/concert", ticket_status: "check_tickets",
+    };
+    const resolved = {
+      events: [show], resolvedSlugs: [{ requestedSlug: saved.id, canonicalSlug: show.slug }], unresolvedSlugs: [],
+    };
+    localStorage.setItem(KEY, JSON.stringify([saved]));
+    mocks.fetch
+      .mockImplementationOnce(async () => Response.json({ ...resolved, missingSlugs: [] }))
+      .mockImplementationOnce(async () => answer({ unresolvedSlugs: [saved.id], missingSlugs: ["withdrawn-show"] }))
+      .mockImplementationOnce(async () => Response.json({ ...resolved, missingSlugs: ["withdrawn-show"] }));
+    await act(async () => root.render(<SavedList />));
+    await settle();
+    const face = () => host.querySelector("#swe-slot-renamed-show .sw-face")?.textContent;
+    expect(face()).toContain("Check tickets");
+
+    const newValue = JSON.stringify([saved, { ...saved, id: "withdrawn-show" }]);
+    localStorage.setItem(KEY, newValue);
+    await act(async () => { window.dispatchEvent(new StorageEvent("storage", { key: KEY, newValue })); });
+    await settle();
+    expect(face()).toContain("Could not refresh");
+    expect(face()).not.toContain("Check tickets");
+    expect(host.textContent).toContain("We could not refresh 1 saved event");
+    expect(host.textContent).toContain("1 saved event is no longer listed.");
+
+    await act(async () => button("Try again: saved events")!.click());
+    await settle();
+    expect(face()).toContain("Check tickets");
+    expect(face()).not.toContain("Could not refresh");
+    expect(host.textContent).toContain("1 saved event is no longer listed.");
+  });
+
+  it("shows the newest 100 saves and loads older ones only on request", async () => {
+    const rows = Array.from({ length: 101 }, (_, i) => ({ type: "event", id: `show-${i}`, saved_at: SAVED_AT }));
+    localStorage.setItem(KEY, JSON.stringify(rows));
+    mocks.fetch.mockImplementation(async (_url, init) => answer({ missingSlugs: JSON.parse(String(init.body)).slugs }));
+    await act(async () => root.render(<SavedList />));
+    await settle();
+    const requests = () => eventRequests().map(([, init]) => JSON.parse(String(init?.body)).slugs);
+    expect(requests()).toEqual([rows.slice(1).map(row => row.id)]);
+    expect(stand()).toContain("101 events");
+    expect(button("Newer saves")?.disabled).toBe(true);
+    await act(async () => button("Older saves")!.click());
+    await settle();
+    expect(requests()[1]).toEqual(["show-0"]);
+    expect(button("Older saves")?.disabled).toBe(true);
+    expect(host.textContent).toContain("1 saved event is no longer listed");
+    await act(async () => button("Newer saves")!.click());
+    await settle();
+    expect(requests()[2]).toEqual(requests()[0]);
+    expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual(rows);
+  });
+
+  it.each([["old", "current"], ["current", "old"]])(
+    "shows a renamed performance only on its newer page (%s then %s)", async (older, newer) => {
+      const ids = [older, ...Array.from({ length: 99 }, (_, i) => `other-${i}`), newer];
+      const saves = ids.map(id => ({ type: "event", id, saved_at: SAVED_AT }));
+      localStorage.setItem(KEY, JSON.stringify(saves));
+      const concert = {
+        slug: "current", title: "Concert", starts_at: "2099-07-08T23:00:00Z", ends_at: "2099-07-09T01:00:00Z",
+        venue_name: "Concert Hall", category: "music", municipality: "frederick", source: "manual",
+      };
+      mocks.fetch.mockImplementation(async (_url, init) => {
+        const slugs: string[] = JSON.parse(String(init.body)).slugs;
+        const requestedSlug = slugs.at(-1);
+        return Response.json({ events: [concert], resolvedSlugs: [{ requestedSlug, canonicalSlug: "current" }],
+          missingSlugs: slugs.slice(0, -1), unresolvedSlugs: [] });
+      });
+      await act(async () => root.render(<SavedList />));
+      await settle();
+      expect(host.querySelectorAll("#swe-slot-current")).toHaveLength(1);
+      await act(async () => button("Older saves")!.click());
+      await settle();
+      expect(host.querySelector("#swe-slot-current")).toBeNull();
+      expect(host.textContent).toContain("repeat saves on a newer page");
+      expect(host.textContent).not.toContain("could not load");
+      expect(eventRequests()).toHaveLength(2);
+      expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual(saves);
+    },
+  );
+
+  it("keeps a single event request when only an unrelated device save changes", async () => {
+    const saved = { type: "event", id: "a-show", saved_at: SAVED_AT };
+    localStorage.setItem(KEY, JSON.stringify([saved]));
+    mocks.fetch.mockImplementation(async () => answer({ unresolvedSlugs: ["a-show"] }));
+    await act(async () => root.render(<SavedList />));
+    await settle();
+    expect(eventRequests()).toHaveLength(1);
+    async function update(ref: typeof saved) {
+      const newValue = JSON.stringify([saved, ref]);
+      localStorage.setItem(KEY, newValue);
+      await act(async () => { window.dispatchEvent(new StorageEvent("storage", { key: KEY, newValue })); });
+      await settle();
+    }
+    await update({ ...saved, type: "place", id: "a-place" });
+    expect(eventRequests()).toHaveLength(1);
+    await update({ ...saved, id: "another-show" });
+    expect(eventRequests()).toHaveLength(2);
+    expect(JSON.parse(String(eventRequests()[1][1]?.body))).toEqual({ slugs: ["a-show", "another-show"] });
+  });
+
+  it("releases the skeleton on a transport abort that did not come from navigation", async () => {
+    localStorage.setItem(KEY, JSON.stringify([{ type: "event", id: "timeout-event", saved_at: SAVED_AT }]));
+    mocks.fetch.mockRejectedValueOnce(new DOMException("Connection interrupted", "AbortError"));
+    await act(async () => root.render(<SavedList />));
+    await settle();
+    expect(button("Try again: saved events")?.disabled).toBe(false);
+    expect(eventRequests()).toHaveLength(1);
+    expect(host.textContent).not.toContain("no longer listed");
+  });
+
   it("asks the catalog again from Try again and lets it be pressed once the answer arrives", async () => {
     localStorage.setItem(KEY, JSON.stringify([{ type: "event", id: "slow-event", saved_at: SAVED_AT }]));
     let second!: (response: Response) => void;

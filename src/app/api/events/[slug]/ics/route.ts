@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { EVENT_BY_SLUG } from "@/data/events";
+import { eventCalendarInput } from "@/lib/events/calendar";
 import { buildIcs } from "@/lib/ics";
 
 export const dynamic = "force-static";
@@ -11,17 +12,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
   if (!event) return new NextResponse("Not found", { status: 404 });
 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? "https://frederickradius.app";
-  const ics = buildIcs({
-    uid: event.slug,
-    title: event.title,
-    starts_at: event.starts_at,
-    ends_at: event.ends_at,
-    description: event.description,
-    venue_name: event.venue_name,
-    address: event.address,
-    url: `${baseUrl}/events/${event.slug}`,
-    all_day: event.is_all_day,
-  });
+  const ics = buildIcs(eventCalendarInput(event, baseUrl));
 
   return new NextResponse(ics, {
     headers: {

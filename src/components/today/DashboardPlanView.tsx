@@ -10,7 +10,7 @@ import { useSavedOutings } from "@/hooks/useSavedOutings";
 import type { Scope } from "@/lib/scope";
 import { useDayPreview } from "./DayPreview";
 import { useDashboardOrigin, useDashboardPhoto } from "./DashboardPicksMedia";
-import type { DashboardEvent } from "./DashboardPicksTime";
+import type { DashboardEvent, SavedTime } from "./DashboardPicksTime";
 import { dashboardPlanRows } from "./DashboardPlanRows";
 import styles from "./DashboardPicks.module.css";
 
@@ -35,8 +35,8 @@ function Stop({ row, next }: { row: Row; next: boolean }) {
   </li>;
 }
 
-export default function DashboardPlanView({ events, initialScope }: {
-  events: DashboardEvent[]; initialScope: Scope;
+export default function DashboardPlanView({ events, savedTimes, initialScope }: {
+  events: DashboardEvent[]; savedTimes: readonly SavedTime[]; initialScope: Scope;
 }) {
   const { now } = useDayPreview();
   const { returnTo } = useDashboardOrigin(initialScope, "day-plan");
@@ -45,19 +45,21 @@ export default function DashboardPlanView({ events, initialScope }: {
   const snapshot = useSavedOutings();
   const { rows, nextKey, hasOtherEvents } = dashboardPlanRows({
     outings: snapshot.status === "ready" ? snapshot.outings : [],
-    saved, places: loading ? new Set() : slugs, events, now, selected: now, returnTo,
+    saved, places: loading ? new Set() : slugs, events, savedTimes, now, selected: now, returnTo,
   });
-  // Let the events and transit sections meet until there is a saved stop to open.
-  if (!rows.length) return null;
+  // Leave an empty home alone. A saved reference outside this snapshot
+  // still deserves a way back without suggesting it is happening today.
+  if (!rows.length && !hasOtherEvents) return null;
   return <section id="day-plan" className={styles.plan} aria-labelledby="day-plan-title">
     <div className={styles.heading}>
       <h2 id="day-plan-title">My plan</h2>
-      <Link href="/my-radius" prefetch={false}>All saved <ArrowRight aria-hidden size={16} /></Link>
+      <Link href="/my-radius" prefetch={false}>
+        {hasOtherEvents ? "See saved events" : "All saved"} <ArrowRight aria-hidden size={16} />
+      </Link>
     </div>
-    <ol className={styles.timeline}>
+    {rows.length > 0 && <ol className={styles.timeline}>
       {rows.map(row => <Stop key={row.key} row={row} next={nextKey === row.key} />)}
-    </ol>
-    {hasOtherEvents && <p className={styles.subtitle}>Other saved events are in All saved.</p>}
+    </ol>}
     {snapshot.status === "unavailable" && <p className={styles.subtitle}>Saved outings could not be read on this device.</p>}
   </section>;
 }

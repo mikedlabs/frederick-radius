@@ -19,20 +19,21 @@ const saved = [membership];
 const returnTo = "/today?in=brunswick#day-plan";
 const state = { saved, events: [show], now, selected: now, returnTo, places: new Set<string>(), outings: [] };
 
+const source = { slug: show.slug, source: "manual" as const, source_url: "https://www.cityoffrederickmd.gov/calendar/test", last_verified_at: now.toISOString() };
+const concert: EventWithMeta = {
+  ...source, ...stampEventProvenance(source), confidence: "curated",
+  title: "Evening concert", description: "Concert fixture.", category: "music", category_name: "Music",
+  starts_at: show.starts_at, ends_at: show.ends_at!, timezone: "America/New_York", audience: [], is_free: true,
+  venue_name: show.venue, venue_place_slug: "carroll-creek-linear-park-frederick", municipality: "frederick",
+  municipality_name: "Frederick", address: "Frederick, MD", geom: { lng: -77.41, lat: 39.41 },
+  geo_confidence: "venue_match", is_verified: true,
+};
+const project = (publicEvents: EventWithMeta[], scope: "county" | "town:frederick" | "town:brunswick" = "county") => dashboardProgram(Promise.resolve({
+  unified: [concert], publicEvents, sourceHealth: { degraded: true, unavailable: ["example"], issues: [] },
+}), now, scope);
+
 describe("Today dashboard", () => {
   it("projects only current, attributable public events with a single identity", async () => {
-    const source = { slug: show.slug, source: "manual" as const, source_url: "https://www.cityoffrederickmd.gov/calendar/test", last_verified_at: now.toISOString() };
-    const concert: EventWithMeta = {
-      ...source, ...stampEventProvenance(source), confidence: "curated",
-      title: "Evening concert", description: "Concert fixture.", category: "music", category_name: "Music",
-      starts_at: show.starts_at, ends_at: show.ends_at!, timezone: "America/New_York", audience: [], is_free: true,
-      venue_name: show.venue, venue_place_slug: "carroll-creek-linear-park-frederick", municipality: "frederick",
-      municipality_name: "Frederick", address: "Frederick, MD", geom: { lng: -77.41, lat: 39.41 },
-      geo_confidence: "venue_match", is_verified: true,
-    };
-    const project = (publicEvents: EventWithMeta[], scope: "county" | "town:frederick" | "town:brunswick" = "county") => dashboardProgram(Promise.resolve({
-      unified: [concert], publicEvents, sourceHealth: { degraded: true, unavailable: ["example"], issues: [] },
-    }), now, scope);
     const result = await project([concert]);
     const { events } = await project([{ ...concert, ticket_status: "sold_out" }]);
     expect(dashboardPlanRows({ ...state, events }).rows[0].pick).toMatchObject({
@@ -59,6 +60,65 @@ describe("Today dashboard", () => {
     expect(dashboardPlanRows(oldSave)).toMatchObject({ nextKey: "event:show", hasOtherEvents: false });
     const expired = new Date(now.getTime() + SAVED_HYDRATION_CACHE_TTL_MS + 1);
     expect(dashboardPlanRows({ ...oldSave, now: expired })).toMatchObject({ rows: [], hasOtherEvents: true });
+  });
+
+  it("matches a saved performance past the scoped 16 and in another town without mixing ticket states", async () => {
+    const shows = Array.from({ length: 17 }, (_, index) => ({
+      ...concert, slug: "concert-" + index, starts_at: new Date(now.getTime() + (index + 1) * 60_000).toISOString(),
+    }));
+    const batch = await project(shows, "town:frederick");
+    expect(batch.events).toHaveLength(16);
+    expect(batch.savedTimes).toHaveLength(1);
+    const [slug] = batch.savedTimes[0];
+    expect(batch.events.some(row => row.slug === slug)).toBe(false);
+    const pending = dashboardPlanRows({ ...state, ...batch, saved: [{ ...membership, id: slug }] });
+    expect(pending.rows).toHaveLength(1);
+    expect(pending.nextKey).toBe("event:" + slug);
+
+    const distant = await project([{ ...concert, ticket_status: "sold_out" }, ...shows], "town:brunswick");
+    expect(distant.events).toEqual([]);
+    const plan = dashboardPlanRows({ ...state, ...distant });
+    expect(plan.rows).toHaveLength(1);
+    expect(plan.rows[0]).toMatchObject({
+      time: "7:30 PM", detail: "Carroll Creek · Frederick City", startsAt: concert.starts_at,
+      pick: { type: "event", event: { slug: "show", ticket_status: "sold_out", visual: null } },
+    });
+    expect(plan.rows[0].href).toContain("/events/show?");
+    expect(dashboardPlanRows({ ...state, ...distant, saved: [] })).toMatchObject({ rows: [], hasOtherEvents: false });
+  });
+
+  it("never restores an ineligible or deleted show from a warm Saved alias", async () => {
+    const alias = "former-show";
+    cacheSavedEvents({ events: [concert], resolvedSlugs: [{ requestedSlug: alias, canonicalSlug: concert.slug }],
+      unresolvedSlugs: [], missingSlugs: [], degraded: false }, now.getTime());
+    const old = { ...state, saved: [{ ...membership, id: alias }] };
+    const rejected: EventWithMeta[][] = [
+      [], [concert, { ...concert, municipality: "brunswick" }], [{ ...concert, status: "cancelled" }],
+      [{ ...concert, status: "postponed" }], [{ ...concert, last_verified_at: null }], [{ ...concert, is_all_day: true }],
+      [{ ...concert, starts_at: "2026-12-13T05:00:00Z" }], [{ ...concert, source_url: null }],
+    ];
+    for (const pool of rejected) {
+      const group = await project(pool, "town:brunswick");
+      expect(group.savedTimes).toEqual([]);
+      expect(dashboardPlanRows({ ...old, ...group })).toMatchObject({ rows: [], hasOtherEvents: true });
+    }
+    const updated = await project([{ ...concert, last_verified_at: "2026-12-11T21:01:00Z", ticket_status: "sold_out" }], "town:brunswick");
+    expect(dashboardPlanRows({ ...old, ...updated }).rows[0].pick).toMatchObject({ event: { ticket_status: "sold_out" } });
+    const later = new Date(now.getTime() + 61_000);
+    expect(dashboardPlanRows({ ...old, ...updated, now: later })).toMatchObject({ rows: [], hasOtherEvents: true });
+  });
+
+  it("bounds extra public facts in both count and UTF-8 bytes, even for long titles", async () => {
+    const many = Array.from({ length: 48 }, (_, index) => ({ ...concert, slug: "show-" + index }));
+    const compact = await project(many, "town:brunswick");
+    expect(compact.savedTimes).toHaveLength(24);
+    const large = await project(many.map(row => ({ ...row, title: "Concert " + "é".repeat(200) })), "town:brunswick");
+    expect(large.savedTimes.length).toBeGreaterThan(0);
+    expect(large.savedTimes.length).toBeLessThan(24);
+    const payload = JSON.stringify(large.savedTimes);
+    expect(new TextEncoder().encode(payload).byteLength).toBeLessThanOrEqual(4096);
+    expect(payload).not.toContain(concert.description);
+    expect(payload).not.toContain("https://");
   });
 
   it("bounds picks by the Eastern date and actual time even when scrubbed backward", () => {

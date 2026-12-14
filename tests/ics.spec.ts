@@ -62,6 +62,25 @@ describe("buildIcs", () => {
     expect(ics).toContain("DTEND;VALUE=DATE:20260921");
   });
 
+  it.each([undefined, "invalid", "2026-05-16T23:00Z", "2026-05-17T00:00Z", "2026-05-17T00:00:00.500Z"])(
+    "does not export an invalid or zero-length DTEND for %s", ends_at => {
+      const ics = buildIcs({ uid: "concert", title: "Concert", starts_at: "2026-05-17T00:00Z", ends_at });
+      expect(ics).toContain("DTSTART:20260517T000000Z");
+      expect(ics).not.toContain("DTEND");
+    },
+  );
+
+  it.each([
+    ["2026-03-08T05:00Z", "2026-03-09T04:00Z", "20260308", "20260309"],
+    ["2026-11-01T04:00Z", "2026-11-02T05:00Z", "20261101", "20261102"],
+    ["2026-12-19", "2026-12-21", "20261219", "20261221"],
+    ["2026-12-19T05:00Z", "2026-12-21T05:00Z", "20261219", "20261221"],
+  ])("preserves an exclusive all-day cutoff from %s to %s", (starts_at, ends_at, first, after) => {
+    const ics = buildIcs({ uid: "fair", title: "Fair", starts_at, ends_at, all_day: true });
+    expect(ics).toContain(`DTSTART;VALUE=DATE:${first}`);
+    expect(ics).toContain(`DTEND;VALUE=DATE:${after}`);
+  });
+
   it("omits optional lines cleanly when fields are absent", () => {
     const ics = buildIcs({
       uid: "bare",

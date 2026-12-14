@@ -7,7 +7,15 @@ import { easternDayKey } from "@/lib/tz";
 export type DashboardEvent = Pick<TodayEvent, "ticket_status"> & {
   slug: string; title: string; venue: string; municipality: string; time: string;
   starts_at: string; ends_at: string | null; visual: EventCardVisual | null;
+  verifiedUntil?: number;
 };
+
+// Only public occurrence facts cross the boundary. Compact tuples avoid
+// repeating property names for the extra, strictly bounded matches.
+export type SavedTime = readonly [
+  slug: string, title: string, venue: string, municipality: string,
+  startsAt: string, endsAt: string | null, verifiedUntil: number, status: DashboardEvent["ticket_status"] | null,
+];
 
 export type DashboardPick =
   | { type: "event"; slug: string; title: string; subtitle: string; event: DashboardEvent }
@@ -20,7 +28,8 @@ export function availableEvents(events: DashboardEvent[], now: Date, selected: D
   const day = easternDayKey(now);
   return events.filter(event => {
     const start = new Date(event.starts_at);
-    return Number.isFinite(start.getTime()) && easternDayKey(start) === day
+    return (event.verifiedUntil === undefined || now.getTime() <= event.verifiedUntil)
+      && Number.isFinite(start.getTime()) && easternDayKey(start) === day
       && (start >= at || isEventLiveNow(event, at));
   });
 }
