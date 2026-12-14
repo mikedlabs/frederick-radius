@@ -17,7 +17,11 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => edge.params,
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
 }));
-vi.mock("./mapPlacesClient", () => ({ loadMapPlaces: edge.places, resetMapPlacesRequest: vi.fn() }));
+vi.mock("./mapPlacesClient", async (importOriginal) => ({
+  ...await importOriginal<typeof import("./mapPlacesClient")>(),
+  loadMapPlaces: edge.places,
+  resetMapPlacesRequest: vi.fn(),
+}));
 vi.mock("./AppMapClient", () => ({ default: (props: Record<string, unknown>) => { edge.mapProps = props; return null; } }));
 vi.mock("./MapLoadingScene", () => ({ default: () => null }));
 vi.mock("@/components/radius/RadiusBuilder", () => ({ default: (props: Record<string, unknown>) => { edge.radiusProps = props; return createElement("div", null, props.sourceNotice as ReactNode); } }));
@@ -45,7 +49,7 @@ async function flush(): Promise<void> {
 }
 async function mountBrowse(): Promise<void> {
   await act(async () => root.render(createElement(BrowseMapClient, {
-    dealSlugsToday: [], countyBoundary: { type: "FeatureCollection", features: [] }, transitStops: [], marcStations: [],
+    dealSlugsToday: [], countyBoundary: { type: "FeatureCollection", features: [] }, marcStations: [],
   })));
   await flush();
 }
@@ -60,7 +64,7 @@ beforeEach(() => {
   vi.spyOn(document, "visibilityState", "get").mockImplementation(() => visibility);
   (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   container = document.createElement("div"); document.body.append(container); root = createRoot(container);
-  edge.mapProps = {}; edge.radiusProps = {}; edge.params = new URLSearchParams("q=test"); edge.places.mockReset().mockResolvedValue({ places: [] });
+  edge.mapProps = {}; edge.radiusProps = {}; edge.params = new URLSearchParams("q=test"); edge.places.mockReset().mockResolvedValue({ generatedAt: new Date().toISOString(), places: [] });
   counts.clear();
   fetchMock = vi.fn().mockImplementation(async (url: string) => {
     const group = new URL(url, "https://radius.test").searchParams.get("groups")!;
@@ -86,9 +90,9 @@ describe("Map refresh through its real callers", () => {
       vi.mocked(Math.random).mockReturnValue(random);
       await mountBrowse();
       // Keep the real source/performance caller: only outbound analytics is a boundary mock.
-      expect(groups()).toEqual(["context", "signals"]);
-      expect(fetchMock).toHaveBeenCalledTimes(2);
-      expect(edge.track).toHaveBeenCalledTimes(sampled ? 2 : 0);
+      expect(groups()).toEqual(["context"]);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(edge.track).toHaveBeenCalledTimes(sampled ? 1 : 0);
       if (sampled) {
         for (const [event, props] of edge.track.mock.calls) {
           expect(event).toBe("map_source_timing");
@@ -97,6 +101,42 @@ describe("Map refresh through its real callers", () => {
       }
     },
   );
+  it("refreshes visible places without clearing pins or carrying old hours through an outage", async () => {
+    const pin = {
+      slug: "test", name: "Test", category: "coffee", municipality: "frederick",
+      geom: { lat: 39.41, lng: -77.41 }, subcategories: [], open_status: { state: "open" },
+    };
+    const next = Promise.withResolvers<never>();
+    edge.places
+      .mockResolvedValueOnce({ generatedAt: "2026-10-06T19:56:00Z", places: [pin] })
+      .mockReturnValueOnce(next.promise)
+      .mockImplementation(() => Promise.resolve({ generatedAt: new Date().toISOString(), places: [pin] }));
+    await mountBrowse();
+    expect(edge.mapProps.places).toEqual([pin]);
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+    expect(edge.places).toHaveBeenCalledTimes(2);
+    expect(edge.mapProps.places).toEqual([{ ...pin, open_status: { state: "unknown" } }]);
+    await act(async () => {
+      window.dispatchEvent(new Event("pageshow"));
+      next.reject(new Error("offline"));
+    });
+    expect(edge.mapProps.places).toEqual([{ ...pin, open_status: { state: "unknown" } }]);
+    await act(async () => {
+      visibility = "hidden";
+      document.dispatchEvent(new Event("visibilitychange"));
+      await vi.advanceTimersByTimeAsync(310_000);
+    });
+    expect(edge.places).toHaveBeenCalledTimes(2);
+    await act(async () => {
+      visibility = "visible";
+      document.dispatchEvent(new Event("visibilitychange"));
+      window.dispatchEvent(new Event("pageshow"));
+    });
+    expect(edge.places).toHaveBeenCalledTimes(3);
+    expect(edge.mapProps.places).toEqual([pin]);
+    expect(counts.get("context")).toBe(1);
+  });
+
   it("waits for the usable place map before starting optional source work", async () => {
     edge.params = new URLSearchParams();
     edge.places.mockReturnValue(new Promise(() => {}));
@@ -126,22 +166,23 @@ describe("Map refresh through its real callers", () => {
     expect(counts.get("events")).toBe(1);
     await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
     expect(counts.get("events")).toBe(2);
+    expect(counts.get("signals")).toBe(1);
     expect(edge.mapProps.events).toEqual([expect.objectContaining({ slug: "event-2" })]);
   });
 
   it("refreshes only active operational groups and stops polling a disabled layer", async () => {
     await mountBrowse();
-    expect(groups()).toEqual(["context", "signals"]);
+    expect(groups()).toEqual(["context"]);
     await act(async () => demand(["parking", "outdoors"])); await flush();
-    expect(groups()).toEqual(["context", "signals", "parking", "outdoors"]);
+    expect(groups()).toEqual(["context", "parking", "outdoors"]);
     await act(async () => { await vi.advanceTimersByTimeAsync(60_100); });
-    expect(groups().slice(4)).toEqual(["parking", "signals"]);
+    expect(groups().slice(3)).toEqual(["parking"]);
     expect((edge.mapProps.parking as { available: number }[])[0].available).toBe(2);
     await act(async () => { window.dispatchEvent(new Event("focus")); window.dispatchEvent(new Event("pageshow")); });
-    expect(fetchMock).toHaveBeenCalledTimes(6);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
     await act(async () => demand([]));
     await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
-    expect(groups().slice(6)).toEqual(["signals"]);
+    expect(groups().slice(4)).toEqual([]);
     expect(groups().filter((group) => group === "context" || group === "outdoors")).toEqual(["context", "outdoors"]);
   });
 
@@ -150,12 +191,12 @@ describe("Map refresh through its real callers", () => {
     await act(async () => demand(["parking"])); await flush();
     await act(async () => { visibility = "hidden"; document.dispatchEvent(new Event("visibilitychange")); });
     await act(async () => { await vi.advanceTimersByTimeAsync(180_100); window.dispatchEvent(new Event("focus")); });
-    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
     await act(async () => {
       visibility = "visible"; document.dispatchEvent(new Event("visibilitychange"));
       window.dispatchEvent(new Event("pageshow")); window.dispatchEvent(new Event("focus"));
     });
-    expect(groups().slice(3)).toEqual(["parking", "signals"]);
+    expect(groups().slice(2)).toEqual(["parking"]);
     expect((edge.mapProps.parking as { available: number }[])[0].available).toBe(2);
   });
 
@@ -197,7 +238,10 @@ describe("Map refresh through its real callers", () => {
     expect(groups()).toEqual(["amenities", "events", "context"]);
     expect((edge.radiusProps.events as { title: string }[])[0].title).toBe("Event 1");
     await act(async () => { await vi.advanceTimersByTimeAsync(300_100); });
-    expect(counts.get("events")).toBe(2); expect(counts.get("amenities")).toBe(1); expect(counts.get("context")).toBe(1);
+    expect(counts.get("events")).toBe(2);
+    expect(counts.has("signals")).toBe(false);
+    expect(counts.get("amenities")).toBe(1);
+    expect(counts.get("context")).toBe(1);
     expect((edge.radiusProps.events as { title: string }[])[0].title).toBe("Event 2");
     await act(async () => { await vi.advanceTimersByTimeAsync(600_000); });
     expect(counts.get("events")).toBe(4); expect(counts.get("amenities")).toBe(2); expect(counts.get("context")).toBe(1);

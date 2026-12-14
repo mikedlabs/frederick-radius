@@ -27,13 +27,17 @@ vi.mock("next/dynamic", () => ({
     return null;
   },
 }));
-vi.mock("./mapPlacesClient", () => ({ loadMapPlaces: edge.places, resetMapPlacesRequest: vi.fn() }));
+vi.mock("./mapPlacesClient", async (importOriginal) => ({
+  ...await importOriginal<typeof import("./mapPlacesClient")>(),
+  loadMapPlaces: edge.places,
+  resetMapPlacesRequest: vi.fn(),
+}));
 vi.mock("./mapLayersClient", () => ({ loadMapLayers: edge.layers }));
 vi.mock("@/components/place/PlaceSheetProvider", () => ({ usePlaceSheet: () => ({ openSheetBySlug: vi.fn() }) }));
 vi.mock("@/lib/haptics", () => ({ haptic: vi.fn() }));
 
 const slug = "monocacy-national-battlefield-frederick"; // Commons-only thumbnail
-const fixture = { places: [{
+const fixture = { generatedAt: "2026-12-12T21:00:00Z", places: [{
   slug, name: "Monocacy National Battlefield", category: "park", municipality: "frederick",
   geom: { lat: 39.38, lng: -77.4 }, subcategories: [], open_status: { state: "unknown" },
   source: "manual", is_verified: true,
@@ -69,13 +73,53 @@ describe("browse map startup", () => {
     window.history.replaceState(null, "", "/map" + (edge.params.size ? "?" + edge.params : ""));
     await act(async () => root.render(
       <BrowseMapClient dealSlugsToday={[]} countyBoundary={{ type: "FeatureCollection", features: [] }}
-        transitStops={[]} marcStations={[]} />,
+        marcStations={[]} />,
     ));
   }
   const advance = (ms = BROWSE_MAP_LIST_DELAY_MS) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
   const sheet = () => host.querySelector<HTMLElement>("[data-spatial-bottom-sheet]")!;
   const row = () => sheet().querySelector<HTMLButtonElement>("[data-spatial-venue-row]");
   const loaded = () => act(async () => { edge.canvas.onCanvasLoaded!(); });
+
+  async function openCivic() {
+    edge.params.set("snap", "expanded");
+    await mount();
+    await loaded();
+    await act(async () => sheet().querySelector<HTMLButtonElement>('[data-deck-mode-tab="civic"]')!.click());
+  }
+  const civic = () => sheet().querySelector('[aria-label="Civic telemetry"]')!;
+  const civicRequests = () => edge.fetch.mock.calls.filter(([url]) => String(url).startsWith("/api/civic/telemetry"));
+
+  it("never suggests clear weather while the civic request is pending or when it times out", async () => {
+    edge.fetch.mockReturnValue(new Promise(() => {}));
+    await openCivic();
+    expect(civic().textContent).toContain("Checking…");
+    await advance(10_000);
+    expect(civic().textContent).toContain("Unavailable");
+    expect(civic().textContent).not.toMatch(/No active|Clear/);
+    expect(civicRequests()).toHaveLength(1);
+  });
+
+  it.each([0, 1])("expires a verified NWS count of %i without polling", async (activeCount) => {
+    const snapshot = {
+      ok: true, temporal: { headline: "Afternoon" }, goldenHour: { badge: "Sunset", sunsetLabel: "4:47 PM" },
+      gauges: [], radar: [],
+      nws: {
+        status: "current", activeCount, headline: activeCount ? "Wind Advisory" : null,
+        hasWindAdvisory: Boolean(activeCount), hasRainOrSnowAlert: false,
+        checkedAt: "2026-12-12T21:00:00Z", validUntil: "2026-12-12T21:01:00Z",
+      },
+    };
+    edge.fetch.mockImplementation(async (url: string) =>
+      url.startsWith("/api/civic/telemetry") ? Response.json(snapshot) : new Response("", { status: 503 }));
+    await openCivic();
+    expect(civic().textContent).toContain(activeCount ? "1 alert" : "No active alerts");
+    await advance(60_000);
+    expect(civic().textContent).toContain("Out of date");
+    expect(civic().textContent).not.toContain("No active alerts");
+    if (activeCount) expect(civic().textContent).toContain("Last report · Wind Advisory");
+    expect(civicRequests()).toHaveLength(1);
+  });
 
   it("counts place loading once, opens a useful list and releases an untouched peek on actual load", async () => {
     const pending = Promise.withResolvers<typeof fixture>();

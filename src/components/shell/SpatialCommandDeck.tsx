@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -38,6 +38,7 @@ import {
   type CategoryFamilyId,
 } from "@/lib/category-visuals";
 import type {
+  CivicWeather,
   GoldenHourTelemetry,
   MunicipalRadarNotice,
   StreamGaugeTelemetry,
@@ -58,14 +59,26 @@ import type { ElasticCorridorResult } from "@/lib/spatial/elasticRadiusFallback"
 export interface SpatialTelemetryState {
   temporal: TemporalWindowDescriptor;
   goldenHour: GoldenHourTelemetry;
-  nws: {
-    activeCount: number;
-    headline: string | null;
-    hasRainOrSnowAlert: boolean;
-    hasWindAdvisory: boolean;
-  };
+  nws: Omit<CivicWeather, "status"> & { status: CivicWeather["status"] | "checking" };
   gauges: StreamGaugeTelemetry[];
   radar: MunicipalRadarNotice[];
+}
+
+/** Header and deck must agree about whether an alert is still current. */
+export function civicBadge({ nws, goldenHour }: SpatialTelemetryState) {
+  const hasWeatherAlert = nws.status === "current" && nws.activeCount > 0;
+  const telemetryBadge = hasWeatherAlert
+    ? `Alert · ${nws.activeCount}`
+    : nws.headline ? "Check NWS" : goldenHour.badge;
+  return { hasWeatherAlert, telemetryBadge };
+}
+
+function weatherLabel(nws: SpatialTelemetryState["nws"]) {
+  if (nws.status === "checking") return "Checking…";
+  if (nws.status === "unavailable") return "Unavailable";
+  if (nws.status === "stale") return "Out of date";
+  if (nws.activeCount === 0) return "No active alerts";
+  return `${nws.activeCount} alert${nws.activeCount === 1 ? "" : "s"}`;
 }
 
 export type SpatialClusterIndex = {
@@ -79,6 +92,7 @@ export type SpatialClusterIndex = {
 interface SpatialIntelligenceProps {
   bundledPhotosOnly?: boolean;
   compactControls?: boolean;
+  parkingLink?: ReactNode;
   selectedTownSlug: string | null;
   onSelectTown: (slug: string | null) => void;
   openNowOnly: boolean;
@@ -142,6 +156,7 @@ export function matchesSpatialVisualCategory(
 export function SpatialIntelligenceContent({
   bundledPhotosOnly = false,
   compactControls = false,
+  parkingLink,
   selectedTownSlug,
   openNowOnly,
   onToggleOpenNow,
@@ -317,6 +332,7 @@ export function SpatialIntelligenceContent({
         </div>
       ) : null}
 
+      {parkingLink}
       {/* Segmented 3-Mode View Switcher: Spots | Loops | Civic */}
       <div
         role="tablist"
@@ -1241,15 +1257,18 @@ export function SpatialIntelligenceContent({
               }}
             >
               <div className="flex items-center gap-1.5 text-[11px] font-semibold" style={{ color: "var(--app-ink-2)" }}>
-                <Sparkles className="h-3.5 w-3.5" style={{ color: "var(--state-open)" }} aria-hidden />
-                <span>NWS Sky</span>
+                <Sparkles className="h-3.5 w-3.5" aria-hidden />
+                <span>NWS alerts</span>
               </div>
-              <p className="telemetry-mono mt-1.5 text-[16px] font-extrabold" style={{ color: "var(--app-ink)" }}>
-                {telemetry.nws.activeCount > 0 ? `${telemetry.nws.activeCount} Alert` : "Clear"}
+              <p role="status" className="mt-1.5 text-[15px] font-bold leading-tight" style={{ color: "var(--app-ink)" }}>
+                {weatherLabel(telemetry.nws)}
               </p>
-              <p className="truncate text-[11px]" style={{ color: "var(--app-ink-2)" }}>
-                {telemetry.nws.headline ?? "No active warnings"}
-              </p>
+              {telemetry.nws.headline && (
+                <p className="mt-1 break-words text-[12px]" style={{ color: "var(--app-ink-2)" }}>
+                  {telemetry.nws.status !== "current" && "Last report · "}
+                  {telemetry.nws.headline}
+                </p>
+              )}
             </div>
 
             {telemetry.gauges.slice(0, 2).map((gauge) => (
@@ -1361,12 +1380,7 @@ export default function SpatialCommandDeck(props: SpatialIntelligenceProps) {
           compact
           selectedTownSlug={props.selectedTownSlug}
           onSelectTown={props.onSelectTown}
-          telemetryBadge={
-            props.telemetry.nws.headline
-              ? `Alert · ${props.telemetry.nws.activeCount}`
-              : props.telemetry.goldenHour.badge
-          }
-          hasWeatherAlert={props.telemetry.nws.activeCount > 0}
+          {...civicBadge(props.telemetry)}
           onOpenSearch={props.onOpenSearch}
         />
       </div>

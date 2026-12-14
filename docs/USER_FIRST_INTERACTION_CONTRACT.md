@@ -122,10 +122,26 @@ The time slider previews light and choices for this Eastern day. It handles
 both clock changes, has a keyboard equivalent and returns to now in one tap.
 It never advances vehicle reports, weather, opening hours or saved event clocks.
 
-The transit inset shows four downtown routes. Each route opens its own view,
-and a recent vehicle position can open that exact bus. The full map and list
-show the wider network. A phone keeps the map separate from route details.
-A tablet or desktop with enough room places the related views side by side.
+Today keeps travel under Getting around. The downtown walk and parking come
+first. The third link opens the bus map and MARC trains. These links do not
+prefetch another page. Route geometry and vehicle controls belong on Transit.
+Compass keeps routine bus activity out of the main recommendation. Road
+incidents and serious conditions still take precedence over events.
+
+Event directions lead with walking and driving when the venue is confirmed.
+A linked garage includes the walk to the venue and a way to find the car
+afterward. Riders can expand bus and train details, including service changes.
+A phone keeps the transit map separate from route details. A tablet or desktop
+with enough room places the related views side by side.
+
+Saved reads personal items when opened. Focusing a tab or canceling a press
+must not send device history. A saved stop beside other plans stays quiet until
+the rider expands it. Welcome only records preferences on completion and never
+populates Saved. Skipping setup leaves existing choices intact.
+
+A confirmed start can anchor dinner before a show. Reserving the entire show
+in a plan requires a publisher-supported end. A rounded travel estimate cannot
+confirm that a visitor is at a destination.
 
 Picks use the existing event snapshot and approved place imagery. A town
 gets only matching results. A missing recommendation leaves the area actions

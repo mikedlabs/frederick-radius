@@ -55,6 +55,52 @@ describe("mapPlacesClient", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it("expires by generation time and shares a single refresh across warmup and remounts", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-08-11T16:04:00Z"));
+    const next = deferred<Response>();
+    const fetchMock = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json(validPayload))
+      .mockReturnValueOnce(next.promise);
+    vi.stubGlobal("fetch", fetchMock);
+    const first = loadMapPlaces();
+    await first;
+    await vi.advanceTimersByTimeAsync(59_999);
+    expect(loadMapPlaces()).toBe(first);
+    await vi.advanceTimersByTimeAsync(1);
+    warmMapPlaces();
+    const refresh = loadMapPlaces();
+    expect(refresh).not.toBe(first);
+    expect(loadMapPlaces()).toBe(refresh);
+    next.resolve(Response.json({ ...validPayload, generatedAt: new Date().toISOString() }));
+    await refresh;
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(["2026-08-11T15:55:00Z", "invalid", "2026-08-12T16:00:00Z"])(
+    "keeps pins and unverified hours but drops time-sensitive assertions for %s",
+    async (generatedAt) => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date("2026-08-11T16:00:00Z"));
+      const places = ["open", "closing-soon", "closed", "unknown", "unverified"].map((state) => ({
+        ...validPayload.places[0], slug: state, open_status: { state },
+      }));
+      const fetchMock = vi.fn<typeof fetch>()
+        .mockResolvedValueOnce(Response.json({ generatedAt, places }))
+        .mockResolvedValueOnce(Response.json(validPayload));
+      vi.stubGlobal("fetch", fetchMock);
+      const first = loadMapPlaces();
+      const payload = await first;
+      expect(payload.places.map((row) => row.open_status.state))
+        .toEqual(["unknown", "unknown", "unknown", "unknown", "unverified"]);
+      await vi.advanceTimersByTimeAsync(59_999);
+      expect(loadMapPlaces()).toBe(first);
+      await vi.advanceTimersByTimeAsync(1);
+      await expect(loadMapPlaces()).resolves.toEqual(validPayload);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    },
+  );
+
   it("clears a failed request so retry can recover", async () => {
     const fetchMock = vi
       .fn()
@@ -190,7 +236,7 @@ describe("mapPlacesClient", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it("keeps a successfully loaded empty snapshot shared until an explicit reset", async () => {
+  it("shares a fresh empty snapshot and permits an explicit reset", async () => {
     vi.useFakeTimers();
     const empty = { generatedAt: validPayload.generatedAt, places: [] };
     const fetchMock = vi.fn<typeof fetch>()

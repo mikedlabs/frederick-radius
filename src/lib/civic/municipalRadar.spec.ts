@@ -1,8 +1,9 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { getFrederickWaterSites } from "@/lib/integrations/usgsWater";
 import {
   MUNICIPAL_RADAR_NOTICES,
   computeFrederickGoldenHour,
+  fetchNwsFrederickAlerts,
   fetchUsgsFrederickGauges,
   getMunicipalRadarNotices,
 } from "./municipalRadar";
@@ -10,6 +11,55 @@ import {
 vi.mock("@/lib/integrations/usgsWater", () => ({
   getFrederickWaterSites: vi.fn(),
 }));
+
+describe("Civic weather", () => {
+  const checkedAt = "2026-12-12T21:00:00.000Z";
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("distinguishes verified empty results from failed, missing and stale evidence", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(checkedAt));
+    const headers = { date: new Date(checkedAt).toUTCString() };
+    const read = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ features: [] }, { headers }))
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValueOnce(new Response("", { status: 503 }))
+      .mockResolvedValueOnce(Response.json({}, { headers }))
+      .mockResolvedValueOnce(Response.json({ features: [] }))
+      .mockResolvedValueOnce(Response.json({ features: [] }, { headers }));
+    vi.stubGlobal("fetch", read);
+    await expect(fetchNwsFrederickAlerts()).resolves.toMatchObject({
+      status: "current", checkedAt, validUntil: "2026-12-12T21:15:00.000Z", activeCount: 0,
+    });
+    for (let failure = 0; failure < 3; failure++) {
+      await expect(fetchNwsFrederickAlerts()).resolves.toMatchObject({ status: "unavailable" });
+    }
+    await expect(fetchNwsFrederickAlerts()).resolves.toMatchObject({ status: "stale", checkedAt: null });
+    vi.setSystemTime(new Date("2026-12-12T21:15:00Z"));
+    await expect(fetchNwsFrederickAlerts()).resolves.toMatchObject({ status: "stale", checkedAt });
+    expect(read).toHaveBeenCalledTimes(6);
+  });
+
+  it("caps a current alert at the earlier of its end and its expiry, retaining the last headline", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(checkedAt));
+    const ends = "2026-12-12T21:03:00.000Z";
+    const features = [{ properties: { event: "Wind Advisory", ends, expires: "2026-12-12T21:10:00Z" } }];
+    vi.stubGlobal("fetch", vi.fn(async () =>
+      Response.json({ features }, { headers: { date: new Date(checkedAt).toUTCString() } })));
+    await expect(fetchNwsFrederickAlerts()).resolves.toMatchObject({
+      status: "current", activeCount: 1, headline: "Wind Advisory", validUntil: ends, hasWindAdvisory: true,
+    });
+    vi.setSystemTime(new Date(ends));
+    await expect(fetchNwsFrederickAlerts()).resolves.toMatchObject({
+      status: "stale", headline: "Wind Advisory", hasWindAdvisory: false,
+    });
+  });
+});
 
 describe("Municipal Radar & Golden Hour Telemetry", () => {
   it("keeps every Municipal Radar notice strictly 2 plain-English sentences with zero em dashes", () => {
