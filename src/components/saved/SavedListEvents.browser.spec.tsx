@@ -130,6 +130,34 @@ describe("the Saved page acts on saved events the catalog cannot show", () => {
     expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual(rows);
   });
 
+  it.each([["old", "current"], ["current", "old"]])(
+    "shows a renamed performance only on its newer page (%s then %s)", async (older, newer) => {
+      const ids = [older, ...Array.from({ length: 99 }, (_, i) => `other-${i}`), newer];
+      const saves = ids.map(id => ({ type: "event", id, saved_at: SAVED_AT }));
+      localStorage.setItem(KEY, JSON.stringify(saves));
+      const concert = {
+        slug: "current", title: "Concert", starts_at: "2099-07-08T23:00:00Z", ends_at: "2099-07-09T01:00:00Z",
+        venue_name: "Concert Hall", category: "music", municipality: "frederick", source: "manual",
+      };
+      mocks.fetch.mockImplementation(async (_url, init) => {
+        const slugs: string[] = JSON.parse(String(init.body)).slugs;
+        const requestedSlug = slugs.at(-1);
+        return Response.json({ events: [concert], resolvedSlugs: [{ requestedSlug, canonicalSlug: "current" }],
+          missingSlugs: slugs.slice(0, -1), unresolvedSlugs: [] });
+      });
+      await act(async () => root.render(<SavedList />));
+      await settle();
+      expect(host.querySelectorAll("#swe-slot-current")).toHaveLength(1);
+      await act(async () => button("Older saves")!.click());
+      await settle();
+      expect(host.querySelector("#swe-slot-current")).toBeNull();
+      expect(host.textContent).toContain("repeat saves on a newer page");
+      expect(host.textContent).not.toContain("could not load");
+      expect(eventRequests()).toHaveLength(2);
+      expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual(saves);
+    },
+  );
+
   it("keeps a single event request when only an unrelated device save changes", async () => {
     const saved = { type: "event", id: "a-show", saved_at: SAVED_AT };
     localStorage.setItem(KEY, JSON.stringify([saved]));

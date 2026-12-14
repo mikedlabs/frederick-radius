@@ -962,8 +962,19 @@ export default function SavedList({
     return { places, byCategory, byTown, townTally };
   }, [placeRefsAll, placesBySlug, sort, homeOrigin, savedTags, effectiveList]);
 
-  // Event refreshes and place re-sorting are independent.
-  const events = useMemo(() => savedEventCards(eventSlugsToFetch, eventsBySlug), [eventSlugsToFetch, eventsBySlug]);
+  // The same performance may have been saved again after a URL change.
+  // The latest page that resolves it owns the card. Keep the original IDs
+  // for Remove and Undo, and never fetch another page to guess an alias.
+  const { events, repeated } = useMemo(() => {
+    const current = savedEventCards(eventSlugsToFetch, eventsBySlug);
+    const newer = new Set<string>();
+    for (const id of eventPage.newerIds) {
+      const row = eventsBySlug.get(id);
+      if (row) newer.add(row.slug);
+    }
+    const unique = newer.size ? current.filter(row => !newer.has(row.slug)) : current;
+    return { events: unique, repeated: unique.length !== current.length };
+  }, [eventSlugsToFetch, eventPage.newerIds, eventsBySlug]);
 
   // Saved-event hygiene: upcoming (soonest first) vs past (most-recent first).
   // A saved event whose end is behind us is "past" — kept, not deleted, but
@@ -1260,6 +1271,10 @@ export default function SavedList({
           openSlug={journey.eventSlug}
           onOpenSlug={(eventSlug) => updateJourney({ eventSlug })}
         />
+      ) : repeated && !pastEvents.length ? (
+        <p className="text-sm" style={{ color: "var(--app-ink-2)" }}>
+          You can find repeat saves on a newer page.
+        </p>
       ) : pastEvents.length > 0 && !unresolvedSavedIds.size && !missingEventRows.length ? (
         <p className="px-0.5 text-[12.5px]" style={{ color: "var(--app-ink-3)" }}>
           {eventPage.pages > 1 ? "This page has no upcoming events." : "You have no upcoming events in Saved."}

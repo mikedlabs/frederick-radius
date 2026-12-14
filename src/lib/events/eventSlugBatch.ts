@@ -46,7 +46,12 @@ export function savedEventPage(values: readonly unknown[], page = 0) {
   const pages = Math.max(1, Math.ceil(count / MAX_EVENTS_BY_SLUG));
   const index = Math.min(Math.max(0, page), pages - 1);
   const end = count - index * MAX_EVENTS_BY_SLUG;
-  return { count, pages, index, ids: ids.slice(Math.max(0, end - MAX_EVENTS_BY_SLUG), end) };
+  return {
+    count, pages, index,
+    ids: ids.slice(Math.max(0, end - MAX_EVENTS_BY_SLUG), end),
+    // For local alias reconciliation only. Never send more than one batch.
+    newerIds: ids.slice(end),
+  };
 }
 
 /** Normalize the legacy comma-delimited GET parameter. */
