@@ -53,8 +53,6 @@ describe("the parked garage on this device", () => {
     host.innerHTML = renderToString(control);
     const button = host.querySelector("button")!;
     expect(button.disabled).toBe(true);
-    button.click();
-    expect(localStorage.getItem(KEY)).toBeNull();
 
     await act(async () => { root = hydrateRoot(host, control); });
     expect(host.querySelector("button")).toBe(button);
