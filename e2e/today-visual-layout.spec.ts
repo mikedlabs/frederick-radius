@@ -11,6 +11,7 @@ import {
 } from "../src/lib/return-bridge";
 
 test.use({ serviceWorkers: "block" });
+registerWebkitLoopbackDocumentSeam();
 
 // This layout check needs only the app and its own local image assets.
 test.beforeEach(async ({ context, baseURL }) => {
@@ -858,7 +859,6 @@ for (const town of ["brunswick", "thurmont"]) {
 }
 
 test.describe("Today without client scripts", () => {
-  registerWebkitLoopbackDocumentSeam();
   test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
 
   test("renders the first-visit creek, a saved town and the explicit area directly in the document", async ({ page, context, baseURL }) => {
@@ -900,7 +900,6 @@ test.describe("Today without client scripts", () => {
 });
 
 test.describe("Today compiled event heading and compact weather at enlarged root text", () => {
-  registerWebkitLoopbackDocumentSeam();
   test.use({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, permissions: [] });
 
   test("Today event region reflows and compact weather text doubles at 320px with 200% root text", async ({ page, baseURL }, testInfo) => {

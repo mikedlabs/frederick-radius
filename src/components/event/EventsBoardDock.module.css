@@ -125,6 +125,16 @@
   top: auto;
   transition: none;
 }
+/* A second pinned toolbar can put Reset directly over the event name
+   after saving. Let the toolbar scroll out of the way on a narrow list
+   with enlarged text. An open filter sheet keeps its normal anchor. */
+@container dated-board (width < 14rem) {
+  .schedule:global(.eb-dock):not(:global(.eb-open)) {
+    position: relative;
+    top: auto;
+    transition: none;
+  }
+}
 .mobileModes { display: none; }
 @media (max-width: 480px) {
   .mobileModes {
@@ -294,6 +304,26 @@
   }
   .schedule :global(.eb-display-options) > summary > svg { width: 16px; }
   .schedule .mobileModes { gap: 2px; }
+}
+
+/* With room for fewer than fourteen em, keep the title in proportion
+   to the filters. Date choices and filter labels must still be legible. */
+@container eventbar (width < 14rem) {
+  .schedule:global(.eb-dock) :global(.eb-title) {
+    font-size: 1.25rem;
+    font-weight: 680;
+    line-height: 1.15;
+    letter-spacing: -.03em;
+  }
+  .schedule:global(.eb-dock) :global(.eb-whenribbon) :global(.eb-chip),
+  .schedule:global(.eb-dock) :global(.eb-filter-label) {
+    font-size: max(14px, .5rem);
+  }
+  .schedule:global(.eb-dock) :global(.eb-filter-reset),
+  .schedule:global(.eb-dock) .context,
+  .schedule:global(.eb-dock) .query {
+    font-size: max(14px, .45rem);
+  }
 }
 
 /* A short phone can have tablet width. Pair the date choices with the

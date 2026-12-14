@@ -1225,7 +1225,7 @@ export default function EventsExplorer({
           Turn on JavaScript to restore local event filters and browse the interactive calendar.
         </p>
       </noscript>
-      <div data-events-personalized-view hidden={!urlReady} onClickCapture={event => {
+      <div data-events-personalized-view hidden={!urlReady} data-dated-board={scheduleView || undefined} onClickCapture={event => {
         if (view !== "map" || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
         if (!link || (link.target && link.target !== "_self")) return;

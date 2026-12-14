@@ -7112,6 +7112,9 @@ input[type="range"]:active::-moz-range-thumb { transform: scale(1.18); }
    Sibling grammar to the /map dock; this one pins to the top and opens
    downward. Design tokens only.
    ========================================================================== */
+[data-events-personalized-view][data-dated-board] {
+  container: dated-board / inline-size;
+}
 .eb-dock {
   position: sticky;
   /* Tracks the auto-hiding TopBar (0px while it's slid away) so the dock
