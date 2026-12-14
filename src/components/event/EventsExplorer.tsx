@@ -705,7 +705,10 @@ export default function EventsExplorer({
     if (pendingMapReturn?.href === entry) setQ(pendingMapReturn.q);
     else if (resumedView) setQ(resumedView.q);
     pendingMapReturn = null;
-    if (resumedView && !readLinkedEventMap(window.location.hash)) setView(resumedView.view);
+    if (resumedView && !readLinkedEventMap(window.location.hash)) {
+      setView(resumedView.view);
+      setWantedOccurrence(readLinkedEventMap(resumedView.mapHash ?? "")?.selectedId ?? null);
+    }
     const cachedBrowse = readCachedEventsBrowse();
     if (cachedBrowse) {
       applyBrowsePayload(cachedBrowse as BrowseResponse);
@@ -1071,7 +1074,7 @@ export default function EventsExplorer({
     if (!urlReady || window.location.pathname !== "/events") return;
     rememberEventsTabView(
       `${window.location.pathname}${window.location.search}${window.location.hash}`,
-      { q, view },
+      { q, view, mapHash: view === "map" ? linkedEventReturnTo("", wantedOccurrence ?? "") : undefined },
     );
   });
 

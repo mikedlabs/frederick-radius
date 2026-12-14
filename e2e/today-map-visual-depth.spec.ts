@@ -268,7 +268,11 @@ async function todayReady(page: Page, path = "/today?in=county") {
 // The dashboard owns the first photograph. The guide still has to decode
 // its own exact seasonal photograph lower down the page.
 async function dashboardPhoto(page: Page) {
-  const hero = page.locator("[data-today-masthead] img");
+  const cover = page.locator("[data-today-masthead] a[data-today-cover]");
+  await expect(cover).toBeVisible();
+  await expect(cover.locator("strong")).toBeVisible();
+  await expect(cover.locator("small")).toBeVisible();
+  const hero = cover.locator("img");
   await expect(hero).toHaveCount(1);
   await expect(hero).toHaveAttribute("alt", "");
   const src = await hero.evaluate((image: HTMLImageElement) => {
@@ -287,7 +291,7 @@ async function todayTargets(page: Page, quick: Locator) {
   const transport = page.locator("details[data-today-transport] > summary");
   const targets = [];
   for (const control of [page.getByRole("link", { name: "Find a place, service, event, or answer", exact: true }),
-    todayArea(page), transport, page.locator("#whats-on [data-today-section-heading] a"),
+    todayArea(page), page.locator("a[data-today-cover]"), transport, page.locator("#whats-on [data-today-section-heading] a"),
     ...await page.locator("[data-events-weekend-calendar] a").all(),
     ...await quick.getByRole("link").all()]) targets.push(await target44(control));
   if (await summary.count()) {
@@ -333,28 +337,33 @@ test("Today shows a seasonal cover, weather strip and event choices before the g
   const geometry = await page.evaluate(() => {
     const box = (selector: string) => { const r = document.querySelector(selector)!.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, width: r.width, height: r.height }; };
     const weather = box("[data-today-weather]"), find = box('[data-surface-row="find"]'), entry = box("[data-today-header]");
-    const photo = box("[data-today-masthead] img"), discovery = box("[data-today-local-discovery]"), quick = box('[role="group"][aria-label="Quick needs"]');
+    const photo = box("[data-today-cover] img"), discovery = box("[data-today-local-discovery]"), quick = box('[role="group"][aria-label="Quick needs"]');
     const events = box("#whats-on"), places = box('[aria-label="Places for your area"]');
     const news = box('section[aria-label="Local news"]'), explore = box('section[aria-labelledby="today-explore-heading"]');
     const nav = box('[data-bottom-nav-shell] nav[aria-label="Primary"]');
     const headsUp = document.querySelector('main section[aria-label="Heads up"]')?.getBoundingClientRect().height ?? 0;
     const optional = (selector: string) => document.querySelector(selector) ? box(selector) : null;
     return { scrollY, weather, find, entry, photo, picks: box("#day-picks"), discovery, outings: box("#local-outings"), events, places, news, explore, quick, nav, headsUp,
-      area: box("[data-today-area-trigger]"), board: box("#whats-on [data-today-section-heading]"),
+      area: box("[data-today-area-trigger]"), date: box("[data-today-dateline]"),
+      cover: box("a[data-today-cover]"), title: box("[data-today-cover] strong"), board: box("#whats-on [data-today-section-heading]"),
       current: optional("#whats-on ul article"), tomorrow: optional('#whats-on [aria-label="Tomorrow"] article'),
       weekend: box("[data-events-weekend-calendar]"), saved: optional("#day-plan"), transit: box("details[data-today-transport]"),
       visiblePhoto: Math.max(0, Math.min(photo.bottom, nav.top) - Math.max(photo.top, entry.bottom)) };
   });
   evidence.measurements.arrival = geometry;
   expect(geometry.scrollY).toBe(0);
-  expect(geometry.entry.bottom).toBeLessThanOrEqual(geometry.photo.top + 1);
-  expect(geometry.photo.top).toBeLessThanOrEqual(geometry.area.top + 1);
-  expect(geometry.area.bottom).toBeLessThanOrEqual(geometry.photo.bottom + 1);
-  expect(geometry.photo.bottom).toBeLessThanOrEqual(geometry.weather.top + 1);
+  expect(geometry.entry.bottom).toBeLessThanOrEqual(Math.min(geometry.area.top, geometry.date.top) + 1);
+  expect(Math.max(geometry.area.bottom, geometry.date.bottom)).toBeLessThanOrEqual(geometry.cover.top + 1);
+  expect(geometry.cover.top).toBeLessThanOrEqual(geometry.photo.top + 1);
+  expect(geometry.photo.bottom).toBeLessThanOrEqual(geometry.title.top + 1);
+  expect(geometry.title.bottom).toBeLessThanOrEqual(geometry.cover.bottom + 1);
+  expect(geometry.cover.bottom).toBeLessThanOrEqual(geometry.weather.top + 1);
   expect(geometry.weather.bottom).toBeLessThanOrEqual(geometry.picks.top + 1);
-  expect(geometry.picks.top).toBeLessThanOrEqual(geometry.events.top + 1);
+  expect(geometry.picks.top).toBeLessThanOrEqual((geometry.saved ?? geometry.events).top + 1);
+  if (geometry.saved) expect(geometry.saved.bottom).toBeLessThanOrEqual(geometry.events.top + 1);
+  expect(geometry.events.top).toBeLessThanOrEqual(geometry.board.top + 1);
   let last = geometry.board;
-  for (const next of [geometry.current, geometry.tomorrow, geometry.weekend, geometry.saved, geometry.transit, geometry.discovery]) {
+  for (const next of [geometry.current, geometry.tomorrow, geometry.weekend, geometry.transit, geometry.discovery]) {
     if (!next) continue;
     expect(last.bottom).toBeLessThanOrEqual(next.top + 1);
     last = next;
@@ -412,23 +421,59 @@ test("Today keeps the cover and calendar usable while folding and rotating a sho
   await dashboardPhoto(page);
   const board = page.locator("#day-picks [data-today-section-heading]");
   await expect(board.getByRole("link")).toHaveText("All events");
-  for (const [width, height] of [[382, 580], [594, 368], [951, 585], [669, 867], [385, 571], [382, 618]]) {
+  for (const [width, height, columns] of [
+    [382, 580, false], [594, 368, true], [951, 585, true],
+    [669, 867, true], [385, 571, false], [382, 618, false],
+  ] as const) {
     await page.setViewportSize({ width, height });
-    await expect.poll(() => page.evaluate(() => {
+    await expect.poll(() => page.evaluate((columns) => {
       const rect = (s: string) => document.querySelector(s)!.getBoundingClientRect();
-      const cover = rect("[data-today-masthead] img");
+      const masthead = rect("[data-today-masthead]");
+      const cover = rect("a[data-today-cover]");
+      const photo = rect("[data-today-cover] img");
       const area = rect("[data-today-area-trigger]");
+      const date = rect("[data-today-dateline]");
+      const weather = rect("[data-today-weather]");
+      const picks = rect("#day-picks");
       const agenda = rect("#day-picks [data-today-section-heading]");
       const alerts = document.querySelector('main section[aria-label="Heads up"]')?.getBoundingClientRect().height ?? 0;
       const dock = document.querySelector('[data-bottom-nav-shell] nav[aria-label="Primary"]')?.getBoundingClientRect();
       const bottom = dock?.height ? dock.top : innerHeight;
-      const alongside = cover.right <= agenda.left + 1;
-      return area.top >= cover.top - 1 && area.bottom <= cover.bottom + 1
+      const beside = date.left >= area.right - 1 && date.top < area.bottom && date.bottom > area.top;
+      return (beside || date.top >= area.bottom - 1)
+        && Math.max(area.bottom, date.bottom) <= cover.top + 1
+        && photo.top >= cover.top - 1 && photo.bottom <= cover.bottom + 1 && photo.height >= 120
+        && cover.bottom <= weather.top + 1
         && Math.max(area.bottom, agenda.bottom) - alerts <= bottom + 1
-        && (innerWidth === 594 ? alongside : cover.bottom <= agenda.top + 1);
-    }), { message: `Cover, area and calendar fit at ${width} × ${height}` }).toBe(true);
+        && (columns
+          ? masthead.right <= picks.left && Math.abs(masthead.top - picks.top) <= 1
+          : masthead.bottom <= picks.top + 1 && Math.abs(masthead.left - picks.left) <= 1);
+    }, columns), { message: `Cover, area and calendar fit at ${width} × ${height}` }).toBe(true);
     await assertWidth(page);
   }
+  // Exercise the same device's saved branch after all unpersonalized
+  // arrivals. An unmatched local reference cannot fabricate a showtime.
+  const plan = page.locator("#day-picks #day-plan");
+  await expect(plan).toHaveCount(0);
+  await page.evaluate(() => {
+    const key = "fr:saved:v1";
+    const newValue = JSON.stringify([{ type: "event", id: "fixture-outside-snapshot", saved_at: new Date().toISOString() }]);
+    localStorage.setItem(key, newValue);
+    window.dispatchEvent(new StorageEvent("storage", { key, newValue }));
+  });
+  const saved = plan.getByRole("link", { name: "See saved events", exact: true });
+  await expect(saved).toHaveAttribute("href", "/my-radius");
+  await expect(plan.locator("time")).toHaveCount(0);
+  await expect.poll(() => plan.evaluate(node => {
+    const events = document.querySelector("#whats-on")!;
+    const weather = document.querySelector("[data-today-weather]")!;
+    const saved = node.getBoundingClientRect();
+    return Boolean(node.compareDocumentPosition(events) & Node.DOCUMENT_POSITION_FOLLOWING)
+      && weather.getBoundingClientRect().bottom <= saved.top + 1
+      && saved.bottom <= events.getBoundingClientRect().top + 1;
+  }), { message: "My plan precedes the calendar in reading order and on screen" }).toBe(true);
+  await target44(saved);
+  await assertWidth(page);
   expect(evidence.errors).toEqual([]);
 });
 
@@ -442,14 +487,14 @@ test("Daylight preview stays inside the forecast and never changes the current w
   await expect(page.locator(`[data-today-place-lead][data-decision-id="${creekSlug}"]`)).toBeVisible();
   const cover = await dashboardPhoto(page);
   const transport = page.locator("details[data-today-transport]");
-  const transit = transport.getByRole("link", { name: /Open the Frederick bus map/ });
+  const transit = transport.getByRole("link", { name: "Bus map & MARC trains" });
   await expect(transport).not.toHaveAttribute("open");
-  await expect(transport.locator("summary")).toHaveText("Transit & parking");
+  await expect(transport.locator("summary")).toHaveText("Getting around");
   await transport.locator("summary").click();
   await expect(transit).toBeVisible();
   await expect(transit).toHaveAttribute("href", "/transit");
   await expect(transport.getByRole("link", { name: "Find parking" })).toHaveAttribute("href", "/parking");
-  const routeLabel = await transit.getAttribute("aria-label");
+  const routeLabel = await transit.innerText();
   const weather = page.locator("[data-today-weather] [data-weather-state]");
   const facts = weather.locator("[data-weather-stats]");
   const currentReading = await facts.innerText();
@@ -486,7 +531,7 @@ test("Daylight preview stays inside the forecast and never changes the current w
   await controls.getByRole("button", { name: "Pause day preview" }).click();
   await expect(controls.getByRole("button", { name: "Play day preview" })).toBeVisible();
   expect(await facts.innerText()).toBe(currentReading);
-  expect(await transit.getAttribute("aria-label")).toBe(routeLabel);
+  expect(await transit.innerText()).toBe(routeLabel);
   await expect(transit).toHaveAttribute("href", "/transit");
   await controls.getByRole("button", { name: "Return to now" }).click();
   await expect(phase).not.toContainText("Preview");
@@ -514,6 +559,8 @@ test("Today retains the photo and 44px controls within one native scroll at 320p
   const textProbes = [
     { name: "Date", control: page.locator("[data-today-dateline]") },
     { name: "Area heading", control: todayArea(page).locator("h1 > span") },
+    { name: "Cover title", control: page.locator("a[data-today-cover] strong") },
+    { name: "Cover detail", control: page.locator("a[data-today-cover] small") },
     { name: "Quick action title", control: hours.getByText("Open now", { exact: true }) },
     { name: "Quick action description", control: hours.getByText("Places by their listed hours", { exact: true }) },
   ];
@@ -543,10 +590,12 @@ test("Today retains the photo and 44px controls within one native scroll at 320p
     previousBaseline = key;
     return root.px === 16 && stableBaseline >= 1;
   }, { message: "The actual16px root and control text settle before recording a100% baseline" }).toBe(true);
-  // The area picker now owns the visible heading on the photograph.
+  // The area picker and date precede a separate linked photograph and caption.
   expect(normal, "Actual visible labels at the default 16px root").toEqual([
     { name: "Date", px: 14 },
-    { name: "Area heading", px: 29.6 },
+    { name: "Area heading", px: 16 },
+    { name: "Cover title", px: 30 },
+    { name: "Cover detail", px: 14 },
     { name: "Quick action title", px: 16 },
     { name: "Quick action description", px: 13 },
   ]);
@@ -586,12 +635,23 @@ test("Today retains the photo and 44px controls within one native scroll at 320p
   } finally {
     await attach(info, "text-growth-readiness", readiness);
   }
+  expect(await page.evaluate(() => {
+    const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+    const area = rect("[data-today-area-trigger]"), date = rect("[data-today-dateline]");
+    const cover = rect("a[data-today-cover]"), photo = rect("[data-today-cover] img");
+    const title = rect("[data-today-cover] strong"), detail = rect("[data-today-cover] small");
+    const arrow = rect("[data-today-cover] svg"), weather = rect("[data-today-weather]");
+    return date.top >= area.bottom - 1 && date.bottom <= cover.top + 1
+      && photo.bottom <= title.top + 1 && title.bottom <= detail.top + 1
+      && detail.bottom <= arrow.top + 1 && arrow.bottom <= cover.bottom + 1
+      && cover.bottom <= weather.top + 1 && weather.bottom <= rect("#day-picks").top + 1;
+  }), "At double text the date, photo, caption and weather stack without collisions").toBe(true);
   const samples: Array<{ scrollY: number; distance: number; visiblePhoto: number; top: number; bottom: number }> = [];
   const startY = await page.evaluate(() => scrollY);
   expect(startY).toBe(0);
   expect(await page.evaluate(() => document.activeElement === document.body || document.activeElement === document.documentElement)).toBe(true);
   const read = () => page.evaluate((start) => {
-    const photo = document.querySelector("[data-today-masthead] img")!.getBoundingClientRect();
+    const photo = document.querySelector("[data-today-cover] img")!.getBoundingClientRect();
     const nav = document.querySelector('[data-bottom-nav-shell] nav[aria-label="Primary"]')!.getBoundingClientRect();
     const header = document.querySelector("[data-today-header]")!.getBoundingClientRect();
     return { scrollY, distance: scrollY - start, top: photo.top, bottom: photo.bottom,
@@ -602,7 +662,7 @@ test("Today retains the photo and 44px controls within one native scroll at 320p
   let keyPresses = 0;
   const settleSamples: Array<{ key: number; scrollY: number }> = [];
   const receipt = { normal, enlarged,
-    mechanism: "Declared200% root text; actual computed date/area/quick text doubles. Each native ArrowDown settles before the next; no geometry override or browser zoom.",
+    mechanism: "Declared200% root text; actual computed date/area/cover/quick text doubles. Each native ArrowDown settles before the next; no geometry override or browser zoom.",
     nativeInput: "ArrowDown", targetFocusOrScrollUsedForPhotoBudget: false,
     maxKeyPresses: 32, scrollBudget: 844, samples, settleSamples,
     keyPresses: 0, targets: [] as unknown[],

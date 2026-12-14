@@ -1,5 +1,6 @@
 /** Always print the words. Color alone cannot distinguish two performances. */
-export function SoldOutLabel({ className = "" }: { className?: string }) {
+export function SoldOutLabel({ className = "", quiet = false }: { className?: string; quiet?: boolean }) {
+  if (quiet) return <span data-sold-out className="text-[.8125rem] font-bold">Sold out</span>;
   return (
     <span
       data-sold-out

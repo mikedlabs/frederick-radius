@@ -28,9 +28,14 @@ const FORBIDDEN = /^(?:returnTo|return|redirect|next|callback|token|code|key|sec
 let fallback: Session = {};
 let fallbackIntent: PrimaryTabSnapshot | null = null;
 let appliedIntent: PrimaryTabSnapshot | null = null;
-let eventsView: { href: string; at: number; q: string; view: EventsTabView["view"] } | null = null;
+let eventsView: (EventsTabView & { href: string; at: number }) | null = null;
 let mapView: { href: string; at: number; q: string; pendingUrlWrite: boolean } | null = null;
-export type EventsTabView = { q: string; view: "list" | "calendar" | "compact" | "map" };
+export type EventsTabView = {
+  q: string;
+  view: "list" | "calendar" | "compact" | "map";
+  /** Only the linked map's canonical occurrence fragment, never written to storage. */
+  mapHash?: string;
+};
 export type MapTabView = { q: string };
 
 export function primaryTabRoot(raw: string): PrimaryTabRoot | null {
@@ -123,6 +128,8 @@ export function cancelPrimaryTabResume(storage?: SessionStorage): void {
 }
 function matchesResumeHref(intent: PrimaryTabSnapshot, raw: string): boolean {
   if (intent.href === raw) return true;
+  // The board can mirror its exact map selection before ScrollMemory runs.
+  if (eventsView?.mapHash && eventsView.href === intent.href && raw === intent.href + eventsView.mapHash) return true;
   if (!mapView || mapView.href !== intent.href || !mapView.q || normalizePrimaryTabHref(raw) !== intent.href) return false;
   const expected = new URL(intent.href, BASE);
   if (expected.pathname !== "/map") return false;
@@ -155,8 +162,11 @@ export function preparePrimaryTabResume(root: string, storage?: SessionStorage, 
   const sameArea = (snapshot.scope ?? "county") === (scope ?? "county");
   const href = sameArea ? snapshot.href : rebaseOnArea(snapshot.href, scope);
   // Private search text and view mode belong to the view, not to its old area.
+  if (!sameArea && eventsView?.href === snapshot.href) {
+    // A pin belongs to the previous area. Keep the search and view only.
+    eventsView = { ...eventsView, href, mapHash: undefined };
+  }
   if (href !== snapshot.href) {
-    if (eventsView?.href === snapshot.href) eventsView = { ...eventsView, href };
     if (mapView?.href === snapshot.href) mapView = { ...mapView, href };
   }
   const intent = { ...snapshot, href, scope, at: now };
@@ -181,7 +191,8 @@ export function rememberEventsTabView(raw: string, value: EventsTabView, now = D
   const href = normalizePrimaryTabHref(raw);
   if (!href || new URL(href, BASE).pathname !== "/events" || typeof value.q !== "string"
     || !["list", "calendar", "compact", "map"].includes(value.view)) return;
-  eventsView = { href, at: now, q: value.q.slice(0, 200), view: value.view };
+  const mapHash = value.view === "map" ? value.mapHash : undefined;
+  eventsView = { href, at: now, q: value.q.slice(0, 200), view: value.view, mapHash };
 }
 /** Mount-only reader for an explicitly resumed Events tab. Never reads or
  * writes search text in persistent storage or restores it on a direct link. */
@@ -189,7 +200,7 @@ export function readResumedEventsTabView(raw: string, now = Date.now()): EventsT
   const intent = readIntent(undefined, now) ?? appliedIntent;
   if (!intent || now < intent.at || now - intent.at > INTENT_AGE_MS || intent.href !== raw
     || !eventsView || eventsView.href !== raw || now < eventsView.at || now - eventsView.at > MAX_AGE_MS) return null;
-  return { q: eventsView.q, view: eventsView.view };
+  return { q: eventsView.q, view: eventsView.view, mapHash: eventsView.mapHash };
 }
 
 export function rememberMapTabView(raw: string, value: MapTabView, now = Date.now(), options: { pendingUrlWrite?: boolean } = {}): void {

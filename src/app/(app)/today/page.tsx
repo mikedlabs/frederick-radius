@@ -13,9 +13,6 @@ import CivicAlerts from "@/components/today/CivicAlerts";
 import MastheadNotes from "@/components/today/MastheadNotes";
 import CollapsibleSection from "@/components/ui/CollapsibleSection";
 import FromYourSaved from "@/components/today/FromYourSaved";
-// CreekHairline removed in the pleasant-layout pass — it was a
-// decorative divider between weather/discovery and action; the
-// reorder makes the divider unnecessary.
 
 import { loadTodayEventSnapshot } from "@/lib/loaders/todayEventSnapshot";
 import guideIndex from "@/components/today/TodayGuideIndex.module.css";
@@ -41,18 +38,16 @@ import { eventCardVisual, parseRecoveryEventVisual } from "@/components/event/ev
 import LocalMapGuide from "@/components/today/LocalMapGuide";
 import TodayScopeStatus from "@/components/today/TodayScopeStatus";
 import Link from "next/link";
-import { BusFront, ChevronRight } from "lucide-react";
+import { Footprints, ChevronRight } from "lucide-react";
 import DashboardPlan from "@/components/today/DashboardPlan";
 import DayPreview from "@/components/today/DayPreview";
-import { DayPhoto } from "@/components/today/DayScenes";
-import TodayTransit from "@/components/transit/TodayTransit";
+import TodayCover from "@/components/today/TodayCover";
 import dashboard from "@/components/today/Dashboard.module.css";
 import TodayMasthead from "@/components/today/TodayMasthead";
 import TodayGeographicDoorway from "@/components/today/TodayGeographicDoorway";
 import TodayOutingAndUpdates from "@/components/today/TodayOutingAndUpdates";
 import TodaysHappyHours from "@/components/today/TodaysHappyHours";
 import { getOpenNowSnapshot } from "@/lib/loaders/places";
-import { publicDataSnapshot } from "@/lib/public-data-snapshot";
 import { downtownFeatureForToday, weekendGuideDateLabel } from "@/lib/today/local-outing-guides";
 import { buildSwappableOutingCatalog } from "@/lib/today/swappable-outings";
 import styles from "@/components/today/TodayLayout.module.css";
@@ -191,8 +186,9 @@ export default async function HomePage({ searchParams }: {
           <div className={dashboard.grid} data-today-dashboard>
             <TodayMasthead
               title="Frederick County"
-              dateline={formatEasternDateline(now)}
-              photo={<DayPhoto />}
+              dateline={formatEasternDateline(now)} compactDate={formatEasternDateline(now, "short")}
+              photo={<TodayCover initialScope={initialScope} href={downtown.downtownHref}
+                when={downtown.downtownWhen} title={downtown.downtownTitle} />}
               area={
                 <Suspense fallback={<h1 className={dashboard.title}>Frederick County</h1>}>
                   <TodayScopeStatus density="hero" initialScope={initialScope} />
@@ -205,20 +201,20 @@ export default async function HomePage({ searchParams }: {
               }
             />
             <div data-today-events id="day-picks" className={dashboard.picks}>
-              {whatsOn}
-            </div>
-            <div className={dashboard.plan}>
               <Suspense fallback={null}>
-                <DashboardPlan eventsPromise={eventsPromise} now={now} initialScope={initialScope} />
+                <DashboardPlan eventsPromise={eventsPromise} now={now} initialScope={initialScope}>
+                  {whatsOn}
+                </DashboardPlan>
               </Suspense>
             </div>
-            <details className={dashboard.transit} data-today-transport>
+            <details className={dashboard.travel} data-today-transport>
               <summary>
-                <BusFront size={21} aria-hidden />Transit &amp; parking
+                <Footprints size={21} aria-hidden />Getting around
                 <ChevronRight aria-hidden size={19} />
               </summary>
+              <Link href="/today/two-hours-downtown" prefetch={false}>Walk downtown <ChevronRight aria-hidden size={16} /></Link>
               <Link href="/parking" prefetch={false}>Find parking <ChevronRight aria-hidden size={16} /></Link>
-              <TodayTransit />
+              <Link href="/transit" prefetch={false}>Bus map &amp; MARC trains <ChevronRight aria-hidden size={16} /></Link>
             </details>
           </div>
         </div>
@@ -250,11 +246,6 @@ export default async function HomePage({ searchParams }: {
         <LocalNewsBrief />
       </Suspense>
 
-      {/* Daily county snapshot and Claim/Add listing entry */}
-      <Suspense fallback={null}>
-        <TodayDailyReturnSignals eventsPromise={eventsPromise} now={now} />
-      </Suspense>
-
       <section aria-labelledby="today-explore-heading" className={styles.quickNeeds}>
         <h2 id="today-explore-heading" className={styles.utilityHeading}>Practical information</h2>
         {/* Keep all four utility doors together once, after the current local
@@ -265,6 +256,7 @@ export default async function HomePage({ searchParams }: {
         </div>
       </section>
       <LocalMapGuide />
+      <TodayOutingAndUpdates />
 
       </div>
 
@@ -416,32 +408,4 @@ async function WhatsOn({ eventsPromise, now, initialScope }: { eventsPromise: Ev
     ? undefined : { events, tomorrow, partial: snapshot.sourceHealth.degraded };
   const weekendFriday = easternDayKey(new Date(buildHorizonBounds(now).weekendStart));
   return <TodayEventsRecovery initialResponse={initialResponse} scoped initialScope={initialScope} weekendFriday={weekendFriday} evening={easternStartHour(now.toISOString()) >= 17} />;
-}
-
-async function TodayDailyReturnSignals({
-  eventsPromise,
-  now,
-}: {
-  eventsPromise: EventsPromise;
-  now: Date;
-}) {
-  const snapshot = await eventsPromise;
-  const todayKey = easternDayKey(now);
-  const todayEventsCount = snapshot.publicEvents.filter(
-    (event) => easternDayKey(new Date(event.starts_at)) === todayKey,
-  ).length;
-  let verifiedHoursCount = 0;
-  try {
-    verifiedHoursCount = publicDataSnapshot().counts.placesWithCurrentHours.value;
-  } catch {
-    verifiedHoursCount = 0;
-  }
-  return (
-    <TodayOutingAndUpdates
-      verifiedHoursCount={verifiedHoursCount}
-      upcomingEventsCount={snapshot.publicEvents.length}
-      todayEventsCount={todayEventsCount}
-      eventsDegraded={snapshot.sourceHealth.degraded}
-    />
-  );
 }

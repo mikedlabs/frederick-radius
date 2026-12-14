@@ -56,7 +56,7 @@ describe("SavedList empty state", () => {
     expect(html).not.toContain("no longer listed");
   });
 
-  it("offers clear discovery and transit next steps without repeating the app shell", () => {
+  it("offers clear discovery and parking next steps without repeating the app shell", () => {
     const html = renderToStaticMarkup(createElement(EmptyState));
 
     expect(html).toContain(
@@ -66,8 +66,8 @@ describe("SavedList empty state", () => {
     expect(html).toContain("font-sans");
     expect(html).toContain("Find a place or event");
     expect(html).toContain('href="/search"');
-    expect(html).toContain("Find a bus or stop");
-    expect(html).toContain('href="/transit"');
+    expect(html).toContain("Find parking");
+    expect(html).toContain('href="/parking"');
     expect(html).not.toContain('href="/map"');
     expect(html).not.toContain('href="/events"');
     expect(html).not.toContain('href="/ask"');

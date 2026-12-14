@@ -56,6 +56,36 @@ describe("showtime labels on short rows", () => {
   });
 });
 
+describe("clear event listing facts", () => {
+  it.each(["schedule", "glance", "discovery"] as const)("keeps restrictions and access, not the program blurb on %s", variant => {
+    const row = card({ variant, event: fixture({
+      title: "An afternoon at the studio (School Show)",
+      description: "Explore an afternoon of music and painting. Ages 12 and older only. ASL interpreted. Live captions.",
+    }) });
+    expect(row.querySelector("h3")?.textContent).toBe("An afternoon at the studio (School Show)");
+    expect(row.textContent).not.toContain("Explore an afternoon");
+    expect(row.querySelector("[data-event-attendance-note]")?.textContent).toBe("Ages 12 and older only.");
+    expect(row.textContent).toContain("ASL interpreted · Captions");
+  });
+
+  it("displays the ticket instruction alongside a quoted price only on the matching start", () => {
+    const shared = { is_free: false, price_text: "$12", ticket_url: "https://example.test/shows/concert" };
+    const [event] = groupShowtimes([
+      fixture({ ...shared, slug: "first", ticket_status: "sold_out", starts_at: "2026-11-25T19:00:00Z", ends_at: "2026-11-25T20:00:00Z" }),
+      fixture({ ...shared, slug: "second", ticket_status: "check_tickets", starts_at: "2026-11-26T00:30:00Z", ends_at: "2026-11-26T01:30:00Z" }),
+    ]);
+    const host = card({ event, variant: "schedule", saveControl: true });
+    const [early, late] = host.querySelectorAll("[data-showtime]");
+    expect(early.querySelector("a [data-press-face] [data-sold-out]")?.textContent).toBe("Sold out");
+    expect(early.textContent).not.toMatch(/Check tickets|\$12/);
+    expect(late.querySelector("a [data-press-face]")?.textContent).toContain("Check tickets");
+    expect(late.querySelector("a [data-press-face]")?.textContent).toContain("$12");
+    expect(late.querySelector("[data-sold-out]")).toBeNull();
+    expect(late.querySelector('[data-save-ref="event:second"]')?.closest("a")).toBeNull();
+    expect(late.querySelector('a[href="/events/second"] time')?.textContent).toBe("7:30 PM");
+  });
+});
+
 describe("dated schedule rows", () => {
   const concert = fixture({ slug: "evening-concert", starts_at: "2026-11-25T23:00:00.000Z", ends_at: "2026-11-26T01:00:00.000Z" });
 

@@ -14,7 +14,7 @@ vi.mock("@/lib/haptics", () => ({ haptic: vi.fn() }));
 let container: HTMLDivElement;
 let root: Root;
 beforeEach(() => { state.pathname = "/today"; history.replaceState({}, "", "/today"); sessionStorage.clear(); cancelPrimaryTabResume(); state.push.mockReset(); state.prefetches.clear(); container=document.createElement("div"); document.body.append(container); root=createRoot(container); });
-afterEach(async () => { await act(async () => root.unmount()); container.remove(); Reflect.deleteProperty(document,"startViewTransition"); setScope(null); });
+afterEach(async () => { await act(async () => root.unmount()); container.remove(); Reflect.deleteProperty(document,"startViewTransition"); vi.unstubAllGlobals(); setScope(null); });
 const mount=async () => { await act(async () => root.render(<BottomNav />)); };
 const link=(href:string) => container.querySelector<HTMLAnchorElement>(`a[href="${href}"]`)!;
 const selected=() => [...container.querySelectorAll('[data-selected="true"]')].map(el => el.textContent?.trim());
@@ -73,8 +73,8 @@ describe("BottomNav destination truth", () => {
   expect(click.defaultPrevented).toBe(true); expect(state.push).not.toHaveBeenCalled();
   expect(window.location.search).toBe("?in=frederick");
  });
- it("keeps only the current tab selected during an uncommitted touch", async () => {
-  await mount();
+ it.each([["mobile", BottomNav], ["desktop", SideRail]] as const)("keeps only the current %s tab selected during a canceled touch", async (_name, Component) => {
+  await act(async () => root.render(<Component />));
   await act(async () => link("/map").dispatchEvent(new MouseEvent("pointerdown", {bubbles:true,button:0})));
   expect(selected()).toEqual(["Today"]);
   expect(busy()).toBe("true");
@@ -84,6 +84,27 @@ describe("BottomNav destination truth", () => {
   await act(async () => link("/map").dispatchEvent(new Event("pointercancel", {bubbles:true})));
   expect(selected()).toEqual(["Today"]); expect(busy()).toBe("false");
   expect(link("/map").getAttribute("data-pending")).toBe("false");
+ });
+ it.each([["mobile", BottomNav], ["desktop", SideRail]] as const)("releases a %s press that ends without a click", async (_name, Component) => {
+  await act(async () => root.render(<Component />));
+  const destination = link("/map");
+  await act(async () => destination.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, button: 0 })));
+  expect(busy()).toBe("true");
+  await act(async () => destination.dispatchEvent(new MouseEvent("pointerup", { bubbles: true, button: 0 })));
+  expect(busy()).toBe("false");
+  expect(destination.getAttribute("data-pending")).toBe("false");
+  expect(state.push).not.toHaveBeenCalled();
+ });
+ it.each([["mobile", BottomNav], ["desktop", SideRail]] as const)("restores the %s tab position without starting a transition under reduced motion", async (_name, Component) => {
+  const transition = vi.fn();
+  Object.defineProperty(document, "startViewTransition", { configurable: true, value: transition });
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(prefers-reduced-motion: reduce)" }));
+  rememberPrimaryTab("/my-radius", 420);
+  await act(async () => root.render(<Component />));
+  await act(async () => link("/my-radius").click());
+  expect(transition).not.toHaveBeenCalled();
+  expect(state.push).toHaveBeenCalledWith("/my-radius", { scroll: false });
+  expect(consumePrimaryTabResume("/my-radius")?.scrollY).toBe(420);
  });
  it("changes the selected tab only after the destination pathname commits", async () => {
   Object.defineProperty(document, "startViewTransition", { configurable:true, value:(callback:()=>void)=>callback() });
@@ -95,9 +116,9 @@ describe("BottomNav destination truth", () => {
   expect(selected()).toEqual(["Saved"]); expect(busy()).toBe("false");
   expect(link("/my-radius").getAttribute("data-pending")).toBe("false");
  });
- it("clears a provisional drag-out while preserving a request after ordinary pointer exit", async () => {
+ it.each([["mobile", BottomNav], ["desktop", SideRail]] as const)("clears a provisional %s drag-out while preserving a request after ordinary pointer exit", async (_name, Component) => {
   Object.defineProperty(document, "startViewTransition", { configurable:true, value:(callback:()=>void)=>callback() });
-  await mount();
+  await act(async () => root.render(<Component />));
   await act(async () => link("/map").dispatchEvent(new MouseEvent("pointerdown", {bubbles:true,button:0})));
   await act(async () => link("/map").dispatchEvent(new MouseEvent("pointerout", {bubbles:true,buttons:1,relatedTarget:document.body})));
   expect(link("/map").getAttribute("data-pending")).toBe("false");
@@ -125,6 +146,22 @@ describe("BottomNav destination truth", () => {
   state.pathname="/today/tonight"; state.prefetches.clear();
   await act(async () => root.render(<Component />));
   expect(state.prefetches.get("/today")).toBe("auto");
+ });
+ it.each([["mobile", BottomNav], ["desktop", SideRail]] as const)("keeps %s saved history on device during focus and a cancelled press", async (_name, Component) => {
+  const read = vi.fn().mockResolvedValue({ ok: false });
+  vi.stubGlobal("fetch", read);
+  localStorage.setItem("fr:saved:v1", JSON.stringify([{ type: "place", id: "cafe-nola" }, { type: "event", id: "show" }]));
+  try {
+   await act(async () => root.render(<Component />));
+   const tab = link("/my-radius");
+   await act(async () => tab.focus());
+   for (const type of ["pointerdown", "pointercancel"]) {
+    await act(async () => tab.dispatchEvent(new MouseEvent(type, { bubbles: true, button: 0 })));
+   }
+   expect(read.mock.calls.map(([url]) => String(url)).filter(url => url.includes("/by-slugs"))).toEqual([]);
+  } finally {
+   localStorage.removeItem("fr:saved:v1");
+  }
  });
  it.each([["mobile", BottomNav], ["desktop", SideRail]] as const)("warms only the intended %s destination from Events or Calendar", async (_name, Component) => {
   for (const pathname of ["/events", "/events/calendar"]) {

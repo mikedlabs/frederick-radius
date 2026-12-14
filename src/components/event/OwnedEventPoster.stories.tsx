@@ -103,7 +103,9 @@ async function ownedPoster(context: Context, venue: Venue) {
   const selected = new URL(image.currentSrc || image.src, document.baseURI);
   expect(decodeURIComponent(selected.searchParams.get("url") ?? selected.pathname)).toBe(venue.src);
   expect(getComputedStyle(image).objectFit).toBe("cover"); expect(getComputedStyle(image).objectPosition).toBe(venue.position);
-  const caption = within(canvasElement).getByText(venue.caption, { exact: true });
+  const repeatsVenue = venue.caption === `Venue · ${venue.name}`;
+  const caption = within(canvasElement).getByText(repeatsVenue ? "Venue photo" : venue.caption, { exact: true });
+  if (repeatsVenue) expect(p.article.textContent?.split(venue.name)).toHaveLength(2);
   // The credit sits inside the lead row, above its hairline, and never
   // inside the event link or over the photograph.
   expect(p.article.contains(caption)).toBe(true); expect(p.link.contains(caption)).toBe(false);

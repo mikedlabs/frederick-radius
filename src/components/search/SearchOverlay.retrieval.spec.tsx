@@ -27,7 +27,7 @@ const gravel = { id: "place:gravel-and-grind-frederick", type: "place", title: "
   subtitle: "Coffee · Frederick", href: "/places/gravel-and-grind-frederick", score: 100 } as SearchResult;
 beforeEach(() => {
   vi.useFakeTimers(); requests.length = 0;
-  navigation.leaveTo.mockReset(); navigation.recent.mockReset();
+  navigation.leaveTo.mockReset(); navigation.recent.mockReset(); navigation.dismiss.mockReset();
   vi.mocked(track).mockClear();
   vi.stubGlobal("fetch", vi.fn((url: string, options: RequestInit) => new Promise<Response>(resolve => {
     if (!String(url).startsWith("/api/search?")) throw new Error("Unexpected request");
@@ -57,6 +57,23 @@ async function type(query: string) {
 }
 
 describe("Find retrieval-first interactions", () => {
+  it.each(["Enter", "Escape"])("leaves %s to the input method until composition has finished", async key => {
+    await render("coffee");
+    const input = host.querySelector("input")!;
+    for (const init of [{ isComposing: true }, { keyCode: 229 }, { defaultPrevented: true }]) {
+      const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...init });
+      if (init.defaultPrevented) event.preventDefault();
+      await act(async () => input.dispatchEvent(event));
+      expect(event.defaultPrevented).toBe(Boolean(init.defaultPrevented));
+      expect(navigation.dismiss).not.toHaveBeenCalled();
+      expect(navigation.leaveTo).not.toHaveBeenCalled();
+      expect(navigation.recent).not.toHaveBeenCalled();
+      expect(input.value).toBe("coffee");
+    }
+    await act(async () => input.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })));
+    expect(key === "Enter" ? navigation.leaveTo : navigation.dismiss).toHaveBeenCalledOnce();
+  });
+
   it("retrieves a punctuated name, describes pending work and sends early Enter to full Search", async () => {
     await render("Gravel & Grind?"); await tick();
     expect(new URL(requests[0].url, "https://test.local").searchParams.get("q")).toBe("Gravel & Grind");

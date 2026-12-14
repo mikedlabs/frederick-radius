@@ -24,11 +24,11 @@ export function formatEasternClock(date: Date): string {
  * date the page. Eastern-pinned so a late-evening UTC render never dates the
  * page a day ahead.
  */
-export function formatEasternDateline(date: Date): string {
+export function formatEasternDateline(date: Date, width: "short" | "long" = "long"): string {
   return new Intl.DateTimeFormat("en-US", {
     timeZone: "America/New_York",
-    weekday: "long",
-    month: "long",
+    weekday: width,
+    month: width,
     day: "numeric",
   }).format(date);
 }

@@ -7,9 +7,7 @@ import MapModeGate from "@/components/map/MapModeGate";
 import MapWarmup from "@/components/map/MapWarmup";
 import MapLoadingScene from "@/components/map/MapLoadingScene";
 import { todaysDeals } from "@/lib/loaders/todaysDeals";
-import { CURRENT_TRANSIT_STOPS } from "@/lib/transit-static";
 import { scheduledMarcStationPins } from "@/lib/integrations/marcTrains";
-import type { TransitStopPin } from "@/components/map/types";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/map" },
@@ -143,14 +141,7 @@ async function BrowseMapArea() {
   // after those core layers are usable through /api/map/layers.
   const countyBoundary = await getCountyBoundary();
 
-  // Transit stop dots + MARC stations use committed GTFS snapshots. They are
-  // safe to prepare in the core response and do not call an upstream service.
-  const transitStops: TransitStopPin[] = CURRENT_TRANSIT_STOPS.map((stop) => ({
-    id: stop.id,
-    name: stop.name,
-    lng: stop.lng,
-    lat: stop.lat,
-  }));
+  // The county canvas uses MARC stations. Bus stops belong to the transit view.
   const marcStations = scheduledMarcStationPins(now);
 
   return (
@@ -160,7 +151,6 @@ async function BrowseMapArea() {
           ...new Set(todaysDeals(now, 999).map((deal) => deal.slug)),
         ]}
         countyBoundary={countyBoundary}
-        transitStops={transitStops}
         marcStations={marcStations}
       />
     </div>

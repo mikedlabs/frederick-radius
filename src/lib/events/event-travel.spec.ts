@@ -19,6 +19,7 @@ describe("Event travel", () => {
   it("uses the resolved venue, the exact platform and the city's garage, not the feed center", () => {
     const trip = eventTravel(show, venue, now)!;
     expect(trip.point).toEqual(venue.geom);
+    expect(trip.walkUntil).toBe(Date.parse(show.ends_at));
     expect(trip.garage).toMatchObject({ name: "Court Street Garage", address: "2 S Court St, Frederick, MD", distance: "237 ft" });
     expect(trip.garage?.rates).toContain("Sat 8 AM");
     expect(trip.bus).toMatchObject({ name: "Square Corner", id: "162876", distance: "249 ft" });
@@ -66,6 +67,8 @@ describe("Event travel", () => {
   });
 
   it("never treats a hidden, synthetic or all-day end as a trip time", () => {
+    expect(eventTravel({ ...show, published_time: "start" }, venue, now)?.walkUntil).toBe(Date.parse(show.starts_at));
+    expect(eventTravel({ ...show, is_all_day: true }, venue, now)?.walkUntil).toBeNull();
     expect(eventTravel({ ...show, published_time: "start" }, venue, now)?.endLabel).toBeNull();
     expect(eventTravel({ ...show, is_all_day: true }, venue, now)?.endLabel).toBeNull();
     expect(eventTravel({ ...show, published_time: undefined, source: "hood", ends_at: "2026-12-16T21:00:00-05:00" }, venue, now)?.endLabel).toBeNull();

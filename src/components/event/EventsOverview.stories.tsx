@@ -80,7 +80,8 @@ export const TwoWindows390: Story = {
     const firstPhoto = canvasElement.querySelector<HTMLImageElement>('[data-events-window="tonight"] img')!;
     await firstPhoto.decode();
     await expect(firstPhoto.naturalWidth).toBeGreaterThan(1);
-    await expect(evening.getByText("Venue · Baker Park Bandshell")).toBeVisible();
+    await expect(evening.getByText("Venue photo")).toBeVisible();
+    await expect(evening.getByText("Baker Park Bandshell · Frederick")).toBeVisible();
     await expect(canvasElement.querySelector(`[data-decision-id="${repeatVenue.slug}"] img`)).toBeNull();
     await expect(upcoming.getByRole("link", { name: repeatVenue.title })).toBeVisible();
     const picturedWeekend = upcoming.getByRole("link", { name: weekend.title }).closest("article")!;

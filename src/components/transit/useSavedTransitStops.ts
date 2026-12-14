@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
+import { signalTransitWrite } from "./savedTransitHint";
 import { ensurePersistentStorage } from "@/lib/persistence";
 import { CURRENT_TRANSIT_STOPS } from "@/lib/transit-static";
 import {
@@ -55,7 +56,7 @@ function emit(): void {
 }
 
 function onStorage(event: StorageEvent): void {
-  if (event.key !== SAVED_TRANSIT_STOPS_KEY) return;
+  if (event.key !== null && event.key !== SAVED_TRANSIT_STOPS_KEY) return;
   cachedRaw = undefined;
   storageBlocked = false;
   readSavedStops();
@@ -100,8 +101,22 @@ function writeSavedStops(stops: SavedTransitStop[]): boolean {
   cachedRaw = raw;
   cachedStops = stops;
   emit();
+  signalTransitWrite();
   return persistent;
 }
+
+const remove = (stop: Pick<TransitStopRef, "id">) => {
+  const current = readSavedStops();
+  const next = current.filter((item) => item.id !== stop.id);
+  if (next.length === current.length) {
+    return { removed: false, persistent: !storageBlocked };
+  }
+  const persistent = writeSavedStops(next);
+  if (next.length === 0) cancelPendingReturnBridgeValue("transit-stop");
+  return { removed: true, persistent };
+};
+
+export const savedStopsStore = { subscribe, read: readSavedStops, remove };
 
 export function useSavedTransitStops(): {
   stops: SavedTransitStop[];
@@ -129,16 +144,5 @@ export function useSavedTransitStops(): {
     }
     return { ...result, persistent };
   }, []);
-  const remove = useCallback((stop: Pick<TransitStopRef, "id">) => {
-    const current = readSavedStops();
-    const next = current.filter((item) => item.id !== stop.id);
-    if (next.length === current.length) {
-      return { removed: false, persistent: !storageBlocked };
-    }
-    const persistent = writeSavedStops(next);
-    if (next.length === 0) cancelPendingReturnBridgeValue("transit-stop");
-    return { removed: true, persistent };
-  }, []);
-
   return { stops, toggle, remove };
 }

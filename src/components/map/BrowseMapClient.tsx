@@ -9,7 +9,7 @@ import AppMapClient, {
 import { mapEventDestination } from "./mapEventDestination";
 import AmenityFallbackList from "./AmenityFallbackList";
 import CountyLocator from "./CountyLocator";
-import type { MapPinPlace, MarcStationPin, TransitStopPin } from "@/components/map/types";
+import type { MapPinPlace, MarcStationPin } from "@/components/map/types";
 import {
   EMPTY_DEFERRED_BROWSE_LAYERS,
 } from "@/components/map/deferredBrowseLayers";
@@ -20,14 +20,13 @@ import {
   FREDERICK_COUNTY_BOUNDS,
 } from "@/components/map/constants";
 import { defaultTimeMode, type TimeMode } from "@/components/map/dockCaption";
-import { getIntentByKey, INTENTS } from "@/data/intents";
-import { isOpenNow } from "@/lib/hours";
+import { getIntentByKey } from "@/data/intents";
+import { FREDERICK_CENTER } from "@/lib/geo";
 import {
   easternMoment,
   smartMapDefault,
   type SmartMapDefault,
 } from "@/lib/map/smartDefaults";
-import { mayOfferOpenNow } from "@/lib/hours-availability";
 import { isLiveMusicEvent } from "@/lib/events/live-music";
 import { eventMatchesMapNowWindow } from "@/lib/events/map-window";
 import { easternParts, easternWallToUtcISO } from "@/lib/tz";
@@ -44,7 +43,10 @@ import {
 import MapLoadingScene from "./MapLoadingScene";
 import {
   loadMapPlaces,
+  MAP_PLACES_MAX_AGE_MS,
+  mapPlacesTiming,
   resetMapPlacesRequest,
+  withoutCurrentMapHours,
 } from "./mapPlacesClient";
 import { loadMapLayers } from "./mapLayersClient";
 import { useMapLayerRefresh } from "./useMapLayerRefresh";
@@ -161,15 +163,12 @@ export const BROWSE_MAP_LIST_DELAY_MS = 8_000;
 export default function BrowseMapClient({
   dealSlugsToday,
   countyBoundary,
-  transitStops,
   marcStations,
 }: {
   /** Slugs running a verified special today (server-computed, day-gated). */
   dealSlugsToday: string[];
   /** The committed county edge is the only server-provided geometry. */
   countyBoundary: MapLineFC;
-  /** Bus-stop dots + MARC stations for the Transit layer (phase 3). */
-  transitStops: TransitStopPin[];
   marcStations: MarcStationPin[];
 }) {
   const router = useRouter();
@@ -236,24 +235,71 @@ export default function BrowseMapClient({
   );
   useEffect(() => {
     let alive = true;
-    void loadMapPlaces()
-      .then((payload) => {
-        if (alive) setPlaceLoad({ status: "ready", places: payload.places });
-      })
-      .catch(() => {
-        if (alive) setPlaceLoad({ status: "error", places: [] });
+    let timer: number | undefined;
+    let refreshAt = 0;
+    let refreshing = false;
+    let rows: MapPinPlace[] | null = null;
+    let current = false;
+    let staleResponse = false;
+
+    function checkPlaces() {
+      window.clearTimeout(timer);
+      if (!alive || refreshing || document.visibilityState !== "visible") return;
+      const remaining = refreshAt - Date.now();
+      if (remaining > 0) {
+        timer = window.setTimeout(checkPlaces, remaining);
+        return;
+      }
+      // Keep pins, filters and selection mounted through a slow or failed refresh.
+      if (rows && current) {
+        rows = withoutCurrentMapHours(rows);
+        current = false;
+        setPlaceLoad({ status: "ready", places: rows });
+      }
+      refreshing = true;
+      void loadMapPlaces().then((payload) => {
+        if (!alive) return;
+        const timing = mapPlacesTiming(payload.generatedAt);
+        // Give ISR one minute to regenerate. Back off if it still serves old data.
+        refreshAt = staleResponse && !timing.current ? Date.now() + MAP_PLACES_MAX_AGE_MS : timing.refreshAt;
+        staleResponse = !timing.current;
+        current = timing.current;
+        rows = payload.places;
+        setPlaceLoad({ status: "ready", places: rows });
+      }).catch(() => {
+        if (!alive) return;
+        if (!rows) setPlaceLoad({ status: "error", places: [] });
+        refreshAt = Date.now() + MAP_PLACES_MAX_AGE_MS;
+      }).finally(() => {
+        refreshing = false;
+        if (alive && rows) checkPlaces();
       });
+    }
+
+    const resume = () => {
+      if (rows || refreshAt === 0) checkPlaces();
+    };
+    document.addEventListener("visibilitychange", resume);
+    window.addEventListener("pageshow", resume);
+    checkPlaces();
     return () => {
       alive = false;
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("pageshow", resume);
     };
   }, [placeAttempt]);
+  const needsOpeningSuggestion = !mapArrivalCarriesExplicitView(sp);
   useEffect(() => {
     if (placeLoad.status !== "ready") return;
     let alive = true;
 
     // Start secondary civic/event layer fetches non-blockingly right after the
     // committed place map resolves so initial places render first and live layers follow.
-    const groups: MapLayerGroup[] = ["context", "signals"];
+    // The opening suggestion is latched once. Explicit destinations never
+    // use it. The visible Civic deck has its own checked telemetry.
+    const groups: MapLayerGroup[] = ["context"];
+    if (needsOpeningSuggestion) groups.push("signals");
     if (defaultEventPins) groups.push("events");
     for (const group of groups) {
       void loadMapLayers([group])
@@ -267,13 +313,23 @@ export default function BrowseMapClient({
     return () => {
       alive = false;
     };
-  }, [defaultEventPins, placeLoad.status]);
+  }, [defaultEventPins, needsOpeningSuggestion, placeLoad.status]);
   const [activeLayerGroups, setActiveLayerGroups] = useState<readonly MapLayerGroup[]>([]);
   const updateActiveLayerGroups = useCallback((groups: readonly MapLayerGroup[]) => {
     setActiveLayerGroups((prior) => prior.join(",") === groups.join(",") ? prior : groups);
   }, []);
+  const show = useMemo(() => new Set(
+    (sp.get("show") ?? "").split(",").map((value) => value.trim()).filter(Boolean),
+  ), [sp]);
+  // The county canvas has no layer toggle. A parking link owns this layer
+  // while its URL is active, including when the renderer falls back to a list.
+  const showParking = show.has("parking") || sp.get("intent") === "parking";
   useMapLayerRefresh(
-    ["signals", ...(defaultEventPins ? ["events" as const] : []), ...activeLayerGroups],
+    [
+      ...(defaultEventPins ? ["events" as const] : []),
+      ...(showParking ? ["parking" as const] : []),
+      ...activeLayerGroups,
+    ],
     setDeferredLayers,
     placeLoad.status === "ready",
   );
@@ -299,7 +355,6 @@ export default function BrowseMapClient({
   } = deferredLayers;
   const intentParam = sp.get("intent") ?? undefined;
   const subParam = sp.get("sub") ?? undefined;
-  const openParam = sp.get("open") ?? undefined;
   const atParam = sp.get("at") ?? undefined;
   const amenityParam = sp.get("amenity") ?? undefined;
 
@@ -314,19 +369,12 @@ export default function BrowseMapClient({
   useEffect(() => {
     if (placeLoad.status !== "ready") return;
     const requested = new Set<MapLayerGroup>();
-    const show = new Set(
-      (sp.get("show") ?? "")
-        .split(",")
-        .map((value) => value.trim())
-        .filter(Boolean),
-    );
     if (timeModeExplicit || musicTonight) {
       requested.add("events");
     }
     if (amenityParam) requested.add("amenities");
     if (show.has("trails") || show.has("cemeteries")) requested.add("outdoors");
     if (show.has("transit")) requested.add("transit");
-    if (show.has("parking")) requested.add("parking");
     if (show.has("civic") || show.has("traffic") || show.has("incidents")) {
       requested.add("roads");
     }
@@ -341,7 +389,7 @@ export default function BrowseMapClient({
     }
     if (scene === "what-changed") requested.add("boundaries");
     if (requested.size > 0) requestLayerGroups([...requested]);
-  }, [amenityParam, musicTonight, placeLoad.status, requestLayerGroups, sp, timeModeExplicit]);
+  }, [amenityParam, musicTonight, placeLoad.status, requestLayerGroups, show, sp, timeModeExplicit]);
 
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -406,50 +454,39 @@ export default function BrowseMapClient({
     }
     return null;
   })();
+  // Parking dots appear at zoom 13.2. An unqualified garage link should
+  // land on downtown, while coordinates and a named town retain priority.
+  const parkingOverview = showParking && !parsedAt && !scopeTownSlug(explicitScope);
   const initialCenter = ((): [number, number] => {
     if (parsedAt) return parsedAt;
+    if (parkingOverview) return [FREDERICK_CENTER.lng, FREDERICK_CENTER.lat];
     if (scopeCenter) return [scopeCenter.lng, scopeCenter.lat];
     return [-77.41, 39.46];
   })();
-  const initialZoom = parsedAt ? 14 : scopeCenter ? 13.4 : scope === "nearme" ? 14 : 9.6;
+  const initialZoom = parsedAt || parkingOverview ? 14 : scopeCenter ? 13.4 : scope === "nearme" ? 14 : 9.6;
   // Near-me links still need a truthful whole-county fallback when no fresh,
   // in-county cached fix exists. AppMap lets a valid cached fix outrank these
   // bounds without auto-prompting for location.
-  const initialBounds = !parsedAt && (scope === "county" || scope === "nearme")
+  const initialBounds = !parsedAt && !parkingOverview && (scope === "county" || scope === "nearme")
     ? FREDERICK_COUNTY_BOUNDS
     : undefined;
 
-  const intent = getIntentByKey(intentParam);
-  // First-tier filter: top intent.
-  const intentPlaces = intent ? allPlaces.filter(intent.match) : allPlaces;
-  // Sub-counts (parent-scoped) — computed BEFORE the sub-filter is
-  // applied so each sub-chip shows the population reachable from the
-  // current parent state.
-  const subCounts: Record<string, number> = {};
-  if (intent?.subIntents) {
-    for (const s of intent.subIntents) {
-      subCounts[s.key] = intentPlaces.filter(s.match).length;
-    }
-  }
-  // Second-tier filter: sub-intent, scoped to the active parent. Ignored
-  // when the parent intent doesn't define this sub key.
-  const activeSub = intent?.subIntents?.find((s) => s.key === subParam);
-  const subFiltered = activeSub
-    ? intentPlaces.filter(activeSub.match)
-    : intentPlaces;
-  // A positive confirmed count is always useful. A zero count may only enable
-  // the filter when enough of this exact result set can state open or closed;
-  // countywide coverage cannot speak for a sparse coffee/town subset.
-  const openNowAvailable =
-    mayOfferOpenNow(subFiltered.map((place) => place.open_status));
-  const openNow = openParam === "now" && openNowAvailable;
-  const afterOpen = openNow
-    ? subFiltered.filter((p) => isOpenNow(p.open_status))
-    : subFiltered;
-  // Fourth tier: ?deals=today collapses to places running a verified special today.
-  const dealSet = new Set(dealSlugsToday);
   const dealsOn = sp.get("deals") === "today";
-  const places = dealsOn ? afterOpen.filter((p) => dealSet.has(p.slug)) : afterOpen;
+  // Match both the pins and the list against one collection. The full index
+  // remains available for selected places and multi-stop plans outside it.
+  const { linkedPlaces, linkedLabel, hasIntent } = useMemo(() => {
+    const intent = getIntentByKey(intentParam);
+    if (!intent && !dealsOn) return { linkedPlaces: allPlaces, linkedLabel: "", hasIntent: false };
+    const sub = intent?.subIntents?.find(s => s.key === subParam);
+    const offers = dealsOn ? new Set(dealSlugsToday) : null;
+    return {
+      hasIntent: Boolean(intent),
+      linkedLabel: [sub?.label ?? intent?.label, dealsOn && "Today’s deals"].filter(Boolean).join(" · "),
+      linkedPlaces: allPlaces.filter(place =>
+        (!intent || intent.match(place)) && (!sub || sub.match(place)) &&
+        (!offers || offers.has(place.slug))),
+    };
+  }, [allPlaces, intentParam, subParam, dealsOn, dealSlugsToday]);
 
   // Events as map pins, scoped to the active temporal window (?t=).
   // Per-mode counts drive the time-aware default-window pick
@@ -508,20 +545,6 @@ export default function BrowseMapClient({
       isLiveMusicEvent({ category: e.category, venue_place_slug: e.venue_place_slug, title: e.title }),
   ).length;
 
-  // Per-intent counts over the unfiltered pool — the What pane's chips.
-  // ~12 single-pass filters over ~1,700 pin records; cheap, and this
-  // component only re-renders when the URL view changes.
-  const intentCounts: Record<string, number> = {};
-  for (const i of INTENTS) intentCounts[i.key] = allPlaces.filter(i.match).length;
-
-  // A place/open/deal filter constrains the actual curated GeoJSON source,
-  // not just its paint. Mapbox clusters before styling, so leaving faded
-  // nonmatches in the source would make a Coffee bubble count restaurants and
-  // services too. With no place filter we pass null and preserve the complete
-  // clustered county map.
-  const anyPlaceFilter = Boolean(intent || activeSub || openNow || dealsOn);
-  const activeSlugs = anyPlaceFilter ? places.map((p) => p.slug) : null;
-
   // Map program phase 1: the moment-aware cold-open default. It may speak
   // ONLY on a truly clean arrival — any URL-carried view (layers, windows,
   // lenses, filters, searches, targets) means the visitor or a shared link
@@ -548,9 +571,9 @@ export default function BrowseMapClient({
 
   const canvasPlaces = useMemo(() => {
     if (!spatialFilter.openNowOnly && spatialFilter.catFilter === "all") {
-      return allPlaces;
+      return linkedPlaces;
     }
-    return allPlaces.filter((place) => {
+    return linkedPlaces.filter((place) => {
       if (
         spatialFilter.openNowOnly &&
         place.open_status?.state !== "open" &&
@@ -566,7 +589,7 @@ export default function BrowseMapClient({
       }
       return true;
     });
-  }, [allPlaces, spatialFilter.catFilter, spatialFilter.openNowOnly]);
+  }, [linkedPlaces, spatialFilter.catFilter, spatialFilter.openNowOnly]);
 
   if (placeLoad.status === "loading") {
     return (
@@ -633,7 +656,6 @@ export default function BrowseMapClient({
   return (
     <AppMapClient
       places={canvasPlaces}
-      activeSlugs={activeSlugs}
       civic={civic}
       extraAmenities={extraAmenities}
       amenities={amenities}
@@ -646,7 +668,6 @@ export default function BrowseMapClient({
       cemeteries={cemeteries}
       parking={parking}
       events={events}
-      transitStops={transitStops}
       marcStations={marcStations}
       foodTruckPins={foodTruckPins}
       roadWorkZones={roadWorkZones}
@@ -689,7 +710,7 @@ export default function BrowseMapClient({
       recenterToKnownLocation={
         !parsedAt &&
         scope !== "county" &&
-        (Boolean(intent) || scope === "nearme") &&
+        (hasIntent || scope === "nearme") &&
         !scopeCenter
       }
       // Show the county by default — never an empty map. The curated
@@ -712,7 +733,10 @@ export default function BrowseMapClient({
     >
       <SpatialInstrumentOverlay
         places={allPlaces}
+        linkedPlaces={linkedPlaces}
+        linkedLabel={linkedLabel}
         placesStatus={placeLoad.status}
+        showParking={showParking}
         webglUnavailable={canvasState === "unavailable"}
         canvasFailed={canvasState === "failed"}
         canvasDelayed={canvasState === "slow"}

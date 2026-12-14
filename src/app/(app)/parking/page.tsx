@@ -111,7 +111,8 @@ export default function ParkingPage() {
         )}
         <div className="flex flex-wrap gap-2 pt-1 md:col-start-1">
           <Link
-            href="/map?mode=browse&intent=parking"
+            href="/map?show=parking"
+            prefetch={false}
             className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold"
             style={{ background: "var(--app-ink)", color: "var(--app-bg-elevated-solid)" }}
           >

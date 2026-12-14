@@ -60,9 +60,9 @@ function StoryMotionSample({ reduced, children }: { reduced: boolean; children: 
 function RefreshWorkshop() {
   return <><PullToRefresh /><main className="space-y-4 p-4 pt-20"><h1 className="text-2xl font-semibold">Today refresh workshop</h1><p data-sample-pull-area>This sample gesture requests a route refresh. It cannot verify publisher freshness.</p></main></>;
 }
-function sampleGesture(target: HTMLElement, type: string, y: number) {
+function sampleGesture(target: HTMLElement, type: string, y: number, x = 0) {
   const event = new Event(type, { bubbles: true });
-  Object.defineProperty(event, "touches", { value: type === "touchend" ? [] : [{ clientY: y }] }); target.dispatchEvent(event);
+  Object.defineProperty(event, "touches", { value: type === "touchend" ? [] : [{ clientY: y, clientX: x }] }); target.dispatchEvent(event);
 }
 const meta = { title: "Radius UI/Today refresh feedback", component: RefreshWorkshop, tags: ["autodocs"], decorators: [(Story, context) => <StoryMotionSample reduced={context.globals.motion === "reduce"}><Story /></StoryMotionSample>], parameters: { layout: "fullscreen", nextjs: { navigation: { pathname: "/today" } } } } satisfies Meta<typeof RefreshWorkshop>;
 export default meta;
@@ -72,6 +72,10 @@ const requestOnly = async ({ canvasElement, globals }: { canvasElement: HTMLElem
   const target = canvasElement.querySelector("[data-sample-pull-area]") as HTMLElement;
   const reduced = window.matchMedia(MOTION_QUERY).matches;
   if (globals?.motion === "reduce") await expect(reduced).toBe(true);
+  sampleGesture(target, "touchstart", 0);
+  sampleGesture(target, "touchmove", 150, 200);
+  sampleGesture(target, "touchend", 150, 200);
+  await expect(getRouter().refresh).not.toHaveBeenCalled();
   sampleGesture(target, "touchstart", 0); sampleGesture(target, "touchmove", 150);
   await waitFor(() => expect(canvasElement.querySelector("[data-pull-refresh-indicator]")).toHaveAttribute("aria-hidden", reduced ? "true" : "false"));
   sampleGesture(target, "touchend", 150);

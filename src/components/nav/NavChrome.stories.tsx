@@ -113,6 +113,11 @@ export const SavedAt430: Story = {
   globals: { viewport: { value: "radiusMobileLarge", isRotated: false } },
 };
 
+export const SavedOnTablet: Story = {
+  ...SavedAt390,
+  globals: { viewport: { value: "radiusTablet", isRotated: false } },
+};
+
 export const DesktopEvents: Story = {
   globals: { viewport: { value: "radiusDesktop", isRotated: false } },
   parameters: { nextjs: { navigation: { pathname: "/events" } } },

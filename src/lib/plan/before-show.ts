@@ -15,7 +15,7 @@ import { isCalendarDate } from "@/lib/official-hours";
 import { clientPlaceOperationalState } from "@/lib/place-operational-policy";
 import { hasQualifiedHoursOwner } from "@/lib/qualified-hours-sources";
 import { isRecommendable } from "@/lib/relevance";
-import { eventPlanEligibility, type EventPlanEligibility } from "./event-plan-eligibility";
+import { eventArrivalEligibility, type EventPlanEligibility } from "./event-plan-eligibility";
 
 export type BeforeShowEvent = Event & { geo_confidence?: GeoConfidence; confidence?: SourceConfidence };
 export type BeforeShowInputs = {
@@ -81,7 +81,7 @@ function resolveVenue(event: BeforeShowEvent, context: BeforeShowContext, now: D
 
 function eligibleAt(event: BeforeShowEvent, venue: Place | null, now: Date): { eligible: true } | { eligible: false; reason: EventFailure } {
   const boundVenue = venue && isValidCoord(venue.geom);
-  const gate = eventPlanEligibility(event, {
+  const gate = eventArrivalEligibility(event, {
     nowMs: now.getTime(),
     hasResolvedVenue: Boolean(boundVenue),
     venueOperational: venue ? clientPlaceOperationalState(venue, now).status : undefined,
@@ -96,7 +96,6 @@ function eligibleAt(event: BeforeShowEvent, venue: Place | null, now: Date): { e
   const site = eventDetailDestinations(event, venue?.name);
   if (site.multipleSites) return { eligible: false, reason: "multiple_sites" };
   if (!site.sourceHref) return { eligible: false, reason: "source_unconfirmed" };
-  if (event.published_time === "date") return { eligible: false, reason: "timing_unknown" };
   const precise = eventHasPreciseDisplayLocation({ geom: event.geom, geo_confidence: event.geo_confidence ?? eventGeoConfidence(event) });
   if (!site.hasNamedSite || (!boundVenue && !precise)) return { eligible: false, reason: "location_unknown" };
   return { eligible: true };

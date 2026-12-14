@@ -33,21 +33,15 @@ import {
 // so an event card gets the same hand-drawn field-guide mark a place card does
 // instead of a generic Lucide icon. (Replaced the local Lucide-only map.)
 
-function cleanEventOneLiner(description: string | null | undefined, title: string): string | null {
+// Long descriptions remain in the event sheet. Keep a publisher's explicit
+// age, school or registration requirements as complete sentences in the list.
+function attendanceNotice(description: string | undefined, title: string) {
   if (!description) return null;
-  const stripped = description
-    .replace(/\b(?:photo|image|credit|courtesy)\s*(?:by|via|:)\s*[^.\n]+(?:\.|$)/gi, "")
-    .replace(/\bwikimedia\s+commons[^.\n]*(?:\.|$)/gi, "")
-    .replace(/\s+/g, " ")
-    .trim();
-  if (!stripped || stripped.length < 18) return null;
-  const firstSentence = stripped.match(/^[^.!?]+[.!?]/)?.[0]?.trim() ?? stripped;
-  const normalizedTitle = title.toLowerCase().replace(/[^a-z0-9]/g, "");
-  const normalizedLine = firstSentence.toLowerCase().replace(/[^a-z0-9]/g, "");
-  if (normalizedTitle && normalizedLine.startsWith(normalizedTitle) && normalizedLine.length < normalizedTitle.length + 18) {
-    return null;
-  }
-  return firstSentence.length > 120 ? `${firstSentence.slice(0, 117).trimEnd()}…` : firstSentence;
+  const gate = /\b(?:school[- ](?:shows?|groups?|performances?)|(?:students?|schools?|adults?) only|ages?\s+\d+|grades?\s+(?:\d+|K\b)|(?:18|21)\s*\+|\d+\s+(?:and|or) (?:older|over|younger|under)|must be accompanied|(?:advance |pre[- ]?)?registration (?:is )?required)/i;
+  return description.split(/(?<=[.!?])\s+|[\r\n]+/)
+    .map(line => line.trim())
+    .filter(line => gate.test(line) && !title.toLowerCase().includes(line.replace(/[.!?]$/, "").toLowerCase()))
+    .join(" ") || null;
 }
 
 export default function EventCard({
@@ -191,7 +185,7 @@ export default function EventCard({
     const illustrated = variant === "discovery" || variant === "glance" || variant === "tile" || variant === "row";
     const media = illustrated ? eventCardVisual(event, { venuePhotos: variant === "discovery" ? "free-reviewed" : venuePhotos }) : null;
     return <ShowtimeCard title={displayTitle} venue={venueLabel} surface="events"
-      accessLabel={communicationAccessLabels(event)[0]}
+      accessLabel={communicationAccessLabels(event).join(" · ")}
       showtimes={event.showtimes} visual={media} headingLevel={variant === "row" ? headingLevel : 3}
       compact={variant === "compact" || variant === "utility"} save={variant === "row" || saveControl}
       fallbackVenueSlug={media?.presentation === "artwork" ? eventVenuePhotoSlug(event) : undefined}
@@ -211,7 +205,7 @@ export default function EventCard({
   // icon fills / tint grounds (3:1 domain). (audit a11y: category eyebrows)
   const accentText = `var(--app-list-fact-color, color-mix(in srgb, ${accent} 55%, var(--app-ink)))`;
   const categoryLabel = cat?.name ?? (event.category ? event.category : "Event");
-  const accessLabel = communicationAccessLabels(event)[0];
+  const accessLabel = communicationAccessLabels(event).join(" · ");
   const decisionAttributes = {
     "data-decision-impression": "true",
     "data-decision-surface": "events",
@@ -249,10 +243,7 @@ export default function EventCard({
       variant === "row" ? eventTrust(event).label : null,
     ].filter(Boolean) as string[];
     const recurrence = !calendarRow && event.is_recurring && event.recurrence_text ? event.recurrence_text : null;
-    const whatHappens =
-      variant === "glance" || variant === "discovery"
-        ? cleanEventOneLiner(event.description, displayTitle)
-        : null;
+    const notice = attendanceNotice(event.description, displayTitle);
     const row = {
       schedule,
       slug: event.slug,
@@ -281,13 +272,9 @@ export default function EventCard({
           ? <ItineraryButton eventId={event.slug} eventName={displayTitle} appearance="plain" />
           : undefined,
       actionPlacement: variant !== "row" && saveControl ? "trailing" as const : undefined,
-      extra: whatHappens || recurrence || facts.length > 0 ? (
+      extra: notice || recurrence || facts.length > 0 ? (
         <>
-          {whatHappens ? (
-            <p data-event-what-happens className="mt-1 line-clamp-1 text-[13px] leading-snug" style={{ color: "var(--app-ink-2)" }}>
-              {whatHappens}
-            </p>
-          ) : null}
+          {notice && <p data-event-attendance-note className="mt-1 text-[.875rem] leading-snug">{notice}</p>}
           {recurrence ? <p data-event-card-recurrence className="mt-1 text-[13px] leading-snug" style={{ color: "var(--app-ink-2)" }}>{recurrence}</p> : null}
           {facts.length > 0 ? (
             <p className="mt-1 text-[13px] leading-snug tabular-nums" style={{ color: "var(--app-ink-2)" }}>{facts.join(" · ")}</p>
@@ -337,7 +324,7 @@ export default function EventCard({
           )}
         </Link>
         <span
-          className="shrink-0 font-mono text-[11px] tabular-nums"
+          className="min-w-0 max-w-[42%] text-[.8125rem] tabular-nums [overflow-wrap:anywhere]"
           style={{ color: "var(--app-ink-3)" }}
         >
           {soldOut && <SoldOutLabel className="mr-1" />}
@@ -420,7 +407,7 @@ export default function EventCard({
             }`}
             style={{ color: "var(--app-ink)" }}
           >
-            <span className="block line-clamp-2 text-[15px] font-semibold leading-snug tracking-tight">
+            <span className="block [overflow-wrap:anywhere] text-[.9375rem] font-semibold leading-snug tracking-tight">
               {displayTitle}
             </span>
             <span
@@ -461,7 +448,7 @@ export default function EventCard({
             so a vertical scan stays aligned. */}
         {event.distance_m !== undefined && (
           <span
-            className="shrink-0 font-mono text-[11px] tabular-nums"
+            className="min-w-0 max-w-[42%] text-[.8125rem] tabular-nums [overflow-wrap:anywhere]"
             style={{ color: "var(--app-ink-3)" }}
           >
             {formatDistance(event.distance_m)}

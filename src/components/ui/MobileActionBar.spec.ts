@@ -62,13 +62,12 @@ describe("MobileActionBar shell contract", () => {
     expect(4 + 48 + 4 + 1).toBe(MOBILE_ACTION_BAR_HEIGHT_PX);
 
     const css = readFileSync("src/app/globals.css", "utf8");
-    const token = /--app-bottomnav-reserve:\s*(\d+)px/.exec(css);
-    expect(Number(token?.[1])).toBe(MOBILE_ACTION_BAR_HEIGHT_PX);
-    // The reading column's mobile bottom padding exceeds the bar plus the
-    // bottom safe area, so the last content always scrolls clear of it.
-    const reserve = /\.app-main-reading\[data-bottom-nav-reserve="true"\]\s*\{\s*padding-bottom:\s*calc\((\d+(?:\.\d+)?)rem \+ env\(safe-area-inset-bottom, 0px\)\)/.exec(css);
-    expect(reserve).not.toBeNull();
-    expect(Number(reserve?.[1]) * 16).toBeGreaterThanOrEqual(MOBILE_ACTION_BAR_HEIGHT_PX);
+    const units = /--app-bottom-bar-height:\s*calc\((\d+) \* var\(--spacing\) \+ 1px\)/.exec(css);
+    expect(Number(units?.[1]) * 4 + 1).toBe(MOBILE_ACTION_BAR_HEIGHT_PX);
+    expect(css).toContain("--app-bottomnav-reserve: var(--app-bottom-bar-height)");
+    // The detail toolbar remains at tablet widths after the dock disappears.
+    expect(css).toMatch(/@media \(48rem <= width < 64rem\)\s*{\s*:root:has\(\[data-mobile-action-bar\]\)\s*{\s*--app-bottomnav-reserve: var\(--app-bottom-bar-height\)/);
+    expect(css).toMatch(/\.app-main-reading\[data-bottom-nav-reserve="true"\]\s*\{\s*padding-bottom: [^;]+var\(--app-bottomnav-reserve\) \+ 15px\) \+ env\(safe-area-inset-bottom, 0px\)/);
   });
 });
 
@@ -129,6 +128,6 @@ describe("MobileActionBar cells", () => {
     // The threshold is in rem so it trips when text grows, not only on
     // narrow screens.
     expect(Number(query?.[1])).toBeGreaterThan(18);
-    expect(query?.[2]).toMatch(/\.app-bar-cell-quiet\s*\{[^}]*min-width:\s*0;[^}]*font-size:\s*0;/);
+    expect(query?.[2]).toMatch(/\.app-bar-cell-quiet\s*\{[^}]*min-width:\s*44px;[^}]*font-size:\s*0;/);
   });
 });

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { Suspense, useEffect, useState, useSyncExternalStore } from "react";
+import { PlannedEvent } from "./PlannedEvent";
+import { Suspense, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { getScope, parseScope, scopeLabel as areaLabel, scopeToParam, scopeTownSlug, subscribeScopeChange, type Scope } from "@/lib/scope";
 import { withBrowseReturnTo } from "@/lib/browse-return";
@@ -218,7 +219,14 @@ export function TodayEventsRecoveryView({
   weekendFriday?: string;
   evening?: boolean;
 }) {
+  const next = useContext(PlannedEvent);
+  const [focused, setFocused] = useState<string | null>(null);
   const events = response?.events ?? [];
+  // Keep the Save button mounted while it has focus and keep alternative
+  // performances available. The board link and coverage status stay stable.
+  const choices = next && next !== focused
+    ? events.filter(item => item.slug !== next || item.showtimes?.length)
+    : events;
   const tomorrow = response?.tomorrow;
   const healthyEmpty = response?.partial === false && events.length === 0;
   const meta = todayEventPicksMeta({
@@ -253,8 +261,10 @@ export function TodayEventsRecoveryView({
             All events<ArrowRight className="h-4 w-4" strokeWidth={2.25} aria-hidden />
           </Link>
         </header>
-        {hasEvents && <ul className={choiceStyles.choices}>
-          {events.map((event, index) => <li key={event.slug}>
+        {choices.length > 0 && <ul className={choiceStyles.choices}>
+          {choices.map((event, index) => <li key={event.slug}
+            onFocus={() => setFocused(event.slug)}
+            onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(null); }}>
             <TodayEventBriefCard event={event} visual={parseRecoveryEventVisual(event.visual)} lead={index === 0} />
           </li>)}
         </ul>}

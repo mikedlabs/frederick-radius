@@ -326,6 +326,12 @@ function highlight(haystack: string, needle: string): React.ReactNode {
   return parts;
 }
 
+// Some keyboards clear isComposing on the final keydown but still report
+// code 229. Let the input method accept or cancel its own candidate first.
+function keyBelongsToInput(event: KeyboardEvent): boolean {
+  return event.defaultPrevented || event.isComposing || event.keyCode === 229;
+}
+
 function isPlainNavigationClick(
   event: ReactMouseEvent<HTMLAnchorElement>,
 ): boolean {
@@ -665,6 +671,7 @@ export default function SearchOverlay({
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
+      if (keyBelongsToInput(e)) return;
       if (e.key === "Escape") {
         e.preventDefault();
         dismiss();
@@ -818,7 +825,7 @@ export default function SearchOverlay({
             value={query}
             onChange={(e) => updateQuery(e.target.value)}
             onKeyDown={(event) => {
-              if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+              if (event.key !== "Enter" || keyBelongsToInput(event.nativeEvent)) return;
               event.preventDefault();
               submitCommand();
             }}

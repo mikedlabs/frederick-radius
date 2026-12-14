@@ -8,12 +8,14 @@ export default function EventVisualCredit({
   overlay = false,
   compact = false,
   discloseLicense = false,
+  listedVenue,
   className = "",
 }: {
   visual: EventCardVisual;
   overlay?: boolean;
   compact?: boolean;
   discloseLicense?: boolean;
+  listedVenue?: string | null;
   className?: string;
 }) {
   if (visual.licensedCredit && discloseLicense) {
@@ -46,6 +48,11 @@ export default function EventVisualCredit({
     );
   }
 
+  // Exact, uncredited venue pictures do not need a second address line.
+  // Preserve the full caption for archival views, providers and licenses.
+  const venue = listedVenue?.split(" · ")[0]?.trim();
+  const repeatsVenue = visual.presentation === "photo" && !visual.sourceHref && venue &&
+    visual.caption === `Venue · ${venue}`;
   return (
     <div
       data-event-photo-credit
@@ -63,7 +70,7 @@ export default function EventVisualCredit({
           {visual.caption}
         </a>
       ) : (
-        <span className="font-semibold">{visual.caption}</span>
+        <span className="font-semibold">{repeatsVenue ? "Venue photo" : visual.caption}</span>
       )}
     </div>
   );

@@ -1,5 +1,9 @@
 "use client";
 
+import ParkedGarage from "@/components/parking/ParkedGarage";
+import { useParkedGarage } from "@/hooks/useParkedGarage";
+import { eventDecisionVerification } from "@/lib/events/decision-verification";
+import { eventWalkTarget } from "@/lib/events/parking-walk";
 import { townAccent } from "@/lib/townAccent";
 import { useSyncExternalStore, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import {
@@ -34,16 +38,13 @@ import { fetchSavedEventsHydration, mergeSavedEventHydration } from "@/lib/event
 export { fetchSavedEventsHydration, mergeSavedEventHydration } from "@/lib/events/saved-event-hydration";
 import { savedEventPage } from "@/lib/events/eventSlugBatch";
 import PlaceCard from "@/components/place/PlaceCard";
-import MyTaps from "@/components/beer/MyTaps";
+import dynamic from "next/dynamic";
 import SavedWallet, { walletFocusAfterRemoval } from "@/components/saved/SavedWallet";
 import NamedOutingCard from "@/components/saved/NamedOutingCard";
 import SavedEventWallet from "@/components/saved/SavedEventWallet";
-import SavedTransitSection from "@/components/saved/SavedTransitSection";
-import { useSavedTransitBuses } from "@/components/transit/useSavedTransitBuses";
-import { useSavedTransitStops } from "@/components/transit/useSavedTransitStops";
+import { useSavedRides } from "./useSavedRides";
 import KeepRadiusCard from "@/components/pwa/KeepRadiusCard";
 import { fmtClockShort, savedDateLabel } from "@/components/saved/walletFacts";
-import AppMapClient from "@/components/map/AppMapClient";
 import ShareButton from "@/components/place/ShareButton";
 import { CATEGORY_BY_SLUG } from "@/data/categories";
 import { MUNICIPALITY_BY_SLUG } from "@/data/municipalities";
@@ -51,7 +52,7 @@ import { getHomeMuni } from "@/lib/personalize";
 import Link from "next/link";
 import {
   ArrowRight,
-  BusFront,
+  ParkingCircle,
   ChevronDown,
   Layers,
   MapPin,
@@ -73,6 +74,13 @@ import { getScope, scopeTownSlug, subscribeScopeChange } from "@/lib/scope";
 import PlaceTownSummary from "@/components/places/PlaceTownSummary";
 import discoveryStyles from "./SavedDiscovery.module.css";
 import { useSavedJourney } from "./useSavedJourney";
+
+const MyTaps = dynamic(() => import("@/components/beer/MyTaps"), {
+  loading: ({ error }) => error ? <Link href="/beer" prefetch={false}>Open saved pours</Link> : <Skeleton.Row />,
+});
+const AppMapClient = dynamic(() => import("@/components/map/AppMapClient"), {
+  loading: ({ error }) => error ? <p role="status">The map could not load. Switch to the list to see your places.</p> : <Skeleton.Row />,
+});
 
 type SavedSortKey = "town" | "category" | "recent" | "az" | "distance" | "open";
 
@@ -449,15 +457,10 @@ export default function SavedList({
 }) {
   const mounted = useMounted();
   const items = useSavedList();
+  const parked = useParkedGarage();
   const savedOutings = useSavedOutings();
-  const {
-    stops: savedTransitStops,
-    remove: removeSavedTransitStop,
-  } = useSavedTransitStops();
-  const {
-    buses: savedTransitBuses,
-    remove: removeSavedTransitBus,
-  } = useSavedTransitBuses();
+  const { stores, stops: savedTransitStops, buses: savedTransitBuses, pending: ridesPending, unavailable: ridesUnavailable } = useSavedRides();
+  const SavedTransitSection = stores?.Section;
   // ── Split-store fix (experience review, save-loop finding #1). Signed-in
   // saves are written to the DB (useToggleFollow) while `items` is
   // localStorage-only, so this page silently omitted DB follows: save on the
@@ -569,6 +572,7 @@ export default function SavedList({
     const ctrl = new AbortController();
     fetchSavedPlacesBySlugs(slugsKey.split(","), ctrl.signal)
       .then((places) => {
+        if (ctrl.signal.aborted) return;
         const requested = slugsKey.split(",");
         cacheSavedPlaces(requested, places);
         const returned = new Set(places.map((place) => place.slug));
@@ -578,9 +582,9 @@ export default function SavedList({
         setPlacesRetrying(false);
         setResolvedKey(slugsKey);
       })
-      .catch((err) => {
-        // A failed source must not erase the cards already available.
-        if (err && err.name !== "AbortError") {
+      .catch(() => {
+        // Only a superseded request is silent. A timeout must allow Retry.
+        if (!ctrl.signal.aborted) {
           setPlacesBySlug((previous) => mergeSavedPlaceHydration(previous, [], null));
           setPlaceRefreshFailed(true);
           setPlacesRetrying(false);
@@ -610,6 +614,9 @@ export default function SavedList({
   // looking at: the newly requested slug lands when it resolves, and every
   // card already hydrated keeps rendering in the meantime.
   const [eventsResolved, setEventsResolved] = useState(false);
+  // Keep the existing response by reference. A restored cache alone can
+  // populate the wallet, but cannot start directions from the parked garage.
+  const [confirmedEvents, setConfirmedEvents] = useState<readonly EventWithMeta[]>([]);
   const [unresolvedEventSlugs, setUnresolvedEventSlugs] = useState<string[]>([]);
   const [missingEventSlugs, setMissingEventSlugs] = useState<string[]>([]);
   // The notice's Try again asks for the same slugs a second time.
@@ -650,6 +657,7 @@ export default function SavedList({
       .then((result) => {
         if (ctrl.signal.aborted) return;
         cacheSavedEvents(result);
+        setConfirmedEvents(result.events);
         setEventsBySlug((previous) =>
           mergeSavedEventHydration(previous, result),
         );
@@ -662,6 +670,7 @@ export default function SavedList({
         // Only our own abort supersedes this request. Even a transport
         // timeout called AbortError must release the deck and offer Retry.
         if (!ctrl.signal.aborted) {
+          setConfirmedEvents([]);
           setUnresolvedEventSlugs(eventSlugsToFetch);
           setMissingEventSlugs([]);
           setEventsRetrying(false);
@@ -1089,6 +1098,7 @@ export default function SavedList({
     return (
       <div aria-busy="true" className="space-y-4">
         <Masthead stand="Loading saved places" />
+        <ParkedGarage />
         {savedOutings.status !== "loading" && <SavedOutings snapshot={savedOutings} />}
         <div className="space-y-3">
           <Skeleton.Block height={46} round="var(--app-radius-sm)" />
@@ -1109,6 +1119,7 @@ export default function SavedList({
     placeRefsAll.length === 0 &&
     notedPlaces.length === 0 &&
     visitedPlaces.length === 0 &&
+    !ridesPending && !ridesUnavailable &&
     savedTransitStops.length === 0 &&
     savedTransitBuses.length === 0 &&
     savedOutings.status === "ready" &&
@@ -1116,9 +1127,8 @@ export default function SavedList({
   ) {
     return (
       <div className="space-y-4">
-        <Masthead stand="Nothing saved yet" />
-        <EmptyState />
-        <KeepRadiusCard variant="row" />
+        <Masthead stand={parked ? "Parking saved on this device" : "Nothing saved yet"} />
+        {parked ? <ParkedGarage /> : <><EmptyState /><KeepRadiusCard variant="row" /></>}
       </div>
     );
   }
@@ -1152,7 +1162,7 @@ export default function SavedList({
     transit: savedTransitStops.length + savedTransitBuses.length,
   });
   const hasOrganizerContent =
-    items.length > 0 ||
+    items.some(item => item.type !== "beer") ||
     placeRefsAll.length > 0 ||
     notedPlaces.length > 0 ||
     visitedPlaces.length > 0;
@@ -1325,6 +1335,17 @@ export default function SavedList({
     </section>
   );
 
+  // Use the open wallet row only. A garage never stores the show or its
+  // location, and an unresolved cached performance cannot supply a route.
+  const selected = parked && eventsResolved && !eventsRetrying
+    ? upcomingEvents.find(event => event.slug === journey.eventSlug) : null;
+  const verification = selected && confirmedEvents.includes(selected)
+    && !unresolvedSavedIds.has(savedIdByEventSlug[selected.slug] ?? selected.slug)
+    ? eventDecisionVerification(selected, now) : null;
+  const target = selected && verification?.sourceVerified ? eventWalkTarget(selected) : null;
+  const venue = target && verification?.verificationExpiresAt
+    ? { ...target, until: Math.min(target.until, Date.parse(verification.verificationExpiresAt)) } : null;
+
   return (
     <div className="space-y-4">
       <Masthead
@@ -1338,6 +1359,8 @@ export default function SavedList({
           </>
         }
       />
+
+      <ParkedGarage venue={venue} />
 
       <SavedOutings snapshot={savedOutings} />
 
@@ -1365,21 +1388,23 @@ export default function SavedList({
       {usefulNow}
       {eventsFirst ? [eventDeck, placeDeck] : [placeDeck, eventDeck]}
 
+      {items.some(item => item.type === "beer") && <MyTaps />}
+
       {/* Transit is useful personal context, but a delayed live feed must not
           outrank the places and events the person explicitly came to Saved to
           revisit. Keep it after those saves and collapse it when there is
           already stronger organizer content on the page. */}
-      <SavedTransitSection
-        stops={savedTransitStops}
-        buses={savedTransitBuses}
-        collapsed={hasOrganizerContent}
-        onRemoveStop={(stop) => {
-          return removeSavedTransitStop(stop);
-        }}
-        onRemoveBus={(bus) => {
-          return removeSavedTransitBus(bus);
-        }}
-      />
+      {ridesPending && <p role="status">Loading saved transit…</p>}
+      {ridesUnavailable && <p role="status">Saved transit could not load. <Link className="tap-44 underline" href="/transit" prefetch={false}>Open transit</Link></p>}
+      {stores && SavedTransitSection && (
+        <SavedTransitSection
+          stops={savedTransitStops}
+          buses={savedTransitBuses}
+          collapsed={hasOrganizerContent}
+          onRemoveStop={stores.stops.remove}
+          onRemoveBus={stores.buses.remove}
+        />
+      )}
 
       <KeepRadiusCard variant="row" />
 
@@ -1694,10 +1719,6 @@ export default function SavedList({
         </section>
       )}
 
-      {/* My taps — beers saved from the beer taste finder (/beer). Its own
-          store type in the shared saved system; self-hides when empty. */}
-      <MyTaps />
-
       {/* Quiet utility colophon: sharing and place sync only. */}
       <footer className="sv-colophon" aria-label="About this page">
         <div className="inner">
@@ -1779,12 +1800,12 @@ export function EmptyState() {
           <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden />
         </Link>
         <Link
-          href="/transit"
+          href="/parking" prefetch={false}
           className="inline-flex min-h-11 items-center gap-1.5 text-[14px] font-semibold underline-offset-[3px] hover:underline"
           style={{ color: "var(--app-link)" }}
         >
-          <BusFront className="h-4 w-4" strokeWidth={2} aria-hidden />
-          Find a bus or stop
+          <ParkingCircle className="h-4 w-4" strokeWidth={2} aria-hidden />
+          Find parking
         </Link>
       </div>
       </div>

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { CalendarPlus, Share2, Check } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { CalendarPlus, Share2, Check, ImageDown } from "lucide-react";
 import { eventShareText, type EventShareInput } from "@/lib/events/share-text";
 import { downloadEventCalendar } from "@/lib/events/calendar-download";
 import type { CalendarEvent } from "@/lib/events/calendar";
@@ -28,7 +28,17 @@ export default function EventActions({
   labeled?: boolean;
   className?: string;
 }) {
-  const [copied, setCopied] = useState(false);
+  const [feedback, setFeedback] = useState<{ slug: string; manualUrl: string | null } | null>(null);
+  const sharing = useRef(false);
+  const manualUrl = feedback?.slug === event.slug ? feedback.manualUrl : null;
+  const copied = feedback?.slug === event.slug && !manualUrl;
+  const slug = encodeURIComponent(event.slug);
+
+  useEffect(() => {
+    if (!feedback || feedback.manualUrl) return;
+    const timer = window.setTimeout(() => setFeedback(null), 1600);
+    return () => window.clearTimeout(timer);
+  }, [feedback]);
 
   const stop = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -44,48 +54,32 @@ export default function EventActions({
 
   async function share(e: React.MouseEvent) {
     stop(e);
+    if (sharing.current) return;
     haptic("light");
-    const origin =
-      typeof window !== "undefined" ? window.location.origin : "https://frederickradius.app";
-    const url = `${origin}/events/${event.slug}`;
+    const url = window.location.origin + "/events/" + slug;
     const text = eventShareText(event);
-
-    // Share the generated Story card as an image file when the platform
-    // supports it — this is what surfaces Instagram (Stories/feed),
-    // Facebook, etc. on the mobile share sheet. Falls through to a URL
-    // share, then clipboard.
-    if (typeof navigator !== "undefined" && typeof navigator.canShare === "function") {
-      try {
-        const res = await fetch(`/api/og?type=event&slug=${event.slug}&format=story`);
-        if (res.ok) {
-          const blob = await res.blob();
-          const file = new File([blob], `${event.slug}.png`, { type: blob.type || "image/png" });
-          if (navigator.canShare({ files: [file] })) {
-            await navigator.share({ files: [file], title: event.title, text, url });
-            return;
-          }
-        }
-      } catch (error) {
-        // Dismissing the image share must not open a second share sheet.
-        if (error && typeof error === "object" && "name" in error && error.name === "AbortError") return;
-        // Fall through to the URL share if the file was unsupported.
-      }
-    }
-
-    if (typeof navigator !== "undefined" && navigator.share) {
-      try {
-        await navigator.share({ title: event.title, text, url });
-      } catch {
-        // User dismissed the share sheet — not an error.
-      }
-      return;
-    }
+    sharing.current = true;
+    setFeedback(null);
     try {
-      await navigator.clipboard.writeText(`${text}\n${url}`);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
-    } catch {
-      // Clipboard blocked (insecure context / permission) — no-op.
+      // Keep the user gesture intact. Generating an image here can outlast
+      // the browser's window for opening the share sheet.
+      if (typeof navigator.share === "function") {
+        try {
+          await navigator.share({ title: event.title, text, url });
+          return;
+        } catch (error) {
+          // Cancel must never put something on the clipboard.
+          if (error && typeof error === "object" && "name" in error && error.name === "AbortError") return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(text + "\n" + url);
+        setFeedback({ slug: event.slug, manualUrl: null });
+      } catch {
+        setFeedback({ slug: event.slug, manualUrl: url });
+      }
+    } finally {
+      sharing.current = false;
     }
   }
 
@@ -130,6 +124,32 @@ export default function EventActions({
           )}
           {labeled ? <span>{copied ? "Details copied" : "Share"}</span> : null}
         </button>
+      )}
+      {actions.includes("share") && !labeled && (
+        <a
+          href={"/api/og?type=event&slug=" + slug + "&format=story"}
+          download={event.slug + ".png"}
+          aria-label={"Download story image for " + event.title}
+          title="Download story image"
+          className={ICON}
+          style={{ color: "var(--app-ink-3)" }}
+        >
+          <ImageDown className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+        </a>
+      )}
+      {copied && <span className="sr-only" role="status">Event details copied</span>}
+      {manualUrl && (
+        <label className="flex min-w-0 w-[min(12rem,44vw)] flex-col gap-1 text-[13px] font-semibold">
+          <span role="status">Copy this link</span>
+          <input
+            readOnly
+            value={manualUrl}
+            onFocus={e => e.currentTarget.select()}
+            onClick={e => e.currentTarget.select()}
+            className="min-h-11 min-w-0 rounded-[var(--app-radius-md)] border px-2 text-[16px] font-normal"
+            style={{ borderColor: "var(--app-control-border)", color: "var(--app-ink)" }}
+          />
+        </label>
       )}
     </div>
   );

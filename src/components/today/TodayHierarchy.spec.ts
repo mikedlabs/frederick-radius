@@ -182,8 +182,12 @@ describe("Today decision hierarchy", () => {
     expect(renderedPage.match(/\{whatsOn\}/g)).toHaveLength(1);
     expect(renderedPage).not.toContain("<DashboardPicks");
     const disclosure = renderedPage.match(/<details [^>]*data-today-transport>([\s\S]*?)<\/details>/)?.[1];
-    expect(disclosure).toContain("<TodayTransit />");
-    expect(renderedPage.match(/<TodayTransit \/>/g)).toHaveLength(1);
+    expect(disclosure).toContain("Getting around");
+    expect(disclosure?.match(/href="[^"]+"/g)).toEqual([
+      'href="/today/two-hours-downtown"', 'href="/parking"', 'href="/transit"',
+    ]);
+    expect(disclosure?.match(/prefetch=\{false\}/g)).toHaveLength(3);
+    expect(todayPage).not.toContain("TodayTransit");
     expect(renderedPage).not.toContain('label="Follow the day"');
     expect(plan).toBeGreaterThan(follow);
   });

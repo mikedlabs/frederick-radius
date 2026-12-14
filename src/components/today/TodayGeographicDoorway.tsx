@@ -67,7 +67,7 @@ function FeaturedWalk({ guide, href, scope }: { guide: TodayGuidePhotos; href: s
         <span className={styles.outingPhoto} data-today-feature-photo data-today-photo-lead>
           <Image src={guide.downtown}
             alt={guide.downtownPhotoAlt ?? "Carroll Creek between the bridges and brick buildings in downtown Frederick."}
-            fill sizes="(max-width: 640px) 140vw, (max-width: 980px) 80vw, 760px"
+            fill sizes="(max-width: 640px) 100vw, (max-width: 980px) 65vw, 760px"
             loading="eager" fetchPriority="low" onError={() => setFailedImage(guide.downtown)} />
           <span className={styles.outingCredit}>{guide.downtownPhotoCredit ?? defaultDowntownCredit(guide.downtown)}</span>
         </span>

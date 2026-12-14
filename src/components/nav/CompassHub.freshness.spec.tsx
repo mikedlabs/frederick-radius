@@ -8,7 +8,7 @@ let root: Root;
 let host: HTMLDivElement;
 function Probe({ open = false }: { open?: boolean }) {
   const keys = useDeckLiveKeys(open);
-  return createElement("div", null, liveLineForIntent("get-around", keys), createElement("output", null, liveSuggestionForDeck(keys, 8)?.label ?? "No current interruption"));
+  return createElement("div", null, liveLineForIntent("get-around", keys), createElement("output", null, liveSuggestionForDeck(keys)?.label ?? "No current interruption"));
 }
 beforeEach(() => {
   vi.useFakeTimers(); vi.setSystemTime(NOW);

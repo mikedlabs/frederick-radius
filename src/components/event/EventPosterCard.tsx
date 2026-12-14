@@ -105,7 +105,7 @@ export default function EventPosterCard({ event, visual, venuePhotos, allowVenue
   const venueLabel = eventDecisionLocation(event);
   if (hasShowtimes(event)) {
     return <ShowtimeCard title={eventDisplayTitle(event)} venue={venueLabel} surface="events"
-      accessLabel={communicationAccessLabels(event)[0]}
+      accessLabel={communicationAccessLabels(event).join(" · ")}
       showtimes={event.showtimes} headingLevel={headingLevel} visual={approved} fallbackVenueSlug={fallbackSlug}
       lead={layout === "hero"} priorityImage={priorityImage} save={saveControl}
       dateLabel={`${date.weekday}, ${date.month} ${date.day}`} />;
@@ -121,7 +121,7 @@ export default function EventPosterCard({ event, visual, venuePhotos, allowVenue
   const reasonLabels = confirmedLive || concise ? [] : eventReasons(event, cardNow ?? undefined)
     .filter(reason => reason.kind !== "free" && reason.kind !== "near" && reason.kind !== "walkable" && reason.kind !== "live_now")
     .map(reason => reason.label);
-  const accessLabel = communicationAccessLabels(event)[0];
+  const accessLabel = communicationAccessLabels(event).join(" · ");
   const facts = [
     ...reasonLabels,
     isSoldOut(event) ? null : event.is_free ? "Free" : event.price_text || null,
@@ -177,7 +177,7 @@ export default function EventPosterCard({ event, visual, venuePhotos, allowVenue
       </> : null}
       action={saveControl ? <ItineraryButton eventId={event.slug} eventName={eventDisplayTitle(event)} appearance="plain" /> : undefined}
       actionPlacement={saveControl ? "trailing" : undefined}
-      mediaCredit={visibleVisual ? <EventVisualCredit visual={visibleVisual} discloseLicense={concise} className={styles.credit} /> : null}
+      mediaCredit={visibleVisual ? <EventVisualCredit visual={visibleVisual} listedVenue={venueLabel} discloseLicense={concise} className={styles.credit} /> : null}
     />
   );
 }

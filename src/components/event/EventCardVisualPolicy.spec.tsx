@@ -67,7 +67,8 @@ describe("bounded event preview photo policy", () => {
     render({ ...candidate, venue_name: "Baker Park", venue_place_slug: "baker-park-frederick" }, "free-reviewed");
     expect(host.querySelector("img")?.getAttribute("src")).toBe("/images/places/baker-park-detail.jpg");
     expect(host.innerHTML).not.toContain("/api/place-photo");
-    expect(host.textContent).toContain("Venue · Baker Park");
+    expect(host.querySelector("[data-event-photo-credit]")?.textContent).toBe("Venue photo");
+    expect(host.textContent?.match(/Baker Park/g)).toHaveLength(1);
     factsSurvive();
   });
 });
@@ -137,7 +138,8 @@ describe("photo-forward discovery card contracts", () => {
     expect(host.querySelector("[data-event-card-venue]")?.textContent).toContain("Baker Park");
     expect(link.contains(host.querySelector("[data-event-photo-credit]"))).toBe(false);
     expect(link.compareDocumentPosition(host.querySelector("[data-event-photo-credit]")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(host.textContent).toContain("Venue · Baker Park");
+    expect(host.querySelector("[data-event-photo-credit]")?.textContent).toBe("Venue photo");
+    expect(host.textContent?.match(/Baker Park/g)).toHaveLength(1);
     expect(host.querySelector("a a, button a")).toBeNull();
     factsSurvive();
   });

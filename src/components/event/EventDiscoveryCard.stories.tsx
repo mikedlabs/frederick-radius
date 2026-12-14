@@ -94,14 +94,25 @@ async function card(context: Context, expectedSource: string) {
   const source = new URL(image.currentSrc || image.src, document.baseURI);
   expect(decodeURIComponent(source.searchParams.get("url") ?? source.pathname)).toBe(expectedSource);
   expect(getComputedStyle(image).objectFit).toBe("cover");
-  // A fixed square thumbnail filled edge to edge (no letterbox bands). It sits
-  // beside the title, or above it when enlarged text stacks the facts, and
-  // never overlaps it.
+  // Keep a decoded square in both layouts. The compact row moves the
+  // photograph beside the clock so the title can use the entire measure.
   const frame = article.querySelector("figure")!.getBoundingClientRect();
   expect(frame.width / frame.height).toBeCloseTo(1, 2);
   const title = article.querySelector<HTMLElement>("h3")!, time = article.querySelector<HTMLElement>("[data-event-card-time]")!, venue = article.querySelector<HTMLElement>("[data-event-card-venue]")!;
   const titleBox = title.getBoundingClientRect();
-  expect(frame.left >= titleBox.right - 1 || frame.bottom <= titleBox.top + 1).toBe(true);
+  const row = article.getBoundingClientRect();
+  const clock = article.querySelector<HTMLElement>("[data-event-row-when]")!.getBoundingClientRect();
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  expect(frame.width).toBeGreaterThanOrEqual(56);
+  if (row.width <= 22 * rem) {
+    expect(titleBox.width).toBeCloseTo(row.width, 0);
+    expect(frame.top).toBeGreaterThanOrEqual(titleBox.bottom);
+    expect(clock.top).toBeGreaterThanOrEqual(titleBox.bottom);
+    expect(frame.right).toBeLessThanOrEqual(clock.left);
+    expect(Math.min(frame.bottom, clock.bottom)).toBeGreaterThan(Math.max(frame.top, clock.top));
+  } else {
+    expect(frame.left).toBeGreaterThanOrEqual(titleBox.right - 1);
+  }
   expect(article.textContent).toContain(context.args.event.title);
   expect(article.querySelector("[data-event-row-when]")?.textContent).toBe("7:00PMWed OCT 10");
   expect(time.textContent).toBe("Until 9:00 PM");

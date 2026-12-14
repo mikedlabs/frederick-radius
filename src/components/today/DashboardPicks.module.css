@@ -92,13 +92,22 @@
 }
 .credit [data-rights-byline] { display: block; }
 
+.routes, .routes a { display: flex; flex-wrap: wrap; align-items: center; }
+.routes { gap: .25rem 1.5rem; }
+.routes a {
+  min-height: 44px;
+  gap: .4rem;
+  color: var(--app-link);
+  font-size: .9375rem;
+  font-weight: 620;
+}
+.routes a:hover { text-decoration: underline; }
+[data-parked-garage] + .plan [data-plan-parking] { display: none; }
+
 @container plan (width < 21rem) {
   .stop { --time-width: 3.875rem; }
   .clock { font-size: .8125rem; }
-  .stopLink { grid-template-columns: var(--time-width) 2.25rem minmax(0, 1fr); }
   .stopLink > svg { display: none; }
-}
-@container plan (width < 16rem) {
   .stopLink { display: flex; flex-wrap: wrap; }
   .thumb { width: 2rem; }
   .stopCopy { flex-basis: 100%; }

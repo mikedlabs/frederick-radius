@@ -45,14 +45,14 @@ export function DayPhoto() {
   // Keep the decoded frame behind the incoming one while scrubbing.
   // The first photo is server rendered and never fades in on navigation.
   const frames = previous === src ? [src] : [previous, src];
-  return <div className={styles.scenes}>{frames.map(frame => <Image key={frame} className={styles.photo}
-    fill priority alt="" sizes="(min-width: 1280px) 1224px, 100vw"
+  return <span className={styles.scenes}>{frames.map(frame => <Image key={frame} className={styles.photo}
+    fill priority alt="" sizes="(min-width: 1440px) 680px, (min-width: 768px) 51vw, 100vw"
     src={frame} data-incoming={frame !== previous && ready !== frame || undefined}
     onLoad={(event) => {
       event.currentTarget.hidden = false;
       if (frame === src) setReady(frame);
     }}
-    onError={(event) => { event.currentTarget.hidden = true; }} />)}</div>;
+    onError={(event) => { event.currentTarget.hidden = true; }} />)}</span>;
 }
 
 function DayPhase() {

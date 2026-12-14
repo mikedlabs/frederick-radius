@@ -59,6 +59,11 @@ export function dashboardPlanRows({
       time: formatEventTime(start), visual: null, ticket_status: status ?? undefined,
     });
   }
+  // An open tab can outlive its source check. Give the exact cutoff only
+  // for one expired save with a future start, never for an unresolved ID.
+  const expired = matches.filter(event => event.verifiedUntil !== undefined && event.verifiedUntil < now.getTime()
+    && Date.parse(event.starts_at) >= now.getTime() && easternDayKey(new Date(event.starts_at)) === day);
+  const lapse = expired.length === 1 ? expired[0] : undefined;
   for (const event of availableEvents(matches, now, now)) {
     const town = event.venue === "Online" ? undefined : MUNICIPALITY_BY_SLUG[event.municipality]?.name;
     const detail = town && town !== event.venue ? `${event.venue} · ${town}` : event.venue;
@@ -84,5 +89,5 @@ export function dashboardPlanRows({
   const start = upNext < 0 ? Math.max(0, scheduled.length - 3) : Math.max(0, upNext - 1);
   const rows = [...scheduled.slice(start), ...drafts, ...untimed].slice(0, 3);
   const hasOtherEvents = [...savedEvents].some(slug => !rows.some(row => row.key === `event:${slug}`));
-  return { rows, nextKey: scheduled[upNext]?.key, hasOtherEvents };
+  return { rows, nextKey: scheduled[upNext]?.key, hasOtherEvents, lapse };
 }

@@ -191,6 +191,38 @@ describe("Linked Events map navigation", () => {
     expect(request).not.toHaveBeenCalled();
   });
 
+  it("keeps the selected performance across a Saved tab visit without overriding a shared map link", async () => {
+    const first = listedEvent("repeat-show");
+    const later = { ...first, starts_at: "2026-10-12T23:00:00.000Z", ends_at: "2026-10-13T01:00:00.000Z" };
+    const options = props([first, later], healthy);
+    const board = "/events?in=thurmont";
+    window.history.replaceState(null, "", board + "#events-map");
+    await render(options);
+    await act(async () => host.querySelector<HTMLButtonElement>('[data-test-pin="' + eventIdentity(later) + '"]')!.click());
+    const chosen = linkedEventReturnTo(board, eventIdentity(later));
+    expect(current()).toBe(chosen);
+    rememberPrimaryTab(current(), 215);
+    await act(async () => root.unmount());
+    window.history.replaceState(null, "", "/my-radius");
+    const resume = preparePrimaryTabResume("/events")!;
+    expect(resume.href).toBe(board);
+    expect(JSON.stringify({ ...sessionStorage })).not.toContain("repeat-show");
+
+    window.history.replaceState(null, "", resume.href);
+    root = createRoot(host);
+    await render(options, true);
+    expect(selection()).toBe(eventIdentity(later));
+    expect(current()).toBe(chosen);
+    expect(new URL(detail().href).searchParams.get("returnTo")).toBe(chosen);
+
+    await act(async () => root.unmount());
+    window.history.replaceState(null, "", linkedEventReturnTo(board, eventIdentity(first)));
+    root = createRoot(host);
+    await render(options);
+    expect(selection()).toBe(eventIdentity(first));
+    expect(request).not.toHaveBeenCalled();
+  });
+
   it("recovers the exact later occurrence from a single continuation and restores different selections on Back", async () => {
     const first = listedEvent("repeat-show");
     const later = { ...first, starts_at: "2026-10-13T18:00:00.000Z", ends_at: "2026-10-13T20:00:00.000Z" };

@@ -95,6 +95,15 @@ describe("TopBar measured chrome height", () => {
     } finally { document.documentElement.style.removeProperty("--app-topbar-offset"); }
   });
 
+  it("allows a detail header to leave the screen only when it crowds the reading area", async () => {
+    await mount();
+    const header = container.querySelector("header")!;
+    resize(window.innerHeight * .4);
+    expect(header.hasAttribute("data-tall-header")).toBe(true);
+    resize(window.innerHeight * .15);
+    expect(header.hasAttribute("data-tall-header")).toBe(false);
+  });
+
   it("restores an earlier owned value and ignores notifications after unmount", async () => {
     document.documentElement.style.setProperty(property, "73px");
     await mount();

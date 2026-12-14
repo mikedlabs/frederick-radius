@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import DayPreview from "./DayPreview";
+import { CoverLink } from "./TodayCover";
 import TodayMasthead from "./TodayMasthead";
 import TodayWeatherView, { WeatherPending, WeatherUnavailable } from "./TodayWeatherView";
 
@@ -22,6 +23,23 @@ const meta = {
 } satisfies Meta<typeof TodayMasthead>;
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+export const WalkCover: Story = {
+  args: {
+    compactDate: "Fri, Oct 16",
+    photo: <CoverLink scope="county" returnTo="/today?in=county#main-content"
+      href="/today/two-hours-downtown?day=2026-10-17" when="Tomorrow" title="Two Hours Downtown" />,
+  },
+  decorators: [(Story) => <DayPreview initial={Date.parse("2026-10-16T21:00:00Z")}><Story /></DayPreview>],
+  play: async ({ canvasElement }) => {
+    const walk = within(canvasElement).getByRole("link", { name: /A walk downtown.*Tomorrow/ });
+    await expect(walk).toBeVisible();
+    const url = new URL((walk as HTMLAnchorElement).href);
+    await expect(url.pathname).toBe("/today/two-hours-downtown");
+    await expect(url.searchParams.get("day")).toBe("2026-10-17");
+    await expect(walk.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+  },
+};
 
 export const PartialSafetyRead: Story = {
   play: async ({ canvasElement }) => {

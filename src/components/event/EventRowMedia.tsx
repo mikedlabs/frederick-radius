@@ -49,7 +49,7 @@ export default function EventRowMedia({ visual, fallbackVenueSlug, compactCredit
           />
         </figure>
       }
-      mediaCredit={<EventVisualCredit visual={visibleVisual} compact={compactCredit} className={styles.credit} />}
+      mediaCredit={<EventVisualCredit visual={visibleVisual} listedVenue={row.where} compact={compactCredit} className={styles.credit} />}
     />
   );
 }

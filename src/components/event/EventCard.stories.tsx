@@ -89,10 +89,19 @@ async function trailingSave(canvasElement: HTMLElement) {
   await expect(box.width).toBeGreaterThanOrEqual(44);
   await expect(box.height).toBeGreaterThanOrEqual(44);
   await expect(getComputedStyle(save).borderTopWidth).toBe("0px");
-  // It ends level with the facts, so the row is no taller for carrying it.
   const facts = article.querySelector<HTMLElement>("[data-event-card-heading]")!.getBoundingClientRect();
-  await expect(box.left).toBeGreaterThanOrEqual(facts.right);
-  await expect(box.bottom).toBeLessThanOrEqual(facts.bottom + 5);
+  const area = article.getBoundingClientRect();
+  const narrow = area.width <= 22 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+  if (narrow) {
+    const when = article.querySelector<HTMLElement>("[data-event-row-when]")!.getBoundingClientRect();
+    await expect(facts.width).toBeCloseTo(area.width, 0);
+    await expect(box.top).toBeGreaterThanOrEqual(facts.bottom);
+    await expect(when.right).toBeLessThanOrEqual(box.left);
+    await expect(box.right).toBeCloseTo(area.right, 0);
+  } else {
+    await expect(box.left).toBeGreaterThanOrEqual(facts.right);
+    await expect(box.bottom).toBeLessThanOrEqual(facts.bottom + 5);
+  }
   await expect(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)?.closest("button")).toBe(save);
   await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
   return { article, save, box };
@@ -111,14 +120,17 @@ export const BoardRowSaveAt390: Story = {
   },
 };
 
-/** Below 360px the glyph gives its slot back, and Save keeps a narrow column
- * of its own at the row's right edge. */
+/** A narrow list keeps the title full-width and puts Save beside the time. */
 export const BoardRowSaveAt320: Story = {
   globals: { viewport: { value: "radiusMobileNarrow", isRotated: false } },
   args: { variant: "glance", saveControl: true },
   play: async ({ canvasElement }) => {
+    if ((globalThis as typeof globalThis & { __vitest_browser__?: boolean }).__vitest_browser__) {
+      const browser = await import("vitest/browser");
+      await browser.page.viewport(320, 640);
+    }
     const { article, box } = await trailingSave(canvasElement);
-    await expect(Math.abs(article.getBoundingClientRect().right - (box.right - 4))).toBeLessThanOrEqual(1);
+    await expect(box.right).toBeCloseTo(article.getBoundingClientRect().right, 0);
   },
 };
 
@@ -179,7 +191,7 @@ export const LongVenueWithRecurrence: Story = {
   },
 };
 
-/** At 320 the same venue is cut inside the card instead of widening it. */
+/** The same venue wraps inside a narrow row. */
 export const LongVenueAt320: Story = {
   globals: { viewport: { value: "radiusMobileNarrow", isRotated: false } },
   args: { variant: "glance", event: longVenue },
@@ -231,7 +243,8 @@ export const FreeReviewedOwnedVenuePreview: Story = {
     ...sample, venue_name: "Baker Park", venue_place_slug: "baker-park-frederick", municipality: "frederick", municipality_name: "Frederick",
   } },
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByText("Venue · Baker Park", { exact: true })).toBeVisible();
+    await expect(within(canvasElement).getByText("Venue photo", { exact: true })).toBeVisible();
+    await expect(canvasElement.textContent?.match(/Baker Park/g)).toHaveLength(1);
     const image = canvasElement.querySelector("img");
     expect(image).not.toBeNull();
     const url = new URL(image!.getAttribute("src")!, document.baseURI);

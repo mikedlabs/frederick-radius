@@ -12,29 +12,37 @@
   overflow-wrap: anywhere;
 }
 
-.header { display: flex; gap: .875rem; align-items: center; }
+.header {
+  display: flex;
+  flex-direction: row-reverse;
+  gap: .875rem;
+  align-items: start;
+}
 .media {
   position: relative;
-  width: min(30%, 7rem);
+  margin: 0;
+  width: min(24%, 7rem);
   aspect-ratio: 5 / 4;
   border-radius: var(--app-radius-md);
   overflow: hidden;
   flex: none;
 }
-.facts { min-width: 0; }
+.media[data-artwork] { aspect-ratio: 1; }
+.facts { min-width: 0; flex: 1; }
 .date, .venue, .price { color: var(--app-ink-2); line-height: 1.35; }
-.date { margin: 0 0 .2rem; font-size: .8125rem; font-weight: 600; }
+.date { margin: 0 0 .25rem; font-size: .8125rem; font-weight: 600; }
 .header .title {
   margin: 0;
-  font-size: clamp(1.0625rem, 4cqi, 1.375rem);
-  line-height: 1.22;
+  font-size: clamp(1.125rem, 4cqi, 1.375rem);
+  line-height: 1.2;
   font-weight: 700;
-  letter-spacing: -.02em;
+  letter-spacing: -.025em;
+  text-wrap: pretty;
 }
 .card[data-compact] { padding-block: .5rem; }
-.card[data-compact] .title { font-size: .9375rem; }
+.card[data-compact] .title { font-size: 1rem; }
 .card[data-compact] .times { margin-top: .375rem; }
-.venue { margin: .2rem 0 0; font-size: .875rem; }
+.venue { margin: .3rem 0 0; font-size: .875rem; }
 .times {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
@@ -46,34 +54,43 @@
 .times .choice {
   display: flex;
   align-items: center;
-  gap: 0;
   min-width: 0;
   padding: 0;
-  background: var(--app-bg-elevated);
-  border: 1px solid var(--app-control-border);
+  background: var(--app-surface-interactive);
+  border: 1px solid transparent;
   border-radius: var(--app-radius-md);
 }
+.times .choice[data-sold] {
+  color: var(--app-ink-2);
+  background: transparent;
+  border-color: var(--app-border);
+}
 .open {
-  min-width: 0;
-  min-height: 44px;
+  min-width: 44px;
+  min-height: 3.625rem;
   flex: 1;
   align-self: stretch;
   display: flex;
-  flex-wrap: wrap;
-  align-content: center;
   align-items: center;
-  justify-content: center;
-  gap: .25rem .625rem;
-  padding: .45rem .25rem;
-  color: var(--app-link);
+  justify-content: space-between;
+  gap: .25rem;
+  padding: .5rem .375rem .5rem .625rem;
+  color: inherit;
   font-variant-numeric: tabular-nums;
-  font-size: .9375rem;
+  font-size: 1rem;
   font-weight: 700;
   line-height: 1.25;
-  text-align: center;
   border-radius: var(--app-radius-md);
+  --press-focus-offset: -3px;
 }
-.price { font-size: .8125rem; font-weight: 500; }
+.face {
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  gap: .125rem;
+}
+.open svg { color: var(--app-ink-2); flex: none; }
+.price { font-size: .8125rem; font-weight: 500; line-height: 1.25; }
 .times .choice > button {
   width: 44px;
   height: 44px;
@@ -83,16 +100,22 @@
 }
 .choice :is(a, button) {
   scroll-margin-block: calc(var(--app-topbar-h, 56px) + 8rem) calc(var(--app-bottomnav-reserve, 70px) + env(safe-area-inset-bottom, 0px) + 12px);
+  touch-action: manipulation;
 }
 .choice :is(a, button):focus-visible { outline: 2px solid var(--app-focus); outline-offset: -3px; }
-@media (hover: hover) {
+.choice :is(a, button):active { background: var(--app-bg-sunken); }
+@media (hover: hover) and (pointer: fine) {
   .choice :is(a, button):hover { background: var(--app-bg-sunken); }
-  .open:hover time { text-decoration: underline; }
+  .open:hover time { text-decoration: underline; text-underline-offset: 3px; }
 }
 .credit { margin-top: .5rem; }
-@container (max-width: 15rem) {
-  .header { flex-direction: column; align-items: start; gap: .5rem; }
-  .media { width: 100%; aspect-ratio: 16 / 7; }
+
+/* The text scale, available width and column size decide when a thumbnail
+   would squeeze the title. The time grid always gets the full measure. */
+@container (max-width: 22rem) {
+  .header { flex-direction: column; gap: .625rem; }
+  .media, .media[data-artwork] { width: 100%; aspect-ratio: 2.5; }
+  .open { padding-inline: .5rem .25rem; }
 }
 @container (min-width: 34rem) {
   .times { grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr)); }

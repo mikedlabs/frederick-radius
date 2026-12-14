@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Event } from "@/data/events";
 import type { GeoConfidence } from "@/lib/events/geo-confidence";
-import { eventPlanEligibility } from "./event-plan-eligibility";
+import { eventArrivalEligibility, eventPlanEligibility } from "./event-plan-eligibility";
 
 type Candidate = Event & { geo_confidence?: GeoConfidence };
 const nowMs = Date.parse("2026-10-06T12:00:00-04:00");
@@ -38,6 +38,21 @@ describe("event plan entry eligibility", () => {
     }))).toEqual({ eligible: true, durationMinutes: 210 });
   });
 
+  it("keeps a before-show meal possible without inventing an end for the itinerary", () => {
+    const show = event({ published_time: "start" });
+    expect(eventArrivalEligibility(show, { nowMs })).toEqual({ eligible: true });
+    expect(eligibility(show)).toEqual({ eligible: false, reason: "timing_unknown" });
+    expect(eventArrivalEligibility(event({ published_time: "date" }), { nowMs })).toEqual({
+      eligible: false, reason: "timing_unknown",
+    });
+  });
+
+  it("accepts an explicitly published two-hour range from the same feed", () => {
+    expect(eligibility(event({
+      source: "county", ends_at: "2026-10-06T21:00:00-04:00", published_time: "range",
+    }))).toEqual({ eligible: true, durationMinutes: 120 });
+  });
+
   it.each([
     ["cancelled", { status: "cancelled" }, "cancelled"],
     ["postponed", { status: "postponed" }, "postponed"],
@@ -50,6 +65,9 @@ describe("event plan entry eligibility", () => {
     ["review pin", { placement: "needs_review" }, "location_unknown"],
     ["outside county", { geom: { lng: -76.6122, lat: 39.2904 } }, "location_unknown"],
     ["all-day event", { is_all_day: true }, "timing_unknown"],
+    ["publisher gave only a date", { published_time: "date" }, "timing_unknown"],
+    ["publisher gave only a start", { published_time: "start" }, "timing_unknown"],
+    ["legacy county estimate", { source: "county", ends_at: "2026-10-06T21:00:00-04:00" }, "timing_unknown"],
     ["missing end", { ends_at: "" }, "timing_unknown"],
     ["zero duration", { ends_at: "2026-10-06T19:00:00-04:00" }, "timing_unknown"],
     ["invalid start", { starts_at: "unknown" }, "timing_unknown"],

@@ -272,7 +272,15 @@ for (const width of [320, 375, 390, 430, 768, 1366]) {
     });
     await expect(masthead).toHaveCount(1);
     await expect(find).toHaveCount(1);
-    const hero = masthead.locator("img");
+    const coverLink = masthead.locator("a[data-today-cover]");
+    const walk = downtownFeatureForToday(new Date());
+    const walkUrl = new URL(walk.downtownHref, page.url());
+    walkUrl.searchParams.set("returnTo", "/today?in=county#main-content");
+    await expect(coverLink).toHaveAttribute("href", walkUrl.pathname + walkUrl.search);
+    await expect(coverLink.locator("strong")).toHaveText(walk.downtownTitle === "Two Hours Downtown" ? "A walk downtown" : walk.downtownTitle);
+    await expect(coverLink.locator("small")).toHaveText("Frederick City · " + walk.downtownWhen);
+    await expect(coverLink.locator("a, button, summary, input, select")).toHaveCount(0);
+    const hero = coverLink.locator("img");
     await expect(hero).toHaveCount(1);
     await expect(hero).toHaveAttribute("alt", "");
     await expect.poll(() => hero.evaluate(async (image: HTMLImageElement) => {
@@ -287,7 +295,7 @@ for (const width of [320, 375, 390, 430, 768, 1366]) {
     await expect(board).toHaveText("All events");
     const transport = page.locator("[data-today-transport]");
     await expect(transport.locator("summary")).toBeVisible();
-    const transit = page.locator('section[aria-labelledby="today-transit-title"]');
+    const transit = transport.locator('a[href="/transit"]');
     await expect(transit).toBeHidden();
     await expect(transport.locator('a[href="/parking"]')).toHaveCount(1);
     const doorway = page.locator(`[data-today-geographic-place="${diningSubjects[0].slug}"]`);
@@ -352,7 +360,12 @@ for (const width of [320, 375, 390, 430, 768, 1366]) {
       };
       return {
         mastheadBox: bounds("main .scroll-masthead"),
-        heroBox: bounds("[data-today-masthead] img"),
+        areaBox: bounds("[data-today-area-trigger]"),
+        dateBox: bounds("[data-today-dateline]"),
+        coverBox: bounds("a[data-today-cover]"),
+        heroBox: bounds("[data-today-cover] img"),
+        titleBox: bounds("[data-today-cover] strong"),
+        subtitleBox: bounds("[data-today-cover] small"),
         picksBox: bounds("#day-picks"),
         transitBox: bounds("[data-today-transport] summary"),
         findBox: bounds('header a[aria-label="Find a place, service, event, or answer"]'),
@@ -388,13 +401,31 @@ for (const width of [320, 375, 390, 430, 768, 1366]) {
     expect(findBox.width).toBeGreaterThanOrEqual(44);
     expect(findBox.y).toBeGreaterThanOrEqual(headerBox.y);
     expect(findBox.y + findBox.height).toBeLessThanOrEqual(headerBox.y + headerBox.height + 1);
-    const { heroBox, picksBox, transitBox } = geometry;
+    const { areaBox, dateBox, coverBox, heroBox, titleBox, subtitleBox, picksBox, transitBox } = geometry;
     expect(heroBox.height).toBeGreaterThanOrEqual(170);
     expect(heroBox.width).toBeGreaterThanOrEqual(mastheadBox.width - 2);
-    expect(heroBox.y).toBeGreaterThanOrEqual(mastheadBox.y - 1);
-    expect(picksBox.y).toBeGreaterThanOrEqual(mastheadBox.y + mastheadBox.height - 1);
-    expect(weatherBox.y).toBeGreaterThanOrEqual(heroBox.y + heroBox.height - 1);
-    expect(transitBox.y).toBeGreaterThanOrEqual(picksBox.y + picksBox.height - 1);
+    expect(coverBox.height).toBeGreaterThanOrEqual(44);
+    expect(coverBox.width).toBeGreaterThanOrEqual(44);
+    for (const part of [heroBox, titleBox, subtitleBox]) {
+      expect(part.x).toBeGreaterThanOrEqual(coverBox.x - 1);
+      expect(part.x + part.width).toBeLessThanOrEqual(coverBox.x + coverBox.width + 1);
+      expect(part.y).toBeGreaterThanOrEqual(coverBox.y - 1);
+      expect(part.y + part.height).toBeLessThanOrEqual(coverBox.y + coverBox.height + 1);
+    }
+    expect(titleBox.y).toBeGreaterThanOrEqual(heroBox.y + heroBox.height - 1);
+    expect(subtitleBox.y).toBeGreaterThanOrEqual(titleBox.y + titleBox.height - 1);
+    expect(weatherBox.y).toBeGreaterThanOrEqual(coverBox.y + coverBox.height - 1);
+    if (width < 640) {
+      expect(picksBox.y).toBeGreaterThanOrEqual(mastheadBox.y + mastheadBox.height - 1);
+      expect(Math.abs(picksBox.x - mastheadBox.x)).toBeLessThanOrEqual(1);
+      expect(Math.abs(picksBox.width - mastheadBox.width)).toBeLessThanOrEqual(1);
+    } else {
+      expect(picksBox.x).toBeGreaterThanOrEqual(mastheadBox.x + mastheadBox.width);
+      expect(Math.abs(picksBox.y - mastheadBox.y)).toBeLessThanOrEqual(1);
+      expect(picksBox.width).toBeGreaterThanOrEqual(272);
+      expect(picksBox.x + picksBox.width).toBeLessThanOrEqual(width + 1);
+    }
+    expect(transitBox.y).toBeGreaterThanOrEqual(Math.max(picksBox.y + picksBox.height, mastheadBox.y + mastheadBox.height) - 1);
     expect(transitBox.height).toBeGreaterThanOrEqual(44);
     expect(outingsBox.y).toBeGreaterThanOrEqual(transitBox.y + transitBox.height - 1);
     expect(doorwayBox.y).toBeGreaterThanOrEqual(mastheadBox.y + mastheadBox.height - 1);
@@ -485,7 +516,8 @@ for (const width of [320, 375, 390, 430, 768, 1366]) {
       border: getComputedStyle(element).borderTopWidth,
       shadow: getComputedStyle(element).boxShadow,
     }))).toEqual({ border: "0px", shadow: "none" });
-    expect(headingBox.y + headingBox.height).toBeLessThanOrEqual(heroBox.y + heroBox.height + 1);
+    expect(headingBox.y).toBeGreaterThanOrEqual(areaBox.y - 1);
+    expect(headingBox.y + headingBox.height).toBeLessThanOrEqual(areaBox.y + areaBox.height + 1);
     expect(weatherBox.y + weatherBox.height).toBeLessThanOrEqual(mastheadBox.y + mastheadBox.height + 1);
 
     for (const name of ["Open now", "Public essentials", "Plan a few hours", "Local services"]) {
@@ -513,10 +545,18 @@ for (const width of [320, 375, 390, 430, 768, 1366]) {
 
     const dateline = masthead.locator("[data-today-dateline]");
     await expect(dateline).toBeVisible();
-    const datelineBox = (await dateline.boundingBox())!;
-    expect(datelineBox.y + datelineBox.height).toBeLessThanOrEqual(headingBox.y + 1);
-    expect(datelineBox.x).toBeGreaterThanOrEqual(mastheadBox.x);
-    expect(headingBox.x + headingBox.width).toBeLessThanOrEqual(mastheadBox.x + mastheadBox.width + 1);
+    expect(areaBox.height).toBeGreaterThanOrEqual(44);
+    expect(areaBox.width).toBeGreaterThanOrEqual(44);
+    for (const part of [areaBox, dateBox, headingBox]) {
+      expect(part.x).toBeGreaterThanOrEqual(mastheadBox.x - 1);
+      expect(part.x + part.width).toBeLessThanOrEqual(mastheadBox.x + mastheadBox.width + 1);
+      expect(part.y).toBeGreaterThanOrEqual(mastheadBox.y - 1);
+      expect(part.y + part.height).toBeLessThanOrEqual(coverBox.y + 1);
+    }
+    const beside = dateBox.x >= areaBox.x + areaBox.width - 1
+      && dateBox.y < areaBox.y + areaBox.height && dateBox.y + dateBox.height > areaBox.y;
+    expect(beside || dateBox.y >= areaBox.y + areaBox.height - 1,
+      "Date shares the area line or wraps below it without covering the picker").toBe(true);
     expect(findBox.y + findBox.height).toBeLessThanOrEqual(mastheadBox.y + 1);
     expect(weatherBox.y + weatherBox.height).toBeLessThanOrEqual(photoBox.y + 1);
 
@@ -645,15 +685,18 @@ for (const width of [320, 375, 390, 430, 768, 1366]) {
     await testInfo.attach("today-arrival-geometry", {
       contentType: "application/json",
       body: JSON.stringify({ width, mastheadBox, weatherBox, findBox, headerBox, captionBox, photoBox, doorwayBox, mosaicBox, subjects: geometry.subjects, quickNeedsBox, decisionBox, primaryNavBox, currentLayout, heldPhotoRequests, photoMetadataRequests,
-        note: "The dashboard leads with a local seasonal scene and the forecast. The event brief precedes the transit disclosure and the local guides, scoped places and news. The event link and next pick are measured from arrival. Utility reachability starts at its section." }),
+        note: "The dashboard leads with a local seasonal scene and the forecast. The event brief precedes the travel links and the local guides, scoped places and news. The event link and next pick are measured from arrival. Utility reachability starts at its section." }),
     });
     await page.screenshot({ path: testInfo.outputPath(`today-${width}.png`), fullPage: true });
     await page.screenshot({ path: testInfo.outputPath(`today-${width}-viewport.png`), fullPage: false });
     await transport.locator("summary").click();
     await expect(transit).toBeVisible();
-    await expect(transit.getByRole("link", { name: "Getting there" })).toHaveAttribute("href", "/transit#connections");
-    await expect(transit.getByRole("link", { name: /Open the Frederick bus map/ })).toHaveAttribute("href", "/transit");
-    await expect(transport.locator('a[href="/parking"]')).toBeVisible();
+    const travelLinks = transport.getByRole("link");
+    await expect(travelLinks).toHaveText(["Walk downtown", "Find parking", "Bus map & MARC trains"]);
+    for (const link of await travelLinks.all()) {
+      expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    }
+    await expect(transport.locator("svg image")).toHaveCount(0);
     await transport.locator("summary").click();
     await expect(transit).toBeHidden();
     await chooseTodayArea(page, "town:brunswick");
@@ -662,6 +705,12 @@ for (const width of [320, 375, 390, 430, 768, 1366]) {
     );
     await expect(page.getByRole("link", { name: "Plan a few hours", exact: true }))
       .toHaveAttribute("href", /in=brunswick/);
+    await expect(coverLink).toHaveAccessibleName("Explore Brunswick View the map");
+    const scopedMap = new URL((await coverLink.getAttribute("href"))!, page.url());
+    expect(scopedMap.origin).toBe(new URL(page.url()).origin);
+    expect(scopedMap.pathname).toBe("/map");
+    expect(scopedMap.searchParams.get("in")).toBe("brunswick");
+    expect(scopedMap.searchParams.get("returnTo")).toBe("/today?in=brunswick#main-content");
     const scopedFood = page.locator('[data-today-discovery-action="food"]');
     expect(new URL((await scopedFood.getAttribute("href"))!, page.url()).searchParams.get("in")).toBe("brunswick");
     await expect(page.locator("[data-today-geographic-place]")).toHaveCount(1);

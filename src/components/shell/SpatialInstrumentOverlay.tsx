@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { EventPin, MapPinPlace } from "@/components/map/types";
 import { FREDERICK_COUNTY_BOUNDS } from "@/components/map/constants";
@@ -8,6 +9,7 @@ import FloatingStatusCapsule from "@/components/shell/FloatingStatusCapsule";
 import SpatialBottomSheet from "@/components/shell/SpatialBottomSheet";
 import SpatialCommandDeck, {
   SpatialIntelligenceContent,
+  civicBadge,
   matchesSpatialVisualCategory,
   type DeckTab,
   type SpatialTelemetryState,
@@ -81,6 +83,9 @@ function buildInitialTelemetry(townSlug: string | null): SpatialTelemetryState {
     temporal: resolveTemporalWindow(now),
     goldenHour: computeFrederickGoldenHour(now),
     nws: {
+      status: "checking",
+      checkedAt: null,
+      validUntil: null,
       activeCount: 0,
       headline: null,
       hasRainOrSnowAlert: false,
@@ -110,7 +115,10 @@ function buildInitialTelemetry(townSlug: string | null): SpatialTelemetryState {
 
 export default function SpatialInstrumentOverlay({
   places,
+  linkedPlaces = places,
+  linkedLabel,
   placesStatus = "ready",
+  showParking = false,
   webglUnavailable = false,
   canvasDelayed = false,
   canvasFailed = false,
@@ -131,7 +139,10 @@ export default function SpatialInstrumentOverlay({
   onSpatialFilterChange,
 }: {
   places: MapPinPlace[];
+  linkedPlaces?: MapPinPlace[];
+  linkedLabel?: string;
   placesStatus?: "loading" | "ready" | "error";
+  showParking?: boolean;
   webglUnavailable?: boolean;
   canvasDelayed?: boolean;
   canvasFailed?: boolean;
@@ -272,6 +283,7 @@ export default function SpatialInstrumentOverlay({
         snap?: SheetSnapPoint;
         loop?: string[];
         openNow?: boolean;
+        clearCollection?: boolean;
       },
       options: { push?: boolean } = {},
     ) => {
@@ -306,13 +318,22 @@ export default function SpatialInstrumentOverlay({
           url.searchParams.delete("loop");
         }
       }
+      if (patch.clearCollection) {
+        if (url.searchParams.get("intent") !== "parking") url.searchParams.delete("intent");
+        url.searchParams.delete("sub");
+        url.searchParams.delete("deals");
+      }
       if ("openNow" in patch) {
         if (patch.openNow) url.searchParams.set("open", "now");
         else url.searchParams.delete("open");
       }
       const nextHref = `${url.pathname}${url.search}${url.hash}`;
       const currentHref = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-      if (options.push && nextHref !== currentHref) {
+      if (patch.clearCollection) {
+        // The parent reads the linked collection via useSearchParams. Let
+        // Next sync it instead of passing through a router-owned state object.
+        window.history.replaceState(null, "", nextHref);
+      } else if (options.push && nextHref !== currentHref) {
         window.history.pushState(window.history.state, "", nextHref);
       } else {
         window.history.replaceState(window.history.state, "", nextHref);
@@ -369,31 +390,74 @@ export default function SpatialInstrumentOverlay({
     let alive = true;
     const controller = new AbortController();
     const qs = selectedTownSlug ? `?town=${encodeURIComponent(selectedTownSlug)}` : "";
+    const unavailable = () => {
+      if (!alive) return;
+      setTelemetry((prev) => ({
+        ...prev,
+        nws: { ...prev.nws, status: "unavailable" },
+        radar: getMunicipalRadarNotices(selectedTownSlug),
+      }));
+    };
+    const timeout = window.setTimeout(() => {
+      unavailable();
+      alive = false;
+      controller.abort();
+    }, 10_000);
     fetch(`/api/civic/telemetry${qs}`, { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
       .then((json: (SpatialTelemetryState & { ok?: boolean }) | null) => {
-        if (!alive || !json?.ok) return;
-        setTelemetry({
+        if (!alive) return;
+        if (json?.ok !== true || typeof json.temporal?.headline !== "string" ||
+            typeof json.goldenHour?.badge !== "string" ||
+            !Array.isArray(json.gauges) || !Array.isArray(json.radar)) {
+          unavailable();
+          return;
+        }
+        const { nws } = json;
+        // A legacy response lacks verification, including when it reports zero.
+        const valid = (nws?.status === "current" || nws?.status === "stale") &&
+          Number.isInteger(nws.activeCount) && nws.activeCount >= 0 &&
+          (nws.activeCount ? typeof nws.headline === "string" : nws.headline === null);
+        const current = valid && nws.status === "current" &&
+          Number.isFinite(Date.parse(nws.checkedAt ?? "")) && Date.parse(nws.validUntil ?? "") > Date.now();
+        setTelemetry((prev) => ({
           temporal: json.temporal,
           goldenHour: json.goldenHour,
-          nws: json.nws,
+          nws: !valid ? { ...prev.nws, status: "unavailable" }
+            : current ? nws : { ...nws, status: "stale" },
           gauges: json.gauges,
           radar: json.radar,
-        });
+        }));
       })
-      .catch(() => {
-        if (alive) {
-          setTelemetry((prev) => ({
-            ...prev,
-            radar: getMunicipalRadarNotices(selectedTownSlug),
-          }));
-        }
-      });
+      .catch(unavailable)
+      .finally(() => window.clearTimeout(timeout));
     return () => {
       alive = false;
+      window.clearTimeout(timeout);
       controller.abort();
     };
   }, [selectedTownSlug]);
+
+  // Expire the label and ranking together, without polling for new reports.
+  useEffect(() => {
+    const { nws } = telemetry;
+    if (nws.status !== "current" || !nws.validUntil) return;
+    const until = Date.parse(nws.validUntil);
+    const expire = () => {
+      if (Date.now() < until) return;
+      setTelemetry((prev) => prev.nws === nws
+        ? { ...prev, nws: { ...nws, status: "stale" } }
+        : prev);
+    };
+    const timer = window.setTimeout(expire, Math.max(0, until - Date.now()));
+    document.addEventListener("visibilitychange", expire);
+    window.addEventListener("pageshow", expire);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", expire);
+      window.removeEventListener("pageshow", expire);
+    };
+  }, [telemetry]);
 
   const placeBySlug = useMemo(
     () => new Map(places.map((p) => [p.slug, p])),
@@ -429,7 +493,7 @@ export default function SpatialInstrumentOverlay({
 
   // Compute Temporal Now ranking + Anti-Ghost-Town Elastic Radius Fallback
   const { elasticEnvelope } = useMemo(() => {
-    const candidates = places.map((p) => ({
+    const candidates = linkedPlaces.map((p) => ({
       slug: p.slug,
       name: p.name,
       category: p.category,
@@ -483,11 +547,11 @@ export default function SpatialInstrumentOverlay({
           });
 
     const sequenced = sequencePlacesForNow(filteredCandidates, {
-      weather: {
+      weather: telemetry.nws.status === "current" ? {
         hasRainOrSnowAlert: telemetry.nws.hasRainOrSnowAlert,
         hasWindAdvisory: telemetry.nws.hasWindAdvisory,
         conditionSummary: telemetry.nws.headline ?? undefined,
-      },
+      } : undefined,
       openRightNowOnly: false, // already filtered above using MapPinPlace.open_status
       limit: 200,
     });
@@ -532,7 +596,7 @@ export default function SpatialInstrumentOverlay({
     });
 
     return { elasticEnvelope: elastic };
-  }, [catFilter, openNowOnly, placeBySlug, places, searchQuery, selectedTownSlug, telemetry.nws]);
+  }, [catFilter, openNowOnly, placeBySlug, linkedPlaces, searchQuery, selectedTownSlug, telemetry.nws]);
 
   // Compute active multi-stop Radius Loop
   const activeLoop = useMemo(() => {
@@ -823,8 +887,8 @@ export default function SpatialInstrumentOverlay({
   const handleResetFilters = useCallback(() => {
     setOpenNowOnly(false);
     setCatFilter("all");
-    syncShallowUrl({ openNow: false });
-  }, [syncShallowUrl]);
+    syncShallowUrl({ openNow: false, clearCollection: Boolean(linkedLabel) });
+  }, [syncShallowUrl, linkedLabel]);
 
   useEffect(() => {
     if (externalClusterPick && snap === "peek") {
@@ -863,7 +927,22 @@ export default function SpatialInstrumentOverlay({
     return qs ? `/map?${qs}` : "/map";
   }, [loopSlugs, openNowOnly, searchQuery, selectedPlaceSlug, selectedTownSlug, sp]);
 
+  const parkingLink = showParking ? (
+    <Link
+      href="/parking"
+      prefetch={false}
+      onPointerDown={(event) => event.stopPropagation()}
+      className="tap-44 tactile-press inline-flex min-h-11 items-center text-sm font-bold leading-tight underline underline-offset-4"
+      style={{ color: "var(--app-link)" }}
+    >
+      Compare downtown garages
+    </Link>
+  ) : null;
+
   const sharedProps = {
+    parkingLink,
+    linkedLabel,
+    onClearCollection: () => syncShallowUrl({ clearCollection: true }),
     selectedTownSlug,
     onSelectTown: handleSelectTown,
     openNowOnly,
@@ -925,12 +1004,7 @@ export default function SpatialInstrumentOverlay({
         <FloatingStatusCapsule
           selectedTownSlug={selectedTownSlug}
           onSelectTown={handleSelectTown}
-          telemetryBadge={
-            telemetry.nws.headline
-              ? `Alert · ${telemetry.nws.activeCount}`
-              : telemetry.goldenHour.badge
-          }
-          hasWeatherAlert={telemetry.nws.activeCount > 0}
+          {...civicBadge(telemetry)}
           onOpenSearch={openUnifiedSearch}
         />
       </div>
@@ -943,7 +1017,7 @@ export default function SpatialInstrumentOverlay({
         snap={effectiveSnap}
         onSnapChange={handleSnapChange}
         onMeasuredHeight={setMeasuredSheetPx}
-        headerSummary={
+        headerSummary={effectiveSnap === "peek" && parkingLink ? parkingLink :
           <div>
             <p
               className="telemetry-mono truncate text-[10px] font-bold uppercase tracking-[0.1em]"
@@ -951,7 +1025,7 @@ export default function SpatialInstrumentOverlay({
             >
               {showDelayedList && canvasDelayed
                 ? <span role="status">Map is still loading</span>
-                : canvasFailed ? "Map unavailable" : webglUnavailable ? "List view" : telemetry.temporal.headline}
+                : linkedLabel || (canvasFailed ? "Map unavailable" : webglUnavailable ? "List view" : telemetry.temporal.headline)}
             </p>
             <p
               className="editorial-heading truncate text-[14px] font-extrabold"

@@ -386,16 +386,31 @@ if (!LIVE) {
     const opener = page.locator("[data-events-schedule]").getByRole("link", { name: show.title, exact: true });
     await opener.tap();
     const panel = page.getByRole("dialog").getByRole("region", { name: "Getting there" });
-    await expect(panel.getByRole("button", { name: "Parking" })).toHaveAttribute("aria-pressed", "true");
+    const route = async (name: RegExp) => new URL(await panel.getByRole("link", { name }).evaluate(a => (a as HTMLAnchorElement).href)).searchParams;
+    const bus = panel.locator("summary", { hasText: "By bus" });
+    await expect(panel.getByRole("link", { name: /Square Corner/ })).toHaveCount(0);
+    await expect(panel.getByText("Court Street Garage", { exact: true })).toBeVisible();
+    await nativeTarget(panel.getByRole("link", { name: "Walk to venue" }));
+    await nativeTarget(panel.getByRole("link", { name: "Drive to garage" }));
+    const direct = await route(/^Walk to venue$/);
+    const drive = await route(/^Drive to garage$/);
+    const walk = await route(/Walk from garage/);
+    expect(direct.get("travelmode")).toBe("walking");
+    expect(direct.get("destination")).toBe(`${point.lat},${point.lng}`);
+    expect(direct.has("origin")).toBe(false);
+    expect(drive.get("travelmode")).toBe("driving");
+    expect(drive.get("destination")).toBe(`${garage.lat},${garage.lng}`);
+    expect(drive.has("origin")).toBe(false);
+    expect(walk.get("travelmode")).toBe("walking");
+    expect(walk.get("origin")).toBe(drive.get("destination"));
+    expect(walk.get("destination")).toBe(direct.get("destination"));
     const home = panel.locator("summary", { hasText: "Getting home" });
     await home.tap();
-    const route = async (name: RegExp) => new URL(await panel.getByRole("link", { name }).evaluate(a => (a as HTMLAnchorElement).href)).searchParams;
-    const walk = await route(/Walking route/);
+    await expect(panel.getByText("$1/hr")).toBeVisible();
     const back = await route(/Walk back to Court/);
     expect(back.get("destination")).toBe(walk.get("origin"));
     expect(back.get("origin")).toBe(walk.get("destination"));
     expect(back.get("travelmode")).toBe("walking");
-    const bus = panel.getByRole("button", { name: "By bus" });
     await nativeTarget(bus);
     await bus.tap();
     await expect(panel.getByRole("link", { name: /Square Corner/ })).toHaveAttribute("href", "/transit?stop=162876#my-stop-heading");
@@ -412,7 +427,7 @@ if (!LIVE) {
     for (const [width, height] of [[594, 368], [951, 585], [320, 568]]) {
       await page.setViewportSize({ width, height });
       if (width === 320) await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
-      await expect(bus).toHaveAttribute("aria-pressed", "true");
+      await expect(bus.locator("..")).toHaveJSProperty("open", true);
       await expect(ride).toBeVisible();
       await expect.poll(() => panel.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
       await assertPageWidth(page);
@@ -453,12 +468,24 @@ if (!LIVE) {
       await expect(end).toBeVisible();
       await expect(end).toHaveText(/^Until /);
       await expect(rows.locator("img, [data-event-what-happens], [data-event-row-glyph]")).toHaveCount(0);
-      // Even a one-line title cannot let subsequent facts run under Save.
+      // At enlarged sizes the title gets its own line above the clock.
+      // Keep Save separate both vertically and beside the clock.
+      const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
       for (const row of await rows.all()) {
-        const [facts, save] = await Promise.all([
-          row.locator("[data-event-card-heading]").boundingBox(), row.locator("[data-save-ref]").boundingBox(),
+        const [frame, facts, save, clock] = await Promise.all([
+          row.boundingBox(), row.locator("[data-event-card-heading]").boundingBox(),
+          row.locator("[data-save-ref]").boundingBox(), row.locator("[data-event-row-when]").boundingBox(),
         ]);
-        expect(facts!.x + facts!.width).toBeLessThanOrEqual(save!.x + 1);
+        expect(facts!.width).toBeGreaterThan(0);
+        expect(save!.width).toBeGreaterThanOrEqual(44);
+        expect(save!.height).toBeGreaterThanOrEqual(44);
+        expect(clock!.x + clock!.width).toBeLessThanOrEqual(save!.x + 1);
+        if (frame!.width <= 22 * rem) {
+          expect(facts!.width).toBeCloseTo(frame!.width, 0);
+          expect(facts!.y + facts!.height).toBeLessThanOrEqual(Math.min(clock!.y, save!.y) + 1);
+        } else {
+          expect(facts!.x + facts!.width).toBeLessThanOrEqual(save!.x + 1);
+        }
       }
       const scene = page.locator("[data-events-panorama] img");
       await expect(scene).toHaveAttribute("alt", "");

@@ -214,9 +214,8 @@ export default function SwappableTodayOuting({
               src={heroPhotoSrc}
               alt={heroPhotoAlt}
               fill
-              sizes="(max-width: 640px) 140vw, (max-width: 980px) 80vw, 760px"
-              loading="eager"
-              fetchPriority="high"
+              sizes="(max-width: 640px) 100vw, (max-width: 980px) 65vw, 760px"
+              loading="lazy"
               onError={() => setFailedPhoto(heroPhotoSrc)}
             />
             <span className={styles.outingCredit}>{heroPhotoCredit}</span>

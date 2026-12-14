@@ -22,6 +22,13 @@ describe("map cold-open contract", () => {
     expect(mapPage).not.toContain("getFrederickTransitRouteShapes(");
   });
 
+  it("sends MARC stations without serializing unused bus stops into the county map", () => {
+    expect(mapPage).toContain("scheduledMarcStationPins(now)");
+    expect(browseClient).toContain("marcStations={marcStations}");
+    expect(mapPage).not.toContain("CURRENT_TRANSIT_STOPS");
+    expect(browseClient).not.toContain("transitStops");
+  });
+
   it("starts optional layers only after the committed place request succeeds", () => {
     expect(browseClient).toContain(
       'if (placeLoad.status !== "ready") return;',

@@ -182,6 +182,7 @@ export default function TopBar() {
     const row = rowRef.current;
     if (!row) return;
     const root = document.documentElement;
+    const header = row.closest("header");
     const property = "--app-topbar-h";
     const previous = root.style.getPropertyValue(property);
     const previousPriority = root.style.getPropertyPriority(property);
@@ -194,6 +195,10 @@ export default function TopBar() {
       // Map/picker consumers already account for their own safe inset.
       const height = row.getBoundingClientRect().height;
       if (!Number.isFinite(height) || height <= 0) return;
+      // On a short screen or with enlarged text the header and action bar
+      // can crowd out most of a detail page. Keep the actions within reach
+      // and let a tall header scroll with the document.
+      header?.toggleAttribute("data-tall-header", height > window.innerHeight * 0.28);
       const value = `${height}px`;
       if (root.style.getPropertyValue(property) !== value) root.style.setProperty(property, value);
       published = value;
@@ -214,6 +219,7 @@ export default function TopBar() {
     return () => {
       disposed = true;
       observer?.disconnect();
+      header?.removeAttribute("data-tall-header");
       if (pendingFrame !== null) window.cancelAnimationFrame(pendingFrame);
       window.removeEventListener("resize", measure);
       if (published !== null && root.style.getPropertyValue(property) === published) {

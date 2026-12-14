@@ -43,6 +43,11 @@ describe("Today dashboard", () => {
     expect((await project([concert], "town:brunswick")).events).toEqual([]);
     expect((await project([concert, { ...concert, municipality: "brunswick" }], "town:frederick")).events).toEqual([]);
     expect(result.partial).toBe(true);
+    const [downtown] = (await project([{ ...concert, venue_place_slug: undefined,
+      geom: { lat: 39.414, lng: -77.411 } }])).events;
+    expect(downtown.walk?.point).toEqual({ lat: 39.414, lng: -77.411 });
+    expect(downtown.parkingSlug).toBeTruthy();
+    expect((await project([{ ...concert, venue_place_slug: "missing-venue" }])).events[0].walk).toBeUndefined();
     expect(result.events.map(row => [row.slug, row.visual?.src])).toEqual([[concert.slug, show.visual?.src]]);
     expect((await project([])).events).toEqual([]);
     expect((await project([concert, { ...concert, venue_name: "Different site" }])).events).toEqual([]);

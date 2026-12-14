@@ -15,17 +15,9 @@ import {
 } from "lucide-react";
 import RippleMark from "@/components/brand/RippleMark";
 import { useMode, type Mode } from "@/hooks/useMode";
-import { addSaved } from "@/hooks/useSaved";
-import { setInterests } from "@/lib/personalize";
+import { getInterests, setInterests } from "@/lib/personalize";
 import { haptic } from "@/lib/haptics";
 
-/**
- * WelcomeFlow — M8 first-run onboarding in two crisp steps.
- *
- * Sets the `fr_onboarded=1` cookie so returning visitors land directly on /today.
- * Completing the flow seeds 1 real Frederick County place + 1 upcoming event
- * into Saved so `/my-radius` opens rich on visit two.
- */
 function markOnboarded(): void {
   document.cookie = "fr_onboarded=1; path=/; max-age=31536000; samesite=lax";
 }
@@ -36,8 +28,6 @@ const MOOD_TILES: ReadonlyArray<{
   slug: string;
   label: string;
   caption: string;
-  starterPlaceSlug: string;
-  starterPlaceName: string;
   Icon: typeof Coffee;
   accentVar: string;
 }> = [
@@ -45,8 +35,6 @@ const MOOD_TILES: ReadonlyArray<{
     slug: "food",
     label: "Eat & drink",
     caption: "Coffee, breweries, and local tables",
-    starterPlaceSlug: "gravel-and-grind-frederick",
-    starterPlaceName: "Gravel & Grind",
     Icon: Coffee,
     accentVar: "var(--app-brand)",
   },
@@ -54,8 +42,6 @@ const MOOD_TILES: ReadonlyArray<{
     slug: "outdoors",
     label: "Outdoors",
     caption: "Parks, creeks, and mountain trails",
-    starterPlaceSlug: "carroll-creek-linear-park-frederick",
-    starterPlaceName: "Carroll Creek Linear Park",
     Icon: Trees,
     accentVar: "var(--app-positive)",
   },
@@ -63,66 +49,24 @@ const MOOD_TILES: ReadonlyArray<{
     slug: "family",
     label: "With kids",
     caption: "Playgrounds, parks, and easy afternoons",
-    starterPlaceSlug: "baker-park-frederick",
-    starterPlaceName: "Baker Park",
     Icon: Baby,
     accentVar: "var(--app-cool)",
   },
 ];
 
-export default function WelcomeFlow({
-  starterEventSlug = null,
-  starterEventTitle = null,
-}: {
-  starterEventSlug?: string | null;
-  starterEventTitle?: string | null;
-}) {
-  const { setMode } = useMode();
+export default function WelcomeFlow() {
+  const { setMode, mounted } = useMode();
   const [step, setStep] = useState<Step>(1);
   const [chosenMood, setChosenMood] = useState<string | null>(null);
-  const [finishing, setFinishing] = useState(false);
 
-  function goToToday(): void {
+  function finish(mode: Mode) {
+    haptic("success");
+    if (chosenMood) setInterests([...getInterests(), chosenMood]);
+    setMode(mode);
+    markOnboarded();
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/today");
   }
-
-  const seedStarterSaves = useCallback(
-    async (moodSlug: string | null) => {
-      const tile =
-        MOOD_TILES.find((m) => m.slug === moodSlug) ?? MOOD_TILES[0]!;
-      try {
-        await addSaved("place", tile.starterPlaceSlug);
-        if (starterEventSlug) {
-          await addSaved("event", starterEventSlug);
-        }
-      } catch {
-        // Storage or Web Locks may be restricted; never block entry.
-      }
-    },
-    [starterEventSlug],
-  );
-
-  const finish = useCallback(
-    async (mode: Mode | null) => {
-      if (finishing) return;
-      setFinishing(true);
-      haptic("success");
-      if (chosenMood) setInterests([chosenMood]);
-      if (mode) setMode(mode);
-      await seedStarterSaves(chosenMood);
-      markOnboarded();
-      goToToday();
-    },
-    [chosenMood, finishing, seedStarterSaves, setMode],
-  );
-
-  const skip = useCallback(() => {
-    haptic("light");
-    if (chosenMood) setInterests([chosenMood]);
-    markOnboarded();
-    goToToday();
-  }, [chosenMood]);
 
   const chooseMood = useCallback((slug: string) => {
     haptic("medium");
@@ -130,31 +74,21 @@ export default function WelcomeFlow({
     setStep(2);
   }, []);
 
-  const activeTile = MOOD_TILES.find((m) => m.slug === chosenMood) ?? MOOD_TILES[0]!;
-
   return (
     <main
       id="main-content"
       tabIndex={-1}
       data-welcome-flow
-      className="mx-auto flex min-h-dvh max-w-screen-sm flex-col justify-center px-6 py-10"
+      className="mx-auto flex min-h-dvh max-w-screen-sm flex-col justify-center px-4 py-6 sm:px-6 sm:py-10"
       style={{ color: "var(--app-ink)" }}
     >
-      <div className="mb-8 flex items-center justify-between gap-4">
+      <div className="mb-6">
         <div className="flex items-center gap-2.5">
           <RippleMark size={28} />
           <span className="font-brand text-[20px] leading-none tracking-[-0.03em]" style={{ color: "var(--app-ink)" }}>
             Frederick Radius
           </span>
         </div>
-        <button
-          type="button"
-          onClick={skip}
-          className="tap-44 inline-flex min-h-11 items-center rounded-[var(--app-radius-sm)] px-3 text-[13px] font-semibold"
-          style={{ color: "var(--app-ink-2)" }}
-        >
-          Skip
-        </button>
       </div>
 
       {/* Pacing indicator */}
@@ -171,7 +105,7 @@ export default function WelcomeFlow({
           {step === 1 ? "Quick start · 1 of 2" : "Quick start · 2 of 2"}
         </p>
         <h1
-          className="editorial-heading mt-1 text-[28px] font-extrabold leading-tight"
+          aria-live="polite" className="editorial-heading mt-1 text-[1.75rem] font-extrabold leading-tight [overflow-wrap:anywhere]"
           style={{ color: "var(--app-ink)" }}
         >
           {step === 1
@@ -183,8 +117,8 @@ export default function WelcomeFlow({
           style={{ color: "var(--app-ink-2)" }}
         >
           {step === 1
-            ? "Pick one to shape Today and start your Saved list with a local stop."
-            : `We will save ${activeTile.starterPlaceName}${starterEventTitle ? ` and "${starterEventTitle}"` : ""} so Saved is ready when you open it.`}
+            ? "Choose an interest for Today. You can add more in Settings."
+            : "You can change this anytime in Settings."}
         </p>
       </header>
 
@@ -197,8 +131,9 @@ export default function WelcomeFlow({
               <li key={m.slug}>
                 <button
                   type="button"
+                  disabled={!mounted}
                   onClick={() => chooseMood(m.slug)}
-                  className="tactile-press flex min-h-16 w-full items-center gap-3.5 rounded-[var(--app-radius-lg)] border px-4 py-3.5 text-left"
+                  className="tactile-press flex min-h-16 w-full items-center gap-3.5 rounded-[var(--app-radius-lg)] border px-4 py-3.5 text-left [overflow-wrap:anywhere]"
                   style={{
                     borderColor: isChosen ? m.accentVar : "var(--app-border-strong)",
                     background: "var(--app-bg-elevated-solid)",
@@ -241,9 +176,8 @@ export default function WelcomeFlow({
         <div className="space-y-2.5">
           <button
             type="button"
-            disabled={finishing}
-            onClick={() => void finish("resident")}
-            className="tactile-press flex min-h-16 w-full items-center gap-3.5 rounded-[var(--app-radius-lg)] border px-4 py-3.5 text-left disabled:opacity-70"
+            onClick={() => finish("resident")}
+            className="tactile-press flex min-h-16 w-full items-center gap-3.5 rounded-[var(--app-radius-lg)] border px-4 py-3.5 text-left [overflow-wrap:anywhere]"
             style={{
               borderColor: "var(--app-border-strong)",
               background: "var(--app-bg-elevated-solid)",
@@ -272,9 +206,8 @@ export default function WelcomeFlow({
 
           <button
             type="button"
-            disabled={finishing}
-            onClick={() => void finish("visitor")}
-            className="tactile-press flex min-h-16 w-full items-center gap-3.5 rounded-[var(--app-radius-lg)] border px-4 py-3.5 text-left disabled:opacity-70"
+            onClick={() => finish("visitor")}
+            className="tactile-press flex min-h-16 w-full items-center gap-3.5 rounded-[var(--app-radius-lg)] border px-4 py-3.5 text-left [overflow-wrap:anywhere]"
             style={{
               borderColor: "var(--app-border-strong)",
               background: "var(--app-bg-elevated-solid)",
@@ -317,14 +250,15 @@ export default function WelcomeFlow({
         ) : (
           <span aria-hidden />
         )}
-        <button
-          type="button"
-          onClick={skip}
+        <Link
+          href="/today"
+          prefetch={false}
+          onClick={markOnboarded}
           className="tap-44 inline-flex min-h-11 items-center text-[13px] font-semibold underline-offset-4 hover:underline"
           style={{ color: "var(--app-ink-2)" }}
         >
-          {step === 1 ? "Skip straight to Today" : "Skip the rest"}
-        </button>
+          {step === 1 ? "Skip straight to Today" : "Skip setup"}
+        </Link>
       </div>
 
       {step === 1 && (

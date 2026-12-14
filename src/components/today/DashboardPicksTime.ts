@@ -8,6 +8,8 @@ export type DashboardEvent = Pick<TodayEvent, "ticket_status"> & {
   slug: string; title: string; venue: string; municipality: string; time: string;
   starts_at: string; ends_at: string | null; visual: EventCardVisual | null;
   verifiedUntil?: number;
+  walk?: NonNullable<ReturnType<typeof import("@/lib/events/parking-walk").eventWalkTarget>>;
+  parkingSlug?: string;
 };
 
 // Only public occurrence facts cross the boundary. Compact tuples avoid

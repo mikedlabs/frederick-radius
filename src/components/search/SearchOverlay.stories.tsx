@@ -314,6 +314,10 @@ export const RestoredQuery: Story = {
     const opener = canvas.getByRole("button", { name: "Open sample Find" });
     await userEvent.click(opener);
     let dialog = within(await canvas.findByRole("dialog", { name: "What do you need?" }));
+    const field = dialog.getByRole("searchbox");
+    const cancelCandidate = new KeyboardEvent("keydown", { key: "Escape", isComposing: true, bubbles: true, cancelable: true });
+    field.dispatchEvent(cancelCandidate);
+    await expect(cancelCandidate.defaultPrevented).toBe(false);
     await expect(dialog.getByRole("searchbox")).toHaveValue("coffee");
     await expect(await dialog.findByText("This is sample response 1 for component review.")).toBeVisible();
     const place = dialog.getByRole("link", { name: "Sample coffee match" });

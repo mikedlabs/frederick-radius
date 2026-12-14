@@ -434,12 +434,15 @@ export default function SavedTransitSection({
   const router = useRouter();
   const [selectedStopId, setSelectedStopId] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
+  const [expanded, setExpanded] = useState(false);
+  const showing = !collapsed || expanded;
   const [nowMs, setNowMs] = useState(0);
   const activeStop =
     stops.find((stop) => stop.id === selectedStopId) ?? stops[0] ?? null;
   const total = stops.length + buses.length;
 
   useEffect(() => {
+    if (!showing || buses.length === 0) return;
     let timer: number | null = null;
     const stopClock = () => {
       if (timer == null) return;
@@ -448,6 +451,7 @@ export default function SavedTransitSection({
     };
     const startClock = () => {
       if (timer != null || document.visibilityState === "hidden") return;
+      setNowMs(Date.now());
       timer = window.setInterval(() => setNowMs(Date.now()), 1_000);
     };
     const onVisibilityChange = () => {
@@ -460,7 +464,7 @@ export default function SavedTransitSection({
       stopClock();
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
-  }, []);
+  }, [showing, buses.length]);
 
   if (total === 0) {
     return (
@@ -631,6 +635,7 @@ export default function SavedTransitSection({
     <section aria-labelledby="saved-transit-heading" className="space-y-2.5">
       {collapsed ? (
         <details
+          onToggle={event => setExpanded(event.currentTarget.open)}
           className="group overflow-hidden rounded-[var(--app-radius-md)] border"
           style={{
             borderColor: "var(--app-border)",
@@ -646,7 +651,7 @@ export default function SavedTransitSection({
             />
           </summary>
           <div className="border-t p-3" style={{ borderColor: "var(--app-border)" }}>
-            {transitContent}
+            {showing && transitContent}
           </div>
         </details>
       ) : (

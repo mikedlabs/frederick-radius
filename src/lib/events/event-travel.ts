@@ -22,6 +22,7 @@ import { SHORT_OVERNIGHT_MAX_MS } from "./format";
 import { hasPhysicalAttendance } from "./attendance";
 import { eventHasMultipleSites } from "./detail-destinations";
 import { eventHasPreciseDisplayLocation } from "./geo-confidence";
+import { venueWalkUntil } from "./parking-walk";
 import { nearestEventParking } from "./parking";
 import { publishedEventTime } from "./published-time";
 import { eventNearbyStation } from "./travel";
@@ -114,6 +115,7 @@ export function eventTravel(
 
   return {
     point, garage,
+    ...(garage && { walkUntil: venueWalkUntil(event) }),
     note: note ? { text: note.text, url: note.source_url, checked: formatCheckedDay(note.last_verified) } : null,
     bus: stop ? { ...stop, outbound: busNotice(day), returning: busNotice(returnDay) } : null,
     rail: station ? {

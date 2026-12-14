@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import ItineraryButton from "@/components/saved/ItineraryButton";
 import type { Showtime } from "@/lib/events/showtimes";
 import { formatEventDate } from "@/lib/format/eventTime";
@@ -42,13 +43,14 @@ export function ShowtimeCard({
   const { visibleVisual: image, identity, inspectLoadedImage, failImage } =
     useEventVisualWithVenueFallback(visual, fallbackVenueSlug);
   const source = image && placePhotoFailureSignalSrc(proxyPhotoAtWidth(image.src, 112));
+  const canSave = save && !preview;
   return (
     <article data-showtime-card data-showtime-surface={surface} data-compact={compact || undefined} className={styles.card}>
       <div className={styles.content}>
         <header className={styles.header}>
           {image && source && (
-            <figure className={styles.media}>
-              <Image key={identity} src={source} alt="" fill sizes="112px" priority={priorityImage}
+            <figure className={styles.media} data-artwork={image.presentation === "artwork" || undefined}>
+              <Image key={identity} src={source} alt="" fill sizes="(max-width: 400px) 100vw, 112px" preload={priorityImage}
                 unoptimized={source.startsWith("/api/place-photo")}
                 style={{ objectPosition: image.objectPosition, objectFit: image.presentation === "photo" ? "cover" : "contain" }}
                 onLoad={e => inspectLoadedImage(e.currentTarget)} onError={failImage} />
@@ -66,26 +68,29 @@ export function ShowtimeCard({
             const date = dateLabel || formatEventDate(show.starts_at);
             const name = [title, date, show.time].join(" · ");
             return (
-              <li key={show.slug} className={styles.choice} data-showtime={show.slug}
+              <li key={show.slug} className={styles.choice} data-showtime={show.slug} data-sold={sold || undefined}
                 data-decision-impression={preview ? undefined : "true"} data-decision-entity="event"
                 data-decision-id={show.slug} data-decision-surface={surface}
                 data-decision-position={lead ? "lead" : "result"}>
                 <Anchor href={`/events/${show.slug}`} {...(preview ? { "data-events-preview-link": true } : { prefetch: false, "data-decision-action": "open" })}
                   className={styles.open} data-press-target="control">
                   <span className="sr-only">{title}, {date}, {preview && <span data-events-preview-location>{venue}</span>} </span>
-                  <time dateTime={show.starts_at} data-events-preview-time={preview || undefined}>{show.time}</time>
-                  {sold ? <SoldOutLabel /> : <>
-                    {show.price && <span className={styles.price}>{show.price}</span>}
-                    {show.ticket_status === "check_tickets" && <span className={show.price ? "sr-only" : styles.price}>Check tickets</span>}
-                  </>}
-                  {show.endTime && <span className="sr-only">Ends at {show.endTime}</span>}
+                  <span data-press-face className={styles.face}>
+                    <time dateTime={show.starts_at} data-events-preview-time={preview || undefined}>{show.time}</time>
+                    {sold ? <SoldOutLabel quiet /> : <>
+                      {show.ticket_status === "check_tickets" && <span className={styles.price}>Check tickets</span>}
+                      {show.price && <span className={styles.price}>{show.price}</span>}
+                    </>}
+                    {show.endTime && <span className="sr-only">Ends at {show.endTime}</span>}
+                  </span>
+                  {!canSave && <ChevronRight size={16} aria-hidden />}
                 </Anchor>
-                {save && !preview && <ItineraryButton eventId={show.slug} eventName={name} appearance="plain" />}
+                {canSave && <ItineraryButton eventId={show.slug} eventName={name} appearance="plain" />}
               </li>
             );
           })}
         </ul>
-        {image && <EventVisualCredit visual={image} compact className={styles.credit} />}
+        {image && <EventVisualCredit visual={image} listedVenue={venue} compact className={styles.credit} />}
       </div>
     </article>
   );

@@ -235,7 +235,7 @@ describe("compass live lines", () => {
     expect(line).toContain("Earlier MDOT CHART report: 2 incidents");
     expect(line).toContain("Unable to verify");
     expect(line).toContain("checked");
-    expect(liveSuggestionForDeck(accepted, 8, Date.parse("2026-10-09T16:00:00.000Z"))).toBeNull();
+    expect(liveSuggestionForDeck(accepted, Date.parse("2026-10-09T16:00:00.000Z"))).toBeNull();
   });
   const key = (id: string, value: string, label: string, status = "ok") => ({
     id,
@@ -334,7 +334,6 @@ describe("Compass live suggestion", () => {
           key("weather", "Clear", "no alerts"),
           key("power", "1,204", "customers out"),
         ],
-        12,
       ),
     ).toMatchObject({
       itemId: "county-pulse",
@@ -351,7 +350,6 @@ describe("Compass live suggestion", () => {
           key("weather", "Clear", "no alerts"),
           key("power", "7", "customers out"),
         ],
-        12,
       ),
     ).toBeNull();
   });
@@ -363,7 +361,6 @@ describe("Compass live suggestion", () => {
           key("buses", "12", "buses moving"),
           key("traffic", "3", "incidents"),
         ],
-        8,
       ),
     ).toMatchObject({
       label: "Road incidents",
@@ -380,7 +377,6 @@ describe("Compass live suggestion", () => {
           key("power", "All on", "no outages"),
           key("buses", "9", "buses moving"),
         ],
-        12,
       ),
     ).toBeNull();
   });
@@ -389,7 +385,6 @@ describe("Compass live suggestion", () => {
     expect(
       liveSuggestionForDeck(
         [key("traffic", "4", "incidents", "unavailable")],
-        8,
       ),
     ).toBeNull();
   });
@@ -404,7 +399,7 @@ describe("Compass grounded suggestion", () => {
 
   it("uses a verified live event count instead of a daypart guess", () => {
     expect(
-      groundedCompassSuggestion([key("events", "4", "on today")], 14),
+      groundedCompassSuggestion([key("buses", "12", "buses moving"), key("events", "4", "on today")]),
     ).toMatchObject({
       itemId: "events",
       href: "/events?when=today",
@@ -415,15 +410,14 @@ describe("Compass grounded suggestion", () => {
 
   it("stays silent when current event inventory is empty or unavailable", () => {
     expect(
-      groundedCompassSuggestion([key("events", "None", "left today")], 14),
+      groundedCompassSuggestion([key("events", "None", "left today")]),
     ).toBeNull();
     expect(
       groundedCompassSuggestion(
         [key("events", "4", "on today", "unavailable")],
-        19,
       ),
     ).toBeNull();
-    expect(groundedCompassSuggestion([], 8)).toBeNull();
+    expect(groundedCompassSuggestion([])).toBeNull();
   });
 
   it("still lets a serious live condition outrank events", () => {
@@ -433,7 +427,6 @@ describe("Compass grounded suggestion", () => {
           key("events", "4", "on today"),
           key("weather", "1", "active alert"),
         ],
-        14,
       ),
     ).toMatchObject({
       itemId: "county-pulse",
