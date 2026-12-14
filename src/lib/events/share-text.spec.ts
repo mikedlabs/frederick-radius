@@ -48,6 +48,16 @@ describe("eventShareText", () => {
     }
   });
 
+  it("preserves a confirmed start even if the feed carries a long visibility window", () => {
+    const listing = { ...show, ends_at: "2026-12-23T00:30Z" };
+    expect(eventShareText({ ...listing, published_time: "start" })).toBe(
+      "Irish Christmas in America · Sat, Dec 19, 2026 · 2:00 PM ET · New Spire Arts",
+    );
+    expect(eventShareText({ ...listing, published_time: "date" })).toBe(
+      "Irish Christmas in America · Sat, Dec 19, 2026 · New Spire Arts",
+    );
+  });
+
   it("keeps inclusive dates of all-day and long listings without inventing a start time", () => {
     const range = { ...show, starts_at: "2026-12-19T05:00Z", ends_at: "2026-12-21T05:00Z" };
     expect(eventShareText({ ...range, is_all_day: true })).toContain("Sat, Dec 19, 2026 – Sun, Dec 20, 2026");

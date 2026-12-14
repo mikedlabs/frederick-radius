@@ -5,7 +5,6 @@ const ORIGIN = "https://frederickradius.app";
 
 /** Convert one verified local-team game into the shared calendar-feed shape. */
 export function localGameIcsInput(game: SportsGame): IcsInput {
-  const start = Date.parse(game.startsAt);
   const homeAway =
     game.homeAway === "home"
       ? "Home game"
@@ -17,7 +16,7 @@ export function localGameIcsInput(game: SportsGame): IcsInput {
     uid: `local-sports-${game.id}`,
     title: `${game.teamName} ${game.homeAway === "away" ? "at" : "vs."} ${game.opponent}${game.timeTba ? " (Time TBA)" : ""}`,
     starts_at: game.startsAt,
-    ends_at: new Date(start + 2 * 60 * 60 * 1000).toISOString(),
+    transparent: game.timeTba,
     description: `${game.sport}. ${homeAway}.${timing} Verified by ${game.teamName}'s official athletics calendar.`,
     venue_name: game.venue ?? undefined,
     address: game.location ?? undefined,

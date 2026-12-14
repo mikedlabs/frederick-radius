@@ -15,8 +15,10 @@ export type IcsInput = {
   title: string;
   /** ISO 8601. */
   starts_at: string;
-  /** ISO 8601. */
-  ends_at: string;
+  /** Exclusive end, only when published. A timed DTSTART can stand alone. */
+  ends_at?: string;
+  /** A date reminder should not mark a full day as busy. */
+  transparent?: boolean;
   description?: string;
   venue_name?: string;
   address?: string;
@@ -47,6 +49,10 @@ function utcStamp(iso: string): string {
 
 /** Calendar date in America/New_York as a [y, m, d] tuple. */
 function nyParts(iso: string): [number, number, number] {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+    const [year, month, day] = iso.split("-").map(Number);
+    return [year, month, day];
+  }
   const p = new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/New_York",
     year: "numeric",
@@ -83,23 +89,30 @@ function veventLines(input: IcsInput): string[] {
   ];
 
   if (input.all_day) {
-    const [sy, sm, sd] = nyParts(input.starts_at);
-    // DTEND is non-inclusive: the calendar date after the last day.
-    const [ey0, em0, ed0] = nyParts(input.ends_at);
-    const endIsLater =
-      ey0 * 10000 + em0 * 100 + ed0 > sy * 10000 + sm * 100 + sd;
-    const [ey, em, ed] = endIsLater ? nextDay(ey0, em0, ed0) : nextDay(sy, sm, sd);
-    lines.push(
-      `DTSTART;VALUE=DATE:${dateValue(sy, sm, sd)}`,
-      `DTEND;VALUE=DATE:${dateValue(ey, em, ed)}`,
-    );
+    const start = nyParts(input.starts_at);
+    const first = dateValue(...start);
+    let exclusiveEnd = dateValue(...nextDay(...start));
+    const end = input.ends_at;
+    if (end && Date.parse(end) > Date.parse(input.starts_at)) {
+      // A date is already exclusive. For a timestamp, advance the last
+      // included local day so a midnight cutoff never adds an extra day.
+      const after = /^\d{4}-\d{2}-\d{2}$/.test(end)
+        ? nyParts(end)
+        : nextDay(...nyParts(new Date(Date.parse(end) - 1).toISOString()));
+      const candidate = dateValue(...after);
+      if (candidate > first) exclusiveEnd = candidate;
+    }
+    lines.push(`DTSTART;VALUE=DATE:${first}`, `DTEND;VALUE=DATE:${exclusiveEnd}`);
   } else {
-    lines.push(
-      `DTSTART:${utcStamp(input.starts_at)}`,
-      `DTEND:${utcStamp(input.ends_at)}`,
-    );
+    const start = utcStamp(input.starts_at);
+    lines.push(`DTSTART:${start}`);
+    if (input.ends_at && Date.parse(input.ends_at) > Date.parse(input.starts_at)) {
+      const end = utcStamp(input.ends_at);
+      if (end > start) lines.push(`DTEND:${end}`);
+    }
   }
 
+  if (input.transparent) lines.push("TRANSP:TRANSPARENT");
   lines.push(`SUMMARY:${escapeText(input.title)}`);
 
   const descParts: string[] = [];

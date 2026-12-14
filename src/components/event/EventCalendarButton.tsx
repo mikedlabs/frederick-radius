@@ -1,7 +1,8 @@
 "use client";
 
 import { Calendar } from "lucide-react";
-import { buildIcs } from "@/lib/ics";
+import { downloadEventCalendar } from "@/lib/events/calendar-download";
+import type { CalendarEvent } from "@/lib/events/calendar";
 import { haptic } from "@/lib/haptics";
 import { barCellClass, barCellStyle, barIconStyle } from "@/components/ui/MobileActionBar";
 
@@ -9,23 +10,8 @@ import { barCellClass, barCellStyle, barIconStyle } from "@/components/ui/Mobile
  * "Add to calendar" cell for the event detail page, for events that have
  * no static ICS endpoint. The /api/events/[slug]/ics route is
  * force-static over the seed slugs only, so a live/aggregated event
- * cannot be served there. This builds the same ICS in the browser (the
- * proven path already used by EventActions) and keeps the seed route
- * untouched, so seed events stay byte-identical. Visually it matches the
- * seed cell's anchor exactly (an unboxed icon-and-label link on the page
- * ground with a 48px target), so the desktop action row is unchanged.
+ * cannot be served there. The download and feed use the same timing rules.
  */
-type CalendarEvent = {
-  slug: string;
-  title: string;
-  starts_at: string;
-  ends_at: string;
-  description?: string;
-  venue_name?: string;
-  address?: string;
-  is_all_day?: boolean;
-};
-
 export default function EventCalendarButton({
   event,
   barVariant,
@@ -41,28 +27,7 @@ export default function EventCalendarButton({
 }) {
   function download() {
     haptic("medium");
-    const origin =
-      typeof window !== "undefined" ? window.location.origin : "https://frederickradius.app";
-    const ics = buildIcs({
-      uid: event.slug,
-      title: event.title,
-      starts_at: event.starts_at,
-      ends_at: event.ends_at,
-      description: event.description,
-      venue_name: event.venue_name,
-      address: event.address,
-      url: `${origin}/events/${event.slug}`,
-      all_day: event.is_all_day,
-    });
-    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
-    const href = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = href;
-    a.download = `${event.slug}.ics`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(href);
+    downloadEventCalendar(event);
   }
 
   const inBar = Boolean(barVariant);

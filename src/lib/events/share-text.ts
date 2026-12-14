@@ -29,10 +29,10 @@ function shareWhen(event: EventShareInput): string {
   if (bareDate) return date;
   const precision = publishedEventTime(event);
   const end = Date.parse(event.ends_at);
-  if (event.is_all_day || end - start > SHORT_OVERNIGHT_MAX_MS) {
+  if (event.is_all_day || (precision === "range" && end - start > SHORT_OVERNIGHT_MAX_MS)) {
     // All-day calendar ends are exclusive. A long listing has no daily curtain time.
     const last = event.is_all_day ? end - 1 : end;
-    if (last > start && (event.is_all_day || precision === "range") && day.format(last) !== date) {
+    if (last > start && day.format(last) !== date) {
       return `${date} – ${day.format(last)}`;
     }
     return event.is_all_day ? `${date} · All day` : date;

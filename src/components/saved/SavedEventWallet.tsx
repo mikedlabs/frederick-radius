@@ -8,6 +8,8 @@
 import { SoldOutLabel } from "@/components/event/SoldOutLabel";
 import { isSoldOut, type TicketStatus } from "@/lib/events/ticket-status";
 import { eventDisplayTitle } from "@/lib/events/display-title";
+import { isEventListingEnded } from "@/lib/eventHorizon";
+import { publishedEventTime } from "@/lib/events/published-time";
 import { useRef, useState } from "react";
 import { notifyError, notifyRemoved } from "@/lib/feedback/notify";
 import Link from "next/link";
@@ -55,6 +57,7 @@ function eventMotifClass(category: string): string {
 function Card({
   event,
   savedId,
+  unresolved,
   open,
   savedAt,
   now,
@@ -65,6 +68,7 @@ function Card({
    *  older event slug resolves to the renamed event, so this can differ
    *  from `event.slug`. Removal and Undo must target the row itself. */
   savedId: string;
+  unresolved: boolean;
   open: boolean;
   savedAt?: string;
   now: Date;
@@ -87,6 +91,15 @@ function Card({
   const summaryId = `swe-summary-${event.slug}`;
   const status = event.status ?? "scheduled";
   const statusText = statusLabel(status);
+  const showSummary = !open || Boolean(statusText) || unresolved;
+  const live = fact.live && !unresolved;
+  // The listing expiry can include an assumed runtime. It can retire a
+  // prompt but cannot tell us the show actually ended or is still playing.
+  const timing = publishedEventTime(event);
+  const unknownEnd = timing === "start" && Date.parse(event.starts_at) <= now.getTime();
+  const canAttend = !unresolved && status === "scheduled" && !unknownEnd &&
+    !isEventListingEnded(event, now) && (timing !== "range" || Date.parse(event.ends_at) > now.getTime());
+  const ticketUrl = canAttend && isLikelyEventActionUrl(event.ticket_url) ? event.ticket_url : null;
   // Cream ON a filled chip, not colored text. Both tokens are sized for cream
   // backgrounds (--app-danger #B4231E, --app-warning-press #7A4D12), so as
   // TEXT on this card's dark category ground they measure about 2.5:1 and
@@ -102,7 +115,7 @@ function Card({
   const saved = open ? savedDateLabel(savedAt) : null;
   // Area pins, online events and multi-site listings are not directions
   // to a doorstep. Keep the named listing link for those cases.
-  const canRoute = destination && status === "scheduled" && !destination.multipleSites &&
+  const canRoute = destination && canAttend && !destination.multipleSites &&
     hasPhysicalAttendance(event) && eventHasPreciseDisplayLocation(event);
   const dash = "Not available";
 
@@ -126,7 +139,7 @@ function Card({
 
   return (
     <div
-      className={`sw-card${open ? " is-open" : ""}${fact.live ? " sw-live-card" : ""}`}
+      className={`sw-card${open ? " is-open" : ""}${live ? " sw-live-card" : ""}`}
       style={{ background: "var(--app-bg-elevated-solid)" }}
     >
       {/* Same full-card motif + watermark treatment the place cards wear, so
@@ -146,7 +159,7 @@ function Card({
             href={withBrowseReturnTo(`/events/${event.slug}`, "/my-radius")}
             className="sw-brand min-h-[44px]"
             aria-label={title}
-            aria-describedby={!open || statusText ? summaryId : undefined}
+            aria-describedby={showSummary ? summaryId : undefined}
             onClick={() =>
               track("saved_event_wallet_open", { category: event.category })
             }
@@ -156,17 +169,25 @@ function Card({
               <span className={`sw-name${statusText ? " is-struck" : ""}${open ? "" : " line-clamp-2"}`}>
                 {title}
               </span>
-              {statusText ? (
-                <span id={summaryId} className="sw-lipfact is-status"
-                  style={{ display: "inline-flex", background: statusFill, color: "var(--app-on-brand)" }}>
-                  {statusText}
-                </span>
-              ) : !open && (
+              {showSummary && (
                 <span id={summaryId} className={styles.summary}>
-                  {fact.live && <span className="sw-lipfact"><b className="sw-dot" aria-hidden />{fact.text}</span>}
-                  <span className={`sw-lipfact${fact.dim ? " is-dim" : ""}`}>{fact.live ? when.date : fact.text}</span>
-                  <span>{when.time}</span>
-                  {soldOut && <SoldOutLabel />}
+                  {statusText && (
+                    <span className="sw-lipfact is-status"
+                      style={{ display: "inline-flex", background: statusFill, color: "var(--app-on-brand)" }}>
+                      {statusText}
+                    </span>
+                  )}
+                  {unresolved && <span>Could not refresh</span>}
+                  {!open && <>
+                    {live && <span className="sw-lipfact"><b className="sw-dot" aria-hidden />{fact.text}</span>}
+                    <span className={`sw-lipfact${fact.dim ? " is-dim" : ""}`}>
+                      {statusText && "Was "}{fact.live ? when.date : fact.text}
+                    </span>
+                    <span>{when.time}</span>
+                    {unknownEnd && !statusText && !unresolved && <span>End time not listed</span>}
+                    {soldOut && <SoldOutLabel />}
+                    {ticketUrl && event.ticket_status === "check_tickets" && <span>Check tickets</span>}
+                  </>}
                 </span>
               )}
             </span>
@@ -178,7 +199,7 @@ function Card({
               aria-expanded={open}
               aria-controls={`swe-stub-${event.slug}`}
               aria-label={`${open ? "Hide" : "Show"} details for ${title}`}
-              aria-describedby={!open || statusText ? summaryId : undefined}
+              aria-describedby={showSummary ? summaryId : undefined}
               onClick={toggle}
             >
               <ChevronDown aria-hidden className="h-4 w-4" strokeWidth={2.2} />
@@ -202,6 +223,7 @@ function Card({
                 <dd className={styles.when}>
                   {when.date}
                   {when.time ? ` · ${when.time}` : ""}
+                  {unknownEnd && !statusText && !unresolved && " · End time not listed"}
                 </dd>
               </div>
               <div className="sw-cell sw-cell-wide">
@@ -264,14 +286,14 @@ function Card({
                 Directions
               </a>
             )}
-            {isLikelyEventActionUrl(event.ticket_url) && (
+            {ticketUrl && (
               <a
-                href={event.ticket_url}
+                href={ticketUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="sw-act-quiet"
               >
-                {soldOut || statusText ? "Ticket details" : "Tickets"}
+                {soldOut ? "Ticket details" : "Tickets"}
               </a>
             )}
             <button
@@ -312,6 +334,7 @@ export default function SavedEventWallet({
   events,
   savedAt,
   savedIds,
+  unresolvedSavedIds,
   now,
   startRaised = false, // decks always start fully closed unless a caller opts in
   openSlug: controlledSlug,
@@ -323,6 +346,8 @@ export default function SavedEventWallet({
   /** The saved row id per event slug, when a row saved under an older slug
    *  resolved to this event. Missing entries mean the row id is the slug. */
   savedIds?: Record<string, string>;
+  /** Cached rows whose most recent refresh failed, keyed by device ID. */
+  unresolvedSavedIds?: ReadonlySet<string>;
   /** One render-stable "now" from the page, for the live-now gate. */
   now: Date;
   /** Whether the top card starts raised (true for the active deck, false for
@@ -360,6 +385,7 @@ export default function SavedEventWallet({
             <Card
               event={e}
               savedId={savedId}
+              unresolved={unresolvedSavedIds?.has(savedId) ?? false}
               open={open}
               savedAt={savedAt?.[savedId]}
               now={now}

@@ -382,6 +382,8 @@ export const SavedShowtimesAt320: Story = {
     await expect(first.getByText("2:00 PM")).toBeVisible();
     await expect(first.getByText("Sold out")).toBeVisible();
     await expect(second.getByText("7:30 PM")).toBeVisible();
+    await expect(second.getByText("Check tickets")).toBeVisible();
+    await expect(first.queryByText("Check tickets")).toBeNull();
     await expect(second.queryByText("Sold out")).toBeNull();
     for (const row of [first, second]) {
       const opener = row.getByRole("link");

@@ -101,6 +101,8 @@ describe("saved performances", () => {
     expect(first.querySelector("button")?.getAttribute("aria-describedby")).toBe("swe-summary-matinee");
     expect(second.textContent).toContain("9:30 PM");
     expect(second.querySelector("[data-sold-out]")).toBeNull();
+    expect(first.textContent).not.toContain("Check tickets");
+    expect(second.textContent).toContain("Check tickets");
     expect(second.querySelector("a")?.getAttribute("href")).toBe("/events/evening?returnTo=%2Fmy-radius");
     const open = deck([matinee, evening], matinee.slug);
     const stub = open.querySelector("#swe-stub-matinee")!;
@@ -116,15 +118,73 @@ describe("saved performances", () => {
     expect(badLink.innerHTML).not.toContain("javascript:");
   });
 
+  it("requires a ticket observation plus a usable destination before suggesting a ticket check", () => {
+    for (const row of [
+      event({ ticket_url: "https://example.test/tickets/one-show" }),
+      { ...event(), ticket_status: "check_tickets" as const },
+      { ...event({ ticket_url: "https://example.test/calendar.ics" }), ticket_status: "check_tickets" as const },
+    ]) expect(deck([row]).textContent).not.toContain("Check tickets");
+  });
+
+  it("retires ticket and route prompts without claiming a guessed end", () => {
+    const source = {
+      ...event({ ticket_url: "https://example.test/tickets/show" }),
+      ticket_status: "check_tickets" as const, geo_confidence: "venue_match" as const,
+    };
+    for (const row of [
+      { ...source, starts_at: "2026-07-08T17:00:00Z", ends_at: "2026-07-08T19:00:00Z" },
+      { ...source, starts_at: "2026-07-08T18:00:00Z", ends_at: NOW.toISOString() },
+      { ...source, starts_at: "2026-07-08T14:00:00Z", ends_at: "2026-07-08T14:00:00Z" },
+      { ...source, starts_at: "2026-07-08T19:00:00Z", ends_at: "2026-07-08T21:00:00Z", published_time: "start" as const },
+    ]) {
+      const closed = deck([row]);
+      const open = deck([row], row.slug);
+      expect(closed.textContent).not.toMatch(/Check tickets|On now|Ended/);
+      expect(open.querySelectorAll(".sw-actions a")).toHaveLength(1);
+      expect(open.querySelector(".sw-act-primary")?.textContent).toBe("Open event");
+      expect(open.querySelector("button[aria-label^='Remove ']")).not.toBeNull();
+      if (row.ends_at === row.starts_at || row.published_time === "start") {
+        expect(closed.textContent).toContain("End time not listed");
+        expect(open.textContent).toContain("End time not listed");
+      }
+    }
+  });
+
+  it("identifies an unrefreshed alias without disabling another saved performance", () => {
+    const cached = {
+      ...event({ slug: "current-slug", starts_at: "2026-07-08T19:00:00Z", ends_at: "2026-07-08T21:00:00Z",
+        ticket_url: "https://example.test/tickets/show" }),
+      ticket_status: "check_tickets" as const, geo_confidence: "venue_match" as const,
+    };
+    const sibling = { ...cached, slug: "another-show" };
+    for (const openSlug of [undefined, cached.slug]) {
+      const host = document.createElement("div");
+      host.innerHTML = renderToStaticMarkup(<SavedEventWallet
+        events={[cached, sibling]} now={NOW} openSlug={openSlug}
+        savedIds={{ [cached.slug]: "original-slug" }} unresolvedSavedIds={new Set(["original-slug"])}
+      />);
+      const [first, next] = host.querySelectorAll(".sw-card");
+      expect(first.textContent).toContain("Could not refresh");
+      expect(first.textContent).toContain("3:00 PM");
+      expect(first.textContent).not.toMatch(/Check tickets|Tickets|Directions|On now/);
+      expect(first.querySelector(".sw-brand")?.getAttribute("href")).toContain("/events/current-slug");
+      expect(next.textContent).not.toContain("Could not refresh");
+      expect(next.textContent).toContain("Check tickets");
+      expect(next.textContent).toContain("On now");
+    }
+  });
+
   it.each(["cancelled", "postponed"] as const)("gives %s precedence over a sold-out or live state", status => {
     const changed = {
-      ...event({ status, starts_at: "2026-07-08T19:00:00Z", ends_at: "2026-07-08T21:00:00Z" }),
+      ...event({ status, starts_at: "2026-07-08T19:00:00Z", ends_at: "2026-07-08T21:00:00Z",
+        ticket_url: "https://example.test/tickets/one-show" }),
       ticket_status: "sold_out" as const,
     };
     for (const slug of [undefined, changed.slug]) {
       const host = deck([changed], slug);
       expect(host.querySelector(".is-status")?.textContent?.toLowerCase()).toBe(status);
-      expect(host.textContent).not.toContain("Sold out");
+      expect(host.textContent).toContain("3:00 PM");
+      expect(host.textContent).not.toMatch(/Sold out|Check tickets|Ticket details|Tickets/);
       expect(host.textContent).not.toContain("On now");
       expect(host.querySelector(".sw-live-card")).toBeNull();
     }

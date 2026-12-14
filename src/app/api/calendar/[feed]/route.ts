@@ -3,7 +3,8 @@ import { assembleUnifiedEvents } from "@/lib/loaders/unifiedEvents";
 import { isLiveMusicEvent } from "@/lib/events/live-music";
 import { eventIntentOf } from "@/lib/events/intents";
 import { getLocalSportsGames } from "@/lib/integrations/local-sports";
-import { buildIcsFeed, type IcsInput } from "@/lib/ics";
+import { buildIcsFeed } from "@/lib/ics";
+import { eventCalendarInput } from "@/lib/events/calendar";
 import type { EventWithMeta } from "@/lib/loaders/events";
 import type { SportsGame } from "@/lib/sports/types";
 import { localGameIcsInput } from "@/lib/sports/calendar";
@@ -50,24 +51,6 @@ const FEEDS: Record<
   },
 };
 
-function toIcsInput(e: EventWithMeta): IcsInput {
-  const startMs = Date.parse(e.starts_at);
-  const endMs = Date.parse(e.ends_at ?? "");
-  return {
-    uid: e.slug,
-    title: e.title,
-    starts_at: e.starts_at,
-    // Feeds occasionally ship no usable end; a two-hour block is the same
-    // default a human types into their calendar for an open-ended event.
-    ends_at: Number.isFinite(endMs) && endMs > startMs ? e.ends_at : new Date(startMs + 2 * 3_600_000).toISOString(),
-    description: e.description,
-    venue_name: e.venue_name,
-    address: e.address,
-    url: `${ORIGIN}/events/${e.slug}`,
-    all_day: e.is_all_day,
-  };
-}
-
 function localMatchKey(game: SportsGame): string {
   return [
     game.startsAt,
@@ -98,7 +81,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ feed: s
     .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))
     .slice(0, MAX_EVENTS);
 
-  const inputs = rows.map(toIcsInput);
+  const inputs = rows.map((event) => eventCalendarInput(event, ORIGIN));
   if (key === "sports") {
     const seen = new Set<string>();
     const localGames = (await getLocalSportsGames(now))

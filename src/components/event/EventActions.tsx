@@ -2,18 +2,14 @@
 
 import { useState } from "react";
 import { CalendarPlus, Share2, Check } from "lucide-react";
-import { eventHasTrustworthyEnd } from "@/lib/eventWhenLabel";
 import { eventShareText, type EventShareInput } from "@/lib/events/share-text";
-import { buildIcs } from "@/lib/ics";
+import { downloadEventCalendar } from "@/lib/events/calendar-download";
+import type { CalendarEvent } from "@/lib/events/calendar";
 import { haptic } from "@/lib/haptics";
 import { track } from "@/lib/track";
 
 /** Structural subset of EventWithMeta — callers pass the event directly. */
-type EventActionsEvent = EventShareInput & {
-  slug: string;
-  description?: string;
-  address?: string;
-};
+type EventActionsEvent = EventShareInput & CalendarEvent;
 
 const ICON = "grid h-11 w-11 place-items-center rounded-[var(--app-radius-sm)] transition-colors hover:bg-[var(--app-bg-sunken)] active:scale-95";
 /** The labeled action shape. ItineraryButton's labeled Save shares it, so the
@@ -43,28 +39,7 @@ export default function EventActions({
     stop(e);
     haptic("medium");
     track("calendar_add");
-    const origin =
-      typeof window !== "undefined" ? window.location.origin : "https://frederickradius.app";
-    const ics = buildIcs({
-      uid: event.slug,
-      title: event.title,
-      starts_at: event.starts_at,
-      ends_at: eventHasTrustworthyEnd(event) ? event.ends_at : event.starts_at,
-      description: event.description,
-      venue_name: event.venue_name,
-      address: event.address,
-      url: `${origin}/events/${event.slug}`,
-      all_day: event.is_all_day,
-    });
-    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
-    const href = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = href;
-    a.download = `${event.slug}.ics`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(href);
+    downloadEventCalendar(event);
   }
 
   async function share(e: React.MouseEvent) {

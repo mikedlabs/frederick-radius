@@ -344,9 +344,18 @@ export default async function EventPage({
       : null;
   const hasTrustworthyEnd = eventHasTrustworthyEnd(event);
   const timeCaution = eventTimeCaution(event);
-  const calendarEndsAt = hasTrustworthyEnd
-    ? event.ends_at
-    : event.starts_at;
+  const calendarEvent = {
+    slug: event.slug,
+    title: event.title,
+    starts_at: event.starts_at,
+    ends_at: event.ends_at,
+    source: event.source,
+    published_time: event.published_time,
+    description: event.description,
+    venue_name: event.venue_name,
+    address: event.address,
+    is_all_day: event.is_all_day,
+  };
   const icsUrl = `/api/events/${event.slug}/ics`;
 
   // Map our lifecycle status to schema.org's enum — a postponed/cancelled game
@@ -923,16 +932,7 @@ export default async function EventPage({
             )}
             {isLive ? (
               <EventCalendarButton
-                event={{
-                  slug: event.slug,
-                  title: event.title,
-                  starts_at: event.starts_at,
-                  ends_at: calendarEndsAt,
-                  description: event.description,
-                  venue_name: event.venue_name,
-                  address: event.address,
-                  is_all_day: event.is_all_day,
-                }}
+                event={calendarEvent}
               />
             ) : (
               <a href={icsUrl} download className={DESKTOP_QUIET_CLASS} style={DESKTOP_QUIET_STYLE}>
@@ -1236,16 +1236,7 @@ export default async function EventPage({
         ) : (
           <>
             <EventCalendarButton
-              event={{
-                slug: event.slug,
-                title: event.title,
-                starts_at: event.starts_at,
-                ends_at: calendarEndsAt,
-                description: event.description,
-                venue_name: event.venue_name,
-                address: event.address,
-                is_all_day: event.is_all_day,
-              }}
+              event={calendarEvent}
               barVariant={barPrimary === "calendar" ? "primary" : "quiet"}
             />
             {ticketUrl && (

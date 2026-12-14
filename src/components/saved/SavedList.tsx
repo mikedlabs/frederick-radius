@@ -32,7 +32,7 @@ import { MAX_FOLLOWED_PLACES } from "@/lib/follows-contract";
 import type { EventWithMeta } from "@/lib/loaders/events";
 import { fetchSavedEventsHydration, mergeSavedEventHydration } from "@/lib/events/saved-event-hydration";
 export { fetchSavedEventsHydration, mergeSavedEventHydration } from "@/lib/events/saved-event-hydration";
-import { normalizeRequestedEventSlugList } from "@/lib/events/eventSlugBatch";
+import { savedEventPage } from "@/lib/events/eventSlugBatch";
 import PlaceCard from "@/components/place/PlaceCard";
 import MyTaps from "@/components/beer/MyTaps";
 import SavedWallet, { walletFocusAfterRemoval } from "@/components/saved/SavedWallet";
@@ -595,9 +595,11 @@ export default function SavedList({
   // the server owns what each slug resolves to.
   // A place save also changes items. Only a change to the validated event
   // IDs should restart the event request. Slugs cannot contain commas.
-  const eventKey = useMemo(() => normalizeRequestedEventSlugList(
-    items.filter(item => item.type === "event").map(item => item.id),
-  ).join(","), [items]);
+  const [requestedPage, setRequestedPage] = useState(0);
+  const eventPage = useMemo(() => savedEventPage(
+    items.filter(item => item.type === "event").map(item => item.id), requestedPage,
+  ), [items, requestedPage]);
+  const eventKey = eventPage.ids.join(",");
   const eventSlugsToFetch = useMemo(() => eventKey ? eventKey.split(",") : [], [eventKey]);
 
   const [eventsBySlug, setEventsBySlug] = useState<Map<string, EventWithMeta>>(
@@ -613,6 +615,13 @@ export default function SavedList({
   // The notice's Try again asks for the same slugs a second time.
   const [eventRetry, setEventRetry] = useState(0);
   const [eventsRetrying, setEventsRetrying] = useState(false);
+  function showEventPage(index: number) {
+    setRequestedPage(index);
+    setEventsResolved(false);
+    setMissingEventSlugs([]);
+    setUnresolvedEventSlugs([]);
+    setEventsRetrying(false);
+  }
 
   useIsomorphicLayoutEffect(() => {
     if (!mounted || eventSlugsToFetch.length === 0) return;
@@ -649,11 +658,10 @@ export default function SavedList({
         setEventsRetrying(false);
         setEventsResolved(true);
       })
-      .catch((err) => {
-        // AbortError = navigated/unmounted; ignore. Any other failure keeps
-        // whatever already hydrated and releases the section, so a degraded
-        // events API costs the reader a card, never the whole page.
-        if (!ctrl.signal.aborted && err && err.name !== "AbortError") {
+      .catch(() => {
+        // Only our own abort supersedes this request. Even a transport
+        // timeout called AbortError must release the deck and offer Retry.
+        if (!ctrl.signal.aborted) {
           setUnresolvedEventSlugs(eventSlugsToFetch);
           setMissingEventSlugs([]);
           setEventsRetrying(false);
@@ -664,10 +672,23 @@ export default function SavedList({
   }, [mounted, eventSlugsToFetch, eventRetry]);
   // The saved rows behind the events that are no longer listed. Derived from
   // the live rows, so a removed row leaves the notice without a second fetch.
+  const pageEvents = useMemo(() => {
+    const visible = new Set(eventSlugsToFetch);
+    return items.filter(i => i.type === "event" && visible.has(i.id.trim()));
+  }, [items, eventSlugsToFetch]);
   const missingEventRows = useMemo(
-    () => items.filter((i) => i.type === "event" && missingEventSlugs.includes(i.id.trim())),
-    [items, missingEventSlugs],
+    () => pageEvents.filter(i => missingEventSlugs.includes(i.id.trim())),
+    [pageEvents, missingEventSlugs],
   );
+
+  // The API returns requested IDs, including old aliases. Only failed
+  // refreshes of still-saved rows are uncertain. A confirmed miss has its
+  // own notice and a removal must immediately leave both counts.
+  const unresolvedSavedIds = useMemo(() => {
+    const uncertain = new Set(unresolvedEventSlugs);
+    for (const slug of missingEventSlugs) uncertain.delete(slug);
+    return new Set(eventSlugsToFetch.filter(id => uncertain.has(id)));
+  }, [eventSlugsToFetch, unresolvedEventSlugs, missingEventSlugs]);
 
   const { journey, updateJourney } = useSavedJourney(
     mounted && !(Boolean(userId) && followsLoading) &&
@@ -1027,8 +1048,8 @@ export default function SavedList({
   // event slug renders the renamed event, and removal and Undo must still
   // change that row rather than write a new one under the current slug.
   const savedIdByEventSlug = useMemo(
-    () => savedEventRowIds(items, eventsBySlug),
-    [items, eventsBySlug],
+    () => savedEventRowIds(pageEvents, eventsBySlug),
+    [pageEvents, eventsBySlug],
   );
 
   // The whole-page skeleton is for ARRIVAL only: the first paint on a device
@@ -1115,7 +1136,7 @@ export default function SavedList({
   const standParts = savedStandfirstParts({
     places: places.length,
     towns: townTally.size,
-    events: eventSlugsToFetch.length,
+    events: eventPage.count,
     outings: savedOutings.status === "ready" ? savedOutings.outings.length : 0,
     transit: savedTransitStops.length + savedTransitBuses.length,
   });
@@ -1200,6 +1221,15 @@ export default function SavedList({
       className="space-y-2"
       aria-busy={eventsPending || undefined}
     >
+      {eventPage.pages > 1 && (
+        <nav aria-label="Saved event pages" className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <button type="button" aria-label="Newer saves" className="tap-44 disabled:opacity-50"
+            disabled={eventPage.index === 0} onClick={() => showEventPage(eventPage.index - 1)}>Newer</button>
+          <span aria-live="polite">Page {eventPage.index + 1} of {eventPage.pages}</span>
+          <button type="button" aria-label="Older saves" className="tap-44 disabled:opacity-50"
+            disabled={eventPage.index + 1 === eventPage.pages} onClick={() => showEventPage(eventPage.index + 1)}>Older</button>
+        </nav>
+      )}
       <header className="flex items-baseline gap-2.5">
         <h2
           id={SAVED_UPCOMING_HEADING_ID}
@@ -1221,12 +1251,20 @@ export default function SavedList({
           <Skeleton.Block height={62} round="var(--app-radius-md)" />
         </div>
       ) : upcomingEvents.length > 0 ? (
-        <SavedEventWallet events={upcomingEvents} savedAt={savedAtByEventSlug} savedIds={savedIdByEventSlug} now={now} openSlug={journey.eventSlug} onOpenSlug={(eventSlug) => updateJourney({ eventSlug })} />
-      ) : pastEvents.length > 0 && !unresolvedEventSlugs.length && !missingEventRows.length ? (
+        <SavedEventWallet
+          events={upcomingEvents}
+          savedAt={savedAtByEventSlug}
+          savedIds={savedIdByEventSlug}
+          unresolvedSavedIds={unresolvedSavedIds}
+          now={now}
+          openSlug={journey.eventSlug}
+          onOpenSlug={(eventSlug) => updateJourney({ eventSlug })}
+        />
+      ) : pastEvents.length > 0 && !unresolvedSavedIds.size && !missingEventRows.length ? (
         <p className="px-0.5 text-[12.5px]" style={{ color: "var(--app-ink-3)" }}>
-          Your saved events have all passed.
+          {eventPage.pages > 1 ? "This page has no upcoming events." : "You have no upcoming events in Saved."}
         </p>
-      ) : unresolvedEventSlugs.length === 0 && missingEventRows.length === 0 ? (
+      ) : unresolvedSavedIds.size === 0 && missingEventRows.length === 0 ? (
         // Defensive fallback for an invalid/legacy empty response. Normal
         // misses now carry unresolved or missing status below.
         <p className="px-0.5 text-[12.5px]" style={{ color: "var(--app-ink-3)" }}>
@@ -1237,7 +1275,7 @@ export default function SavedList({
       {!eventsPending && (
         <SavedEventRefresh
           missing={missingEventRows}
-          unresolvedCount={unresolvedEventSlugs.length}
+          unresolvedCount={unresolvedSavedIds.size}
           retrying={eventsRetrying}
           onRetry={() => { setEventsRetrying(true); setEventRetry((value) => value + 1); }}
         />
@@ -1251,7 +1289,7 @@ export default function SavedList({
             style={{ color: "var(--app-ink-3)" }}
             aria-expanded={showPast}
           >
-            {showPast ? "Hide" : "Show"} {pastEvents.length} past event{pastEvents.length === 1 ? "" : "s"}
+            {showPast ? "Hide" : "Show"} {pastEvents.length} earlier event{pastEvents.length === 1 ? "" : "s"}
           </button>
           {showPast && (
             <div className="opacity-70">
@@ -1259,6 +1297,7 @@ export default function SavedList({
                 events={pastEvents}
                 savedAt={savedAtByEventSlug}
                 savedIds={savedIdByEventSlug}
+                unresolvedSavedIds={unresolvedSavedIds}
                 now={now}
                 startRaised={false}
                 openSlug={journey.pastEventSlug}
