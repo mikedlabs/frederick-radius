@@ -266,6 +266,8 @@ async function exactThumbnail(card: Locator, expected: string) {
     return { source: decodeURIComponent(url.searchParams.get("url") ?? url.pathname), naturalWidth: photo.naturalWidth,
       naturalHeight: photo.naturalHeight, frame: { top: frame.top, left: frame.left, right: frame.right, width: frame.width, height: frame.height },
       rowWidth: photo.closest("article")!.getBoundingClientRect().width,
+      factsTop: photo.closest("article")!.querySelector("[data-event-card-heading]")!.getBoundingClientRect().top,
+      clockBottom: photo.closest("article")!.querySelector("[data-event-row-when]")!.getBoundingClientRect().bottom,
       clockLeft: photo.closest("article")!.querySelector("[data-event-row-when]")!.getBoundingClientRect().left,
       rem: parseFloat(getComputedStyle(document.documentElement).fontSize), headingWidth: heading.width,
       headingRight: heading.right, headingBottom: heading.bottom, fit: getComputedStyle(photo).objectFit };
@@ -280,6 +282,10 @@ async function exactThumbnail(card: Locator, expected: string) {
     expect(measurement.frame.right).toBeLessThanOrEqual(measurement.clockLeft);
   } else {
     expect(measurement.frame.left).toBeGreaterThanOrEqual(measurement.headingRight);
+    if (measurement.rowWidth <= 26 * measurement.rem) {
+      expect(measurement.clockBottom).toBeLessThanOrEqual(measurement.factsTop + 1);
+      expect(measurement.headingWidth).toBeGreaterThanOrEqual(measurement.rowWidth - measurement.frame.width - measurement.rem - 1);
+    }
   }
   expect(measurement.fit).toBe("cover");
   return image;
@@ -358,6 +364,10 @@ async function eventFilters(page: Page) {
   await filters.getByRole("button", { name: /^Show (?:results|\d+ events?)$/ }).tap();
   await expect(filters).toHaveCount(0);
   await expect(trigger).toBeFocused();
+  // The accessibility tree updates before the closing animation finishes.
+  // Wait until the list can be seen before measuring and photographing it.
+  await expect(page.locator("#eb-pane")).toHaveCSS("max-height", "0px");
+  await expect(page.locator(".eb-scrim")).toHaveCSS("opacity", "0");
   await expect.poll(() => new URL(page.url()).searchParams.get("free")).toBe("true");
 }
 
