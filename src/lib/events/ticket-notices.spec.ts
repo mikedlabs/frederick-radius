@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { venueEventsToCards, type VenueEvent } from "@/lib/loaders/venueEvents";
 import { hydrateTodayEventSnapshot } from "@/lib/loaders/todayEventSnapshot";
 import { liveToCardEvent } from "@/lib/loaders/liveEvents";
@@ -9,6 +9,11 @@ import { prepareEventsForBrowse, collapseLaterSeries } from "./browsePayload";
 import { archivedEventFromSnapshot } from "./event-identity";
 import { isSoldOut } from "./ticket-status";
 import { collapseRecurringEvents } from "./normalize";
+
+// This exercise is specifically the Dec 13 notice, before a newer calendar
+// control superseded it. The venue loader suite checks the promoted rows
+// separately, including their effect on older archived ticket statuses.
+vi.mock("@/data/venue-events.json", () => ({ default: [] }));
 
 const listing: VenueEvent = {
   title: "Irish Christmas in America",
