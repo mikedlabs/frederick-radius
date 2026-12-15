@@ -9,7 +9,39 @@ import { cleanEventSlug } from "@/lib/events/normalize";
 import { venueOccurrenceSlug } from "@/lib/events/venue-occurrence";
 import { archivedEventFromSnapshot } from "@/lib/events/event-identity";
 import { withVenueThumb } from "@/lib/loaders/eventThumb";
+import venueRows from "@/data/venue-events.json" with { type: "json" };
+import notices from "@/data/event-ticket-notices.json" with { type: "json" };
 import fixture from "../../../tests/fixtures/steinhardt-squarespace.json" with { type: "json" };
+
+it("applies the newest reviewed control to each exact archived performance", () => {
+  const rows = venueRows as VenueEvent[];
+  const checked = new Set<string>();
+  for (const notice of notices) {
+    for (const show of notice.performances) {
+      const matches = rows.filter(row => row.venue_slug === notice.venue_slug &&
+        row.title === notice.title && row.source.url === notice.source_url &&
+        row.ticket_url === notice.ticket_url && Date.parse(row.starts_at) === Date.parse(show.starts_at));
+      expect(matches.length).toBeLessThanOrEqual(1);
+      const control = matches[0];
+      const newer = control?.ticket_status && Date.parse(control.source.fetchedAt) > Date.parse(notice.observed_at);
+      const [card] = venueEventsToCards([event({
+        title: notice.title, starts_at: show.starts_at, venue_slug: notice.venue_slug,
+        ticket_url: notice.ticket_url, source: { url: notice.source_url, fetchedAt: notice.observed_at },
+      })]);
+      const archived = archivedEventFromSnapshot({
+        ...card, ticket_status: show.ticket_status, ticket_status_observed_at: notice.observed_at,
+      });
+      expect(archived).toMatchObject({
+        ticket_status: newer ? control.ticket_status : show.ticket_status,
+        ticket_status_observed_at: newer ? control.source.fetchedAt : notice.observed_at,
+        starts_at: show.starts_at, last_verified_at: notice.observed_at,
+      });
+      expect(checked.has(card.source_id)).toBe(false);
+      checked.add(card.source_id);
+    }
+  }
+  expect(checked.size).toBeGreaterThanOrEqual(2);
+});
 
 function event(overrides: Partial<VenueEvent> = {}): VenueEvent {
   return {
