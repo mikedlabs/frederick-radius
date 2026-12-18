@@ -14,7 +14,6 @@ export type OutingStopOption = {
   family: CategoryFamilyId;
   municipality: string;
   townName: string;
-  openNow: boolean;
 };
 
 export type SwappableOutingPreset = {
@@ -55,7 +54,6 @@ function toStopOption(slug: string, now: Date): OutingStopOption | null {
     family,
     municipality: place.municipality,
     townName,
-    openNow: place.open_status?.state === "open" || place.open_status?.state === "closing-soon",
   };
 }
 
@@ -140,7 +138,6 @@ export function buildSwappableOutingCatalog(now: Date = new Date()): SwappableOu
         family,
         municipality: place.municipality,
         townName: MUNICIPALITY_BY_SLUG[place.municipality]?.name ?? place.city,
-        openNow: place.open_status?.state === "open" || place.open_status?.state === "closing-soon",
       });
       bucketMap.set(key, list);
     }
