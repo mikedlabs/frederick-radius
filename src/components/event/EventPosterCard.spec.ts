@@ -6,6 +6,7 @@ import type { EventWithMeta } from "@/lib/loaders/events";
 import EventPosterCard, { eventPosterPhotoSrc, posterVisualForEvent } from "@/components/event/EventPosterCard";
 import { eventCardVisual } from "@/components/event/eventVisuals";
 import EventCard from "@/components/event/EventCard";
+import { ShowtimeCard } from "@/components/event/ShowtimeCard";
 import { CREDITED_LOCAL_PLACE_PHOTOS } from "@/data/credited-local-place-photos";
 import TonightHeadline from "@/components/today/TonightHeadline";
 
@@ -403,6 +404,25 @@ describe("owned venue rendering without Google activation", () => {
         source_uri: "https://www.google.com/maps/place/supplied-eligible-fixture",
         authors: [{ display_name: "Unused supplied photographer" }] } });
   }
+
+  it("sizes a lazy group by its actual column and keeps a lead eligible for preload", () => {
+    const fixture = fairgroundsEvent();
+    const render = (priorityImage: boolean) => renderToStaticMarkup(createElement(ShowtimeCard, {
+      title: fixture.title, venue: fixture.venue_name, surface: "events", save: false,
+      visual: eventCardVisual(fixture), priorityImage,
+      showtimes: [
+        { slug: "early", starts_at: fixture.starts_at, time: "6 PM", ticket_status: "sold_out" },
+        { slug: "late", starts_at: "2026-07-29T00:00:00.000Z", time: "8 PM" },
+      ],
+    }));
+    const lazy = render(false);
+    expect(lazy).toMatch(/<img [^>]*sizes="auto, [^"]+112px"/);
+    expect(lazy).toContain('data-showtime="early" data-sold="true"');
+    expect(lazy).not.toContain('data-showtime="late" data-sold');
+    const lead = render(true);
+    expect(lead).toContain("<img ");
+    expect(lead).not.toContain('sizes="auto,');
+  });
 
   it.each(["poster", "glance", "headline"] as const)("renders owned framing and facts without a paid image URL on %s", surface => {
     const row = fairgroundsEvent();

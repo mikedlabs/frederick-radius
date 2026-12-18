@@ -130,11 +130,13 @@ export default function EventPosterCard({ event, visual, venuePhotos, allowVenue
   ].filter(Boolean) as string[];
   const poster = { kind: photo ? "photo" : artwork ? "artwork" : "category", layout } as const;
 
+  const shelfSizes = concise && layout === "shelf"
+    ? "(max-width: 420px) 68px, 106px" : undefined;
   const banner = photo && photoSrc ? (
     <figure data-event-poster-photo className={styles.photo}>
       <Image key={identity} src={photoSrc} alt="" fill priority={priorityImage}
         unoptimized={photoSrc.startsWith("/api/place-photo")}
-        sizes={concise && layout === "shelf" ? "(max-width: 420px) 68px, 106px" : "(max-width: 640px) 100vw, 720px"}
+        sizes={shelfSizes ?? "(max-width: 640px) 100vw, 720px"}
         placeholder="blur" blurDataURL={PAPER_CREAM_BLUR}
         className="object-cover"
         style={{ objectPosition: photo.objectPosition }}
@@ -142,7 +144,7 @@ export default function EventPosterCard({ event, visual, venuePhotos, allowVenue
       />
     </figure>
   ) : artwork ? (
-    <EventArtwork visual={artwork} priority={priorityImage} credit={false}
+    <EventArtwork visual={artwork} priority={priorityImage} sizes={shelfSizes} credit={false}
       frame="poster" className={styles.artwork} onUnavailable={failImage} />
   ) : null;
 
