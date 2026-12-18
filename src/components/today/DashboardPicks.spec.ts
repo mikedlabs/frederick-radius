@@ -32,6 +32,44 @@ const project = (publicEvents: EventWithMeta[], scope: "county" | "town:frederic
   unified: [concert], publicEvents, sourceHealth: { degraded: true, unavailable: ["example"], issues: [] },
 }), now, scope);
 
+describe("a chosen arrival on Today", () => {
+  const arrival = { slug: show.slug, title: "Private title", start: Date.parse(show.starts_at),
+    mode: "drive" as const, minutes: 20, dinner: true };
+  it("prioritizes the exact performance over earlier bookmarks without saving it twice", async () => {
+    const earlier = { ...show, slug: "other", starts_at: "2026-12-12T22:00:00Z" };
+    const { events } = await project([concert]);
+    const plan = dashboardPlanRows({ ...state, saved: [{ ...membership, id: earlier.slug }], events: [earlier, ...events], arrival });
+    expect(plan.nextKey).toBe("event:show");
+    expect(plan.rows.find(row => row.key === plan.nextKey)).toMatchObject({
+      departure: "Leave by 5:45 PM", title: concert.title, href: expect.stringMatching(/#arrival$/),
+    });
+    expect(plan.recheck).toBeNull();
+    expect(dashboardPlanRows({ ...state, events, arrival }).rows).toHaveLength(1);
+  });
+  it("keeps sold-out status for a valid performance from the county supplement", async () => {
+    const batch = await project([{ ...concert, ticket_status: "sold_out" }], "town:brunswick");
+    expect(dashboardPlanRows({ ...state, ...batch, saved: [], arrival }).rows[0]).toMatchObject({
+      departure: "Leave by 5:45 PM", pick: { event: { ticket_status: "sold_out" } },
+    });
+  });
+  it("offers a listing check instead of stale or moved times, even when also bookmarked", async () => {
+    const { events } = await project([concert]);
+    for (const records of [[], [{ ...events[0], starts_at: "2026-12-13T01:30:00Z" }],
+      [{ ...events[0], arrivalEligible: false }], [{ ...events[0], verifiedUntil: now.getTime() }]]) {
+      const plan = dashboardPlanRows({ ...state, events: records, arrival });
+      expect(plan.rows).toHaveLength(0);
+      expect(plan.recheck).toMatch(/^\/events\/show\?returnTo=/);
+      expect(plan.recheck).not.toContain("Private");
+    }
+  });
+  it("shows a listing check the night before an overnight departure, without extending the feed", () => {
+    const empty = { ...state, events: [], saved: [] };
+    const overnight = { ...arrival, start: Date.parse("2026-12-13T05:15:00Z") };
+    expect(dashboardPlanRows({ ...empty, arrival: overnight }).recheck).toContain("/events/show?");
+    expect(dashboardPlanRows({ ...empty, arrival: { ...overnight, start: overnight.start + 86400000 } }).recheck).toBeNull();
+  });
+});
+
 describe("Today dashboard", () => {
   it("projects only current, attributable public events with a single identity", async () => {
     const result = await project([concert]);

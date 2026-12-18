@@ -55,6 +55,9 @@ import EventVenuePhoto from "@/components/event/EventVenuePhoto";
 import EventArtwork from "@/components/event/EventArtwork";
 import EventSourceLink from "@/components/event/EventSourceLink";
 import { eventCardVisual } from "@/components/event/eventVisuals";
+import ArrivalPlanner from "@/components/event/ArrivalPlanner";
+import { eventArrivalDeadline } from "@/lib/events/decision-verification";
+import { isResolvableEventSlug } from "@/lib/events/resolvable-event-slug";
 import GettingThere from "@/components/event/GettingThere";
 import VenueMiniMap from "@/components/event/VenueMiniMap";
 import { eventSaveCount } from "@/lib/loaders/eventSaves";
@@ -532,6 +535,10 @@ export default async function EventPage({
   const moreUpcoming = related.moreUpcoming;
   const nearbyFood = nearby.food;
   const nearbyParking = nearby.parking;
+  const arrivalDeadline = beforeShow.eligible && !multipleSites && !event.is_all_day &&
+    !isDateOnlyEventAnchor(event) && isResolvableEventSlug(event.slug) &&
+    (!event.venue_place_slug || venuePlace?.slug === event.venue_place_slug)
+    ? eventArrivalDeadline(event, new Date(nowMs)) : null;
   const travel = eventTravel(event, venuePlace, new Date(nowMs));
   const firstLineupDates = lineup.slice(0, 4);
   const moreLineupDates = lineup.slice(4, 30);
@@ -764,6 +771,9 @@ export default async function EventPage({
             )}
           </dl>
           {eventVisual?.presentation === "artwork" && <EventArtwork visual={eventVisual} />}
+          {arrivalDeadline !== null && <ArrivalPlanner key={`${event.slug}:${event.starts_at}`}
+            slug={event.slug} title={eventDisplayTitle(event)} start={Date.parse(event.starts_at)}
+            deadline={arrivalDeadline} soldOut={soldOut} />}
           {travel && <GettingThere key={event.slug} travel={travel} />}
           {desc && (
             <div className="max-w-[68ch] text-[15px] leading-relaxed" style={{ color: "var(--app-ink-2)" }}>

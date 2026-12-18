@@ -47,6 +47,17 @@
   color: var(--app-ink-2);
 }
 .stop[data-next] .clock { color: var(--app-link); }
+.stop[data-arrival] .stopLink {
+  grid-template-columns: clamp(3.75rem, 22cqi, 6rem) minmax(0, 1fr) 1rem;
+  row-gap: .125rem;
+  overflow-wrap: anywhere;
+}
+.stop[data-arrival] .thumb { grid-area: 1 / 1 / 3 / 2; }
+.stop[data-arrival] .clock { grid-area: 2 / 2; align-self: start; color: var(--app-ink-2); }
+.stop[data-arrival] .stopCopy { grid-area: 1 / 2; align-self: end; }
+.stop[data-arrival] .stopLink > svg { grid-area: 1 / 3 / 3 / 4; }
+.stop[data-arrival] .credit { margin-inline-start: 0; }
+.departure { color: var(--app-link); font-weight: 680; font-variant-numeric: tabular-nums; }
 .thumb {
   display: grid;
   place-items: center;
@@ -110,8 +121,20 @@
   .stopLink > svg { display: none; }
   .stopLink { display: flex; flex-wrap: wrap; }
   .thumb { width: 2rem; }
+  .stop[data-arrival] .stopLink {
+    display: grid;
+    grid-template-columns: min(4.5rem, 24cqi) minmax(0, 1fr);
+    gap: .125rem .75rem;
+  }
+  .stop[data-arrival] .thumb { width: 100%; }
+  .routes { column-gap: .875rem; }
   .stopCopy { flex-basis: 100%; }
   .credit, .stop :global(.place-card-photo-credit) { margin-inline-start: 0; }
+}
+@container plan (width < 14rem) {
+  .stop[data-arrival] .stopLink { display: flex; gap: .375rem .75rem; }
+  .stop[data-arrival] .thumb { width: 20cqi; order: -1; }
+  .stop[data-arrival] .clock { flex: 1; align-self: center; }
 }
 @media (hover: hover) and (pointer: fine) {
   .heading a:hover, .credit summary:hover, .stopLink:hover strong {

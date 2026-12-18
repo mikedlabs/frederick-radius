@@ -101,6 +101,13 @@ function eligibleAt(event: BeforeShowEvent, venue: Place | null, now: Date): { e
   return { eligible: true };
 }
 
+/** Today must not promote a time from a missing or different venue record. */
+export function allowsPersonalArrival(event: BeforeShowEvent, now: Date): boolean {
+  const venue = resolveVenue(event, {}, now);
+  if (event.venue_place_slug && venue?.slug !== event.venue_place_slug) return false;
+  return eligibleAt(event, venue, now).eligible;
+}
+
 export function beforeShowEventEligibility(event: BeforeShowEvent, context: BeforeShowContext = {}): { eligible: true } | { eligible: false; reason: EventFailure } {
   const now = context.now ?? new Date();
   if (!Number.isFinite(now.getTime())) return { eligible: false, reason: "timing_unknown" };
