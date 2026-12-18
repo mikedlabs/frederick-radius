@@ -222,7 +222,7 @@ export default function SwappableTodayOuting({
           ) : (
             <span className={styles.outingReason}>
               {customStops
-                ? stops.map((s) => s.name).join(" → ")
+                ? stops.map((s) => s.name).join(" · ")
                 : activeOuting.subtitle}
             </span>
           )}
