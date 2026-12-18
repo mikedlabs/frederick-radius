@@ -66,8 +66,6 @@ export default defineConfig({
       : []),
   ],
   webServer: {
-    // The dev tools badge would intercept the desktop feedback button.
-    env: PRODUCTION_SERVER ? {} : { RADIUS_PLAYWRIGHT_DEV: "1" },
     command: PRODUCTION_SERVER
       ? `npm run start -- -p ${PORT}`
       : `npm run dev -- -p ${PORT}`,

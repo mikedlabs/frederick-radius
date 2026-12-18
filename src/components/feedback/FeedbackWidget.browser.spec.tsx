@@ -195,6 +195,25 @@ describe("FeedbackWidget public reporting", () => {
       expect(action().textContent).toBe("Done");
     });
 
+    it("keeps a visible failure through dismissal until the visitor discards the note", async () => {
+      await draft();
+      await finish(503);
+      expect(document.querySelector('[role="dialog"] [role="status"]')?.textContent).toContain("couldn't save");
+      await dismiss();
+      await open("floating");
+      expect(message().value).toBe(note);
+      expect(email().value).toBe(address);
+      expect(action().disabled).toBe(false);
+      const discard = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button'))
+        .find(button => button.textContent === "Discard note");
+      await act(async () => discard!.click());
+      await waitForClose();
+      await open();
+      expectFresh();
+      expect(document.querySelector('[role="dialog"] [role="status"]')).toBeNull();
+      expect(post).toHaveBeenCalledTimes(1);
+    });
+
     it("keeps the draft when an OK HTTP response contains no storage receipt", async () => {
       await draft();
       await act(async () => respond(new Response("not a receipt", { status: 200 })));

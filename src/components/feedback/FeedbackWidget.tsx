@@ -93,7 +93,7 @@ function PageFeedback({ pathname }: { pathname: string }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [errorText, setErrorText] = useState("");
   const inFlight = useRef(false);
-  const resultShown = useRef(false);
+  const confirmationShown = useRef(false);
   // The floating trigger steps aside for its own sheet, so it is already gone
   // when the sheet looks for the focused control. Remember it at the click so
   // closing returns focus to it. Other openers can supply their own visible
@@ -102,7 +102,6 @@ function PageFeedback({ pathname }: { pathname: string }) {
 
   const publicSurface = publicFeedbackSurface(pathname);
   const isPublicFoodTruckBoard = publicSurface === "food-trucks";
-
 
   useEffect(() => {
     const openFeedback = (event?: Event) => {
@@ -130,24 +129,33 @@ function PageFeedback({ pathname }: { pathname: string }) {
     };
   }, []);
 
-  // A result can arrive while the sheet is closed or sliding away. Only
-  // acknowledge it once its actual confirmation or retry text has mounted.
-  function showResult(element: HTMLParagraphElement | null) {
-    if (element) resultShown.current = true;
+  // A receipt can arrive while the sheet is closed or sliding away.
+  function showConfirmation(element: HTMLParagraphElement | null) {
+    if (element) confirmationShown.current = true;
   }
 
-  function close() {
+  function discard() {
+    if (inFlight.current) return;
     setOpen(false);
-    if (inFlight.current || (phase !== "idle" && !resultShown.current)) return;
     setMessage("");
     setEmail("");
     setPhase("idle");
     setErrorText("");
   }
 
+  function close() {
+    // A failed note stays in memory on this page until retry or discard.
+    if (inFlight.current || phase === "sending" || phase === "error" ||
+        (phase === "ok" && !confirmationShown.current)) {
+      setOpen(false);
+      return;
+    }
+    discard();
+  }
+
   async function send() {
     if (inFlight.current) return;
-    resultShown.current = false;
+    confirmationShown.current = false;
     const trimmed = message.trim();
     if (!trimmed) {
       setErrorText("Tell us what changed or went wrong.");
@@ -188,7 +196,6 @@ function PageFeedback({ pathname }: { pathname: string }) {
     }
     track("feedback_send", { path: pathname });
   }
-
 
   const sending = phase === "sending";
   const succeeded = phase === "ok";
@@ -258,7 +265,7 @@ function PageFeedback({ pathname }: { pathname: string }) {
         }
       >
         {succeeded ? (
-          <p ref={showResult} role="status" className="pb-1 text-[14px]" style={{ color: "var(--app-ink-2)" }}>
+          <p ref={showConfirmation} role="status" className="pb-1 text-[14px]" style={{ color: "var(--app-ink-2)" }}>
             {isPublicFoodTruckBoard
               ? "We use these notes to correct the board. If you left an email, we may write back."
               : "We read every note. If you left an email, we may write back."}
@@ -318,9 +325,14 @@ function PageFeedback({ pathname }: { pathname: string }) {
             </p>
 
             {phase === "error" && (
-              <p ref={showResult} className="text-[13px]" role="status" style={{ color: "var(--app-link)" }}>
-                {errorText}
-              </p>
+              <div>
+                <p className="text-[13px]" role="status" style={{ color: "var(--app-link)" }}>
+                  {errorText}
+                </p>
+                <button type="button" className="tap-44 text-sm underline" onClick={discard}>
+                  Discard note
+                </button>
+              </div>
             )}
           </div>
         )}

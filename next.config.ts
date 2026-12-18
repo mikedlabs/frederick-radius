@@ -105,8 +105,9 @@ const contentSecurityPolicy = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
-  // Only the local test server needs the lower-left rail clear for real clicks.
-  ...(!isProduction && process.env.RADIUS_PLAYWRIGHT_DEV === "1" ? { devIndicators: false as const } : {}),
+  // The local Next badge intercepts the rail's feedback button, including
+  // when browser tests reuse a running development server.
+  devIndicators: false,
   staticPageGenerationTimeout: 300,
   productionBrowserSourceMaps: false,
   // Browser QA commonly opens the local app through 127.0.0.1 while Next
