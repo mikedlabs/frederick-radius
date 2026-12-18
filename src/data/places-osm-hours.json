@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-14T09:34:28.804Z",
+  "generated_at": "2026-12-18T09:26:34.165Z",
   "places": [
     {
       "slug": "abloom-ltd-flowers-and-events-walkersville",
@@ -200,8 +200,8 @@
       "osm_id": 14132206673,
       "osm_name": "Azteca Bar and Grill",
       "raw_opening_hours": "Mo-Th 11:00-21:00; Fr-Sa 11:00-22:00; Su 11:00-20:00",
-      "observed_at": "2026-12-13T09:27:26.629Z",
-      "expires_at": "2026-12-20T09:27:26.629Z",
+      "observed_at": "2026-12-18T09:26:34.165Z",
+      "expires_at": "2026-12-25T09:26:34.165Z",
       "hours": {
         "mon": [
           {
@@ -402,8 +402,8 @@
       "osm_id": 3158393017,
       "osm_name": "Bellisario's Pizza",
       "raw_opening_hours": "Mo-Sa 11:00-20:30; Su off",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-18T09:26:34.165Z",
+      "expires_at": "2026-12-25T09:26:34.165Z",
       "hours": {
         "mon": [
           {
@@ -450,8 +450,8 @@
       "osm_id": 438005965,
       "osm_name": "Bentztown",
       "raw_opening_hours": "Su 10:00-21:00; Tu-Th 11:00-22:00; Fr 11:00-23:00; Sa 10:00-23:00",
-      "observed_at": "2026-12-14T09:34:28.804Z",
-      "expires_at": "2026-12-21T09:34:28.804Z",
+      "observed_at": "2026-12-18T09:26:34.165Z",
+      "expires_at": "2026-12-25T09:26:34.165Z",
       "hours": {
         "mon": [],
         "tue": [
@@ -546,8 +546,8 @@
       "osm_id": 186282430,
       "osm_name": "Burger King",
       "raw_opening_hours": "Mo-Fr 06:00-22:00; Sa-Su 06:30-22:00",
-      "observed_at": "2026-12-13T09:27:26.629Z",
-      "expires_at": "2026-12-20T09:27:26.629Z",
+      "observed_at": "2026-12-18T09:26:34.165Z",
+      "expires_at": "2026-12-25T09:26:34.165Z",
       "hours": {
         "mon": [
           {
@@ -599,8 +599,8 @@
       "osm_id": 451406939,
       "osm_name": "Cafe Bueno",
       "raw_opening_hours": "Mo-Sa 11:00-21:00",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-18T09:26:34.165Z",
+      "expires_at": "2026-12-25T09:26:34.165Z",
       "hours": {
         "mon": [
           {
@@ -1392,8 +1392,8 @@
       "osm_id": 13449255001,
       "osm_name": "Fire & Oak",
       "raw_opening_hours": "Su-Th 11:00-23:00; Fr-Sa 11:00-01:00",
-      "observed_at": "2026-12-13T09:27:26.629Z",
-      "expires_at": "2026-12-20T09:27:26.629Z",
+      "observed_at": "2026-12-18T09:26:34.165Z",
+      "expires_at": "2026-12-25T09:26:34.165Z",
       "hours": {
         "mon": [
           {
@@ -1713,8 +1713,8 @@
       "osm_id": 14073455676,
       "osm_name": "Frederick Soups and Comfort Foods",
       "raw_opening_hours": "Th-Su 11:00-16:00",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-18T09:26:34.165Z",
+      "expires_at": "2026-12-25T09:26:34.165Z",
       "hours": {
         "mon": [],
         "tue": [],
@@ -2789,8 +2789,8 @@
       "osm_id": 14132238592,
       "osm_name": "Louie's Famous Fried Chicken",
       "raw_opening_hours": "Tu-Sa 11:00-21:00; Su 12:00-20:00",
-      "observed_at": "2026-12-13T09:27:26.629Z",
-      "expires_at": "2026-12-20T09:27:26.629Z",
+      "observed_at": "2026-12-18T09:26:34.165Z",
+      "expires_at": "2026-12-25T09:26:34.165Z",
       "hours": {
         "mon": [],
         "tue": [
@@ -2943,8 +2943,8 @@
       "osm_id": 4726959338,
       "osm_name": "Madrones American Grill",
       "raw_opening_hours": "Mo-Th 11:00-23:00; Fr 11:00-24:00; Sa 10:00-24:00; Su 10:00-22:30",
-      "observed_at": "2026-12-14T09:34:28.804Z",
-      "expires_at": "2026-12-21T09:34:28.804Z",
+      "observed_at": "2026-12-18T09:26:34.165Z",
+      "expires_at": "2026-12-25T09:26:34.165Z",
       "hours": {
         "mon": [
           {
@@ -2996,8 +2996,8 @@
       "osm_id": 8095412987,
       "osm_name": "Mangia e Bevi, Ristorante Italiano",
       "raw_opening_hours": "Mo-Sa 16:00-21:00; Su 12:00-21:00",
-      "observed_at": "2026-12-14T09:34:28.804Z",
-      "expires_at": "2026-12-21T09:34:28.804Z",
+      "observed_at": "2026-12-18T09:26:34.165Z",
+      "expires_at": "2026-12-25T09:26:34.165Z",
       "hours": {
         "mon": [
           {
@@ -3049,8 +3049,8 @@
       "osm_id": 185922383,
       "osm_name": "Mariachi",
       "raw_opening_hours": "Mo-Th,Su 11:00-21:00; Fr-Sa 11:00-22:00",
-      "observed_at": "2026-12-14T09:34:28.804Z",
-      "expires_at": "2026-12-21T09:34:28.804Z",
+      "observed_at": "2026-12-18T09:26:34.165Z",
+      "expires_at": "2026-12-25T09:26:34.165Z",
       "hours": {
         "mon": [
           {
@@ -3102,8 +3102,8 @@
       "osm_id": 3720819930,
       "osm_name": "Maxwell's",
       "raw_opening_hours": "Mo-Sa 11:30-21:00; Su 11:30-19:00",
-      "observed_at": "2026-12-14T09:34:28.804Z",
-      "expires_at": "2026-12-21T09:34:28.804Z",
+      "observed_at": "2026-12-18T09:26:34.165Z",
+      "expires_at": "2026-12-25T09:26:34.165Z",
       "hours": {
         "mon": [
           {
@@ -3155,8 +3155,8 @@
       "osm_id": 186077769,
       "osm_name": "May's Seafood Restaurant",
       "raw_opening_hours": "Mo,We-Th,Su 12:00-20:00; Tu off; Fr-Sa 12:00-21:00",
-      "observed_at": "2026-12-14T09:34:28.804Z",
-      "expires_at": "2026-12-21T09:34:28.804Z",
+      "observed_at": "2026-12-18T09:26:34.165Z",
+      "expires_at": "2026-12-25T09:26:34.165Z",
       "hours": {
         "mon": [
           {
@@ -3256,8 +3256,8 @@
       "osm_id": 9310781550,
       "osm_name": "Mount Airy Inn",
       "raw_opening_hours": "Su 07:00-21:00; Mo-We 08:00-21:00; Th 07:00-21:00; Fr,Sa 07:00-22:00",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-18T09:26:34.165Z",
+      "expires_at": "2026-12-25T09:26:34.165Z",
       "hours": {
         "mon": [
           {
@@ -3309,8 +3309,8 @@
       "osm_id": 238998019,
       "osm_name": "Mountain Gate Family Restaurant",
       "raw_opening_hours": "08:00-20:00",
-      "observed_at": "2026-12-14T09:34:28.804Z",
-      "expires_at": "2026-12-21T09:34:28.804Z",
+      "observed_at": "2026-12-18T09:26:34.165Z",
+      "expires_at": "2026-12-25T09:26:34.165Z",
       "hours": {
         "mon": [
           {
@@ -3486,8 +3486,8 @@
       "osm_id": 12010596854,
       "osm_name": "New York J & P Pizza",
       "raw_opening_hours": "Su-Th 10:30-22:00; Fr-Sa 10:30-23:00",
-      "observed_at": "2026-12-13T09:27:26.629Z",
-      "expires_at": "2026-12-20T09:27:26.629Z",
+      "observed_at": "2026-12-18T09:26:34.165Z",
+      "expires_at": "2026-12-25T09:26:34.165Z",
       "hours": {
         "mon": [
           {
@@ -3698,8 +3698,8 @@
       "osm_id": 631257093,
       "osm_name": "Penny's Diner",
       "raw_opening_hours": "24/7",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-18T09:26:34.165Z",
+      "expires_at": "2026-12-25T09:26:34.165Z",
       "hours": {
         "mon": [
           {
@@ -3852,8 +3852,8 @@
       "osm_id": 557694320,
       "osm_name": "Popeyes",
       "raw_opening_hours": "Mo-Su 07:00-23:00",
-      "observed_at": "2026-12-13T09:27:26.629Z",
-      "expires_at": "2026-12-20T09:27:26.629Z",
+      "observed_at": "2026-12-18T09:26:34.165Z",
+      "expires_at": "2026-12-25T09:26:34.165Z",
       "hours": {
         "mon": [
           {
@@ -3953,8 +3953,8 @@
       "osm_id": 432711156,
       "osm_name": "Potomac Street Grill",
       "raw_opening_hours": "Mo-Su 11:00-20:00",
-      "observed_at": "2026-12-13T09:27:26.629Z",
-      "expires_at": "2026-12-20T09:27:26.629Z",
+      "observed_at": "2026-12-18T09:26:34.165Z",
+      "expires_at": "2026-12-25T09:26:34.165Z",
       "hours": {
         "mon": [
           {
@@ -4054,8 +4054,8 @@
       "osm_id": 1181045070,
       "osm_name": "Ricci",
       "raw_opening_hours": "Su-Th 11:00-22:00; Fr,Sa 11:00-23:00",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-18T09:26:34.165Z",
+      "expires_at": "2026-12-25T09:26:34.165Z",
       "hours": {
         "mon": [
           {
@@ -4964,8 +4964,8 @@
       "osm_id": 12036531960,
       "osm_name": "Taqueria Los Primos",
       "raw_opening_hours": "Mo-Su 09:00-21:00",
-      "observed_at": "2026-12-13T09:27:26.629Z",
-      "expires_at": "2026-12-20T09:27:26.629Z",
+      "observed_at": "2026-12-18T09:26:34.165Z",
+      "expires_at": "2026-12-25T09:26:34.165Z",
       "hours": {
         "mon": [
           {
@@ -5017,8 +5017,8 @@
       "osm_id": 1553015894,
       "osm_name": "The Olde Towne Restaurant",
       "raw_opening_hours": "Th-Su 07:00-14:00",
-      "observed_at": "2026-12-13T09:27:26.629Z",
-      "expires_at": "2026-12-20T09:27:26.629Z",
+      "observed_at": "2026-12-18T09:26:34.165Z",
+      "expires_at": "2026-12-25T09:26:34.165Z",
       "hours": {
         "mon": [],
         "tue": [],
