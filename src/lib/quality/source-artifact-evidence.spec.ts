@@ -209,17 +209,36 @@ describe("merchant source publication evidence", () => {
       expect(row).toBeDefined();
       return row!;
     });
-    expect(artifact.review.some((row) => slugs.includes(row.slug))).toBe(false);
+
     const expected = rows.map((row) => ({ sourceKey: "common_market_hours", kind: "artifact", attemptedAt: row.observed_at,
       outcome: "success", succeededAt: row.observed_at, publishedAt: row.observed_at, expiresAt: row.expires_at, recordCount: 1 }));
     for (const [index, row] of rows.entries()) {
       expect(merchantSourceArtifactEvidence({ schema_version: 1, places: [row], review: [] })).toEqual([expected[index]]);
     }
     const combined = merchantSourceArtifactEvidence(artifact).filter((row) => row.sourceKey === "common_market_hours");
-    expect(combined).toEqual(expected);
+    // An unavailable shared page leaves both last publications intact and
+    // records the failed check separately for each affected store.
+    expect(combined.filter(row => row.outcome === "success")).toEqual(expected);
+    const reviews = artifact.review.filter(row => slugs.includes(row.slug));
+    expect(combined.filter(row => row.outcome === "failure")).toEqual(
+      reviews.map(row => ({ sourceKey: "common_market_hours", kind: "artifact",
+        attemptedAt: row.checked_at, outcome: "failure",
+        error: `Official merchant hours require review: ${row.reason}. The last schedule was not reverified.` })),
+    );
     expect([...new Set(combined.map((row) => row.sourceKey))]).toEqual(["common_market_hours"]);
     expect(combined.reduce((count, row) => count + (row.recordCount ?? 0), 0)).toBe(2);
     expectHonestArtifactOutcomes(combined);
+
+    const checkedAt = new Date(Math.max(...rows.map(row => Date.parse(row.observed_at))) + 60_000).toISOString();
+    const held = merchantSourceArtifactEvidence({
+      schema_version: 1, places: rows,
+      review: slugs.map(slug => ({ slug, checked_at: checkedAt, reason: "source_unavailable" })),
+    });
+    expect(held.filter(row => row.outcome === "success")).toEqual(expected);
+    expect(held.filter(row => row.outcome === "failure")).toEqual(slugs.map(() => expect.objectContaining({
+      sourceKey: "common_market_hours", attemptedAt: checkedAt, error: expect.stringContaining("source_unavailable"),
+    })));
+    expectHonestArtifactOutcomes(held);
   });
 
   it("preserves the original source observations, expiry, and newer failed review attempt", () => {

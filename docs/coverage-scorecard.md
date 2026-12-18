@@ -9,26 +9,26 @@ currently allowed to support an open-now claim. Regenerate with
 
 _Generated 2026-12-18 — 1569 places._
 
-Current checked schedules: 274. Current qualified schedules: 5.
+Current checked schedules: 280. Current qualified schedules: 5.
 Qualified venue or service tables retain their conditions and expiry. They
 are counted separately and cannot support generic Open now claims.
 
 | Municipality | Places | Stored schedule | Published fresh hours | With rating | Publishable photo | Field-notes | Local favorites |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Frederick | 853 | 679 (80%) | 161 (19%) | 711 (83%) | 714 (84%) | 49 | 297 |
+| Frederick | 853 | 679 (80%) | 164 (19%) | 711 (83%) | 714 (84%) | 49 | 297 |
 | Thurmont | 110 | 75 (68%) | 17 (15%) | 100 (91%) | 99 (90%) | 3 | 30 |
-| Brunswick | 97 | 65 (67%) | 10 (10%) | 84 (87%) | 78 (80%) | 2 | 24 |
-| Walkersville | 86 | 66 (77%) | 19 (22%) | 81 (94%) | 78 (91%) | 2 | 29 |
+| Brunswick | 97 | 65 (67%) | 11 (11%) | 84 (87%) | 78 (80%) | 2 | 24 |
+| Walkersville | 86 | 66 (77%) | 20 (23%) | 81 (94%) | 78 (91%) | 2 | 29 |
 | Middletown | 85 | 52 (61%) | 13 (15%) | 72 (85%) | 74 (87%) | 4 | 27 |
 | New Market | 75 | 51 (68%) | 6 (8%) | 62 (83%) | 60 (80%) | 4 | 13 |
-| Mount Airy | 62 | 47 (76%) | 16 (26%) | 57 (92%) | 57 (92%) | 5 | 26 |
+| Mount Airy | 62 | 47 (76%) | 17 (27%) | 57 (92%) | 57 (92%) | 5 | 26 |
 | Emmitsburg | 57 | 39 (68%) | 6 (11%) | 52 (91%) | 51 (89%) | 2 | 18 |
 | Myersville | 46 | 33 (72%) | 4 (9%) | 40 (87%) | 40 (87%) | 2 | 9 |
 | Woodsboro | 36 | 20 (56%) | 6 (17%) | 30 (83%) | 26 (72%) | 1 | 10 |
 | Urbana | 30 | 21 (70%) | 8 (27%) | 24 (80%) | 25 (83%) | 2 | 10 |
 | Burkittsville | 30 | 15 (50%) | 3 (10%) | 28 (93%) | 30 (100%) | 2 | 8 |
 | Rosemont | 2 | 0 (0%) | 0 (0%) | 1 (50%) | 1 (50%) | 0 | 1 |
-| **Total** | **1569** | 1163 (74%) | 269 (17%) | 1342 (86%) | 1333 (85%) | **78** | **502** |
+| **Total** | **1569** | 1163 (74%) | 275 (18%) | 1342 (86%) | 1333 (85%) | **78** | **502** |
 
 ## Coverage by category
 
@@ -77,8 +77,8 @@ successful image loading is a separate browser check.
 | Breweries | 16 | 4 (25%) | 12 (75%) | 5 (31.3%) | 16 (100%) |
 | Distilleries | 8 | 2 (25%) | 7 (87.5%) | 2 (25%) | 8 (100%) |
 | Coffee | 37 | 10 (27%) | 33 (89.2%) | 12 (32.4%) | 31 (83.8%) |
-| Pizza | 18 | 5 (27.8%) | 18 (100%) | 7 (38.9%) | 16 (88.9%) |
-| Restaurants | 177 | 73 (41.2%) | 162 (91.5%) | 48 (27.1%) | 170 (96%) |
+| Restaurants | 177 | 78 (44.1%) | 162 (91.5%) | 48 (27.1%) | 170 (96%) |
+| Pizza | 18 | 6 (33.3%) | 18 (100%) | 7 (38.9%) | 16 (88.9%) |
 | Markets | 56 | 20 (35.7%) | 53 (94.6%) | 23 (41.1%) | 55 (98.2%) |
 | Auto care | 16 | 7 (43.8%) | 9 (56.3%) | 11 (68.8%) | 16 (100%) |
 
