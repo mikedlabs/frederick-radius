@@ -77,6 +77,8 @@ describe("event outing recovery and edit presentation", () => {
     const card = host.querySelector<HTMLAnchorElement>("a[download]");
     expect(card?.getAttribute("href")).toBe("/api/og?type=outing&stop=e.runtime-concert");
     expect(card?.getAttribute("referrerpolicy")).toBe("no-referrer");
+    const stops = host.querySelector('ol[aria-label="Plan stops, in order"]');
+    expect(stops?.nextElementSibling).toBe(card);
     expect(host.textContent).toContain("Your saved choices have been checked again.");
     expect(host.textContent).not.toContain("could not confirm this event");
     expect(host.textContent).not.toContain("Review your saved choices");

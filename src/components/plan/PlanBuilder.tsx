@@ -9,6 +9,7 @@ import {
   ChevronRight,
   Clock,
   CloudRain,
+  Download,
   Footprints,
   Leaf,
   LocateFixed,
@@ -687,11 +688,6 @@ export default function PlanBuilder({
                   <Share2 className="h-4 w-4" aria-hidden />
                 </button>
               </div>
-              {cardUrl && controlsReady && !pending && <a
-                className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
-                style={{ color: "var(--app-link)" }}
-                href={cardUrl} download="Frederick-Radius-outing.png" referrerPolicy="no-referrer"
-              >Download outing card</a>}
           </article>
           </div>
           )}
@@ -776,6 +772,16 @@ export default function PlanBuilder({
                   </li>
                 )}
               </ol>
+              {/* The preview follows its stops so a weather notice and the
+                  first destination both fit above the phone navigation. */}
+              {cardUrl && controlsReady && !pending && (
+                <a className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold"
+                  style={{ color: "var(--app-link)" }}
+                  href={cardUrl} download="Frederick-Radius-outing.png" referrerPolicy="no-referrer">
+                  <Download className="h-4 w-4" aria-hidden />
+                  Download outing card
+                </a>
+              )}
             </div>
           )}
 
