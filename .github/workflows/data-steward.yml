@@ -346,6 +346,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Summarize committed hours before collection
+        env:
+          HOURS_STEWARD_ELIGIBLE: ${{ github.ref == 'refs/heads/main' && vars.HOURS_REFRESH_CRON == '1' && vars.GOOGLE_MAPS_PLATFORM_POLICY_APPROVAL == 'written-google-authorization-confirmed' && vars.GOOGLE_MAPS_PLATFORM_RUNTIME_ENABLED == '1' }}
+        run: ./node_modules/.bin/tsx --tsconfig tsconfig.json scripts/hours-coverage.ts
       - name: Refresh required library pages and reviewed merchant sources
         id: refresh
         run: npm run refresh:official-hours -- --review-evidence-dir="${{ runner.temp }}/official-hours-review-evidence"

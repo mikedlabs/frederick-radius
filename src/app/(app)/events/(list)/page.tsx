@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { socialMetadata } from "@/lib/seo/social-metadata";
 import { selectEventHighlights } from "@/lib/events/highlights";
 import { featuredEventSlugs } from "@/lib/events/featured";
-import { Suspense } from "react";
 import { ArrowRight, Building2 } from "lucide-react";
 import { loadEventArchiveSnapshot } from "@/lib/loaders/todayEventSnapshot";
 import { classifyEvent } from "@/lib/events/classify";
@@ -22,9 +21,7 @@ import { CATEGORY_BY_SLUG } from "@/data/categories";
 import { MUNICIPALITY_BY_SLUG } from "@/data/municipalities";
 import { itemListJsonLd, jsonLdScript } from "@/lib/seo/jsonld";
 import CollapsibleSection from "@/components/ui/CollapsibleSection";
-import Skeleton from "@/components/ui/Skeleton";
-import SlowSuspenseFallback from "@/components/ui/SlowSuspenseFallback";
-import { isEventLiveNow } from "@/lib/eventWhenLabel";
+import { isConfirmedLiveEvent } from "@/lib/events/decision-verification";
 import { eventSourceStatement, ticketingSourcesOn } from "@/lib/events/source-statement";
 
 export const metadata: Metadata = {
@@ -46,50 +43,12 @@ export const metadata: Metadata = {
 // underneath, which makes the revalidation render cheap.
 export const revalidate = 300;
 
-/**
- * /events — DISCOVERY-FIRST: one premium masthead + one results region.
- *
- * The previous page ran FIVE overlapping schemes (Best-next feature, week
- * ribbon, Tonight rail, Weekend-by-vibe, mood tiles, Later-this-week) that
- * each re-sliced the SAME events on top of a collapsed explorer — the
- * sprawl that made it "hard to understand." This collapses to:
- *
- *   1. HEADER — the almanac nameplate (dateline + serif title + mono count
- *      + vermilion tick). Server-rendered, premium, typography-first.
- *   2. THE BOARD — EventsExplorer promoted to the page body (no longer a
- *      collapsed power tool): quick doorways (Today / This weekend / Live
- *      music / Free / Happy hour / Family / Civic) steer ONE reflowing
- *      horizon spine (feature lead + glance cards), with map + search +
- *      lenses on the same filtered set. Every event lands in exactly once.
- *   3. GOVERNMENT & NOTICES — civic meetings + town reminders from the
- *      same promoted event archive, fenced off at the bottom, collapsed.
- *   4. HONESTY FOOTER — what feeds, where to submit.
- *
- * Server-rendered shell; the explorer is the client browse surface and
- * owns its filter state via URL params. HONESTY: every card + time is
- * restyled from data already present — nothing is invented.
- *
- * STREAMING (audit: unified-events cold-miss): the masthead identity (rule +
- * dateline + serif title) is event-independent and paints on the first byte;
- * the count line and the entire board await the ONE shared events promise
- * inside their own <Suspense> boundaries, so a cold ISR miss streams the board
- * in instead of holding the whole page on the slowest third-party feed.
- *
- * STATIC + BOUNDED SSR (owner-approved 2026-07): this page does not read
- * `searchParams`, keeping the route on five-minute ISR instead of paying a
- * cold feed render on every request. EventsExplorer uses server-safe defaults,
- * so the prebuilt HTML now contains real horizon cards instead of a client-only
- * skeleton. It receives six cards per horizon plus compact count summaries;
- * filters, expansion, sorting and alternate views fetch the full cached set
- * from /api/events/browse only after hydration and explicit browsing intent.
- */
+/** Keep one bounded archive read and the five-minute static route. Await
+ * the county schedule before rendering so the browser never needs a script
+ * to swap a streaming placeholder for the only usable event links. */
 export default async function EventsIndexPage() {
   const now = new Date();
-
-  // The background archive job owns live-provider fan-out. A visitor receives
-  // one bounded durable read, so an external calendar can never hold this page
-  // open. The promise still streams behind the board fallback on a cold DB.
-  const eventsPromise = loadEventArchiveSnapshot(now, { cache: true });
+  const snapshot = await loadEventArchiveSnapshot(now, { cache: true });
 
   return (
     <div className="relative space-y-4">
@@ -100,30 +59,11 @@ export default async function EventsIndexPage() {
           uses: silent one-time reload, then an honest "rendered on {day}" banner. */}
       <FreshnessGuard renderedAtIso={now.toISOString()} />
 
-      {/* ── THE BOARD — EventsBoardDock owns the single "What's on" nameplate,
-          one filter doorway, and the compact result controls. What, When, and
-          Where live inside the filter sheet so the first event can reach the
-          initial viewport. Everything event-dependent still streams behind
-          the boundary below so the route stays a static (ISR) shell. */}
-      <Suspense
-        fallback={
-          <div className="min-h-[calc(100dvh-var(--app-topbar-h))]">
-            <SlowSuspenseFallback
-              label="Events are taking longer than usual to load."
-              altHref="/map"
-              altLabel="Open the map"
-            >
-              <Skeleton.Block height={420} round="var(--app-radius-lg)" />
-            </SlowSuspenseFallback>
-          </div>
-        }
-      >
-        <EventsBoard now={now} eventsPromise={eventsPromise} />
-      </Suspense>
+      <EventsBoard now={now} snapshot={snapshot} />
 
       {/* ── Honesty footer — static, so it never waits on the feeds. ──── */}
       <footer
-        className="max-w-[720px] space-y-1 border-t pt-3 text-[11px]"
+        className="max-w-[720px] space-y-1 border-t pt-3 text-caption"
         style={{ borderColor: "var(--app-border)", color: "var(--app-ink-3)" }}
       >
         {/* Honesty footer = TRUE sources only (June-9 automation audit).
@@ -147,31 +87,18 @@ export default async function EventsIndexPage() {
   );
 }
 
-type EventsPromise = ReturnType<typeof loadEventArchiveSnapshot>;
-
-/**
- * The event-dependent body: the explorer board + the fenced "Government &
- * notices" sections. It awaits one bounded promoted-archive read and does all
- * the derivation the page used to do inline at the top of the server component.
- */
-async function EventsBoard({
-  now,
-  eventsPromise,
-}: {
+function EventsBoard({ now, snapshot }: {
   now: Date;
-  eventsPromise: EventsPromise;
+  snapshot: Awaited<ReturnType<typeof loadEventArchiveSnapshot>>;
 }) {
-  // The background archive refresh assembles all publisher sources. Visitors
-  // receive one bounded durable read, so no calendar or secondary database
-  // query can hold the page open.
-  const { unified, publicEvents, sourceHealth } = await eventsPromise;
+  const { unified, publicEvents, sourceHealth } = snapshot;
   const civicEvents = unified.filter((e) => classifyEvent(e) === "civic_meeting").map(slimEventForBrowse);
   const reminderEvents = unified.filter((e) => classifyEvent(e) === "town_reminder").map(slimEventForBrowse);
   // Derive liveness from the complete unified public set. Using only the
   // bundled seed catalog omitted legitimately live external-feed events even
   // though the horizon correctly filed them under Happening now.
   const liveSlugs = publicEvents
-    .filter((event) => isEventLiveNow(event, now))
+    .filter((event) => isConfirmedLiveEvent(event, now))
     .map((event) => event.slug);
 
   // Facet lists, only for values actually present.
@@ -230,18 +157,8 @@ async function EventsBoard({
         dangerouslySetInnerHTML={{ __html: jsonLdScript(eventsJsonLd) }}
       />
 
-      {/* ── THE BOARD — the explorer IS the page body now. It was a
-          collapsed "Browse & search" power tool buried beneath five tiered
-          sections (Best-next, week ribbon, Tonight rail, Weekend vibes,
-          mood tiles, Later-this-week) that each re-sliced the SAME events —
-          the sprawl that made the page hard to understand. Those are gone;
-          the explorer's quick doorways + reflowing horizon spine (feature
-          lead + glance cards) + map + search are now the single results
-          region, so every event lands in exactly one place. */}
-      {/* EventsExplorer intentionally avoids router query hooks so this STATIC
-          route can server-render its useful first horizon. URL preferences are
-          applied after hydration; any non-default view then requests the cached
-          continuation endpoint. The week ribbon remains in the When pane. */}
+      {/* The initial county list needs no scripts. Location and filter
+          preferences belong to the enhanced board after hydration. */}
       <div className="min-h-[calc(100dvh-var(--app-topbar-h))]">
         <EventsExplorer
           events={initialEvents}
@@ -271,7 +188,7 @@ async function EventsBoard({
           className="flex items-center gap-3 scroll-mt-20 pt-2"
         >
           <span className="h-px flex-1" style={{ background: "var(--app-border)" }} aria-hidden />
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em]" style={{ color: "var(--app-ink-3)" }}>
+          <span className="inline-flex items-center gap-1.5 text-caption font-semibold uppercase tracking-[0.12em]" style={{ color: "var(--app-ink-3)" }}>
             <Building2 className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden />
             Government &amp; notices
           </span>
@@ -344,12 +261,12 @@ async function EventsBoard({
       <section aria-labelledby="events-subscribe-heading" className="border-t pt-5" style={{ borderColor: "var(--app-border)" }}>
         <h2
           id="events-subscribe-heading"
-          className="text-[11px] font-bold uppercase tracking-[0.12em]"
+          className="text-caption font-bold uppercase tracking-[0.12em]"
           style={{ color: "var(--app-ink-2)" }}
         >
           Put the county on your calendar
         </h2>
-        <p className="mt-1.5 max-w-[46ch] text-[12.5px] leading-relaxed" style={{ color: "var(--app-ink-3)" }}>
+        <p className="mt-1.5 max-w-[46ch] text-meta-lg leading-relaxed" style={{ color: "var(--app-ink-3)" }}>
           Subscribe once and your calendar keeps itself current, new events and cancellations
           included. Works with Apple, Google, and Outlook calendars.
         </p>
@@ -357,11 +274,11 @@ async function EventsBoard({
           <li>
             <a
               href="webcal://frederickradius.app/api/calendar/all.ics"
-              className="tap-44-y inline-flex min-h-11 items-center gap-2 text-[13px] font-semibold underline decoration-[var(--app-brand)] underline-offset-4"
+              className="tap-44-y inline-flex min-h-11 items-center gap-2 text-meta-lg font-semibold underline decoration-[var(--app-brand)] underline-offset-4"
               style={{ color: "var(--app-ink)" }}
             >
               All county events
-              <span className="font-mono text-[10.5px] font-normal" style={{ color: "var(--app-ink-3)" }}>
+              <span className="font-mono text-caption font-normal" style={{ color: "var(--app-ink-3)" }}>
                 next 30 days
               </span>
             </a>
@@ -369,11 +286,11 @@ async function EventsBoard({
           <li>
             <a
               href="webcal://frederickradius.app/api/calendar/live-music.ics"
-              className="tap-44-y inline-flex min-h-11 items-center gap-2 text-[13px] font-semibold underline decoration-[var(--app-brand)] underline-offset-4"
+              className="tap-44-y inline-flex min-h-11 items-center gap-2 text-meta-lg font-semibold underline decoration-[var(--app-brand)] underline-offset-4"
               style={{ color: "var(--app-ink)" }}
             >
               Live music only
-              <span className="font-mono text-[10.5px] font-normal" style={{ color: "var(--app-ink-3)" }}>
+              <span className="font-mono text-caption font-normal" style={{ color: "var(--app-ink-3)" }}>
                 next 30 days
               </span>
             </a>

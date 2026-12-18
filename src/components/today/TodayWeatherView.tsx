@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
+import Skeleton from "@/components/ui/Skeleton";
 import { ChevronRight } from "lucide-react";
 import AppTransitionLink from "@/components/nav/AppTransitionLink";
 import AnimatedSkyGlyph, { type SkyVariant } from "./AnimatedSkyGlyph";
@@ -6,6 +8,9 @@ import DaylightScale from "./DaylightScale";
 import { DayControls } from "./DayScenes";
 import { aqiParameterLabel } from "@/lib/air-quality";
 import styles from "./TodayCard.module.css";
+
+import SourceChip from "@/components/ui/SourceChip";
+import FreshnessChip from "@/components/ui/FreshnessChip";
 
 export type TodayWeatherViewProps = {
   /** Presentation only. Masthead keeps routine detail behind an explicit disclosure. */
@@ -95,9 +100,12 @@ function FullForecastLink({ unavailable = false }: { unavailable?: boolean }) {
 /** Suspense keeps the existing forecast route available without claiming a read. */
 export function WeatherPending() {
   return (
-    <section aria-label="Loading Frederick forecast" data-weather-state="pending"
+    <section aria-label="Frederick forecast" data-weather-state="pending"
       className={`${styles.unavailable} ${styles.masthead} ${styles.pending}`}>
-      <span data-weather-message>Loading forecast…</span>
+      <div data-weather-message className={styles.pendingRead} role="status" aria-label="Forecast pending" aria-busy="true">
+        <Skeleton.Block width="2.5rem" height="1.125rem" />
+        <Skeleton.Block width="5rem" height="0.75rem" />
+      </div>
       <FullForecastLink />
     </section>
   );
@@ -109,6 +117,7 @@ type DailyWeatherFacts = Pick<
 > & {
   highF?: number | null;
   airQualityUnavailable?: boolean;
+  alertsUnavailable?: boolean;
 };
 
 /** Keep each abbreviated value and its full spoken label together. An earlier
@@ -143,8 +152,16 @@ function MissingForecast(facts: DailyWeatherFacts) {
     <DailyFacts {...facts}><FullForecastLink unavailable /></DailyFacts>
     <EarlierHighSource issuedAt={facts.retainedHighIssuedAt} />
     {facts.airQuality && <AirQualityEvidence reading={facts.airQuality} />}
-    {facts.airQualityUnavailable && <p className={styles.safetyNote}>Air quality unavailable</p>}
+    <MissingSafety {...facts} />
   </>;
+}
+
+function MissingSafety({ airQualityUnavailable, alertsUnavailable }: DailyWeatherFacts) {
+  if (!airQualityUnavailable && !alertsUnavailable) return null;
+  const note = alertsUnavailable
+    ? airQualityUnavailable ? "Weather-alert and air-quality checks are unavailable." : "The weather-alert feed is unavailable."
+    : "The air-quality reading is unavailable.";
+  return <p data-weather-safety-note className={styles.safetyNote} role="status">{note}</p>;
 }
 
 function EarlierHighSource({ issuedAt }: { issuedAt?: string | null }) {
@@ -158,7 +175,8 @@ export function WeatherUnavailable({ density = "standard", ...facts }: DailyWeat
       className={density === "masthead" ? styles.compactUnavailable : styles.unavailable}>
       {density === "masthead" ? <MissingForecast {...facts} /> : <>
         <span data-weather-message>The NWS forecast is briefly unavailable.</span>
-        <span className={styles.handoff}>County status</span>
+        <Link href="/pulse?open=weather" prefetch={false} className={styles.forecastLink}>County status</Link>
+        <MissingSafety {...facts} />
       </>}
     </section>
   );
@@ -175,9 +193,9 @@ export default function TodayWeatherView({
   const Condition = hasDistinctRead ? "p" : "h2";
   const provenance = (
     <>
-      <p data-weather-source data-weather-scope className={styles.source}>NWS forecast · Frederick</p>
+      <p data-weather-source data-weather-scope className={styles.source}><SourceChip label="NWS forecast · Frederick" /></p>
       <p data-weather-issuance className={styles.issuance}>
-        {issuance ? <>Issued <time dateTime={issuance.dateTime}>{issuance.label}</time></> : "Issue time unavailable"}
+        {issuance ? <FreshnessChip iso={issuance.dateTime} subject="Forecast" issuedLabel={issuance.label} /> : "Issue time unavailable"}
       </p>
     </>
   );
@@ -193,7 +211,7 @@ export default function TodayWeatherView({
     const safetyLine = safetyNote
       ? noteInDetails
         ? <p data-weather-routine-note className={styles.safetyNote}>{safetyNote}</p>
-        : <p data-weather-safety-note className={styles.safetyNote}>{safetyNote}</p>
+        : <p data-weather-safety-note role="status" className={styles.safetyNote}>{safetyNote}</p>
       : null;
     return (
       <section
@@ -237,7 +255,7 @@ export default function TodayWeatherView({
           <MissingForecast {...day} airQuality={airQuality} />
         )}
         {headline && (actionableHeadline || !forecastAvailable) &&
-          <h2 data-weather-headline className={styles.headline}>{headline}</h2>}
+          <h2 data-weather-headline aria-live={actionableHeadline ? "polite" : undefined} className={styles.headline}>{headline}</h2>}
         {!noteInDetails && safetyLine}
       </section>
     );
@@ -251,7 +269,7 @@ export default function TodayWeatherView({
       className={styles.card}
     >
       {children}
-      {hasDistinctRead && <h2 className={styles.headline}>{headline}</h2>}
+      {hasDistinctRead && <h2 aria-live={actionableHeadline ? "polite" : undefined} className={styles.headline}>{headline}</h2>}
       {forecastAvailable ? (
         <>
           <div className={styles.reading}>

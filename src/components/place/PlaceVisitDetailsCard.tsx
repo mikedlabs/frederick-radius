@@ -38,14 +38,14 @@ export default function PlaceVisitDetailsCard({
     <section aria-labelledby="place-visit-details">
       <PlaceSectionLabel id="place-visit-details">Before you go</PlaceSectionLabel>
       <ul
-        className="mt-2 list-disc space-y-2 pl-4 text-[15px] leading-relaxed"
+        className="mt-2 list-disc space-y-2 pl-4 text-body leading-relaxed"
         style={{ color: "var(--app-ink)" }}
       >
         {details.facts.map((fact) => (
           <li key={fact.text}>
             {fact.text}
             {sources.length > 1 ? (
-              <sup className="ml-1 text-[10px]">
+              <sup className="ml-1 text-caption">
                 <span aria-hidden>{sources.indexOf(fact.source_url) + 1}</span>
                 <span className="sr-only">Source {sources.indexOf(fact.source_url) + 1}</span>
               </sup>
@@ -61,7 +61,7 @@ export default function PlaceVisitDetailsCard({
               href={action.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="tap-44 inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold underline-offset-2 hover:underline"
+              className="tap-44 inline-flex min-h-11 items-center gap-1.5 text-body font-semibold underline-offset-2 hover:underline"
               style={{ color: "var(--app-link)" }}
             >
               {action.label}
@@ -71,12 +71,12 @@ export default function PlaceVisitDetailsCard({
         </div>
       ) : null}
       {unknowns.length > 0 ? (
-        <p className="mt-2 text-[14px] leading-relaxed" style={{ color: "var(--app-ink-2)" }}>
+        <p className="mt-2 text-small leading-relaxed" style={{ color: "var(--app-ink-2)" }}>
           We have not confirmed {joinLabels(unknowns)}. Check with the venue before your visit.
         </p>
       ) : null}
       <div className="mt-2 flex flex-wrap items-center gap-x-3">
-        <p className="text-[13px]" style={{ color: "var(--app-ink-3)" }}>
+        <p className="text-meta-lg" style={{ color: "var(--app-ink-3)" }}>
           These sources were checked on {checkedDate(details.reviewed_at)}.
         </p>
         {sources.map((url, index) => (
@@ -85,7 +85,7 @@ export default function PlaceVisitDetailsCard({
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            className="tap-44 inline-flex items-center gap-1 text-[13px] underline underline-offset-2"
+            className="tap-44 inline-flex items-center gap-1 text-meta-lg underline underline-offset-2"
             style={{ color: "var(--app-ink-2)" }}
           >
             {sources.length === 1 ? "Official source" : `Official source ${index + 1}`}

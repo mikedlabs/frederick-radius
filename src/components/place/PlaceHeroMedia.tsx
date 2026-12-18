@@ -95,21 +95,21 @@ export default function PlaceHeroMedia({
               <div className="flex flex-wrap items-center gap-2">
                 <span
                   data-place-hero-pill
-                  className="text-[11px] font-bold uppercase tracking-[0.08em]"
+                  className="text-caption font-bold uppercase tracking-[0.08em]"
                   style={{ color: family.textVar }}
                 >
                   {categoryLabel ?? family.label}
                 </span>
                 {location?.town && (
-                  <span className="text-[12px]" style={{ color: "var(--app-ink-3)" }}>
+                  <span className="text-meta" style={{ color: "var(--app-ink-3)" }}>
                     · {location.town}
                   </span>
                 )}
               </div>
-              <p className="text-[15px] font-semibold leading-snug" style={{ color: "var(--app-ink)" }}>
+              <p className="text-body font-semibold leading-snug" style={{ color: "var(--app-ink)" }}>
                 No photo on file yet
               </p>
-              <p className="max-w-[52ch] text-[13px] leading-snug" style={{ color: "var(--app-ink-2)" }}>
+              <p className="max-w-[52ch] text-meta-lg leading-snug" style={{ color: "var(--app-ink-2)" }}>
                 We only show verified photos of this exact place rather than generic stand-ins.
               </p>
             </div>
@@ -120,7 +120,7 @@ export default function PlaceHeroMedia({
               <Link
                 href={`/map?place=${encodeURIComponent(slug)}`}
                 prefetch={false}
-                className="tap-44 tactile-press inline-flex min-h-11 items-center gap-1.5 rounded-[var(--app-radius-md)] border px-3 text-[13px] font-semibold"
+                className="tap-44 tactile-press inline-flex min-h-11 items-center gap-1.5 rounded-[var(--app-radius-md)] border px-3 text-meta-lg font-semibold"
                 style={{
                   borderColor: "var(--app-control-border)",
                   background: "var(--app-bg-elevated-solid)",
@@ -134,7 +134,7 @@ export default function PlaceHeroMedia({
             <Link
               href="/submit/place"
               prefetch={false}
-              className="tap-44 tactile-press inline-flex min-h-11 items-center gap-1.5 rounded-[var(--app-radius-md)] border px-3 text-[13px] font-semibold"
+              className="tap-44 tactile-press inline-flex min-h-11 items-center gap-1.5 rounded-[var(--app-radius-md)] border px-3 text-meta-lg font-semibold"
               style={{
                 borderColor: "var(--app-border-strong)",
                 background: "transparent",
@@ -167,7 +167,7 @@ export default function PlaceHeroMedia({
             >
               {image}
               <span aria-hidden className="pointer-events-none absolute inset-1 z-20 rounded-sm border-2 border-transparent group-focus-visible:border-[var(--app-brand)]" />
-              <span aria-hidden className="pointer-events-none absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 rounded-[var(--app-radius-sm)] bg-black/70 px-2.5 py-1.5 text-[11px] font-semibold text-white backdrop-blur-sm">
+              <span aria-hidden className="pointer-events-none absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 rounded-[var(--app-radius-sm)] bg-black/70 px-2.5 py-1.5 text-caption font-semibold text-white backdrop-blur-sm">
                 <Expand className="h-3.5 w-3.5" /> View photo
               </span>
             </button>

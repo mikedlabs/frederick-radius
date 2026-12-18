@@ -4,9 +4,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Search, X } from "lucide-react";
-import HappyHourBrowser, { usePlacePhotoFailure, type HHRow } from "./HappyHourBrowser";
+import HappyHourBrowser, { happyHourConfirmed, happyHourVenue, usePlacePhotoFailure, type HHRow } from "./HappyHourBrowser";
 import { dealHook, splitDeal, figureCount, dealQuality } from "@/lib/happyHourDeal";
-import { isClosedNow } from "@/lib/hours";
+import { happyHourTime } from "@/lib/happyHour";
+import { isOpenNow } from "@/lib/hours";
+import { useOfferClock } from "@/components/today/OfferSchedule";
+import { recordedDayTimeZone } from "@/lib/trust";
 import DealLines from "@/components/happy/DealLines";
 
 /**
@@ -24,7 +27,7 @@ import DealLines from "@/components/happy/DealLines";
  * is welded to the name as the hero, exactly as asked.
  *
  * The editorial frame IS the live engine: the cover re-casts as windows open
- * and last-call hits (a 45s Eastern re-sync, seeded server-side so first paint
+ * and last-call hits (a shared evidence clock, seeded server-side so first paint
  * is honest with no hydration flash). Honest throughout: "on now" only from a
  * real parsed window; no-number deals read "Specials" (never a faked figure);
  * unparseable schedules sit in a calm closing column; a "Now / All week" toggle
@@ -51,17 +54,7 @@ function untilLabel(mins: number): string {
   return m === 0 ? `in ${h}h` : `in ${h}h ${m}m`;
 }
 
-/** Eastern {day 0-6, minutes-since-midnight} from the real client clock. */
-function easternNowParts(): { day: number; min: number } {
-  const p = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/New_York", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false,
-  }).formatToParts(new Date());
-  const get = (t: string) => p.find((x) => x.type === t)?.value ?? "";
-  const wd: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-  return { day: wd[get("weekday")] ?? 0, min: (Number(get("hour")) % 24) * 60 + Number(get("minute")) };
-}
-
-type Kind = "live" | "later" | "other";
+type Kind = "live" | "later" | "other" | "unconfirmed";
 type Item = {
   r: HHRow;
   hook: string | null;
@@ -72,23 +65,25 @@ type Item = {
   day?: number; // for "other": the soonest future day it runs
 };
 
-function classify(rows: HHRow[], day: number, nowMin: number) {
-  const parsed = rows.filter((r) => r.windows.length > 0);
-  const varies = rows.filter((r) => r.windows.length === 0);
-
+function classify(rows: HHRow[], at: Date) {
+  const { day, min: nowMin } = happyHourTime(at);
   const live: Item[] = [];
   const later: Item[] = [];
   const other: Item[] = [];
+  const unconfirmed: Item[] = [];
+  const varies: HHRow[] = [];
 
-  for (const r of parsed) {
+  for (const r of rows) {
+    if (!r.windows.length) { varies.push(r); continue; }
     const hook = dealHook(r.deal);
     const todays = r.windows.filter((w) => w.days.includes(day)).sort((a, b) => a.start - b.start);
     const liveWin = todays.find((w) => nowMin >= w.start && nowMin < w.end);
-    // A live window only reads "on now" when the venue isn't provably closed
-    // (DQ-019): the White Rabbit case, an all-day pour on a day the kitchen is
-    // dark. Closed → fall through to the upcoming/other buckets, so the row
-    // still shows honestly as "opens later" rather than a "till close" lie.
-    if (liveWin && !isClosedNow(r.hours, r.hoursVerified ?? false)) {
+    const venue = liveWin && happyHourVenue(r, at);
+    if (!happyHourConfirmed(r, at) || (venue && !isOpenNow(venue) && venue.state !== "closed")) {
+      unconfirmed.push({ r, hook, kind: "unconfirmed" });
+      continue;
+    }
+    if (liveWin && venue && isOpenNow(venue)) {
       live.push({ r, hook, kind: "live", endsAt: liveWin.end, lastCall: liveWin.end < 1440 && liveWin.end - nowMin <= 30 });
       continue;
     }
@@ -97,6 +92,7 @@ function classify(rows: HHRow[], day: number, nowMin: number) {
       later.push({ r, hook, kind: "later", startsAt: upcoming.start });
       continue;
     }
+    if (venue?.state === "closed") continue;
     // Runs on another day: find the soonest future occurrence (1..7 ahead).
     for (let i = 1; i <= 7; i++) {
       const d = (day + i) % 7;
@@ -116,7 +112,7 @@ function classify(rows: HHRow[], day: number, nowMin: number) {
   // Other: quality, then day distance from today, then start time.
   other.sort((a, b) => q(b) - q(a) || ((a.day! - day + 7) % 7) - ((b.day! - day + 7) % 7) || a.startsAt! - b.startsAt!);
 
-  return { live, later, other, varies };
+  return { live, later, other, varies, unconfirmed };
 }
 
 /** Cover-worthiness, DEAL QUALITY FIRST: a figure-bearing deal (tier >= 1)
@@ -242,7 +238,7 @@ function Cover({ it, bloom }: { it: Item; bloom?: boolean }) {
 /** Compact venue row. Timing stays visible; town and deal sit below it. */
 function PricedRow({ it, nowMin }: { it: Item; nowMin: number }) {
   const live = it.kind === "live";
-  const sub =
+  const sub = it.kind === "unconfirmed" ? it.r.schedule :
     it.kind === "live"
       ? it.lastCall ? `last call · till ${fmtMin(it.endsAt!)}` : it.endsAt! >= 1440 ? "till close" : `till ${fmtMin(it.endsAt!)}`
       : it.kind === "later"
@@ -253,7 +249,7 @@ function PricedRow({ it, nowMin }: { it: Item; nowMin: number }) {
       <div className="flex min-w-0 items-baseline gap-2">
         {live && <span aria-hidden className="live-dot mb-0.5 h-1.5 w-1.5 shrink-0 self-center rounded-full" style={{ background: "var(--app-brand)" }} />}
         <span className="min-w-0 flex-1 truncate font-serif text-[15.5px] font-semibold tracking-[-0.01em]" style={{ color: "var(--app-ink)" }}>{it.r.name}</span>
-        <span className="shrink-0 font-mono text-[11px] font-bold uppercase tracking-[0.04em]" style={{ color: live ? "var(--app-link)" : "var(--app-ink-3)" }}>{sub}</span>
+        <span className="max-w-[52%] text-right font-mono text-[11px] font-bold uppercase tracking-[0.04em]" style={{ color: live ? "var(--app-link)" : "var(--app-ink-3)" }}>{sub}</span>
       </div>
       {it.r.town && <span className="mt-0.5 block truncate text-[11px] font-medium" style={{ color: "var(--app-ink-3)" }}>{it.r.town}</span>}
       {/* The deal — figures flow inline (glued to each item), clamped to keep the
@@ -306,20 +302,21 @@ export function happyHourCheckStrip(
 }
 
 export default function HappyHourGuide({
-  rows, today, nowMin: seedMin, checkWindowDays,
+  rows, nowIso, checkWindowDays,
 }: {
   rows: HHRow[];
-  today: number;
-  nowMin: number;
+  nowIso: string;
   /** Days a source check counts as current. The server page passes the
    *  loader's window so the strip never restates it as a literal. */
   checkWindowDays: number;
 }) {
   const [mode, setMode] = useState<"now" | "week">("now");
-  const [day, setDay] = useState(today);
-  const [nowMin, setNowMin] = useState(seedMin);
+  const tick = useOfferClock(rows);
+  const at = useMemo(() => new Date(tick ?? nowIso), [tick, nowIso]);
+  const { min: nowMin } = happyHourTime(at);
   const [query, setQuery] = useState("");
   const [showAllMore, setShowAllMore] = useState(false);
+  const [showAllChecks, setShowAllChecks] = useState(false);
   const [showAllVaries, setShowAllVaries] = useState(false);
   const prevCover = useRef<string | null>(null);
   const [coverBloom, setCoverBloom] = useState(false);
@@ -340,18 +337,8 @@ export default function HappyHourGuide({
     [rows, q, searching],
   );
 
-  useEffect(() => {
-    const sync = () => {
-      const e = easternNowParts();
-      setNowMin(e.min);
-      setDay(e.day);
-    };
-    sync();
-    const id = setInterval(sync, 45_000);
-    return () => clearInterval(id);
-  }, []);
-
-  const { live, later, other, varies } = useMemo(() => classify(shownRows, day, nowMin), [shownRows, day, nowMin]);
+  const { live, later, other, varies, unconfirmed } = useMemo(() => classify(shownRows, at), [shownRows, at]);
+  const checksVisible = searching || showAllChecks ? unconfirmed : unconfirmed.slice(0, 6);
 
   // Cover = the best on-now pour to feature, DEAL QUALITY FIRST: prefer a live
   // pour with a real figure (Roasthouse "50% OFF"), ranked by coverScore then
@@ -377,10 +364,7 @@ export default function HappyHourGuide({
   const variesVisible = searching || showAllVaries ? varies : varies.slice(0, 6);
   const hiddenVariesCount = varies.length - variesVisible.length;
 
-  // Re-cast bloom when the cover changes to a different spot on a tick (the
-  // one-shot "the issue's cover just changed" flourish). Safe: `cover` only
-  // changes identity when the 45s tick re-derives a new lead pour, so this
-  // can't loop; the timeout clears the flag without re-triggering the effect.
+  // Animate only a change of venue, not a freshness tick on the same cover.
   useEffect(() => {
     const slug = cover?.r.slug ?? null;
     if (prevCover.current && prevCover.current !== slug) {
@@ -396,8 +380,20 @@ export default function HappyHourGuide({
   const liveCount = live.length;
   const townCount = useMemo(() => new Set(rows.map((r) => r.town).filter(Boolean)).size, [rows]);
   const { allCurrent: allChecksCurrent, age: checkAge } = useMemo(
-    () => happyHourCheckStrip(rows, checkWindowDays),
-    [rows, checkWindowDays],
+    () => happyHourCheckStrip(rows.map(r => {
+      const verifiedCurrent = happyHourConfirmed(r, at);
+      let verified = r.verified;
+      if (!verifiedCurrent && !verified?.startsWith("last checked")) {
+        const stamp = r.last_verified;
+        verified = r.verifiedCurrent && stamp && Date.parse(stamp) <= at.getTime()
+          ? "last checked " + new Date(stamp).toLocaleDateString("en-US", {
+              month: "short", year: "numeric", timeZone: recordedDayTimeZone(stamp),
+            })
+          : null;
+      }
+      return { verified, verifiedCurrent };
+    }), checkWindowDays),
+    [rows, checkWindowDays, at],
   );
 
   return (
@@ -412,7 +408,7 @@ export default function HappyHourGuide({
         <p data-happy-check-strip className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] tabular-nums" style={{ color: "var(--app-ink-3)" }}>
           <span className="inline-flex items-center gap-1.5 font-bold" style={{ color: liveCount > 0 ? "var(--app-link)" : "var(--app-ink-2)" }}>
             <span aria-hidden className="live-dot h-1.5 w-1.5 rounded-full" style={{ background: liveCount > 0 ? "var(--app-brand)" : "var(--app-ink-3)" }} />
-            <span aria-live="polite">{liveCount > 0 ? `${liveCount} on now` : later.length > 0 ? `next ${fmtMin(later[0].startsAt!)}` : "none on now"}</span>
+            <span aria-live="polite">{liveCount > 0 ? `${liveCount} on now` : later.length > 0 ? `next ${fmtMin(later[0].startsAt!)}` : "none confirmed now"}</span>
           </span>
           <span aria-hidden>·</span>
           <span style={{ color: "var(--app-ink-2)" }}>{rows.length} {allChecksCurrent ? "verified" : "listed"}</span>
@@ -502,7 +498,7 @@ export default function HappyHourGuide({
       </div>
 
       {mode === "week" ? (
-        <HappyHourBrowser rows={shownRows} today={day} nowMin={nowMin} />
+        <HappyHourBrowser rows={shownRows} at={at} />
       ) : (
         <div className="space-y-5">
           {/* The "now" lead — framed by what's actually pouring this minute, so
@@ -535,6 +531,18 @@ export default function HappyHourGuide({
               style={{ borderColor: "var(--app-border)", color: "var(--app-link)" }}
             >
               Show all {otherRest.length} later this week
+            </button>
+          )}
+
+          <IndexSection label="Check with the venue" count={unconfirmed.length} tone="var(--app-ink-2)" items={checksVisible} nowMin={nowMin} />
+          {checksVisible.length < unconfirmed.length && (
+            <button
+              type="button"
+              onClick={() => setShowAllChecks(true)}
+              className="min-h-11 w-full border-y text-small font-semibold"
+              style={{ borderColor: "var(--app-border)", color: "var(--app-link)" }}
+            >
+              Show all {unconfirmed.length} unconfirmed schedules
             </button>
           )}
 

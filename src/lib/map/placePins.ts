@@ -1,5 +1,6 @@
 import "server-only";
 
+import { hoursStatusExpiresAt } from "@/lib/hours";
 import { decoratePlace, publicPlaces } from "@/lib/loaders/places";
 import { duplicateNameQualifiers } from "@/lib/format/placeName";
 import type { MapPinPlace } from "@/components/map/types";
@@ -23,6 +24,12 @@ export function mapPinPlace(
     subcategories: decorated.subcategories,
     geom: decorated.geom,
     open_status: decorated.open_status,
+    ...(decorated.hours_verified && decorated.hours_updated_at ? {
+      hours_verified: true,
+      hours_source: decorated.hours_source,
+      hours_updated_at: decorated.hours_updated_at,
+      hoursExpires: hoursStatusExpiresAt(decorated.open_status, now, decorated.hours_updated_at, decorated.hours?._official?.expires_at),
+    } : {}),
     is_verified: decorated.is_verified,
     field_notes: decorated.field_notes,
     source: decorated.source,

@@ -63,14 +63,14 @@ export default function PlaceCommunicationAccess({
         Communication access
       </h3>
       <p
-        className="mt-1 text-[15px] leading-snug"
+        className="mt-1 text-body leading-snug"
         style={{ color: "var(--app-ink)" }}
       >
         {labels.join(" · ")}
       </p>
       {communication.notes ? (
         <p
-          className="mt-1 text-[14px] leading-snug"
+          className="mt-1 text-small leading-snug"
           style={{ color: "var(--app-ink-2)" }}
         >
           {communication.notes}
@@ -80,7 +80,7 @@ export default function PlaceCommunicationAccess({
         href={communication.source_url}
         target="_blank"
         rel="noopener noreferrer"
-        className="tap-44-y mt-1 inline-flex items-center gap-1 text-[13px] underline underline-offset-2"
+        className="tap-44-y mt-1 inline-flex items-center gap-1 text-meta-lg underline underline-offset-2"
         style={{ color: "var(--app-ink-2)" }}
       >
         {checkedLabel(communication.verified_at)}

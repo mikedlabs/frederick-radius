@@ -51,3 +51,16 @@ export function eventSourceLabel(
   }
   return EVENT_SOURCE_LABELS[source];
 }
+
+export type EventCredit = {
+  sourceLabel?: string;
+  checkedAt?: string | null;
+};
+
+export function eventCredit(event: Pick<Event, "source" | "organizer" | "last_verified_at"> &
+  { showtimeCheck?: string | null }): EventCredit {
+  return {
+    sourceLabel: eventSourceLabel(event.source, event.organizer),
+    checkedAt: event.showtimeCheck === undefined ? event.last_verified_at : event.showtimeCheck,
+  };
+}

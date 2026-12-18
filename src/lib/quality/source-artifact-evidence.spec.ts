@@ -168,6 +168,9 @@ describe("bundled source artifact evidence", () => {
 
   it("recognizes every workflow artifact currently bundled for monitoring", () => {
     const evidence = bundledSourceArtifactEvidence();
+    expect(evidence.find(item => item.sourceKey === "md_dnr_owned_state_parks")).toMatchObject({
+      recordCount: 5, publishedAt: "2026-12-18T16:05:14.000Z",
+    });
     const merchantArtifact = MERCHANT_HOURS_RAW as MerchantHoursArtifact;
     // Registration and publication are separate: an enrolled source can still
     // be held. Expect only owners with actual retained approval/review rows,
@@ -183,6 +186,7 @@ describe("bundled source artifact evidence", () => {
 
     expect([...new Set(evidence.map((item) => item.sourceKey))].sort()).toEqual([...new Set([
       ...merchantKeys,
+      "md_dnr_owned_state_parks",
       "business_info_extraction",
       "fcpl_branch_hours",
       "municipal_civic_extraction",
@@ -253,6 +257,23 @@ describe("merchant source publication evidence", () => {
     expect(evidence.find((row) => row.outcome === "failure")?.publishedAt).toBeUndefined();
     expect(merchantSourceArtifactEvidence({ ...artifact, places: [{ ...artifact.places[0], source_url: "https://unapproved.example/" }] })).toEqual([]);
   });
+  it("withholds park success when reviewed geometry changes without losing other evidence", async () => {
+    const original = (await import("@/data/md-state-parks.geojson.json")).default;
+    const changed = structuredClone(original);
+    changed.features[0].geometry.coordinates = changed.features[1].geometry.coordinates;
+    vi.resetModules();
+    vi.doMock("@/data/md-state-parks.geojson.json", () => ({ default: changed }));
+    try {
+      const evidenceModule = await import("./source-artifact-evidence");
+      const ids = evidenceModule.bundledSourceArtifactEvidence().map(row => row.sourceKey);
+      expect(ids).not.toContain("md_dnr_owned_state_parks");
+      expect(ids).toContain("fcpl_branch_hours");
+    } finally {
+      vi.doUnmock("@/data/md-state-parks.geojson.json");
+      vi.resetModules();
+    }
+  });
+
   it("monitors a bundled held source as old publication plus failed verification without blocking the other source evidence", async () => {
     const artifact = merchantFixture();
     const held = artifact.places[0];
@@ -263,7 +284,8 @@ describe("merchant source publication evidence", () => {
     try {
       const { bundledSourceArtifactEvidence: bundledHeldEvidence } = await import("./source-artifact-evidence");
       const evidence = bundledHeldEvidence();
-      expect(new Set(evidence.map((row) => row.sourceKey)).size).toBe(9);
+      expect(new Set(evidence.map((row) => row.sourceKey)).size).toBe(10);
+      expect(evidence.find(row => row.sourceKey === "md_dnr_owned_state_parks")).toMatchObject({ outcome: "success", recordCount: 5 });
       expect(evidence.filter((row) => row.sourceKey === "brewers_alley_hours")).toHaveLength(2);
       expect(evidence.find((row) => row.sourceKey === "brewers_alley_hours" && row.outcome === "success")).toMatchObject({ publishedAt: held.observed_at, succeededAt: held.observed_at, expiresAt: held.expires_at });
       expect(evidence.find((row) => row.outcome === "failure")).toMatchObject({ sourceKey: "brewers_alley_hours", attemptedAt: checkedAt });

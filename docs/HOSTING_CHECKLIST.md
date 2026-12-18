@@ -79,10 +79,10 @@ reach Mapbox.
 `COF_PARCELS` — these gate data-cleaning passes.
 Safe defaults are baked in; leave unset unless tuning.
 
-`HOURS_FRESHNESS_ENFORCED` is different: strict freshness is on by default.
-Set it to `0` only as an emergency rollback. Doing so permits stale schedules
-to support open/closed claims and should not be normal production
-configuration.
+The retired `HOURS_FRESHNESS_ENFORCED` variable has no effect. An open or closed
+claim needs explicit verification and a source observation no more than seven
+days old. Future dates and missing timestamps fail the check. Earlier expiry,
+closed dates and service-specific limits still apply.
 
 ## GitHub data-workflow configuration
 

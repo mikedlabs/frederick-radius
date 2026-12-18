@@ -1,3 +1,4 @@
+import { isCurrentOffer, venueOfferWindow } from "@/lib/offer-confidence";
 import data from "@/data/field-notes.json";
 import { clientPlaceBySlug } from "@/lib/loaders/places-client";
 import { MUNICIPALITY_BY_SLUG } from "@/data/municipalities";
@@ -305,12 +306,16 @@ export type TodaysDeal = {
   park?: string;
   tip?: string;
   source_url?: string;
-  /** "verified 2w ago" inside the check window, "last checked Jun 2026" past it. */
+  /** "verified 2d ago" inside the check window, "last checked Jun 2026" past it. */
   verified: string | null;
   /** True only while the recorded source check is inside the freshness
    *  window. Owner-added rows read it from their own recorded date; absent
    *  reads as not current. */
   verifiedCurrent?: boolean;
+  last_verified?: string;
+  /** Only valid at this exact rendering instant. */
+  venueOpenAt?: string;
+  venueOpenUntil?: number;
   confidence: string;
 };
 
@@ -584,7 +589,7 @@ export function todaysDeals(now: Date, limit = 6): TodaysDeal[] {
   const best = new Map<string, TodaysDeal>();
   for (const [slug, entry] of Object.entries(NOTES)) {
     if (!entry.deals?.length) continue;
-    const place = clientPlaceBySlug(slug);
+    const place = clientPlaceBySlug(slug, now);
     if (!place) continue; // folded/removed in the dedup sweep — never surface
     const town = place.municipality ? MUNICIPALITY_BY_SLUG[place.municipality]?.name : undefined;
     for (const d of entry.deals) {
@@ -608,6 +613,7 @@ export function todaysDeals(now: Date, limit = 6): TodaysDeal[] {
       const offer = stripHours(trimDay(today));
       const distilled = distillOffer(offer);
       const check = fieldNoteCheck(d.last_verified, nowMs);
+      const current = isCurrentOffer(d, now);
       const cand: TodaysDeal = {
         slug, name: place.name, town,
         downtown: place.municipality === "frederick",
@@ -620,8 +626,10 @@ export function todaysDeals(now: Date, limit = 6): TodaysDeal[] {
         park: fn?.parking?.text,
         tip: fn?.insider?.[0]?.text,
         source_url: d.source_url,
-        verified: check?.label ?? null,
-        verifiedCurrent: check?.current ?? false,
+        verified: check?.current && !current ? null : check?.label ?? null,
+        verifiedCurrent: current,
+        last_verified: d.last_verified,
+        ...(current ? venueOfferWindow(place, now) : null),
         confidence: conf,
       };
       const prev = best.get(slug);
@@ -662,7 +670,7 @@ export function allDeals(now: Date = new Date()): DealRow[] {
   const rows: DealRow[] = [];
   for (const [slug, entry] of Object.entries(NOTES)) {
     if (!entry.deals?.length) continue;
-    const place = clientPlaceBySlug(slug);
+    const place = clientPlaceBySlug(slug, now);
     if (!place) continue; // folded/removed in the dedup sweep — never surface
     const town = place.municipality ? MUNICIPALITY_BY_SLUG[place.municipality]?.name : undefined;
     for (const d of entry.deals) {
@@ -689,6 +697,7 @@ export function allDeals(now: Date = new Date()): DealRow[] {
             ? dayHourValues[0]
             : undefined;
       const check = fieldNoteCheck(d.last_verified, nowMs);
+      const current = isCurrentOffer(d, now);
       rows.push({
         slug,
         name: place.name,
@@ -705,8 +714,10 @@ export function allDeals(now: Date = new Date()): DealRow[] {
         hours: sharedHours,
         days,
         source_url: d.source_url,
-        verified: check?.label ?? null,
-        verifiedCurrent: check?.current ?? false,
+        verified: check?.current && !current ? null : check?.label ?? null,
+        verifiedCurrent: current,
+        last_verified: d.last_verified,
+        ...(current ? venueOfferWindow(place, now) : null),
         confidence: conf,
       });
     }

@@ -1,5 +1,22 @@
 import { describe, it, expect } from "vitest";
-import { easternHourFloat, withinScrubWindow } from "./scrubTime";
+import { easternHourFloat, isClosedAtScrubHour, withinScrubWindow } from "./scrubTime";
+
+describe("current evidence at a virtual time", () => {
+  it("can dim the morning before the source check without extending expired evidence", () => {
+    const place = { slug: "test", hours_verified: true as const, hours_updated_at: "2026-12-18T17:00:00Z",
+      hours_policy_strict: true, hours: { fri: [{ open: "11:00", close: "18:00" }],
+        _official: { slug: "test", source_url: "https://example.com/hours", observed_at: "2026-12-18T17:00:00Z",
+          coverage_from: "2026-12-18", coverage_through: "2026-12-18", exceptions: [],
+          expires_at: "2026-12-18T21:00:00Z" } } };
+    const actual = new Date("2026-12-18T18:00:00Z");
+    const morning = new Date("2026-12-18T14:00:00Z");
+    expect(isClosedAtScrubHour(place, actual, morning)).toBe(true);
+    expect(isClosedAtScrubHour(place, actual, actual)).toBe(false);
+    expect(isClosedAtScrubHour(place, new Date("2026-12-18T21:00:00Z"), morning)).toBe(false);
+    expect(isClosedAtScrubHour(place, actual, new Date("2026-12-19T01:00:00Z"))).toBe(false);
+    expect(isClosedAtScrubHour({ ...place, hours_updated_at: "2026-12-01T17:00:00Z" }, actual, morning)).toBe(false);
+  });
+});
 
 describe("easternHourFloat", () => {
   it("converts hour+minute to a 0-24 float", () => {

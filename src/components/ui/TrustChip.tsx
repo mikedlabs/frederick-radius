@@ -1,3 +1,4 @@
+import SourceChip from "./SourceChip";
 import { TRUST_COLOR, type TrustSignal } from "@/lib/trust";
 
 /**
@@ -21,35 +22,25 @@ export default function TrustChip({
     signal.checked ? `. ${signal.checked}` : ""
   }`;
 
-  // Plain tool: the chip labels a source, so it is plain small text with a
-  // level dot, not a bordered capsule. The dot is the only colored mark.
-  const pill = (
-    <span
-      data-trust-label
-      className="inline-flex items-center gap-1.5 text-[11px] font-semibold leading-snug"
-      style={{ color: "var(--app-ink-2)" }}
-    >
-      <span
-        aria-hidden
-        className="inline-block h-1.5 w-1.5 shrink-0 rounded-full"
-        style={{ background: color }}
-      />
-      {signal.label}
-    </span>
+  const source = (
+    <SourceChip data-trust-label label={signal.label} tone="neutral">
+      <span aria-hidden className="inline-block h-1.5 w-1.5 shrink-0 rounded-full"
+        style={{ background: color }} />
+    </SourceChip>
   );
 
   if (!detail) {
     return (
       <span className={className} title={signal.basis} aria-label={aria}>
-        {pill}
+        {source}
       </span>
     );
   }
 
   return (
     <span className={`inline-flex flex-col gap-1 ${className}`} aria-label={aria}>
-      {pill}
-      <span className="text-[11px] leading-snug" style={{ color: "var(--app-ink-3)" }}>
+      {source}
+      <span className="text-caption leading-snug" style={{ color: "var(--app-ink-3)" }}>
         {signal.basis}
         {signal.checked ? ` · ${signal.checked}` : ""}
       </span>

@@ -28,8 +28,8 @@ export default function DowntownGarageLine({
       data-downtown-garage-walk
       className={
         compact
-          ? "mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] leading-snug"
-          : "flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t pt-3 text-[14.5px] leading-relaxed"
+          ? "mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-small leading-snug"
+          : "flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t pt-3 text-body leading-relaxed"
       }
       style={{
         borderColor: compact ? undefined : "var(--app-border)",

@@ -59,8 +59,8 @@ describe("openNowCountLabel", () => {
     expect(openNowCountLabel(3, false)).toBe("3 confirmed open");
   });
 
-  it("only says none are open when the coverage policy allows that claim", () => {
-    expect(openNowCountLabel(0, true)).toBe("None open now");
+  it("labels a zero result without asserting that all places are closed", () => {
+    expect(openNowCountLabel(0, true)).toBe("No confirmed openings");
     expect(openNowCountLabel(0, false)).toBe("Open hours unconfirmed");
   });
 });

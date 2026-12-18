@@ -126,18 +126,42 @@ describe("Today hydrated scope agrees with its area control", () => {
 const countyRows: DaypartRow[] = [{
   category: "restaurant", label: "Lunch", href: "/nearby?c=lunch",
   picks: [{ slug: "white-rabbit-frederick", name: "White Rabbit Gastropub", rating: null,
-    where: "Frederick", confidence: "confirmed", fact: "Open until 10pm" }],
+    where: "Frederick", confidence: "confirmed", hours_verified: true, hours_updated_at: new Date(Date.now() - 60_000).toISOString(), hours_source: "first_party" as const, fact: "Open until 10pm" }],
   openingSoon: { slug: "county-opening", name: "County opening place", rating: null,
-    where: "Frederick", confidence: "confirmed", fact: "Opens soon · 4pm" },
+    where: "Frederick", confidence: "confirmed", hours_verified: true, hours_updated_at: new Date(Date.now() - 60_000).toISOString(), hours_source: "first_party" as const, fact: "Opens soon · 4pm" },
 }];
 const townAnswer = {
   hero: { slug: "thurmont-place", name: "Thurmont place", photo: null, where: "Thurmont",
-    distance: null, fact: "Open until 8pm", confidence: "confirmed" },
+    distance: null, fact: "Open until 8pm", confidence: "confirmed", hours_verified: true, hours_updated_at: new Date(Date.now() - 60_000).toISOString(), hours_source: "first_party" as const },
   also: [], soon: null, browseHref: "/nearby?c=lunch", contextSource: "town", contextLabel: "Thurmont",
 };
 async function renderCountyFallback() {
   await act(async () => root.render(<><TodayScopeStatus /><DaypartNeeds rows={countyRows} variant="brief" /></>));
 }
+
+describe("parked Today tabs", () => {
+  it("retires the county count and the scoped answer independently without another query", async () => {
+    vi.useFakeTimers();
+    try {
+      const start = Date.now();
+      const hero = { ...townAnswer.hero, hoursExpires: new Date(start + 1200).toISOString() };
+      state.answer.mockResolvedValue({ ...townAnswer, hero, contextSource: "county", contextLabel: "Whole county" });
+      await act(async () => root.render(<DaypartNeeds rows={countyRows} variant="brief"
+        countyConfirmedOpenCount={{ count: 17, validUntilMs: start + 500 }} />));
+      expect(container.textContent).toContain("17 confirmed open now");
+      expect(container.textContent).toContain("Thurmont place");
+      await act(async () => { vi.advanceTimersByTime(500); });
+      expect(container.textContent).not.toContain("17 confirmed open now");
+      expect(container.textContent).toContain("Thurmont place");
+      await act(async () => { vi.advanceTimersByTime(700); });
+      expect(container.textContent).not.toContain("Thurmont place");
+      expect(container.textContent).not.toContain("Open until 8pm");
+      expect(state.answer).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
 
 describe("Today names county fallbacks without presenting them as town results", () => {
   it("labels confirmed county cards and county browse links while the URL town loads", async () => {
@@ -420,7 +444,7 @@ describe("Today retains a scoped useful answer after checking every category", (
     expect(container.textContent).toContain("New server place");
     expect(container.textContent).not.toContain("Smoketown Brewing Station");
     await act(async () => releaseFresh({ ...scopedAnswer("cat:restaurant", "town:brunswick"),
-      hero: { ...unconfirmedRows[0], slug: "fresh-confirmed", name: "Fresh confirmed place", fact: "Open until 8pm", confidence: "confirmed" } } as ReturnType<typeof scopedAnswer>));
+      hero: { ...unconfirmedRows[0], slug: "fresh-confirmed", name: "Fresh confirmed place", fact: "Open until 8pm", confidence: "confirmed", hours_verified: true, hours_updated_at: new Date(Date.now() - 60_000).toISOString(), hours_source: "first_party" as const } } as ReturnType<typeof scopedAnswer>));
     expect(container.textContent).toContain("Fresh confirmed place");
     expect(container.textContent).not.toContain("New server place");
     await act(async () => root.render(<DaypartNeeds rows={freshRows} variant="brief" />));
@@ -438,7 +462,7 @@ describe("Today retains a scoped useful answer after checking every category", (
     await act(async () => root.render(<DaypartNeeds rows={freshRows} variant="brief" />));
     expect(state.answer).toHaveBeenCalledTimes(2);
     await act(async () => releaseFresh({ ...scopedAnswer("cat:restaurant", "town:brunswick"),
-      hero: { ...unconfirmedRows[0], slug: "fresh-revision", name: "Fresh revision place", fact: "Open until 8pm", confidence: "confirmed" } } as ReturnType<typeof scopedAnswer>));
+      hero: { ...unconfirmedRows[0], slug: "fresh-revision", name: "Fresh revision place", fact: "Open until 8pm", confidence: "confirmed", hours_verified: true, hours_updated_at: new Date(Date.now() - 60_000).toISOString(), hours_source: "first_party" as const } } as ReturnType<typeof scopedAnswer>));
     expect(container.textContent).toContain("Fresh revision place");
     await act(async () => releaseOld(scopedAnswer("cat:restaurant", "town:brunswick")));
     expect(container.textContent).toContain("Fresh revision place");

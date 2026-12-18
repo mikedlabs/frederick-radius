@@ -1,5 +1,6 @@
-import type { Hours } from "@/data/places";
-import { isDisplayOnlyHours, isScheduleEvidenceCurrent, type OpenStatus } from "@/lib/hours";
+import type { Hours, Place } from "@/data/places";
+import { QUALIFIED_HOURS_SOURCES } from "@/lib/qualified-hours-sources";
+import { getOpenStatus, isDisplayOnlyHours, isScheduleEvidenceCurrent, type OpenStatus } from "@/lib/hours";
 import { mayAssertOpenState } from "@/lib/hours-freshness";
 import { mayPublishVisitabilityHours } from "@/lib/hours-visitability";
 
@@ -10,6 +11,8 @@ export type HoursAvailabilityPlace = {
   hours?: Hours;
   hours_verified?: boolean;
   hours_updated_at?: string;
+  hours_source?: Place["hours_source"];
+  is_operational?: Place["is_operational"];
 };
 
 export type HoursAvailabilityStatus =
@@ -31,13 +34,8 @@ export type HoursAvailability = {
 };
 
 /**
- * Whether an empty open-now result may be stated as "nothing is open."
- *
- * Zero results has two causes a reader cannot tell apart: every one of these
- * places really is closed, or none of them cleared the verified-hours bar.
- * Radius only ever knows the second. Reporting the first turns a gap in our
- * own coverage into a claim about the county, and while verified-hours
- * coverage sits near zero that claim is usually wrong.
+ * Is coverage sufficient to report that we found no confirmed openings?
+ * Even a well-covered set can include a place with unconfirmed hours.
  *
  * Decided from open_status because that is where the freshness and
  * visitability policy has already been applied: open, closing-soon, and
@@ -69,7 +67,7 @@ export function openNowCountLabel(
   if (confirmedOpen > 0) {
     return `${confirmedOpen.toLocaleString("en-US")} confirmed open`;
   }
-  return mayReportNoneOpen ? "None open now" : "Open hours unconfirmed";
+  return mayReportNoneOpen ? "No confirmed openings" : "Open hours unconfirmed";
 }
 
 /**
@@ -86,22 +84,52 @@ export function mayOfferOpenNow(statuses: readonly OpenStatus[]): boolean {
   );
 }
 
+/**
+ * A reviewed service table may be displayed even where admission, bar or
+ * kitchen hours cannot speak for the whole venue. Recheck at read time so
+ * neither old builds nor cached responses can carry claims past expiry.
+ */
+export function hasDisplayableHours(
+  place: HoursAvailabilityPlace,
+  now: Date = new Date(),
+): boolean {
+  const { slug, hours, hours_updated_at: observed } = place;
+  if (!slug || !hours || !mayAssertOpenState(place.hours_verified, observed, now)
+    || place.is_operational === "closed_temporarily" || place.is_operational === "closed_permanently"
+    || !Object.values(hours).some(day => Array.isArray(day) && day.length > 0)) return false;
+
+  const evidence = hours._official;
+  if (place.hours_source === "first_party" && !evidence) return false;
+  if (evidence && (evidence.slug !== slug || evidence.observed_at !== observed
+    || (place.hours_source !== undefined && place.hours_source !== "first_party")
+    || !Array.isArray(evidence.exceptions) || !isScheduleEvidenceCurrent(hours, now))) return false;
+
+  // A legacy projection missing the qualification cannot turn a service
+  // schedule into a general opening time.
+  const owner = QUALIFIED_HOURS_SOURCES.find(source => source.slug === slug);
+  if (owner && (owner.url !== evidence?.source_url || !isDisplayOnlyHours(hours))) return false;
+  if (evidence?.qualification) return evidence.kind === "merchant" && isDisplayOnlyHours(hours);
+  return mayPublishVisitabilityHours(slug, hours, now);
+}
+
 export function hasReliableHours(
   place: HoursAvailabilityPlace,
   now: Date = new Date(),
 ): boolean {
-  return Boolean(
-    place.hours &&
-      !isDisplayOnlyHours(place.hours) &&
-      Object.keys(place.hours).length > 0 &&
-      mayAssertOpenState(
-        place.hours_verified,
-        place.hours_updated_at,
-        now,
-      ) &&
-      mayPublishVisitabilityHours(place.slug, place.hours, now) &&
-      isScheduleEvidenceCurrent(place.hours, now),
-  );
+  return !isDisplayOnlyHours(place.hours) && hasDisplayableHours(place, now);
+}
+
+/** Recompute from the evidence instead of accepting a precomputed status. */
+export function placeOpenStatus(place: HoursAvailabilityPlace, now = new Date()): OpenStatus {
+  if (!hasReliableHours(place, now)) return { state: "unknown" };
+  return getOpenStatus(place.hours, { verified: true }, now);
+}
+
+/** Use this projection when callers also need the displayable weekly table. */
+export function currentPlaceHours(place: HoursAvailabilityPlace, now: Date, allowed = true) {
+  const verified = allowed && hasDisplayableHours(place, now);
+  const hours = verified ? place.hours : undefined;
+  return { hours, hours_verified: verified, open_status: getOpenStatus(hours, { verified }, now) };
 }
 
 /**

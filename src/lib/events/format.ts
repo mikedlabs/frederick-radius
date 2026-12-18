@@ -31,7 +31,7 @@ const EASTERN_DAY_KEY = new Intl.DateTimeFormat("en-CA", {
 // exhibitions, and conferences whose individual daily hours are not encoded.
 export const SHORT_OVERNIGHT_MAX_MS = 18 * 60 * 60 * 1000;
 
-export function formatEventWhen(e: Event): string {
+export function formatEventWhen(e: Parameters<typeof publishedEventTime>[0]): string {
   const start = new Date(e.starts_at);
   const end = new Date(e.ends_at);
   // Same-day must be judged on the EASTERN calendar day, not toDateString()

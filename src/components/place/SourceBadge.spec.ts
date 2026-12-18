@@ -63,11 +63,14 @@ describe("SourceBadge", () => {
     expect(html).toContain("color:var(--app-link)");
   });
 
-  it("keeps the compact size as a tinted capsule for cards", () => {
+  it("uses the same plain label and accessible basis on compact cards", () => {
     const html = badge("dfp", "sm");
     expect(html).toContain("Community source");
-    expect(html).toContain("rounded-full");
-    expect(html).toContain("color-mix(in srgb, var(--app-cool-text) 14%, transparent)");
+    expect(html).toContain("data-source-chip");
+    expect(html).toContain("data-chip");
+    expect(html).toContain("color:var(--app-cool-text)");
+    expect(html).toContain('class="sr-only"');
+    expect(html).not.toMatch(/rounded-full|background|uppercase/);
   });
 
   it("renders nothing when there is no honest source claim", () => {

@@ -12,6 +12,9 @@ const NOW = new Date("2026-07-09T00:00:00Z"); // = Jul 8 20:00 EDT
 
 const liveEvent: OnNowEvent = {
   slug: "olde-mother-live",
+  source_url: "https://example.test/event",
+  confidence: "verified",
+  last_verified_at: NOW.toISOString(),
   title: "Live music at Olde Mother",
   venue_name: "Olde Mother Brewing",
   starts_at: "2026-07-08T23:30:00Z", // 19:30 EDT, on now

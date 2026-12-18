@@ -21,6 +21,7 @@ import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { publicPlaces, decoratePlace, clientOperationalCorrectionForPlace, type PlaceCardData } from "@/lib/loaders/places";
 import { businessInfoCommerceLinks } from "@/lib/loaders/businessInfo";
+import { projectClientHours } from "@/lib/loaders/project-client-hours";
 import { hoursFreshnessEnforced } from "@/lib/hours-freshness";
 import { findGooglePlaceIdCollisions } from "@/lib/quality/enrichmentBinding";
 import { mergeClientCommerceLinks } from "./lib/client-commerce-links";
@@ -131,10 +132,8 @@ const slim = publicPlaces().map((p) => {
     // boolean instead of shipping the full author/profile/report record with
     // every client row. Sheets hydrate the rich attribution only when opened.
     google_photo_policy_passed: d.google_photo_url ? true : undefined,
-    // Browser code cannot safely read the private HOURS_FRESHNESS_ENFORCED
-    // env var. Stamp the build policy into each slim row; strict builds can
-    // continue aging schedules out at runtime, staged builds keep legacy
-    // verified schedules available until the refresh snapshot is populated.
+    // Keep the existing field for older clients. Current clients always
+    // recheck the source clock, even on a legacy row without the marker.
     hours_policy_strict: hoursFreshnessEnforced(),
     // /api/want historically matches the canonical RAW category first, then
     // decorates the matched rows. Preserve that distinction so the slim route
@@ -177,17 +176,7 @@ console.log(
 // Rows without a publishable verified schedule are intentionally omitted:
 // the scrubber already treats a missing schedule as unknown and leaves that
 // pin visible.
-const hoursSlim = slim.flatMap((place) =>
-  place.hours && place.hours_verified
-    ? [{
-        slug: place.slug,
-        hours: place.hours,
-        hours_verified: true as const,
-        hours_updated_at: place.hours_updated_at,
-        hours_policy_strict: place.hours_policy_strict,
-      }]
-    : [],
-);
+const hoursSlim = slim.flatMap(projectClientHours);
 const hoursJson = JSON.stringify(hoursSlim);
 writeFileSync(HOURS_OUT, hoursJson);
 const hoursBytes = Buffer.byteLength(hoursJson);

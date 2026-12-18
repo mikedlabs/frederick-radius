@@ -61,6 +61,9 @@ describe("lazy dialog boundaries", () => {
     expect(bottomSheet).toContain("const [open, setOpen] = useState(present)");
     expect(bottomSheet).toContain("returnFocusRef?.current ??");
     expect(bottomSheet).toContain("createPortal(");
-    expect(bottomSheet).toContain("bg-[var(--app-bg-elevated-solid)]");
+    expect(bottomSheet).toContain("motion.create(SheetPanel)");
+    const panel = readFileSync("src/components/ui/SheetPanel.tsx", "utf8");
+    expect(panel).toContain('surface = "solid"');
+    expect(panel).toContain('var(--app-bg-elevated-solid)');
   });
 });

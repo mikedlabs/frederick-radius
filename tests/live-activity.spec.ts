@@ -30,7 +30,14 @@ describe("isHappeningNow (now injected, pure)", () => {
 });
 
 describe("buildActivities — Live now is temporal", () => {
-  const base = { slug: "x", title: "Show", venue_name: "The Venue" };
+  const base = { slug: "x", title: "Show", venue_name: "The Venue",
+    source_url: "https://example.test/event", confidence: "verified" as const, last_verified_at: iso(NOW) };
+
+  it("does not announce a calendar overlap without a check", () => {
+    const rows = buildActivities({ liveEvents: [{ ...base, last_verified_at: null,
+      starts_at: iso(plus(-H)), ends_at: iso(plus(H)) }], upcomingEvents: [], now: NOW });
+    expect(rows.find(row => row.kind === "live-event")).toBeUndefined();
+  });
 
   it("does NOT emit Live now for a future-dated live event", () => {
     const out = buildActivities({

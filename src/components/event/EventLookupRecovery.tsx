@@ -44,7 +44,7 @@ export default function EventLookupRecovery({
           This event could not be confirmed yet.
         </h1>
         <p
-          className="text-pretty text-[14px] leading-relaxed"
+          className="text-pretty text-small leading-relaxed"
           style={{ color: "var(--app-ink-2)" }}
         >
           One of the event sources took too long to answer. Try the lookup
@@ -68,7 +68,7 @@ export default function EventLookupRecovery({
 
       <Link
         href="/today"
-        className="tap-44 inline-flex items-center text-[12px] font-semibold"
+        className="tap-44 inline-flex items-center text-meta font-semibold"
         style={{ color: "var(--app-ink-3)" }}
       >
         Return to Today

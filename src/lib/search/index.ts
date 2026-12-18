@@ -30,6 +30,7 @@ import { browseSafePhotoUrl } from "@/lib/google-photo-policy";
 import { freeSearchPlaceVisual, type FreeSearchPlaceVisual } from "./place-visual";
 import { findDepartments, jurisdictionLabel } from "@/data/departments";
 import { eventSourceLabel } from "@/lib/events/source-label";
+import { publishedEventTime } from "@/lib/events/published-time";
 import { linkedEventReturnTo } from "@/components/event/linkedEventLocation";
 import { searchEventRecoveryHref } from "./event-coverage";
 import { isHighConfidenceCivicIntent, searchCivicActions, shouldShowDepartmentAnswers } from "@/lib/search/civic";
@@ -50,8 +51,9 @@ export type SearchResult = {
   href: string;
   /** Canonical event evidence for ranked map links outside its loaded pin window.
    * This is listing data, not a new map pin or live availability check. */
-  event?: Pick<Event, "starts_at" | "ends_at" | "is_all_day" | "venue_name" | "municipality"> & {
+  event?: Pick<Event, "starts_at" | "ends_at" | "is_all_day" | "venue_name" | "municipality" | "published_time"> & {
     source_label: string;
+    verified_at?: string;
     point?: { lng: number; lat: number };
   };
   /** Compact category/municipality hint for badges. */
@@ -758,6 +760,8 @@ function hitToResult(h: SearchHit): SearchResult {
         venue_name: e.venue_name,
         municipality: e.municipality,
         source_label: eventSourceLabel(e.source, e.organizer),
+        published_time: publishedEventTime(e),
+        verified_at: e.last_verified_at ?? undefined,
         ...(e.placement !== "needs_review" && Number.isFinite(e.geom?.lng) && Number.isFinite(e.geom?.lat)
           ? { point: { lng: e.geom.lng, lat: e.geom.lat } } : {}),
       },

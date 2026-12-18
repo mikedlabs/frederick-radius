@@ -110,7 +110,7 @@ export default function PlacesIndexPage() {
           style={{ borderColor: "var(--app-control-border)", background: "var(--app-bg)" }}
         >
           <Search className="h-[18px] w-[18px] shrink-0" strokeWidth={2} aria-hidden style={{ color: "var(--app-ink-2)" }} />
-          <span className="min-w-0 flex-1 truncate text-[16px]" style={{ color: "var(--app-ink-2)" }}>
+          <span className="min-w-0 flex-1 truncate text-body-lg" style={{ color: "var(--app-ink-2)" }}>
             Search {total.toLocaleString()} places…
           </span>
           <ArrowRight className="h-[18px] w-[18px] shrink-0" strokeWidth={2} aria-hidden style={{ color: "var(--app-ink-2)" }} />
@@ -152,7 +152,7 @@ export default function PlacesIndexPage() {
               <li key={m.label} className="min-w-0 border-b" style={{ borderColor: "var(--app-border)" }}>
                 <Link
                   href={m.href}
-                  className="flex min-h-12 items-center gap-2.5 rounded-[var(--app-radius-sm)] py-2 text-[15px] font-semibold leading-tight hover:underline"
+                  className="flex min-h-12 items-center gap-2.5 rounded-[var(--app-radius-sm)] py-2 text-body font-semibold leading-tight hover:underline"
                   style={{ color: "var(--app-ink)" }}
                 >
                   <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} aria-hidden style={{ color: "var(--app-ink-2)" }} />
@@ -208,13 +208,13 @@ export default function PlacesIndexPage() {
         </span>
         <span className="min-w-0 flex-1">
           <span
-            className="block text-[17px] font-semibold"
+            className="block text-row-title font-semibold"
             style={{ color: "var(--app-ink)" }}
           >
             Who to call
           </span>
           <span
-            className="block text-[14px]"
+            className="block text-small"
             style={{ color: "var(--app-ink-2)" }}
           >
             City and county departments plus emergency lines.
@@ -262,13 +262,13 @@ export default function PlacesIndexPage() {
                 />
                 <span className="min-w-0 flex-1">
                   <span
-                    className="block text-[15px] font-semibold leading-snug"
+                    className="block text-body font-semibold leading-snug"
                     style={{ color: "var(--app-ink)" }}
                   >
                     {c.name}
                   </span>
                   <span
-                    className="block text-[13px] tabular-nums"
+                    className="block text-meta-lg tabular-nums"
                     style={{ color: "var(--app-ink-2)" }}
                   >
                     {c.n.toLocaleString()}{" "}

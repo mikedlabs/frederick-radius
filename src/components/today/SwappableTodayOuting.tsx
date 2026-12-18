@@ -246,7 +246,7 @@ export default function SwappableTodayOuting({
             haptic("light");
             setPanel((cur) => (cur === "pick-outing" ? "closed" : "pick-outing"));
           }}
-          className="tap-44 tactile-press inline-flex min-h-[44px] items-center gap-[6px] text-[13px] font-semibold underline-offset-4 hover:underline"
+          className="tap-44 tactile-press inline-flex min-h-[44px] items-center gap-[6px] text-meta-lg font-semibold underline-offset-4 hover:underline"
           style={{
             color: panel === "pick-outing" ? "var(--app-link)" : "var(--app-ink-2)",
           }}
@@ -264,7 +264,7 @@ export default function SwappableTodayOuting({
             setPanel((cur) => (cur === "edit-stops" ? "closed" : "edit-stops"));
             setSwappingIndex(null);
           }}
-          className="tap-44 tactile-press inline-flex min-h-[44px] items-center gap-[6px] text-[13px] font-semibold underline-offset-4 hover:underline"
+          className="tap-44 tactile-press inline-flex min-h-[44px] items-center gap-[6px] text-meta-lg font-semibold underline-offset-4 hover:underline"
           style={{
             color: panel === "edit-stops" ? "var(--app-link)" : "var(--app-ink-2)",
           }}
@@ -278,7 +278,7 @@ export default function SwappableTodayOuting({
             type="button"
             data-action="reset-outing"
             onClick={resetOuting}
-            className="tap-44 inline-flex min-h-[44px] items-center gap-[4px] text-[12.5px] font-semibold"
+            className="tap-44 inline-flex min-h-[44px] items-center gap-[4px] text-meta-lg font-semibold"
             style={{ color: "var(--app-ink-3)" }}
           >
             <RotateCcw className="h-[14px] w-[14px] shrink-0" aria-hidden />
@@ -295,7 +295,7 @@ export default function SwappableTodayOuting({
           style={{ borderColor: "var(--app-border)" }}
         >
           <div className="flex flex-wrap items-center justify-between gap-[8px]">
-            <p className="telemetry-mono text-[11px] font-bold uppercase tracking-[0.08em]" style={{ color: "var(--app-ink-3)" }}>
+            <p className="telemetry-mono text-caption font-bold uppercase tracking-[0.08em]" style={{ color: "var(--app-ink-3)" }}>
               Choose a Frederick County outing ({catalog.outings.length})
             </p>
             <div className="flex flex-wrap items-center gap-[8px]">
@@ -303,7 +303,7 @@ export default function SwappableTodayOuting({
                 type="button"
                 data-action="next-outing"
                 onClick={cycleNextOuting}
-                className="tap-44 tactile-press inline-flex min-h-[44px] items-center gap-[6px] rounded-[var(--app-radius-md)] border px-[10px] text-[12.5px] font-semibold"
+                className="tap-44 tactile-press inline-flex min-h-[44px] items-center gap-[6px] rounded-[var(--app-radius-md)] border px-[10px] text-meta-lg font-semibold"
                 style={{
                   borderColor: "var(--app-border-strong)",
                   background: "var(--app-bg-sunken)",
@@ -317,7 +317,7 @@ export default function SwappableTodayOuting({
                 type="button"
                 data-action="save-outing"
                 onClick={saveOutingToMyRadius}
-                className="tap-44 tactile-press inline-flex min-h-[44px] items-center gap-[6px] rounded-[var(--app-radius-md)] border px-[10px] text-[12.5px] font-semibold"
+                className="tap-44 tactile-press inline-flex min-h-[44px] items-center gap-[6px] rounded-[var(--app-radius-md)] border px-[10px] text-meta-lg font-semibold"
                 style={{
                   borderColor: savedNotice ? "var(--state-open)" : "var(--app-border-strong)",
                   background: "var(--app-bg-sunken)",
@@ -339,7 +339,7 @@ export default function SwappableTodayOuting({
               <Link
                 href={mapRouteHref}
                 prefetch={false}
-                className="tap-44 tactile-press inline-flex min-h-[44px] items-center gap-[6px] rounded-[var(--app-radius-md)] border px-[10px] text-[12.5px] font-semibold"
+                className="tap-44 tactile-press inline-flex min-h-[44px] items-center gap-[6px] rounded-[var(--app-radius-md)] border px-[10px] text-meta-lg font-semibold"
                 style={{
                   borderColor: "var(--app-border-strong)",
                   background: "var(--app-bg-sunken)",
@@ -367,10 +367,10 @@ export default function SwappableTodayOuting({
                     background: selected ? "var(--app-brand-tint-14)" : "var(--app-bg-elevated-solid)",
                   }}
                 >
-                  <span className="text-[13.5px] font-bold leading-snug" style={{ color: "var(--app-ink)" }}>
+                  <span className="text-small font-bold leading-snug" style={{ color: "var(--app-ink)" }}>
                     {preset.title}
                   </span>
-                  <span className="mt-0.5 text-[12px]" style={{ color: "var(--app-ink-2)" }}>
+                  <span className="mt-0.5 text-meta" style={{ color: "var(--app-ink-2)" }}>
                     {preset.townName} · {preset.durationLabel}
                   </span>
                 </button>
@@ -387,7 +387,7 @@ export default function SwappableTodayOuting({
           className="space-y-2 border-b pb-4"
           style={{ borderColor: "var(--app-border)" }}
         >
-          <p className="telemetry-mono text-[11px] font-bold uppercase tracking-[0.08em]" style={{ color: "var(--app-ink-3)" }}>
+          <p className="telemetry-mono text-caption font-bold uppercase tracking-[0.08em]" style={{ color: "var(--app-ink-3)" }}>
             Stops in {activeOuting.title}
           </p>
           <ol className="divide-y border-y" style={{ borderColor: "var(--app-border)" }}>
@@ -399,7 +399,7 @@ export default function SwappableTodayOuting({
                   <div className="flex items-center justify-between gap-2.5">
                     <div className="flex min-w-0 items-center gap-2.5">
                       <span
-                        className="telemetry-mono flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold"
+                        className="telemetry-mono flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-caption font-bold"
                         style={{
                           background: "var(--app-surface-interactive)",
                           color: "var(--app-ink)",
@@ -427,7 +427,7 @@ export default function SwappableTodayOuting({
                         haptic("light");
                         setSwappingIndex((cur) => (cur === idx ? null : idx));
                       }}
-                      className="tap-44 tactile-press inline-flex min-h-11 shrink-0 items-center gap-1 rounded-[var(--app-radius-md)] border px-3 text-[12px] font-semibold"
+                      className="tap-44 tactile-press inline-flex min-h-11 shrink-0 items-center gap-1 rounded-[var(--app-radius-md)] border px-3 text-meta font-semibold"
                       style={{
                         borderColor: isSwapping ? "var(--app-signal)" : "var(--app-control-border)",
                         background: isSwapping ? "var(--app-brand-tint-14)" : "var(--app-bg-elevated-solid)",
@@ -464,7 +464,7 @@ export default function SwappableTodayOuting({
                           ))}
                         </div>
                       ) : (
-                        <p className="text-[12.5px]" style={{ color: "var(--app-ink-3)" }}>
+                        <p className="text-meta-lg" style={{ color: "var(--app-ink-3)" }}>
                           No alternate local stops in this category right now.
                         </p>
                       )}

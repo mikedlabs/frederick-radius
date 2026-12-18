@@ -1,6 +1,6 @@
 import "server-only";
-import { likelyOpenPlaces, rankPlaces } from "@/lib/loaders/places";
-import { formatHoursLine, formatTime, isOpenNow } from "@/lib/hours";
+import { likelyOpenPlaces, rankPlaces, type OpenNowSnapshot } from "@/lib/loaders/places";
+import { formatHoursLine, formatTime, hoursStatusExpiresAt, isOpenNow } from "@/lib/hours";
 import { MUNICIPALITY_BY_SLUG } from "@/data/municipalities";
 import {
   openingSoonFromStatus,
@@ -27,7 +27,8 @@ import type { DecisionReason } from "@/lib/decision/core";
  * presentational server component taking these rows as props.
  */
 
-export type DaypartPick = {
+export type DaypartPick = Pick<import("@/data/places").Place, "hours_updated_at" | "hours_source" | "hours_verified"> & {
+  hoursExpires?: string;
   slug: string;
   name: string;
   rating: number | null;
@@ -59,6 +60,21 @@ export type DaypartRow = {
 };
 
 
+
+/** An unseen place can open on the next minute. A counted place can lose
+ * its evidence even sooner. Never send the whole inventory to the client. */
+export function daypartOpenCount(snapshot: OpenNowSnapshot) {
+  const now = new Date(snapshot.asOf);
+  let validUntilMs = (Math.floor(now.getTime() / 60_000) + 1) * 60_000;
+  if (snapshot.count !== snapshot.places.length || !snapshot.count) return undefined;
+  for (const place of snapshot.places) {
+    if (!place.hours_verified || !isOpenNow(place.open_status)) return undefined;
+    const expires = hoursStatusExpiresAt(place.open_status, now, place.hours_updated_at, place.hours?._official?.expires_at);
+    if (!expires || Date.parse(expires) <= now.getTime()) return undefined;
+    validUntilMs = Math.min(validUntilMs, Date.parse(expires));
+  }
+  return { count: snapshot.count, validUntilMs };
+}
 
 export function buildDaypartRows(now: Date, lean: WeatherLean = null): DaypartRow[] {
   // The category browser above is collapsed by default. Keep the current meal
@@ -134,6 +150,10 @@ export function buildDaypartRows(now: Date, lean: WeatherLean = null): DaypartRo
     ): DaypartPick => ({
       slug: place.slug,
       name: place.name,
+      hours_verified: place.hours_verified,
+      hoursExpires: hoursStatusExpiresAt(place.open_status, now, place.hours_updated_at, place.hours?._official?.expires_at),
+      hours_updated_at: place.hours_updated_at,
+      hours_source: place.hours_source,
       rating: place.google_rating ?? null,
       photo: place.google_photo_url ?? null,
       photoAttribution: place.google_photo_attribution ?? null,

@@ -181,7 +181,7 @@ describe("TodayCard provider composition", () => {
   });
 
   it("keeps a missing reading behind the forecast details while an alert leads", async () => {
-    providers.alerts.mockResolvedValue({ alerts: [WARNING], available: true });
+    providers.alerts.mockResolvedValue({ alerts: [WARNING], available: true, checkedAt: NOW.toISOString() });
     providers.air.mockResolvedValue(null);
     const html = renderToStaticMarkup(await TodayCard({ density: "masthead" }));
     const details = html.slice(html.indexOf("</summary>"), html.indexOf("</details>"));
@@ -277,12 +277,31 @@ describe("TodayCard provider composition", () => {
     expect(html).not.toContain("It is clear and comfortable.");
   });
 
+  it.each([undefined, "2026-10-08T13:44:59Z"])("reports missing or stale alert checks without a forecast (%s)", async checkedAt => {
+    providers.forecast.mockResolvedValue(null);
+    providers.alerts.mockResolvedValue({ alerts: [], available: true, checkedAt });
+    const html = renderToStaticMarkup(await TodayCard({ density: "masthead" }));
+    expect(html).toContain("The weather-alert feed is unavailable.");
+    expect(html).not.toContain("It is clear and comfortable.");
+  });
+
+  it("does not let a stale, successful alert feed reassure a visitor", async () => {
+    providers.alerts.mockResolvedValue({
+      alerts: [{ ...WARNING, ends_at: NOW.toISOString() }], available: true, checkedAt: "2026-10-08T13:44:59Z",
+    });
+    const html = await renderCard();
+    expect(html).toContain("The weather-alert feed is unavailable.");
+    expect(html).not.toContain("Flash Flood Warning is active.");
+    expect(html).not.toContain("It is clear and comfortable.");
+  });
+
   it("retains an active warning when the ordinary forecast fails", async () => {
     providers.forecast.mockResolvedValue(null);
     providers.alerts.mockResolvedValue({ alerts: [WARNING], available: true });
     const html = await renderCard();
     expect(html).toContain("Flash Flood Warning is active.");
     expect(html).toContain("The NWS forecast is briefly unavailable.");
+    expect(html).toContain("The weather-alert feed is unavailable.");
     expect(html).not.toContain("70°");
     expect(html).not.toContain("High");
     expect(html).not.toContain("data-live-daylight");
@@ -336,6 +355,36 @@ describe("TodayCard provider composition", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+
+  it("keeps the masthead useful on a total stall, with one weather route and no all-clear", async () => {
+    const stalled = new Promise(() => {});
+    providers.forecast.mockReturnValue(stalled);
+    providers.alerts.mockReturnValue(stalled);
+    providers.air.mockReturnValue(stalled);
+    const pending = TodayCard({ density: "masthead" });
+    await vi.advanceTimersByTimeAsync(TODAY_SAFETY_GLANCE_DEADLINE_MS);
+    const html = renderToStaticMarkup(await pending);
+    expect(html).toContain('data-weather-state="unavailable"');
+    expect(html).toContain("Weather-alert and air-quality checks are unavailable.");
+    expect(html).toContain('role="status"');
+    expect(html.match(/href="\/pulse\?open=weather"/g)).toHaveLength(1);
+    expect(html).toContain("Sunrise");
+    expect(html).toContain("Sunset");
+    expect(html).not.toMatch(/pending|Loading|Checking|°/);
+    expect(providers.capture).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("shows an unhealthy reading and a missing alert feed independently", async () => {
+    providers.alerts.mockResolvedValue({ alerts: [], available: false });
+    providers.air.mockResolvedValue([{ ...GOOD_AIR, aqi: 151, category: { ...GOOD_AIR.category, id: 4, name: "Unhealthy" } }]);
+    const html = renderToStaticMarkup(await TodayCard({ density: "masthead" }));
+    const outside = html.slice(html.indexOf("</details>"));
+    expect(outside).toContain("The air is unhealthy right now.");
+    expect(outside).toContain("The weather-alert feed is unavailable.");
+    expect(outside).toContain('aria-live="polite"');
+    expect(fetch).not.toHaveBeenCalled();
+  });
 
   it("prints a reading without inventing its observation time", () => {
     const html = renderToStaticMarkup(createElement(TodayWeatherView, {

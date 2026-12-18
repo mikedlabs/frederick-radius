@@ -10,6 +10,10 @@ import { figureCount } from "@/lib/happyHourDeal";
 import { proxyPhotoAtWidth } from "@/lib/format/img";
 import { isPlacePhotoFailureSignal, placePhotoFailureSignalSrc } from "@/lib/place-card-photo";
 import type { Hours } from "@/data/places";
+import { isCurrentOffer } from "@/lib/offer-confidence";
+import { happyHourTime } from "@/lib/happyHour";
+import { isOpenNow } from "@/lib/hours";
+import { placeOpenStatus } from "@/lib/hours-availability";
 
 /**
  * HappyHourBrowser — the interactive, day-aware reveal for /happy-hour.
@@ -41,12 +45,27 @@ export type HHRow = {
   verifiedCurrent?: boolean;
   schedule: string;
   windows: HHWindowLite[];
-  /** Venue structured hours + verified flag, so the guide can suppress a live
-   *  "on now" pour when the venue is provably closed (DQ-019). Optional: a row
-   *  with no hours (or unverified hours) is never suppressed. */
   hours?: Hours;
   hoursVerified?: boolean;
+  hoursUpdatedAt?: string;
+  last_verified?: string;
+  confidence?: string;
 };
+
+export function happyHourConfirmed(row: HHRow, at: Date) {
+  return row.verifiedCurrent === true &&
+    isCurrentOffer({ source_url: row.sourceUrl, confidence: row.confidence, last_verified: row.last_verified }, at);
+}
+
+export function happyHourVenue(row: HHRow, at: Date) {
+  return placeOpenStatus({
+    slug: row.slug, hours: row.hours, hours_verified: row.hoursVerified, hours_updated_at: row.hoursUpdatedAt,
+  }, at);
+}
+
+export function happyHourLive(row: HHRow, at: Date) {
+  return happyHourConfirmed(row, at) && isOpenNow(happyHourVenue(row, at));
+}
 
 const DAY_LETTER = ["S", "M", "T", "W", "T", "F", "S"];
 const DAY_FULL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -124,7 +143,8 @@ function RowThumb({ photo }: { photo?: string }) {
 /** Dense field-guide row: a colored chapter rail + 52px thumb, then the venue,
  *  the time (accent mono), and the FULL deal. On-now gets a red rail + a
  *  "till X" flag; otherwise the rail takes the town's chapter color. */
-function RowCard({ r, when, live, endsAt, accent, hideTown }: { r: HHRow; when: string; live?: boolean; endsAt?: number; accent?: string; hideTown?: boolean }) {
+function RowCard({ r, at, when, live, endsAt, accent, hideTown }: { r: HHRow; at: Date; when: string; live?: boolean; endsAt?: number; accent?: string; hideTown?: boolean }) {
+  const checked = happyHourConfirmed(r, at);
   const rail = live ? "var(--app-brand)" : accent ?? "var(--app-border)";
   return (
     <article
@@ -151,14 +171,14 @@ function RowCard({ r, when, live, endsAt, accent, hideTown }: { r: HHRow; when: 
               <span aria-hidden className="live-dot h-1 w-1 rounded-full" style={{ background: "var(--app-on-brand)" }} />
               {endsAt && endsAt < 1440 ? `till ${fmtMin(endsAt)}` : "on now"}
             </span>
-          ) : r.verifiedCurrent ? (
+          ) : checked ? (
             <BadgeCheck role="img" aria-label="verified at the source" className="h-3.5 w-3.5 shrink-0" strokeWidth={2.25} style={{ color: "var(--app-positive)" }} />
           ) : null}
         </div>
         {/* WHEN (accent mono), then the deal as clean clauses (each figure
             glued to its item; runs through DealLines so separators normalize
             and no raw em dash leaks into user copy). */}
-        <p className="mt-0.5 font-mono text-[11.5px] font-semibold tabular-nums tracking-[0.01em]" style={{ color: "var(--app-ink-2)" }}>{when}</p>
+        <p className="mt-0.5 font-mono text-[11.5px] font-semibold tabular-nums tracking-[0.01em]" style={{ color: "var(--app-ink-2)" }}>{when}{!checked && " · Check with the venue"}</p>
         {r.deal && (
           <DealLines deal={r.deal} layout="inline" max={4} vague={figureCount(r.deal) === 0} className="mt-0.5 line-clamp-2 text-[12.5px]" />
         )}
@@ -167,8 +187,10 @@ function RowCard({ r, when, live, endsAt, accent, hideTown }: { r: HHRow; when: 
   );
 }
 
-export default function HappyHourBrowser({ rows, today, nowMin }: { rows: HHRow[]; today: number; nowMin: number }) {
-  const [day, setDay] = useState(today);
+export default function HappyHourBrowser({ rows, at }: { rows: HHRow[]; at: Date }) {
+  const { day: today, min: nowMin } = happyHourTime(at);
+  const [selection, setSelection] = useState<number | null>(null);
+  const day = selection ?? today;
 
   const counts = useMemo(() => {
     const c = [0, 0, 0, 0, 0, 0, 0];
@@ -190,7 +212,7 @@ export default function HappyHourBrowser({ rows, today, nowMin }: { rows: HHRow[
       .map((r) => ({ r, ws: dayWindows(r, day) }))
       .filter((x) => x.ws.length > 0)
       .map((x) => {
-        const liveWin = isToday ? x.ws.find((w) => nowMin >= w.start && nowMin < w.end) : undefined;
+        const liveWin = isToday && happyHourLive(x.r, at) ? x.ws.find((w) => nowMin >= w.start && nowMin < w.end) : undefined;
         return { r: x.r, ws: x.ws, live: Boolean(liveWin), endsAt: liveWin?.end };
       });
     // Group the day's spots into TOWN chapters.
@@ -211,7 +233,7 @@ export default function HappyHourBrowser({ rows, today, nowMin }: { rows: HHRow[
       return a[0].localeCompare(b[0]);
     });
     return { towns, isToday, total: list.length };
-  }, [parsed, day, today, nowMin]);
+  }, [parsed, day, today, nowMin, at]);
 
   return (
     <div className="space-y-4">
@@ -226,7 +248,7 @@ export default function HappyHourBrowser({ rows, today, nowMin }: { rows: HHRow[
             <button
               key={d}
               type="button"
-              onClick={() => setDay(d)}
+              onClick={() => setSelection(d === today ? null : d)}
               aria-label={`${DAY_FULL[d]}: ${n} happy hour${n === 1 ? "" : "s"}`}
               aria-pressed={active}
               className="tactile-interactive flex flex-col items-center gap-1 rounded-[var(--app-radius-md)] py-2 transition"
@@ -270,7 +292,7 @@ export default function HappyHourBrowser({ rows, today, nowMin }: { rows: HHRow[
                   </header>
                   <ul className="space-y-2">
                     {items.map(({ r, ws, live, endsAt }) => (
-                      <li key={r.slug}><RowCard r={r} when={fmtWindows(ws)} live={live} endsAt={endsAt} accent={color} hideTown /></li>
+                      <li key={r.slug}><RowCard r={r} at={at} when={fmtWindows(ws)} live={live} endsAt={endsAt} accent={color} hideTown /></li>
                     ))}
                   </ul>
                 </section>
@@ -289,7 +311,7 @@ export default function HappyHourBrowser({ rows, today, nowMin }: { rows: HHRow[
             <span className="font-mono text-[11px] tabular-nums" style={{ color: "var(--app-ink-3)" }}>{varies.length}</span>
           </div>
           <ul className="space-y-2">
-            {varies.map((r) => (<li key={r.slug}><RowCard r={r} when={r.schedule} /></li>))}
+            {varies.map((r) => (<li key={r.slug}><RowCard r={r} at={at} when={r.schedule} /></li>))}
           </ul>
         </div>
       )}

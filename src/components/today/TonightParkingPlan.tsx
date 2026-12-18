@@ -60,11 +60,11 @@ export default function TonightParkingPlan({
           <CircleParking className="h-5 w-5" strokeWidth={2} aria-hidden />
         </span>
         <div className="min-w-0">
-          <p className="mb-1 flex flex-wrap items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em]" style={{ color: "var(--app-ink-3)" }}>
+          <p className="mb-1 flex flex-wrap items-center gap-1.5 font-mono text-caption font-semibold uppercase tracking-[0.1em]" style={{ color: "var(--app-ink-3)" }}>
             <span>Later today · {eventTime}</span>
             {soldOut && <SoldOutLabel />}
           </p>
-          <p className="text-[13px] leading-snug" style={{ color: "var(--app-ink-2)" }}>
+          <p className="text-meta-lg leading-snug" style={{ color: "var(--app-ink-2)" }}>
             <span className="font-semibold" style={{ color: "var(--app-ink)" }}>
               Heading to{" "}
               <Link href={`/events/${eventSlug}`} style={{ color: "var(--app-link)" }}>

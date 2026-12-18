@@ -422,7 +422,7 @@ export const RaisedEventSourceNote: Story = {
       "This listing comes from Weinberg Center for the Arts.",
     )).toBeVisible());
     // The shared chip, the same wording the event page and place sheet use.
-    await expect(canvas.getByText("Event checked at source · 2h ago")).toBeVisible();
+    await expect(canvas.getByText("Event checked 2h ago")).toBeVisible();
     const source = canvas.getByRole("link", { name: /Event listing on weinbergcenter\.org/ });
     await expect(source).toHaveAttribute("href", "https://weinbergcenter.org/events/evening-concert");
     await expect(source).toHaveAttribute("target", "_blank");

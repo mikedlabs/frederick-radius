@@ -6,7 +6,7 @@ vi.mock("@/lib/db/client", () => ({
   getSql: () => async () => db.rows,
 }));
 
-import { getDbDealsToday, mergeTodaysDeals } from "./fieldNotesDb";
+import { getDbDealsToday, getMergedHappyHours, getMergedTodaysDeals, mergeTodaysDeals } from "./fieldNotesDb";
 import { todaysDeals, type TodaysDeal } from "./todaysDeals";
 
 // The Wednesday the stale "Verified" pill was reported on Today.
@@ -39,7 +39,7 @@ function dbRow(slug: string, last_verified: string | null) {
     text: "$3 drafts all day",
     day_of_week: null,
     hours: null,
-    source_url: null,
+    source_url: "https://example.com/specials",
     confidence: "high",
     last_verified,
     expires_at: null,
@@ -73,6 +73,16 @@ describe("Today's merged deal strip", () => {
     expect(merged[0].verifiedCurrent).toBe(true);
     expect(currentChecksLead(merged)).toBe(true);
     expect(currentChecksLead(mergeTodaysDeals(todaysDeals(reported, 999), [], 999))).toBe(true);
+  });
+
+  it("checks the latest owner correction before counting either kind of offer", async () => {
+    const target = todaysDeals(reported, 999).find(row => row.verifiedCurrent)!.slug;
+    const older = dbRow(target, "2026-11-22");
+    const newer = { ...dbRow(target, "2026-11-24"), source_url: null };
+    db.rows = [newer, older, { ...newer, kind: "happy_hour", hours: "3-5 PM" },
+      { ...older, kind: "happy_hour", hours: "2-5 PM" }];
+    expect((await getMergedTodaysDeals(reported)).some(r => r.slug === target)).toBe(false);
+    expect((await getMergedHappyHours(reported)).some(r => r.slug === target)).toBe(false);
   });
 
   it("reads an owner-added row's freshness from its own recorded date", async () => {

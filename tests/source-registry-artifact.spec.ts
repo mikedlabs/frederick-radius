@@ -11,6 +11,17 @@ import {
 import { buildSourceRegistryArtifact } from "@/../scripts/build-source-registry";
 
 describe("generated source registry", () => {
+  it("limits the park comparison to the five reviewed, owned interests", () => {
+    const source = GENERATED.find(row => row.id === "md_dnr_owned_state_parks")!;
+    expect(source.collection).toBe("workflow");
+    if (!source.url) throw new Error("Missing DNR comparison URL");
+    const query = new URL(source.url);
+    expect(query.pathname).toMatch(/MD_ProtectedLands\/FeatureServer\/0\/query$/);
+    expect(query.searchParams.get("where")).toBe("OBJECTID IN (156,162,441,486,496) AND LandIntere='OWN'");
+    expect(query.searchParams.get("f")).toBe("geojson");
+    expect(query.searchParams.get("outSR")).toBe("4326");
+  });
+
   it("executes the real CLI from repository paths containing spaces", () => {
     const root = mkdtempSync(join(tmpdir(), "radius source registry "));
     mkdirSync(join(root, "data")); mkdirSync(join(root, "src/data"), { recursive: true });
@@ -41,6 +52,7 @@ describe("generated source registry", () => {
         .map((source) => source.id)
         .sort(),
     ).toEqual([
+      "md_dnr_owned_state_parks",
       "nws_forecast",
       "open_brewery_db",
       "transit_gtfs",

@@ -30,6 +30,13 @@ describe("normalizeOvertureFeature", () => {
     expect(c.id).toBe("gers-1");
   });
 
+  it("prefers a usable taxonomy while retaining the legacy primary category", () => {
+    for (const taxonomy of [{}, { primary: null }, { primary: " " }]) {
+      expect(normalizeOvertureFeature(feature({ taxonomy }))?.category).toBe("cafe");
+    }
+    expect(normalizeOvertureFeature(feature({ taxonomy: { primary: "bakery" } }))?.category).toBe("bakery");
+  });
+
   it("drops features with no name", () => {
     expect(normalizeOvertureFeature(feature({ names: {}, "@name": undefined, name: undefined }))).toBeNull();
   });

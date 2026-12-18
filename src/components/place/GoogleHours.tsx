@@ -19,7 +19,7 @@ export default function GoogleHours({ lines }: { lines: string[] }) {
     <section className="space-y-2">
       <PlaceSectionLabel>Hours</PlaceSectionLabel>
       <ul
-        className="divide-y divide-[var(--app-border)] border-t text-[15px]"
+        className="divide-y divide-[var(--app-border)] border-t text-body"
         style={{ borderColor: "var(--app-border)" }}
       >
         {lines.map((line) => {

@@ -6,6 +6,8 @@ import AppMapClient, {
   type EventPin,
   type MapLineFC,
 } from "@/components/map/AppMapClient";
+import type { MapSpecial } from "@/lib/today/dealAvailability";
+import { useTimedPins } from "./useCurrentPins";
 import { mapEventDestination } from "./mapEventDestination";
 import AmenityFallbackList from "./AmenityFallbackList";
 import CountyLocator from "./CountyLocator";
@@ -161,12 +163,12 @@ export function mapArrivalCarriesExplicitView(
 export const BROWSE_MAP_LIST_DELAY_MS = 8_000;
 
 export default function BrowseMapClient({
-  dealSlugsToday,
+  specialsToday,
   countyBoundary,
   marcStations,
 }: {
-  /** Slugs running a verified special today (server-computed, day-gated). */
-  dealSlugsToday: string[];
+  /** Server-reviewed specials bounded by the offer end, source check and Eastern midnight. */
+  specialsToday: MapSpecial[];
   /** The committed county edge is the only server-provided geometry. */
   countyBoundary: MapLineFC;
   marcStations: MarcStationPin[];
@@ -333,7 +335,9 @@ export default function BrowseMapClient({
     setDeferredLayers,
     placeLoad.status === "ready",
   );
-  const allPlaces = placeLoad.places;
+  // Expire evidence before deriving either collection. Otherwise the canvas
+  // can retain an expired marker after the deck drops its open-only row.
+  const { places: allPlaces, stamp: mapClock } = useTimedPins(placeLoad.places);
   const {
     civic,
     extraAmenities,
@@ -472,13 +476,16 @@ export default function BrowseMapClient({
     : undefined;
 
   const dealsOn = sp.get("deals") === "today";
+  const dealTime = dealsOn ? now.getTime() : null;
   // Match both the pins and the list against one collection. The full index
   // remains available for selected places and multi-stop plans outside it.
   const { linkedPlaces, linkedLabel, hasIntent } = useMemo(() => {
     const intent = getIntentByKey(intentParam);
     if (!intent && !dealsOn) return { linkedPlaces: allPlaces, linkedLabel: "", hasIntent: false };
     const sub = intent?.subIntents?.find(s => s.key === subParam);
-    const offers = dealsOn ? new Set(dealSlugsToday) : null;
+    const offers = dealTime === null ? null : new Set(specialsToday
+      .filter(offer => offer.admittedAt <= dealTime && dealTime < offer.expiresAt)
+      .map(offer => offer.slug));
     return {
       hasIntent: Boolean(intent),
       linkedLabel: [sub?.label ?? intent?.label, dealsOn && "Today’s deals"].filter(Boolean).join(" · "),
@@ -486,7 +493,7 @@ export default function BrowseMapClient({
         (!intent || intent.match(place)) && (!sub || sub.match(place)) &&
         (!offers || offers.has(place.slug))),
     };
-  }, [allPlaces, intentParam, subParam, dealsOn, dealSlugsToday]);
+  }, [allPlaces, intentParam, subParam, dealsOn, dealTime, specialsToday]);
 
   // Events as map pins, scoped to the active temporal window (?t=).
   // Per-mode counts drive the time-aware default-window pick
@@ -732,6 +739,7 @@ export default function BrowseMapClient({
       }}
     >
       <SpatialInstrumentOverlay
+        mapClock={mapClock}
         places={allPlaces}
         linkedPlaces={linkedPlaces}
         linkedLabel={linkedLabel}

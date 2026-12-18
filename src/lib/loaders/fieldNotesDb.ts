@@ -8,6 +8,7 @@
  * every surface still stands on the committed JSON. Cached per request.
  */
 import "server-only";
+import { isCurrentOffer, venueOfferWindow } from "@/lib/offer-confidence";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { getSql } from "@/lib/db/client";
@@ -118,11 +119,17 @@ export async function getDbDealsToday(now: Date, limit = 12): Promise<TodaysDeal
     if (n.kind !== "deal") continue;
     if (n.expires_at && n.expires_at < todayIso) continue;
     if (n.day_of_week && n.day_of_week.toLowerCase() !== todayName) continue;
-    const place = clientPlaceBySlug(n.place_slug);
+    const place = clientPlaceBySlug(n.place_slug, now);
     if (!place) continue; // unknown/removed place — never surface
     const town = place.municipality ? MUNICIPALITY_BY_SLUG[place.municipality]?.name : undefined;
     const fn = fieldNotesFor(n.place_slug);
     const offer = n.text.trim();
+    const evidence = {
+      source_url: n.source_url ?? undefined,
+      last_verified: n.last_verified ?? undefined,
+      confidence: (n.confidence || "").toLowerCase(),
+    };
+    const current = Boolean(offer) && isCurrentOffer(evidence, now);
     const distilled = distillOffer(offer);
     // The owner's row is judged by its own recorded date, like a JSON row. A
     // row with no date says it was owner-added and is not a current check.
@@ -140,10 +147,10 @@ export async function getDbDealsToday(now: Date, limit = 12): Promise<TodaysDeal
       hours: n.hours ?? extractHours(offer),
       park: parkingBySlug.get(n.place_slug) ?? fn?.parking?.text,
       tip: insiderBySlug.get(n.place_slug) ?? fn?.insider?.[0]?.text,
-      source_url: n.source_url ?? undefined,
-      verified: n.last_verified ? (check?.label ?? null) : "Owner-added",
-      verifiedCurrent: check?.current ?? false,
-      confidence: (n.confidence || "medium").toLowerCase(),
+      ...evidence,
+      verified: !n.last_verified ? "Owner-added" : check?.current && !current ? null : check?.label ?? null,
+      verifiedCurrent: current,
+      ...(current ? venueOfferWindow(place, now) : null),
     });
   }
   return out.slice(0, limit);
@@ -166,7 +173,8 @@ export function mergeTodaysDeals(
 ): TodaysDeal[] {
   const bySlug = new Map<string, TodaysDeal>();
   for (const d of jsonDeals) bySlug.set(d.slug, d);
-  for (const d of dbDeals) bySlug.set(d.slug, d); // DB wins
+  // Owner rows arrive newest first. Superseded checks cannot revive a held correction.
+  for (const d of [...dbDeals].reverse()) bySlug.set(d.slug, d);
   return [...bySlug.values()]
     .sort(
       (a, b) =>
@@ -185,9 +193,10 @@ export function mergeTodaysDeals(
  */
 export const getMergedTodaysDeals = cache(
   async (now: Date, limit = Number.MAX_SAFE_INTEGER): Promise<TodaysDeal[]> => {
-    const jsonDeals = todaysDeals(now, limit);
-    const dbDeals = await getDbDealsToday(now, limit);
-    return mergeTodaysDeals(jsonDeals, dbDeals, limit);
+    const jsonDeals = todaysDeals(now, Number.MAX_SAFE_INTEGER);
+    const dbDeals = await getDbDealsToday(now, Number.MAX_SAFE_INTEGER);
+    return mergeTodaysDeals(jsonDeals, dbDeals, Number.MAX_SAFE_INTEGER)
+      .filter(row => row.verifiedCurrent && isCurrentOffer(row, now)).slice(0, limit);
   },
 );
 
@@ -195,6 +204,7 @@ export type MergedFieldHappyHour = {
   slug: string;
   happy_hour: {
     schedule: string;
+    confidence?: string;
     details?: string;
     last_verified?: string;
     source_url?: string;
@@ -213,6 +223,7 @@ export const getMergedHappyHours = cache(
         slug: item.slug,
         happy_hour: {
           schedule: item.happy_hour.schedule,
+          confidence: item.happy_hour.confidence,
           details: item.happy_hour.details,
           last_verified: item.happy_hour.last_verified,
           source_url: item.happy_hour.source_url,
@@ -225,21 +236,25 @@ export const getMergedHappyHours = cache(
       [],
     );
     const todayIso = easternIso(now);
-    for (const n of notes) {
+    for (const n of [...notes].reverse()) {
       if (n.kind !== "happy_hour") continue;
       if (n.expires_at && n.expires_at < todayIso) continue;
       const schedule = [n.day_of_week, n.hours].filter(Boolean).join(" ").trim();
-      if (!schedule) continue;
+      if (!schedule) {
+        bySlug.delete(n.place_slug);
+        continue;
+      }
       bySlug.set(n.place_slug, {
         slug: n.place_slug,
         happy_hour: {
           schedule,
+          confidence: n.confidence?.toLowerCase(),
           details: n.text.trim() || undefined,
           last_verified: n.last_verified ?? undefined,
           source_url: n.source_url ?? undefined,
         },
       });
     }
-    return [...bySlug.values()];
+    return [...bySlug.values()].filter(entry => isCurrentOffer(entry.happy_hour, now));
   },
 );

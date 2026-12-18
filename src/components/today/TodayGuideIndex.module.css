@@ -17,7 +17,7 @@
   place-items: center;
   overflow: hidden;
   border-inline-end: 1px solid var(--app-border);
-  background: color-mix(in srgb, var(--app-vermilion, #a03b2d) 14%, var(--app-bg));
+  background: color-mix(in srgb, var(--app-brand) 14%, var(--app-bg));
 }
 .guide[data-guide-kind="beer"] .art {
   background: color-mix(in srgb, var(--app-forest-text) 18%, var(--app-bg));
@@ -30,12 +30,12 @@
   aspect-ratio: 1;
   flex: none;
   overflow: hidden;
-  background: #fffdf8;
-  border: 1px solid #cabfa9;
+  background: var(--app-ink-inverse);
+  border: 1px solid var(--app-border-strong);
   border-radius: 50%;
 }
 .mark + .mark { margin-inline-start: -.55rem; }
-.mark[data-plate="dark"] { background: #241e19; }
+.mark[data-plate="dark"] { background: var(--app-media-ink); }
 .mark img { padding: 12%; }
 .art .marks { display: grid; grid-template-columns: repeat(2, 1.7rem); justify-content: center; }
 .art .mark { width: 2.75rem; border-width: 2px; }

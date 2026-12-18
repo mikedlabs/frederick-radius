@@ -35,8 +35,7 @@ describe("computePlaceTrustReport", () => {
     expect(report.open_assertions.stale_or_missing).toBeLessThanOrEqual(
       report.open_assertions.asserting,
     );
-    // The freshness flag is off in tests, so the stale set is advisory and
-    // does not trip the gate yet.
+    expect(report.open_assertions.stale_or_missing).toBe(0);
     expect(report.open_assertions.below_gate).toBe(false);
   });
 });

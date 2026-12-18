@@ -71,7 +71,7 @@ export default function BrowsePlacesDisclosure({
       >
         <LayoutGrid className="h-4 w-4" strokeWidth={2.25} />
       </span>
-      <span className="min-w-0 flex-1 text-[12.5px] font-semibold" style={{ color: "var(--app-ink-2)" }}>
+      <span className="min-w-0 flex-1 text-meta-lg font-semibold" style={{ color: "var(--app-ink-2)" }}>
         {mounted ? "Browse all categories" : "Browse all places"}
       </span>
     </>

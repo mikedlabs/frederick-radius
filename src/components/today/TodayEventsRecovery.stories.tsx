@@ -302,6 +302,9 @@ export const ImagelessFollowUps390: Story = {
     const cards = Array.from(canvasElement.querySelectorAll<HTMLElement>('article[data-decision-entity="event"]'));
     await expect(cards).toHaveLength(imagelessRows.length);
     await expect(canvasElement.querySelector("img")).toBeNull();
+    await expect(canvas.getByText("3 picks")).toBeVisible();
+    await expect(canvasElement.querySelector("details")).not.toHaveAttribute("open");
+    canvas.getByText("2 more today").click();
     const [lead, ...followUps] = cards;
     await expect(canvas.queryByText("View event", { exact: true })).toBeNull();
     for (const card of cards) {
@@ -331,7 +334,8 @@ export const ImagelessFollowUps390: Story = {
     const live = token("--app-link"), quiet = token("--app-ink-2");
     await expect(live).not.toBe(quiet);
     const timeColor = (text: string) => getComputedStyle(canvas.getByText(text, { exact: true })).color;
-    await expect(timeColor("Now · 9:17 AM")).toBe(live);
+    await expect(timeColor("9:17 AM")).toBe(live);
+    await expect(canvas.queryByText(/Now ·/)).toBeNull();
     await expect(timeColor("7:00 PM")).toBe(live);
     await expect(timeColor("8:30 PM")).toBe(live);
     await expect(within(followUps[1]).getByText("Sold out")).toBeVisible();
@@ -369,13 +373,14 @@ export const EnlargedTextOnlyRelative320: Story = {
     // The full View revalidates and rejects the data URL supplied in response.
     await expect(canvasElement.querySelector("img")).toBeNull();
     await expect(canvasElement.querySelector("[data-event-photo-credit]")).toBeNull();
-    await expect(canvas.getByText("Now · 9:17 AM", { exact: true })).toBeVisible();
+    canvas.getByText("2 more today").click();
+    await expect(canvas.getByText("9:17 AM", { exact: true })).toBeVisible();
     await expect(canvas.getByText("Today", { exact: true })).toBeVisible();
-    await expect(canvas.queryByText("9:17 AM", { exact: true })).toBeNull();
+    await expect(canvas.queryByText(/Now ·/)).toBeNull();
     await expect(canvas.getByText("All day", { exact: true })).toBeVisible();
     await expect(canvas.getByText("Offline current fixture", { exact: true })).toBeVisible();
     await expect(canvas.getByText("Offline all-day fixture", { exact: true })).toBeVisible();
-    await waitFor(() => expect(canvas.getByText(/Partial coverage/)).toBeVisible());
+    await waitFor(() => expect(canvas.getByText("3 picks · Partial calendar")).toBeVisible());
     await expect(canvas.getByRole("link", { name: "All events today" })).toHaveAttribute("href", "/events?lens=today");
     await assertReadable(canvasElement);
     await assertControls(canvasElement);

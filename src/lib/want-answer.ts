@@ -16,12 +16,11 @@ import {
   formatHoursLine,
   formatTime,
   getOpenStatus,
+  hoursStatusExpiresAt,
   type OpenStatus,
 } from "@/lib/hours";
 import { formatDistance, haversineMeters } from "@/lib/geo";
-import { mayAssertOpenState } from "@/lib/hours-freshness";
-import { mayAssertNoneOpen } from "@/lib/hours-availability";
-import { mayPublishVisitabilityHours } from "@/lib/hours-visitability";
+import { hasReliableHours, mayAssertNoneOpen } from "@/lib/hours-availability";
 import {
   coffeeIntentTier,
   isChainName,
@@ -70,7 +69,8 @@ type WantPlaceSnapshot = PlaceCardData & {
 
 const WANT_PLACES = CLIENT_RAW as unknown as WantPlaceSnapshot[];
 
-export type WantRow = {
+export type WantRow = Pick<PlaceCardData, "hours_updated_at" | "hours_source" | "hours_verified"> & {
+  hoursExpires?: string;
   slug: string;
   name: string;
   /** The one mono fact: "Open until 9pm" / "Closing soon · 10pm" / "Opens 7am". */
@@ -209,7 +209,8 @@ function withWantDecision(
  *  The presentation fields (municipality, known_for, tips…) are optional so
  *  the pure ranking tests stay tiny; buildWantAnswer feeds the generated slim
  *  public-place snapshot. */
-export type WantCandidate = {
+export type WantCandidate = Pick<PlaceCardData, "hours_updated_at" | "hours_source" | "hours_verified"> & {
+  hoursExpires?: string;
   slug: string;
   name: string;
   open_status: OpenStatus;
@@ -333,6 +334,12 @@ function toRow(
   return {
     slug: c.slug,
     name: c.name,
+    ...(c.hours_verified && c.hours_updated_at ? {
+      hours_source: c.hours_source,
+      hours_verified: true,
+      hours_updated_at: c.hours_updated_at,
+      hoursExpires: c.hoursExpires,
+    } : {}),
     // Inside the "Opens later" group the "Closed · " prefix is redundant —
     // the group heading already says it.
     fact:
@@ -346,7 +353,8 @@ function toRow(
     where: townLabel(c),
     detail: signatureOf(c),
     tip: c.field_note_tip?.trim() || null,
-    deal: usefulDealHook(c.deal_hook),
+    // A short price string has no offer review date. Keep the row neutral.
+    deal: null,
     why: reasons.map((reason) => reason.label),
     decisionReasons: [...reasons],
     confidence,
@@ -896,11 +904,12 @@ export function buildWantAnswer(
         }),
     )
     .map((p) => {
-      const mayAssertHours = mayAssertOpenState(
-        p.hours_verified,
-        p.hours_updated_at,
-        now,
-      ) && mayPublishVisitabilityHours(p.slug, p.hours, now);
+      const mayAssertHours = hasReliableHours(p, now);
+      const status: OpenStatus = mayAssertHours
+        ? getOpenStatus(p.hours, { verified: true }, now)
+        : p.hours || p.hours_updated_at
+          ? { state: "unverified" }
+          : { state: "unknown" };
       return {
         ...p,
         intent_fit_tier:
@@ -913,11 +922,8 @@ export function buildWantAnswer(
         // schedule." Both states stay out of open/closed claims, but the
         // former can honestly say "Hours not confirmed" instead of implying
         // that no hours were ever posted.
-        open_status: mayAssertHours
-          ? getOpenStatus(p.hours, { verified: true }, now)
-          : p.hours || p.hours_updated_at
-            ? { state: "unverified" as const }
-            : { state: "unknown" as const },
+        open_status: status,
+        hoursExpires: hoursStatusExpiresAt(status, now, p.hours_updated_at, p.hours?._official?.expires_at),
         distance_m: origin ? haversineMeters(origin, p.geom) : undefined,
       };
     });

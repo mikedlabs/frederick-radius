@@ -37,6 +37,8 @@ describe("pickTonightEvent", () => {
     const aliveAtFive = event({
       slug: "alive-at-five-2026-07-16",
       title: "Alive @ Five · La Unica",
+      source_url: "https://example.test/event",
+      confidence: "curated",
       starts_at: "2026-07-16T21:00:00.000Z",
       ends_at: "2026-07-17T00:00:00.000Z",
       hero_image: undefined,
@@ -50,6 +52,7 @@ describe("pickTonightEvent", () => {
     });
 
     expect(pickTonightEvent(now, [trivia, aliveAtFive])?.slug).toBe(aliveAtFive.slug);
+    expect(pickTonightEvent(now, [trivia, { ...aliveAtFive, last_verified_at: null }])?.slug).toBe(trivia.slug);
   });
 
   it("selects the July 23 Alive at Five listing before the event begins", () => {

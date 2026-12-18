@@ -2,6 +2,7 @@
 
 import { act, type ImgHTMLAttributes, type SyntheticEvent } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PlaceCardData } from "@/lib/loaders/places";
 import { mapListPhotoLoader } from "@/components/map/map-list-photo-loader";
@@ -42,6 +43,13 @@ import PlaceCard from "./PlaceCard";
 
 const photoName = "places/test-place/photos/test-photo";
 const googleSource = "https://www.google.com/maps/place/test/data=!3m1!1e3";
+// These fixtures carry a compact loader verdict and the separate hours
+// observation behind it. The listing and photograph timestamps stay untouched.
+const checkedHours = {
+  hours_verified: true,
+  hours_source: "first_party" as const,
+  hours_updated_at: new Date(Date.now() - 3_600_000).toISOString(),
+};
 const place: PlaceCardData = {
   // Controlled unowned, non-preferred landmark for Google → Commons coverage.
   slug: "media-remote-landmark-fixture", name: "Controlled remote landmark",
@@ -139,7 +147,7 @@ describe("PlaceCard selected media and credit", () => {
   });
 
   it("keeps confirmed closure information while removing repetitive unknown Parks hours copy", async () => {
-    const park = { ...place, slug: "carroll-creek-promenade", open_status: { state: "closed" as const } };
+    const park = { ...place, ...checkedHours, slug: "carroll-creek-promenade", open_status: { state: "closed" as const } };
     await act(async () => root.render(<PlaceCard place={park} variant="discovery" discoverySurface="nearby" discoveryIntent="parks" />));
     expect(container.textContent).toContain("Closed");
     expect(container.textContent).not.toContain(park.address);
@@ -212,7 +220,7 @@ describe("PlaceCard selected media and credit", () => {
 
   describe("each fact once", () => {
     // 480 m is inside the 1200 m range where placeReasons adds a "0.3 mi away" chip.
-    const close: PlaceCardData = { ...place, slug: "fact-once-fixture", category: "brewery", distance_m: 480,
+    const close: PlaceCardData = { ...place, ...checkedHours, slug: "fact-once-fixture", category: "brewery", distance_m: 480,
       tags: ["dog-friendly"], open_status: { state: "open", closesAt: "21:00", closingSoon: false },
       google_photo_url: undefined, google_photo_attribution: undefined };
     const chips = () => [...container.querySelectorAll('[aria-label="Reasons this is shown"] > span')].map((chip) => chip.textContent);
@@ -240,12 +248,42 @@ describe("PlaceCard selected media and credit", () => {
       expect([...container.querySelectorAll("p")].filter((p) => !p.textContent)).toEqual([]);
     });
 
+    it.each(["row", "grid", "answer", "feature", "tile", "discovery"] as const)(
+      "rejects a stale or unverified open claim in a %s card",
+      async variant => {
+        for (const patch of [
+          { hours_verified: false },
+          { hours_updated_at: new Date(Date.now() - 8 * 86_400_000).toISOString() },
+          { hours_updated_at: undefined },
+        ]) {
+          const candidate = { ...close, ...patch };
+          const html = renderToStaticMarkup(<PlaceCard place={candidate} variant={variant} showSource={false} />);
+          expect(html).not.toMatch(/Open now|Open until|Closing soon|Hours checked|data-hours-evidence/);
+          await render(candidate, variant);
+          expect(container.textContent).not.toMatch(/Open now|Open until|Closing soon|Hours checked/);
+          expect(container.querySelector("[data-hours-evidence]")).toBeNull();
+        }
+      },
+    );
+
+    it.each(["row", "grid", "answer", "feature", "tile", "discovery"] as const)(
+      "keeps a closure and its own source beside other facts exactly once on a %s card",
+      async variant => {
+        await render({ ...close, open_status: { state: "closed" } }, variant);
+        expect(container.textContent?.match(/Closed/g)).toHaveLength(1);
+        expect(container.querySelectorAll("[data-hours-evidence]")).toHaveLength(1);
+        expect(container.querySelector("[data-hours-evidence] [data-source-chip]")?.textContent).toBe("Official schedule");
+        expect(container.querySelector("[data-hours-evidence] time")?.getAttribute("datetime")).toBe(checkedHours.hours_updated_at);
+      },
+    );
+
     it("leaves the freed chip seat empty instead of promoting a third reason", async () => {
       // placeReasons returns open, distance, dog-friendly. Row and grid cap at two.
-      await render(close, "row");
-      expect(chips()).toEqual(["Open now"]);
-      await render(close, "grid");
-      expect(chips()).toEqual(["Open now"]);
+      for (const variant of ["row", "grid"] as const) {
+        await render(close, variant);
+        expect(chips()).toEqual(["Open now"]);
+        expect(container.querySelectorAll("[data-hours-evidence]")).toHaveLength(1);
+      }
     });
 
     it("falls back to the plain status line when distance was the only reason", async () => {
@@ -696,7 +734,7 @@ describe("PlaceCard selected media and credit", () => {
   it("shows the actual confirmed status and only one supplied discovery fact", async () => {
     const fact = "The entrance is beside the garden on Market Street.";
     await render({ ...place, slug: "carroll-creek-linear-park-frederick", google_photo_url: undefined, google_photo_attribution: undefined,
-      open_status: { state: "closed" }, field_note_tip: fact,
+      ...checkedHours, open_status: { state: "closed" }, field_note_tip: fact,
       known_for: ["A second fact that should stay on the detail page."] }, "discovery");
     expect(container.textContent).toContain("Closed");
     expect(container.textContent).not.toContain("Hours not confirmed");

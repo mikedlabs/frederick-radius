@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
+import { Surface } from "@/components/ui/Row";
 import PlaceCardPhoto, { PlaceCardPhotoCredit } from "./PlaceCardPhoto";
 import { usePlacePhotoData } from "@/components/place/usePlacePhoto";
 import { CATEGORY_BY_SLUG } from "@/data/categories";
@@ -10,7 +11,11 @@ import { formatDistance } from "@/lib/geo";
 import SaveButton from "@/components/saved/SaveButton";
 import { usePlaceSheet } from "./PlaceSheetProvider";
 import { haptic } from "@/lib/haptics";
+import { subscribeToEvidenceClock } from "@/components/ui/FreshnessChip";
+import { mayAssertOpenState } from "@/lib/hours-freshness";
+import { isDisplayOnlyHours, isScheduleEvidenceCurrent } from "@/lib/hours";
 import PlaceStatus from "./PlaceStatus";
+import HoursEvidence from "./HoursEvidence";
 import { knownFor } from "@/lib/cuisine";
 import { ArrowUpRight, Star, NotebookPen, PawPrint } from "lucide-react";
 import { CategoryShapeGlyph } from "./CategoryBadge";
@@ -21,7 +26,7 @@ import SourceBadge from "./SourceBadge";
 import discoveryStyles from "./NearbyDiscoveryCard.module.css";
 import PlaceCategoryArtwork from "./PlaceCategoryArtwork";
 import { nearbyParksPhotoPlan } from "@/lib/nearby-parks-layout";
-import FieldNoteTag, { DealHookTag } from "./FieldNoteTag";
+import FieldNoteTag from "./FieldNoteTag";
 import { ReasonChipRow } from "@/components/ui/ReasonChip";
 import { placeReasons, type PlaceReasonChip } from "@/lib/place-reasons";
 import { placeCardPhotoPlan, recordPlaceCardPhotoResult, selectedPlaceCardPhoto, type PlaceCardPhotoResult, type PlaceCardPhotoState } from "@/lib/place-card-photo";
@@ -52,7 +57,7 @@ function Rave({
   if (!rating || !count || count < 20) return null;
   return (
     <span
-      className={`inline-flex items-center gap-1 text-[12px] font-semibold tabular-nums ${className}`}
+      className={`inline-flex items-center gap-1 text-meta font-semibold tabular-nums ${className}`}
       style={{ color: "var(--app-ink-2)" }}
       title={`${rating.toFixed(1)} from ${count.toLocaleString()} Google reviews`}
     >
@@ -182,7 +187,7 @@ function FactAndDistance({
 }
 
 export default function PlaceCard({
-  place,
+  place: supplied,
   compact = false,
   variant = "row",
   // Default OFF for dense-list variants (row/tile/grid), where a repeated
@@ -223,6 +228,18 @@ export default function PlaceCard({
    *  the canonical hero only; kept in the type so existing callers compile. */
   galleryPhotos?: string[];
 }) {
+  // A saved card can outlive its server verdict. Subscribe to a boolean so
+  // rows only rerender when their own evidence actually expires.
+  const hoursAreCurrent = () => {
+    const now = new Date();
+    return mayAssertOpenState(supplied.hours_verified, supplied.hours_updated_at, now)
+      && (!supplied.hours || (!isDisplayOnlyHours(supplied.hours)
+        && isScheduleEvidenceCurrent(supplied.hours, now)));
+  };
+  // A serialized verdict can already be stale before hydration.
+  const current = useSyncExternalStore(subscribeToEvidenceClock, hoursAreCurrent, hoursAreCurrent);
+  const place: PlaceCardData = current || supplied.open_status.state === "unknown" || supplied.open_status.state === "unverified"
+    ? supplied : { ...supplied, hours_verified: false, open_status: { state: "unknown" } };
   // Nearby answer rows use the compact media slot so a 320px phone keeps room
   // for the name, the distance and the hours note.
   const compactMedia = compact || (variant === "row" && hoursInMeta);
@@ -270,7 +287,12 @@ export default function PlaceCard({
   // Neutral mode drops the editorial "why" chips entirely (the /map list is a
   // reflection of the map, not a ranked pick); open/closed still shows via the
   // variant's PlaceStatus.
-  const reasons = neutral ? [] : placeReasons(place);
+  // The source date belongs beside the status. A generic “Hours checked”
+  // reason would otherwise take its place and hide a closure.
+  const reasons = neutral ? [] : placeReasons(place).filter(reason => reason.kind !== "hours_checked");
+  const statusByReasons = place.open_status.state === "open"
+    ? <HoursEvidence place={place} />
+    : <PlaceStatus place={place} status={place.open_status} />;
   // Every variant that shows chips also prints the distance in its own text
   // line, so the "0.3 mi away" chip would state it twice. Each variant applies
   // its chip cap first and drops the echo second: the seat stays empty instead
@@ -305,7 +327,7 @@ export default function PlaceCard({
       ? directionsHref(place.geom.lat, place.geom.lng)
       : `https://www.google.com/maps/dir/?api=1&destination=${place.geom.lat},${place.geom.lng}`;
     return (
-      <article
+      <Surface
         ref={photoAnchorRef}
         data-place-card-variant="discovery"
         data-place-card-surface={discoverySurface}
@@ -341,7 +363,7 @@ export default function PlaceCard({
               {parksDiscovery ? town && <p className={discoveryStyles.parkTown}>{town}</p>
                 : place.address && <p className={discoveryStyles.address}>{place.address}</p>}
               {(!parksDiscovery || !hoursUnknown || place.distance_m !== undefined) && <div className={discoveryStyles.facts}>
-                {parksDiscovery ? <PlaceStatus status={place.open_status} /> : hoursUnknown ? <span>Hours not confirmed</span> : <PlaceStatus status={place.open_status} />}
+                {parksDiscovery ? <PlaceStatus place={place} status={place.open_status} /> : hoursUnknown ? <span>Hours not confirmed</span> : <PlaceStatus place={place} status={place.open_status} />}
                 {place.distance_m !== undefined && <span className={discoveryStyles.distance}>{formatDistance(place.distance_m)}</span>}
               </div>}
               {!parksDiscovery && photo && fact && <p className={discoveryStyles.note}>{fact}</p>}
@@ -349,24 +371,24 @@ export default function PlaceCard({
           </div> : <div className={photo ? "p-4" : "flex items-start gap-3 p-3"}>
             {!photo && <CategoryMark category={place.category} size={44} />}
             <div className="min-w-0 flex-1">
-              <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] leading-normal" style={{ color: "var(--app-ink-2)" }}>
+              <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-meta-lg leading-normal" style={{ color: "var(--app-ink-2)" }}>
                 <span>{cat?.name ?? place.category}</span>
                 {town && <><span aria-hidden>·</span><span>{town}</span></>}
                 {place.distance_m !== undefined && <><span aria-hidden>·</span><span className="tabular-nums">{formatDistance(place.distance_m)}</span></>}
               </p>
-              <h3 className={`mt-1 break-words font-semibold leading-[1.15] tracking-[-0.035em] [overflow-wrap:anywhere] ${photo ? "text-[24px]" : "text-[20px]"}`} style={{ color: "var(--app-ink)" }}>
+              <h3 className={`mt-1 break-words font-semibold leading-[1.15] tracking-[-0.035em] [overflow-wrap:anywhere] ${photo ? "text-heading" : "text-title"}`} style={{ color: "var(--app-ink)" }}>
                 {place.name}
               </h3>
-              <div className="mt-2 text-[13px] leading-normal" style={{ color: "var(--app-ink-2)" }}>
-                {hoursUnknown ? <span>Hours not confirmed</span> : <PlaceStatus status={place.open_status} className="!text-[13px] !text-[var(--app-ink-2)]" />}
+              <div className="mt-2 text-meta-lg leading-normal" style={{ color: "var(--app-ink-2)" }}>
+                {hoursUnknown ? <span>Hours not confirmed</span> : <PlaceStatus place={place} status={place.open_status} className="!text-meta-lg !text-[var(--app-ink-2)]" />}
               </div>
-              {photo && fact && <p className="mt-2 line-clamp-2 text-[14px] leading-[1.45]" style={{ color: "var(--app-ink-2)" }}>{fact}</p>}
+              {photo && fact && <p className="mt-2 line-clamp-2 text-small leading-[1.45]" style={{ color: "var(--app-ink-2)" }}>{fact}</p>}
             </div>
           </div>}
           </span>
         </button>
         {!parksDiscovery && credit}
-        <div className={nearby ? `${discoveryStyles.actions} ${parksDiscovery ? discoveryStyles.parksActions : ""}` : "grid grid-cols-2 gap-2 px-4 pb-4 [&_button]:flex-row [&_button]:gap-2 [&_button]:border [&_button]:border-[var(--app-control-border)] [&_button]:text-[13px]"}>
+        <div className={nearby ? `${discoveryStyles.actions} ${parksDiscovery ? discoveryStyles.parksActions : ""}` : "grid grid-cols-2 gap-2 px-4 pb-4 [&_button]:flex-row [&_button]:gap-2 [&_button]:border [&_button]:border-[var(--app-control-border)] [&_button]:text-meta-lg"}>
           <SaveButton refType="place" refId={place.slug} label={`Save ${actionName}`} barLabel={parksDiscovery ? undefined : "Save"} />
           <a
             href={directions}
@@ -374,7 +396,7 @@ export default function PlaceCard({
             rel="noopener noreferrer"
             aria-label={`Directions to ${actionName}`}
             data-press-target={nearby ? "secondary" : undefined}
-            className="flex min-h-[52px] min-w-0 items-center justify-center gap-2 rounded-[var(--app-radius-md)] border px-2 py-2 text-[13px] font-semibold leading-snug outline-none focus-visible:ring-2 focus-visible:ring-[var(--app-focus)]"
+            className="flex min-h-[52px] min-w-0 items-center justify-center gap-2 rounded-[var(--app-radius-md)] border px-2 py-2 text-meta-lg font-semibold leading-snug outline-none focus-visible:ring-2 focus-visible:ring-[var(--app-focus)]"
             style={{ borderColor: nearby ? "var(--app-brand)" : "var(--app-control-border)", color: nearby ? "var(--app-on-brand)" : "var(--app-link)" }}
           >
             <span data-press-face={nearby ? "" : undefined} className="inline-flex items-center justify-center gap-2">
@@ -384,7 +406,7 @@ export default function PlaceCard({
           </a>
         </div>
         {parksDiscovery && credit}
-      </article>
+      </Surface>
     );
   }
 
@@ -393,7 +415,7 @@ export default function PlaceCard({
   // category mark keeps its real facts usable when every source fails.
   if (variant === "feature") {
     return (
-      <article
+      <Surface
         className="tactile relative overflow-hidden rounded-[var(--app-radius-lg)] bg-[var(--app-bg-elevated)]"
         style={{ boxShadow: "var(--app-elev-1), var(--app-edge), var(--app-hi)" }}
       >
@@ -429,14 +451,14 @@ export default function PlaceCard({
                 )}
               </p>
               {place.field_note_tip && (
-                <p className="mt-1.5 flex gap-1.5 text-[12px] leading-snug" style={{ color: "var(--app-ink-2)" }}>
+                <p className="mt-1.5 flex gap-1.5 text-meta leading-snug" style={{ color: "var(--app-ink-2)" }}>
                   <NotebookPen className="mt-[2px] h-3 w-3 shrink-0" strokeWidth={2.25} style={{ color: "var(--app-link)" }} aria-hidden />
                   <span className="line-clamp-2">{place.field_note_tip}</span>
                 </p>
               )}
               <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
-                <PlaceStatus status={place.open_status} className="!text-[12px]" />
-                {place.deal_hook ? <DealHookTag label={place.deal_hook} /> : place.field_notes && !place.field_note_tip ? <FieldNoteTag /> : null}
+                <PlaceStatus place={place} status={place.open_status} className="!text-meta" />
+                {place.field_notes && !place.field_note_tip ? <FieldNoteTag /> : null}
                 {leadReasons.length > 0 ? (
                   <ReasonChipRow reasons={leadReasons} />
                 ) : (
@@ -451,7 +473,7 @@ export default function PlaceCard({
         <div className="absolute right-2.5 top-2.5 z-10">
           <SaveButton refType="place" refId={place.slug} label={`Save ${actionName}`} />
         </div>
-      </article>
+      </Surface>
     );
   }
 
@@ -463,7 +485,7 @@ export default function PlaceCard({
     return (
       // PLAIN TOOL: the lead pick sits on the page ground. The photo keeps
       // its 6px corners; no fill, paper texture, stripe or lift.
-      <article data-place-card-variant="answer" className="relative min-w-0">
+      <Surface data-place-card-variant="answer" className="relative min-w-0">
         <button
           type="button"
           data-press-target="card"
@@ -488,7 +510,7 @@ export default function PlaceCard({
                     {cat?.name ?? place.category}
                   </span>
                   {place.distance_m !== undefined && (
-                    <span className="ml-auto shrink-0 text-[11px] font-semibold tabular-nums" style={{ color: "var(--app-ink-3)" }}>
+                    <span className="ml-auto shrink-0 text-caption font-semibold tabular-nums" style={{ color: "var(--app-ink-3)" }}>
                       {formatDistance(place.distance_m)}
                     </span>
                   )}
@@ -505,10 +527,10 @@ export default function PlaceCard({
             )}
             {/* The decision row: open + closing time, rating, price. */}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <PlaceStatus status={place.open_status} />
+              <PlaceStatus place={place} status={place.open_status} />
               <Rave rating={place.google_rating} count={place.google_rating_count} />
               {place.price_band && (
-                <span className="text-[12px] font-semibold" style={{ color: "var(--app-ink-3)" }}>
+                <span className="text-meta font-semibold" style={{ color: "var(--app-ink-3)" }}>
                   {"$".repeat(place.price_band)}
                 </span>
               )}
@@ -519,12 +541,12 @@ export default function PlaceCard({
                 own intel) leads over a Google review snippet, which leads over the
                 "Loved for" tag list. One voice, never stacked. */}
             {place.field_note_tip ? (
-              <p className="flex gap-1.5 text-[13px] leading-snug" style={{ color: "var(--app-ink-2)" }}>
+              <p className="flex gap-1.5 text-meta-lg leading-snug" style={{ color: "var(--app-ink-2)" }}>
                 <NotebookPen className="mt-[2px] h-3.5 w-3.5 shrink-0" strokeWidth={2.25} style={{ color: "var(--app-link)" }} aria-hidden />
                 <span className="line-clamp-2">{place.field_note_tip}</span>
               </p>
             ) : loved.length > 0 ? (
-              <p className="text-[12px]" style={{ color: "var(--app-ink-3)" }}>
+              <p className="text-meta" style={{ color: "var(--app-ink-3)" }}>
                 <span className="font-semibold" style={{ color: "var(--app-ink-2)" }}>Loved for</span>{" "}
                 {loved.join(" · ")}
               </p>
@@ -536,7 +558,7 @@ export default function PlaceCard({
         <div className="absolute right-2.5 top-2.5 z-10">
           <SaveButton refType="place" refId={place.slug} label={`Save ${actionName}`} />
         </div>
-      </article>
+      </Surface>
     );
   }
 
@@ -545,7 +567,7 @@ export default function PlaceCard({
   if (variant === "tile") {
     const tileReasons = withoutDistanceEcho(nonOpenReasons.slice(0, 2));
     return (
-      <article
+      <Surface
         className="tactile relative w-[244px] shrink-0 overflow-hidden rounded-[var(--app-radius-lg)] border bg-[var(--app-bg-elevated)]"
         style={{
           borderColor: "var(--app-border)",
@@ -566,33 +588,32 @@ export default function PlaceCard({
           <div className="space-y-2 p-3.5 pb-4">
             <div className={`flex items-center gap-2.5${!photo ? " pr-9" : ""}`}>
               {!photo && <CategoryMark category={place.category} size={40} />}
-              <span className="truncate text-[10px] font-bold uppercase tracking-[0.1em]" style={{ color: "var(--app-ink)" }}>
+              <span className="truncate text-caption font-bold uppercase tracking-[0.1em]" style={{ color: "var(--app-ink)" }}>
                 {cat?.name ?? place.category}
               </span>
               <span className="ml-auto">
                 <OpenClosedDot status={place.open_status} />
               </span>
             </div>
-            <h3 className="text-[15px] font-semibold leading-snug tracking-tight" style={{ color: "var(--app-ink)" }}>
+            <h3 className="text-body font-semibold leading-snug tracking-tight" style={{ color: "var(--app-ink)" }}>
               {place.name}
             </h3>
             {/* Subtitle no longer echoes the category — the uppercase
                 header already states it. Lead with what's NEW (known-for),
                 then distance; nothing repeated. */}
             <FactAndDistance
-              className="text-[12px]"
+              className="text-meta"
               lead={place.known_for?.[0] && <span style={{ color: "var(--app-ink-2)" }}>{place.known_for[0]}</span>}
               distance_m={place.distance_m}
             />
-            {place.deal_hook ? <DealHookTag label={place.deal_hook} compact /> : place.field_notes ? <FieldNoteTag compact /> : null}
+            {place.field_notes ? <FieldNoteTag compact /> : null}
             {tileReasons.length > 0 ? (
               <ReasonChipRow reasons={tileReasons} className="pt-0.5" />
             ) : (
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                <PlaceStatus status={place.open_status} className="!text-[12px]" />
-                <Rave rating={place.google_rating} count={place.google_rating_count} className="!text-[12px]" />
-              </div>
+              <Rave rating={place.google_rating} count={place.google_rating_count} className="!text-meta" />
             )}
+            {place.open_status.state !== "unknown" && place.open_status.state !== "unverified" &&
+              <HoursEvidence place={place} />}
           </div>
           <div aria-hidden className="h-[3px] w-full" style={{ background: color }} />
           </span>
@@ -606,7 +627,7 @@ export default function PlaceCard({
         <div className="absolute right-2 top-2 z-10">
           <SaveButton refType="place" refId={place.slug} label={`Save ${actionName}`} />
         </div>
-      </article>
+      </Surface>
     );
   }
 
@@ -616,7 +637,7 @@ export default function PlaceCard({
     const gridReasons = withoutDistanceEcho(reasons.slice(0, 2));
     return (
       // PLAIN TOOL: a compact cell on the page ground, with no fill or lift.
-      <article data-place-card-variant="grid" className="relative min-w-0">
+      <Surface data-place-card-variant="grid" className="relative min-w-0">
         <button
           type="button"
           data-press-target="card"
@@ -633,17 +654,20 @@ export default function PlaceCard({
           <div className="flex items-start gap-2.5 py-2.5">
             {!photo && <CategoryMark category={place.category} />}
             <div className="min-w-0 flex-1 space-y-0.5">
-              <h3 className="line-clamp-2 text-[15px] font-semibold leading-[1.2] tracking-tight" style={{ color: "var(--app-ink)" }}>
+              <h3 className="line-clamp-2 text-body font-semibold leading-[1.2] tracking-tight" style={{ color: "var(--app-ink)" }}>
                 {place.name}
               </h3>
-              <FactAndDistance className="text-[11px]" lead={cat?.name ?? place.category} distance_m={place.distance_m} />
-              {place.deal_hook ? <DealHookTag label={place.deal_hook} compact /> : place.field_notes ? <FieldNoteTag compact /> : null}
+              <FactAndDistance className="text-caption" lead={cat?.name ?? place.category} distance_m={place.distance_m} />
+              {place.field_notes ? <FieldNoteTag compact /> : null}
               {gridReasons.length > 0 ? (
-                <ReasonChipRow reasons={gridReasons} className="pt-0.5" />
+                <>
+                  <ReasonChipRow reasons={gridReasons} className="pt-0.5" />
+                  {statusByReasons}
+                </>
               ) : (
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                  <PlaceStatus status={place.open_status} className="!text-[11px]" />
-                  <Rave rating={place.google_rating} count={place.google_rating_count} className="!text-[11px]" />
+                  <PlaceStatus place={place} status={place.open_status} className="!text-caption" />
+                  <Rave rating={place.google_rating} count={place.google_rating_count} className="!text-caption" />
                 </div>
               )}
             </div>
@@ -651,7 +675,7 @@ export default function PlaceCard({
           </span>
         </button>
         <PlaceCardPhotoCredit source={photo} loaded={photoLoaded} />
-      </article>
+      </Surface>
     );
   }
 
@@ -664,16 +688,11 @@ export default function PlaceCard({
     && (compact || !rowReasons.some((r) => r.kind === "dog_friendly"));
   // The same label as text, for the reasons line: it joins that one muted
   // line instead of adding a second colored tag beside it.
-  const rowTag = place.deal_hook
-    ? { label: place.deal_hook, title: `Verified deal on file: ${place.deal_hook}`, color: "var(--app-accent-text)", kind: "deal-hook" as const }
-    : place.field_notes
-      ? { label: "Field notes", title: "Source-linked local notes on file: happy hour, a deal, parking, or an insider tip", color: "var(--app-brand-text)", kind: "field-note" as const }
-      : null;
-  const inlineTag = place.deal_hook ? (
-    <DealHookTag label={place.deal_hook} compact />
-  ) : place.field_notes ? (
-    <FieldNoteTag compact />
-  ) : null;
+  // The compact place payload cannot establish the date of a specific offer.
+  const rowTag = place.field_notes
+    ? { label: "Field notes", title: "Local notes on file", color: "var(--app-brand-text)", kind: "field-note" as const }
+    : null;
+  const inlineTag = place.field_notes ? <FieldNoteTag compact /> : null;
   const rowHoursUnknown = place.open_status.state === "unknown" || place.open_status.state === "unverified";
   const rowTown = MUNICIPALITY_BY_SLUG[place.municipality]?.name ?? place.city;
   const rowRated = Boolean(place.google_rating && (place.google_rating_count ?? 0) >= 20);
@@ -681,10 +700,10 @@ export default function PlaceCard({
   // or deal tag stays on the place sheet so a dense answer list stays calm.
   const rowFacts = (
     <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-      <PlaceStatus status={place.open_status} />
+      <PlaceStatus place={place} status={place.open_status} />
       <Rave rating={place.google_rating} count={place.google_rating_count} />
       {place.price_band && (
-        <span className="text-[12px] font-medium" style={{ color: "var(--app-ink-3)" }}>
+        <span className="text-meta font-medium" style={{ color: "var(--app-ink-3)" }}>
           {"$".repeat(place.price_band)}
         </span>
       )}
@@ -695,11 +714,7 @@ export default function PlaceCard({
     // PLAIN TOOL: a ruled row on the page ground. No card, no lift, no
     // category stripe; the row ends in one hairline and the list's last row
     // may drop it where the section already draws a rule.
-    <article
-      data-place-row
-      className="relative border-b"
-      style={{ borderColor: "var(--app-border)" }}
-    >
+    <Surface variant="ruled" data-place-row className="relative">
       <button
         type="button"
         data-press-target="card"
@@ -737,20 +752,20 @@ export default function PlaceCard({
         <div className="pointer-events-none relative z-10 flex min-w-0 flex-1 flex-col justify-center">
           <div className="flex items-start gap-2">
             <h3
-              className={`line-clamp-2 min-w-0 flex-1 font-semibold leading-[1.3] tracking-tight ${compact ? "text-[15px]" : "text-[17px]"}`}
+              className={`line-clamp-2 min-w-0 flex-1 font-semibold tracking-tight ${compact ? "text-body" : "text-row-title"}`}
               style={{ color: "var(--app-ink)" }}
             >
               {place.name}
             </h3>
             {showSource && <SourceBadge place={place} size="sm" />}
             {place.distance_m !== undefined && !hoursInMeta && (
-              <span className="ml-auto mt-[2px] shrink-0 whitespace-nowrap text-[14px] font-medium tabular-nums" style={{ color: "var(--app-ink-2)" }}>
+              <span className="ml-auto mt-[2px] shrink-0 whitespace-nowrap text-small font-medium tabular-nums" style={{ color: "var(--app-ink-2)" }}>
                 {formatDistance(place.distance_m)}
               </span>
             )}
           </div>
           {hoursInMeta ? (
-            <p data-place-row-meta className="mt-0.5 text-[14px] leading-snug [text-wrap:pretty]" style={{ color: "var(--app-ink-3)" }}>
+            <p data-place-row-meta className="mt-0.5 text-small leading-snug [text-wrap:pretty]" style={{ color: "var(--app-ink-3)" }}>
               {/* Distance leads the meta line here, so a long name keeps the
                   full width beside the media slot on a 320px phone. */}
               {place.distance_m !== undefined && (
@@ -763,7 +778,7 @@ export default function PlaceCard({
               {(place.tags ?? []).includes("dog-friendly") && <> · <span data-place-row-dog-friendly>Dog-friendly</span></>}
               {rowHoursUnknown && <> · <span data-place-row-hours-unknown>Hours not confirmed</span></>}
             </p>
-          ) : <p className="mt-0.5 flex items-center gap-1 text-[14px] leading-snug" style={{ color: "var(--app-ink-2)" }}>
+          ) : <p className="mt-0.5 flex items-center gap-1 text-small leading-snug" style={{ color: "var(--app-ink-2)" }}>
             {showPaw && (
               <PawPrint
                 className="h-3 w-3 shrink-0"
@@ -778,7 +793,7 @@ export default function PlaceCard({
             </span>
           </p>}
           {place.market_day && (
-            <p className="mt-0.5 truncate text-[12px] font-medium" style={{ color: "var(--app-brand-text)" }}>
+            <p className="mt-0.5 truncate text-meta font-medium" style={{ color: "var(--app-brand-text)" }}>
               {place.market_day}{place.market_hours ? ` · ${place.market_hours}` : ""}
             </p>
           )}
@@ -788,6 +803,7 @@ export default function PlaceCard({
             ) : rowReasons.length > 0 ? (
               <div className="mt-1">
                 <ReasonLabels reasons={rowReasons} tag={rowTag} />
+                {statusByReasons}
               </div>
             ) : rowFacts
           )}
@@ -801,6 +817,6 @@ export default function PlaceCard({
       <div className="relative z-10 [&_.place-card-photo-credit]:border-t-0 [&_.place-card-photo-credit]:px-0">
         <PlaceCardPhotoCredit source={photo} loaded={photoLoaded} />
       </div>
-    </article>
+    </Surface>
   );
 }

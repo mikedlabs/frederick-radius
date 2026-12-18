@@ -61,9 +61,9 @@ describe("LiveOpenStatus", () => {
   });
 
   it("replaces the placeholder with the state for the visitor's own clock after hydration", async () => {
-    container.innerHTML = renderToString(<LiveOpenStatus hours={hours} verified initial={bakedAtNight} />);
+    container.innerHTML = renderToString(<LiveOpenStatus hours={hours} verified initial={bakedAtNight} hoursCheckedAt="2026-10-13T12:00:00Z" />);
     await act(async () => {
-      root = hydrateRoot(container, <LiveOpenStatus hours={hours} verified initial={bakedAtNight} />);
+      root = hydrateRoot(container, <LiveOpenStatus hours={hours} verified initial={bakedAtNight} hoursCheckedAt="2026-10-13T12:00:00Z" />);
     });
     expect(container.textContent).toBe("Closed · Opens 11:30am");
     expect(container.querySelector("[data-place-status-pending]")).toBeNull();
@@ -79,15 +79,38 @@ describe("LiveOpenStatus", () => {
     expect(container.querySelector("[data-place-status-line]")).toBeNull();
   });
 
+  it("drops a current verdict immediately when the same mounted place loses its hours", async () => {
+    vi.setSystemTime(new Date("2026-10-14T18:00:00Z"));
+    root = createRoot(container);
+    const props = { verified: true, initial: bakedAtNight, hoursCheckedAt: "2026-10-13T12:00:00Z" };
+    await act(async () => root!.render(<LiveOpenStatus hours={hours} {...props} />));
+    expect(container.textContent).toContain("Open until");
+    await act(async () => root!.render(<LiveOpenStatus {...props} />));
+    expect(container.textContent).toContain("Hours not recently confirmed");
+    expect(container.textContent).not.toContain("Open until");
+  });
+
   it("keeps the state current on the minute tick", async () => {
     vi.setSystemTime(new Date("2026-10-14T15:29:30Z"));
     await act(async () => {
       root = createRoot(container);
-      root.render(<LiveOpenStatus hours={hours} verified initial={bakedAtNight} />);
+      root.render(<LiveOpenStatus hours={hours} verified initial={bakedAtNight} hoursCheckedAt="2026-10-13T12:00:00Z" />);
     });
     expect(container.textContent).toBe("Closed · Opens 11:30am");
     await act(async () => { vi.advanceTimersByTime(60_000); });
     expect(container.textContent).toBe("Open until 10pm");
+  });
+
+  it("withdraws a live claim when the check expires in an open tab", async () => {
+    vi.setSystemTime(new Date("2026-10-14T18:00:00Z"));
+    await act(async () => {
+      root = createRoot(container);
+      root.render(<LiveOpenStatus hours={hours} verified initial={bakedAtNight} hoursCheckedAt="2026-10-07T18:00:00Z" />);
+    });
+    expect(container.textContent).toContain("Open until");
+    await act(async () => { vi.advanceTimersByTime(60_000); });
+    expect(container.textContent).not.toContain("Open until");
+    expect(container.textContent).toContain("Hours not recently confirmed");
   });
 
   it("still paints the states that do not depend on the time of day from the server value", () => {
@@ -97,9 +120,9 @@ describe("LiveOpenStatus", () => {
       .toContain("Hours not recently confirmed");
   });
 
-  it("keeps the server state for a place with no structured hours, because nothing fresher can be computed", () => {
+  it("drops a cached verdict without supporting hours", () => {
     const html = renderToString(<LiveOpenStatus verified initial={{ state: "open", closesAt: "21:00", closingSoon: false }} />);
-    expect(html).toContain("Open until 9pm");
+    expect(html).toContain("Hours not recently confirmed");
     expect(html).not.toContain("data-place-status-pending");
   });
 });

@@ -56,10 +56,10 @@ export default async function PoolsToday({ now }: { now: Date }) {
                   size={44}
                 />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14px] font-semibold" style={{ color: "var(--app-ink)" }}>
+                  <span className="block truncate text-small font-semibold" style={{ color: "var(--app-ink)" }}>
                     {p.name}
                   </span>
-                  <span className="flex items-center gap-1.5 text-[12px]" style={{ color: p.openNow ? "var(--app-positive)" : "var(--app-ink-3)" }}>
+                  <span className="flex items-center gap-1.5 text-meta" style={{ color: p.openNow ? "var(--app-positive)" : "var(--app-ink-3)" }}>
                     <span
                       aria-hidden
                       className="h-2 w-2 shrink-0 rounded-full"
@@ -73,7 +73,7 @@ export default async function PoolsToday({ now }: { now: Date }) {
           );
         })}
       </ul>
-      <Link href="/nearby?c=pools" className="tap-44 inline-flex items-center gap-1 text-[13px] font-semibold" style={{ color: "var(--app-link)" }}>
+      <Link href="/nearby?c=pools" className="tap-44 inline-flex items-center gap-1 text-meta-lg font-semibold" style={{ color: "var(--app-link)" }}>
         All pools <ChevronRight className="h-4 w-4" strokeWidth={2.25} aria-hidden />
       </Link>
     </section>

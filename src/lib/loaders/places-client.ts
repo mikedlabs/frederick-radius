@@ -1,17 +1,11 @@
 import CLIENT_RAW from "@/data/places-client.json" with { type: "json" };
 import type { PlaceCardData } from "@/lib/loaders/places";
 import { haversineMeters, type LngLat } from "@/lib/geo";
-import { getOpenStatus, isDisplayOnlyHours, isScheduleEvidenceCurrent } from "@/lib/hours";
-import { isHoursFresh } from "@/lib/hours-freshness";
-import { mayPublishVisitabilityHours } from "@/lib/hours-visitability";
+import { currentPlaceHours } from "@/lib/hours-availability";
 import { publishablePlaceWebsite } from "@/lib/place-website-policy";
 import { clientPlaceOperationalState } from "@/lib/place-operational-policy";
 
 type ClientPlaceData = PlaceCardData & {
-  /** Build-time policy stamped by build-client-places. This avoids reading a
-   * private server env var from a browser bundle while still aging strict
-   * schedules out during a long-lived deployment. */
-  hours_policy_strict?: boolean;
   /** Build-time verdict from the canonical loader. Rich author/source data is
    * hydrated only when a photo is opened, not repeated across the catalog. */
   google_photo_policy_passed?: true;
@@ -78,24 +72,10 @@ const BY_SLUG: Record<string, PlaceCardData> = (() => {
  */
 function withLiveStatus(p: ClientPlaceData, now: Date = new Date()): PlaceCardData {
   const operational = clientPlaceOperationalState(p, now);
-  const mayAssertHours = Boolean(
-    operational.mayAssertHours && p.hours_verified &&
-      p.hours &&
-      (!p.hours_policy_strict || isHoursFresh(p.hours_updated_at, now)) &&
-      ((p.hours._official?.kind === "merchant" && isDisplayOnlyHours(p.hours)) || mayPublishVisitabilityHours(p.slug, p.hours, now)) &&
-      (!p.hours._official || p.hours._official.slug === p.slug) &&
-      isScheduleEvidenceCurrent(p.hours, now),
-  );
   return {
     ...p,
     is_operational: operational.status,
-    hours: mayAssertHours ? p.hours : undefined,
-    hours_verified: mayAssertHours,
-    open_status: getOpenStatus(
-      mayAssertHours ? p.hours : undefined,
-      { verified: mayAssertHours },
-      now,
-    ),
+    ...currentPlaceHours(p, now, operational.mayAssertHours),
   };
 }
 

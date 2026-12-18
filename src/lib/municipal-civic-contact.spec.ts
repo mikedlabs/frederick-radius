@@ -44,10 +44,11 @@ describe("municipal office-hour evidence", () => {
     expect(municipalOfficeHours(contact, checkedAt, NOW)).toEqual({ state: "unknown", checkedDate: null });
     expect(municipalCheckedDate(checkedAt, NOW)).toBeNull();
   });
-  it("uses the existing inclusive seven-day limit and five-minute skew tolerance", () => {
+  it("uses the inclusive seven-day limit and rejects any future check", () => {
     expect(municipalOfficeHours(contact, "2026-10-05T15:00:00.000Z", NOW).state).toBe("current");
     expect(municipalOfficeHours(contact, "2026-10-05T14:59:59.000Z", NOW).state).toBe("stale");
-    expect(municipalOfficeHours(contact, "2026-10-12T15:05:00.000Z", NOW).state).toBe("current");
+    expect(municipalOfficeHours(contact, "2026-10-12T15:00:00.000Z", NOW).state).toBe("current");
+    expect(municipalOfficeHours(contact, "2026-10-12T15:00:00.001Z", NOW).state).toBe("unknown");
     expect(municipalOfficeHours(contact, "2026-10-12T15:05:00.001Z", NOW).state).toBe("unknown");
   });
 });

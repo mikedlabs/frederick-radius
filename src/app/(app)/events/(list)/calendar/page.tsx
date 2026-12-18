@@ -26,7 +26,8 @@ export default async function CalendarPage({
   searchParams: Promise<{ m?: string | string[]; d?: string | string[] }>;
 }) {
   const { m, d } = await searchParams;
-  const today = easternDayKey(new Date());
+  const now = new Date();
+  const today = easternDayKey(now);
   const month = typeof m === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(m) ? m : today.slice(0, 7);
   // Every day has a native destination before hydration. Only a real date in
   // this displayed month can select the server-rendered day panel.
@@ -34,17 +35,17 @@ export default async function CalendarPage({
     ? d
     : today.slice(0, 7) === month ? today : null;
   const [y, mo] = month.split("-").map(Number);
-  const { byDay, total, sourceHealth } = await getMonthEvents(new Date(Date.UTC(y, mo - 1, 1, 12)));
+  const { byDay, total, sourceHealth } = await getMonthEvents(new Date(Date.UTC(y, mo - 1, 1, 12)), now);
 
   return (
     <div className="space-y-4">
       <header className="space-y-1">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.1em]" style={{ color: "var(--app-ink-3)" }}>
+            <p className="text-caption font-medium uppercase tracking-[0.1em]" style={{ color: "var(--app-ink-3)" }}>
               Monthly calendar
             </p>
-            <h1 className="font-serif text-[24px] font-semibold tracking-tight" style={{ color: "var(--app-ink)" }}>
+            <h1 className="font-serif text-heading font-semibold tracking-tight" style={{ color: "var(--app-ink)" }}>
               Events calendar
             </h1>
           </div>
@@ -66,7 +67,7 @@ export default async function CalendarPage({
           {sourceHealth.unavailable.join(" ")} Some listings may be missing.
         </p>
       )}
-      <MonthGrid month={month} initialDay={initialDay} byDay={byDay} total={total} degraded={sourceHealth.degraded} />
+      <MonthGrid month={month} initialDay={initialDay} nowMs={now.getTime()} byDay={byDay} total={total} degraded={sourceHealth.degraded} />
     </div>
   );
 }

@@ -49,8 +49,8 @@ export default function SectionHeading({
     <header className="section-heading flex min-w-0 flex-wrap items-end gap-x-3 gap-y-1 min-[360px]:flex-nowrap">
       <h2
         className={`${small
-            ? "flex min-w-0 items-baseline gap-2 font-sans text-[16px] font-bold leading-tight tracking-[-0.01em]"
-            : "flex min-w-0 items-baseline gap-2 font-sans text-[20px] font-bold leading-tight tracking-[-0.02em]"}${hasTrailingAction ? " max-[359px]:basis-full" : ""}`}
+            ? "flex min-w-0 items-baseline gap-2 font-sans text-body-lg font-bold leading-tight tracking-[-0.01em]"
+            : "flex min-w-0 items-baseline gap-2 font-sans text-title font-bold leading-tight tracking-[-0.02em]"}${hasTrailingAction ? " max-[359px]:basis-full" : ""}`}
         style={{ color: "var(--app-ink)" }}
       >
         {/* PLAIN TOOL: no accent tick. A sentence-case heading one clear step
@@ -67,7 +67,7 @@ export default function SectionHeading({
         </span>
         {count !== undefined && (
           <span
-            className={`font-sans ${small ? "text-[13px]" : "text-[15px]"} font-medium tabular-nums tracking-normal`}
+            className={`font-sans ${small ? "text-meta-lg" : "text-body"} font-medium tabular-nums tracking-normal`}
             style={{ color: "var(--app-ink-3)" }}
           >
             {count}

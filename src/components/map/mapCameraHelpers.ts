@@ -4,6 +4,7 @@
 // originals.
 
 import type { Map as MapboxMap } from "mapbox-gl";
+import { easternParts, easternWallToUtcISO } from "@/lib/tz";
 import type { LngLat } from "@/lib/geo";
 import { MUNICIPALITIES } from "@/data/municipalities";
 import { nearbyReachBounds } from "./mapNearbyScope";
@@ -74,13 +75,11 @@ export function municipalityDisplayName(value: string): string {
   );
 }
 
-/** An instant whose Frederick wall-clock hour equals `scrubHour` — we shift
- *  from "now" by the delta so getOpenStatus (which reads Frederick time)
- *  evaluates hours at the scrubbed hour without constructing a zoned date. */
-export function scrubInstant(scrubHour: number): Date {
-  const local = new Date(new Date().toLocaleString("en-US", { timeZone: "America/New_York" }));
-  const curH = local.getHours() + local.getMinutes() / 60;
-  return new Date(Date.now() + (scrubHour - curH) * 3_600_000);
+/** Project a Frederick wall time, including on clock-change days. */
+export function scrubInstant(scrubHour: number, observedNow = new Date()): Date {
+  const { year, month, day } = easternParts(observedNow);
+  const minutes = Math.round(scrubHour * 60);
+  return new Date(easternWallToUtcISO(year, month, day, Math.floor(minutes / 60), minutes % 60));
 }
 
 /** Keep the county outline clear of whichever edge owns the map instrument.

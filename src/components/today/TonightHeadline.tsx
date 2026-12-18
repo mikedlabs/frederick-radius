@@ -2,7 +2,8 @@ import type { EventWithMeta } from "@/lib/loaders/events";
 // Data-free formatter (never the loader) so this stays a light leaf.
 import { eventDateBlock } from "@/lib/events/format";
 import { CATEGORY_BY_SLUG } from "@/data/categories";
-import { isEventLiveNow } from "@/lib/eventWhenLabel";
+import { isConfirmedLiveEvent } from "@/lib/events/decision-verification";
+import { EventEvidence } from "@/components/event/EventEvidence";
 import { isKeysEvent } from "@/lib/today/keysEvent";
 import { SoldOutLabel } from "@/components/event/SoldOutLabel";
 import { isSoldOut } from "@/lib/events/ticket-status";
@@ -63,11 +64,11 @@ export function TonightHeadlineContent({
   embedded = false,
   approvedVisual,
 }: TonightHeadlineProps & { approvedVisual: EventCardVisual | null }) {
-  const live = isEventLiveNow(event, now);
+  const live = isConfirmedLiveEvent(event, now);
   const displayTitle = eventDisplayTitle(event);
   const soldOut = isSoldOut(event);
   const date = eventDateBlock(event);
-  const accent = CATEGORY_BY_SLUG[event.category]?.color ?? "#7A7975";
+  const accent = CATEGORY_BY_SLUG[event.category]?.color ?? "var(--app-ink-3)";
   const tonight = !event.is_all_day && easternStartHour(event.starts_at) >= 17;
   // The one editor's pick, and it SAYS so (the unlabeled hero was the first
   // "why is this big?" of the old section) — same wording the What's-on
@@ -113,7 +114,7 @@ export function TonightHeadlineContent({
         {label}
       </p>
       {isKeysEvent(event) ? (
-        <KeysCard event={event} variant="feature" />
+        <KeysCard event={event} nowMs={now.getTime()} variant="feature" />
       ) : (
         <TodayHeadlineCard eventSlug={event.slug} titleId={titleId} detailId={detailId}
           visual={approvedVisual} accent={accent} priority={!embedded}>
@@ -141,6 +142,7 @@ export function TonightHeadlineContent({
             {where && <span style={{ color: "var(--app-ink-3)" }}> · {where}</span>}
             {!soldOut && event.is_free && <span style={{ color: "var(--app-cool-text)" }}> · Free</span>}
           </p>
+          <EventEvidence event={event} nowMs={now.getTime()} />
           {physical && eventHasPreciseDisplayLocation(event) ? (
             <EventWalkTime dest={event.geom} />
           ) : null}

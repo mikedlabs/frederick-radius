@@ -1,6 +1,6 @@
 import { easternWallToUtcISO } from "@/lib/tz";
 import { isThanksgivingDate } from "@/lib/holidays";
-import { isHoursFresh } from "@/lib/hours-freshness";
+import { HOURS_MAX_AGE_DAYS, isHoursFresh } from "@/lib/hours-freshness";
 import type { DayOfWeek, Hours, HoursWindow } from "@/data/places";
 
 const DAYS: DayOfWeek[] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
@@ -124,7 +124,7 @@ function dayForDate(date: string): DayOfWeek {
   return DAYS[new Date(`${date}T12:00:00Z`).getUTCDay()];
 }
 
-/** First-party evidence always expires, including during an emergency provider rollback. */
+/** First-party evidence can expire before the seven-day outer limit. */
 export function isScheduleEvidenceCurrent(hours: Hours, at: Date): boolean {
   const evidence = hours._official;
   if (!evidence) return true;
@@ -195,13 +195,20 @@ export function hoursForDate(hours: Hours, at: Date = new Date()): HoursWindow[]
 
 export function getOpenStatus(
   hours: Hours | undefined,
-  options: { verified?: boolean } = {},
+  options: { verified?: boolean; scrubObservedNow?: Date } = {},
   now: Date = new Date(),
 ): OpenStatus {
   if (!hours) return { state: "unknown" };
   if (isDisplayOnlyHours(hours)) return { state: "unknown" };
-  if (!options.verified) return { state: "unverified" };
-  if (!Number.isFinite(now.getTime()) || !isScheduleEvidenceCurrent(hours, now)) return { state: "unknown" };
+  if (options.verified !== true) return { state: "unverified" };
+  if (!Number.isFinite(now.getTime())) return { state: "unknown" };
+  // Earlier today is a view of today's published schedule. Its source can
+  // have been checked after that hour. Never extend another day or a future
+  // visit beyond the accepted evidence.
+  const observed = options.scrubObservedNow;
+  const checkAt = observed && now < observed && nowInFrederick(now).date === nowInFrederick(observed).date
+    ? observed : now;
+  if (!isScheduleEvidenceCurrent(hours, checkAt)) return { state: "unknown" };
   const { date, minutes } = nowInFrederick(now);
   if (needsThanksgivingConfirmation(hours, date)) return { state: "unknown" };
   // November's ordinary schedules need the same date-aware next-opening and
@@ -238,7 +245,7 @@ function getWeeklyOpenStatus(
   now: Date = new Date(),
 ): OpenStatus {
   if (!hours) return { state: "unknown" };
-  if (!options.verified) return { state: "unverified" };
+  if (options.verified !== true) return { state: "unverified" };
   const { day, minutes } = nowInFrederick(now);
 
   const todayWindows = hours[day] ?? [];
@@ -288,6 +295,37 @@ function getWeeklyOpenStatus(
   return { state: "closed" };
 }
 
+
+/**
+ * A compact verdict cannot recompute tomorrow's exceptions or a new window.
+ * Retire it at the next local transition, midnight, or loss of evidence.
+ * Use the snapshot clock, including for explicitly dated requests.
+ */
+export function hoursStatusExpiresAt(
+  status: OpenStatus,
+  now: Date,
+  observed: string | undefined,
+  officialExpiry?: string,
+): string | undefined {
+  if (status.state === "unknown" || status.state === "unverified") return undefined;
+  if (!observed || !isHoursFresh(observed, now)) return now.toISOString();
+  const { minutes, date } = nowInFrederick(now);
+  const hhmm = status.state === "closed"
+    ? status.opensToday ? status.opensAt : undefined
+    : status.closesAt;
+  const boundary = hhmm ? parseHHMM(hhmm) : 1440;
+  // A late-night window may close after midnight. Stop at the date change.
+  const stop = boundary <= minutes ? 1440 : Math.min(boundary, 1440);
+  if (!Number.isFinite(stop)) return now.toISOString();
+  const [year, month, day] = date.split("-").map(Number);
+  const transition = Date.parse(easternWallToUtcISO(year, month, day, Math.floor(stop / 60), stop % 60));
+  const until = Math.min(
+    transition,
+    Date.parse(observed) + HOURS_MAX_AGE_DAYS * 86_400_000 + 1,
+    officialExpiry === undefined ? Infinity : Date.parse(officialExpiry),
+  );
+  return Number.isFinite(until) ? new Date(until).toISOString() : now.toISOString();
+}
 
 export function formatTime(hhmm: string): string {
   const [hStr, m] = hhmm.split(":");

@@ -37,6 +37,18 @@ describe("one card per production and Eastern day", () => {
     expect(groupShowtimes(cards)).toEqual(cards);
   });
 
+  it("never borrows the first performance's check for a group", () => {
+    const first = { ...matinee, last_verified_at: "2026-12-19T15:00:00.000Z" };
+    const second = { ...evening, last_verified_at: "2026-12-19T11:00:00.000Z" };
+    const nowMs = Date.parse(first.last_verified_at);
+    const grouped = groupShowtimes([first, second], nowMs)[0];
+    expect(grouped.showtimeCheck).toBe(second.last_verified_at);
+    expect(grouped.last_verified_at).toBe(first.last_verified_at);
+    expect(groupShowtimes([first, evening], nowMs)[0].showtimeCheck).toBeNull();
+    expect(groupShowtimes([first, second], nowMs - 1)[0].showtimeCheck).toBeNull();
+    expect(groupShowtimes([first, { ...second, last_verified_at: "2026-11-31T14:00:00Z" }], nowMs)[0].showtimeCheck).toBeNull();
+  });
+
   it("keeps each price and published end with its own occurrence, including a third start", () => {
     const rows = groupShowtimes([
       { ...evening, ticket_status: undefined, price_text: " $25 ", ends_at: "2026-12-20T02:30Z" },

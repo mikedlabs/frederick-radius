@@ -29,18 +29,26 @@ import { mapPopupSource } from "./mapPopupSource";
 import MapResultSurface from "./MapResultSurface";
 import { withMapReturnTo } from "@/lib/map-return";
 import { eventDisplayTitle } from "@/lib/events/display-title";
+import { formatEventWhen } from "@/lib/events/format";
+import { EventCreditLine } from "@/components/event/EventEvidence";
 
-function eventWhen(startsAt: string): string {
-  const date = new Date(startsAt);
+function eventWhen(event: EventPin): string {
+  const date = new Date(event.starts_at);
   if (!Number.isFinite(date.getTime())) return "Time unavailable";
-  return new Intl.DateTimeFormat("en-US", {
+  if (event.is_all_day) {
+    return formatEventWhen({
+      is_all_day: true, starts_at: event.starts_at, ends_at: event.ends_at ?? event.starts_at,
+    });
+  }
+  const label = event.published_time === "date" ? "Time not listed" : null;
+  const when = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/New_York",
     weekday: "short",
     month: "short",
     day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
+    ...(label ? {} : { hour: "numeric", minute: "2-digit" }),
   }).format(date);
+  return label ? `${when} · ${label}` : when;
 }
 
 function observedWhen(value?: string): string | null {
@@ -56,10 +64,12 @@ function observedWhen(value?: string): string | null {
 
 export function MapEventPeek({
   event,
+  nowMs,
   onClose,
   parking = [],
 }: {
   event: EventPin;
+  nowMs?: number;
   onClose: () => void;
   parking?: ParkingPin[];
 }) {
@@ -94,11 +104,13 @@ export function MapEventPeek({
         </span>
         <span className="map-peek-text">
           <span className="map-peek-cat" style={{ color }}>
-            {eventWhen(event.starts_at)}
+            {eventWhen(event)}
           </span>
           <span className="map-peek-name font-serif">{displayTitle}</span>
           <span className="map-peek-detail">{event.venue_name}</span>
-          <span className="map-peek-source">Listing from {event.source_label ?? "Frederick Radius"}. Confirm with the organizer before you go.</span>
+          <EventCreditLine sourceLabel={event.source_label ? `Listing from ${event.source_label}.` : undefined}
+            checkedAt={event.verified_at} startsAt={event.starts_at} nowMs={nowMs} />
+          <span className="map-peek-source">Confirm with the organizer before you go.</span>
           {plan && (
             <span className="map-peek-detail" style={{ marginTop: '8px', padding: '6px 8px', background: 'var(--app-bg-sunken)', borderRadius: '6px' }}>
               <strong>Parking near here:</strong> {plan.primaryGarage.name}.

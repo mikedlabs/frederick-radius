@@ -1,3 +1,5 @@
+import { EventEvidence } from "./EventEvidence";
+import { eventCredit } from "@/lib/events/source-label";
 import { ShowtimeCard } from "./ShowtimeCard";
 import { hasShowtimes } from "@/lib/events/showtimes";
 import { eventDisplayTitle } from "@/lib/events/display-title";
@@ -118,10 +120,10 @@ export default function EventAgenda({
         <div className="max-w-sm py-2">
           <div className="mb-4">
             <CalendarDays aria-hidden className="mb-2 h-6 w-6" strokeWidth={1.75} style={{ color: "var(--app-ink-3)" }} />
-            <h3 className="font-sans text-[18px] font-semibold leading-tight tracking-tight" style={{ color: "var(--app-ink)" }}>
+            <h3 className="font-sans text-lead font-semibold leading-tight tracking-tight" style={{ color: "var(--app-ink)" }}>
               No events found.
             </h3>
-            <p className="mt-1 text-[13px] leading-relaxed text-pretty" style={{ color: "var(--app-ink-2)" }}>
+            <p className="mt-1 text-meta-lg leading-relaxed text-pretty" style={{ color: "var(--app-ink-2)" }}>
               We don&apos;t have anything on the calendar for this exact window. Try one of these instead:
             </p>
           </div>
@@ -135,7 +137,7 @@ export default function EventAgenda({
               <Link
                 key={link.href}
                 href={link.href}
-                className="flex min-h-[44px] items-center justify-center rounded-[var(--app-radius-md)] border px-3 text-center text-[13px] font-semibold transition-colors hover:bg-[var(--app-bg-sunken)]"
+                className="flex min-h-[44px] items-center justify-center rounded-[var(--app-radius-md)] border px-3 text-center text-meta-lg font-semibold transition-colors hover:bg-[var(--app-bg-sunken)]"
                 style={{ borderColor: "var(--app-control-border)", color: "var(--app-ink)" }}
               >
                 {link.label}
@@ -155,12 +157,12 @@ export default function EventAgenda({
             <h3 className="font-serif text-base font-semibold tracking-tight" style={{ color: "var(--app-ink)" }}>
               {d.heading}
             </h3>
-            <span className="text-[11px]" style={{ color: "var(--app-ink-3)" }}>
+            <span className="text-caption" style={{ color: "var(--app-ink-3)" }}>
               {d.events.length} {d.events.length === 1 ? "event" : "events"}
             </span>
           </div>
           {d.ongoing ? (
-            <p className="mb-2 text-[12px] leading-relaxed" style={{ color: "var(--app-ink-3)" }}>
+            <p className="mb-2 text-meta leading-relaxed" style={{ color: "var(--app-ink-3)" }}>
               These listings span several days. Check the publisher for individual dates and opening hours.
             </p>
           ) : null}
@@ -172,7 +174,7 @@ export default function EventAgenda({
               if (hasShowtimes(e)) return (
                 <li key={e.slug} className="px-3">
                   <ShowtimeCard title={eventDisplayTitle(e)} venue={eventDecisionLocation(e)}
-                    surface="events" showtimes={e.showtimes} />
+                    surface="events" showtimes={e.showtimes} credit={eventCredit(e)} nowMs={nowMs} />
                 </li>
               );
               const cat = CATEGORY_BY_SLUG[e.category];
@@ -192,7 +194,7 @@ export default function EventAgenda({
                   >
                     <div className="flex items-center gap-3">
                       <span
-                        className="w-14 shrink-0 text-[12px] font-semibold tabular-nums"
+                        className="w-14 shrink-0 text-meta font-semibold tabular-nums"
                         style={{ color: "var(--app-link)" }}
                       >
                         {d.ongoing
@@ -202,14 +204,15 @@ export default function EventAgenda({
                             : nyTime(e.starts_at)}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block line-clamp-2 text-[14px] font-semibold" style={{ color: "var(--app-ink)" }}>
+                        <span className="block line-clamp-2 text-small font-semibold" style={{ color: "var(--app-ink)" }}>
                           {e.title}
                         </span>
-                        <span className="block text-[12px]" style={{ color: "var(--app-ink-3)" }}>
+                        <span className="block text-meta" style={{ color: "var(--app-ink-3)" }}>
                           {isSoldOut(e) && <SoldOutLabel className="mr-1" />}{eventDecisionLocation(e)}
                         </span>
+                        <EventEvidence event={e} nowMs={nowMs} />
                         {d.ongoing ? (
-                          <span className="block text-[12px]" style={{ color: "var(--app-ink-3)" }}>
+                          <span className="block text-meta" style={{ color: "var(--app-ink-3)" }}>
                             {formatEventWhen(e)}
                           </span>
                         ) : null}

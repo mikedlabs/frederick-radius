@@ -1,3 +1,8 @@
+import { OfferSchedule } from "@/components/today/OfferSchedule";
+import { HOURS_MAX_AGE_DAYS } from "@/lib/hours-freshness";
+import FreshnessChip from "@/components/ui/FreshnessChip";
+import SourceChip from "@/components/ui/SourceChip";
+import { isCurrentOffer, offerSource } from "@/lib/offer-confidence";
 import { ChevronDown, Clock3, Tag, Car, Lightbulb, ExternalLink, type LucideIcon } from "lucide-react";
 import PlaceSectionLabel from "./PlaceSectionLabel";
 import {
@@ -21,15 +26,6 @@ import {
  * Self-hides when a place has no notes.
  */
 
-function hostOf(u?: string): string | null {
-  if (!u) return null;
-  try {
-    return new URL(u).hostname.replace(/^www\./, "");
-  } catch {
-    return null;
-  }
-}
-
 function Row({
   icon: Icon,
   tint,
@@ -43,19 +39,39 @@ function Row({
   evidence: FNSourced;
   children: React.ReactNode;
 }) {
-  const verified = verifiedLabel(evidence.last_verified);
-  const host = hostOf(evidence.source_url);
+  const now = new Date();
+  const verified = verifiedLabel(evidence.last_verified, now.getTime());
+  const host = offerSource(evidence.source_url);
+  const subject = lead === "Happy hour" ? "Happy hour" : lead === "Special" ? "Special" : null;
+  const current = subject && isCurrentOffer(evidence, now);
+  // The gate includes the exact seventh day. Retire the claim on the first
+  // millisecond outside it, including when the browser restores a parked tab.
+  const expires = Date.parse(evidence.last_verified ?? "") + HOURS_MAX_AGE_DAYS * 86_400_000 + 1;
   return (
     <li className="flex gap-3">
       {/* PLAIN TOOL: the glyph sits bare beside the line, no tinted disc. */}
       <Icon aria-hidden className="mt-[3px] h-4 w-4 shrink-0" strokeWidth={2} style={{ color: tint }} />
-      <span className="min-w-0 flex-1 text-[15px] leading-snug" style={{ color: "var(--app-ink-2)" }}>
+      <span className="min-w-0 flex-1 text-body leading-snug" style={{ color: "var(--app-ink-2)" }}>
         <span>
           {lead && <span className="font-semibold" style={{ color: "var(--app-ink)" }}>{lead} </span>}
           {children}
         </span>
-        <span className="mt-1 flex flex-wrap items-center gap-x-1 text-[13px]" style={{ color: "var(--app-ink-3)" }}>
-          <span>{verified ?? "Verification date not recorded"}</span>
+        <span className="mt-1 flex flex-wrap items-center gap-x-1 text-meta-lg" style={{ color: "var(--app-ink-3)" }}>
+          {subject && current ? (
+            <OfferSchedule checkedAt={now.getTime()} deadlines={[expires]} fallback={
+              <>
+                <span>Check with the venue.</span>
+                <FreshnessChip iso={evidence.last_verified} subject={subject} compact />
+              </>
+            }>
+              <FreshnessChip iso={evidence.last_verified} subject={subject} compact nowMs={now.getTime()} />
+            </OfferSchedule>
+          ) : (
+            <>
+              {subject && <span>Check with the venue.</span>}
+              <span>{subject && verified?.startsWith("verified") ? "Unconfirmed" : verified ?? "Verification date not recorded"}</span>
+            </>
+          )}
           {host && evidence.source_url ? (
             <>
               <span aria-hidden>·</span>
@@ -65,7 +81,7 @@ function Row({
                 rel="noopener noreferrer"
                 className="tap-44-y inline-flex items-center gap-0.5 underline-offset-2 hover:underline"
               >
-                {host}
+                <SourceChip label={host} />
                 <ExternalLink className="h-2.5 w-2.5" strokeWidth={2} aria-hidden />
               </a>
             </>
@@ -99,7 +115,7 @@ function renderRow(row: NoteRow) {
       );
     case "deal":
       return (
-        <Row key={`deal-${row.index}`} icon={Tag} tint="var(--app-ink-2)" evidence={row.evidence}>
+        <Row key={`deal-${row.index}`} icon={Tag} tint="var(--app-ink-2)" lead="Special" evidence={row.evidence}>
           <span className="font-medium" style={{ color: "var(--app-ink)" }}>{row.text}</span>
         </Row>
       );
@@ -152,7 +168,7 @@ export default function FieldNotesCard({ slug }: { slug: string }) {
       {moreRows.length > 0 && (
         <details className="group mt-2">
           <summary
-            className="tap-44 flex min-h-11 cursor-pointer list-none items-center justify-between rounded-[var(--app-radius-sm)] text-[14px] font-semibold [&::-webkit-details-marker]:hidden"
+            className="tap-44 flex min-h-11 cursor-pointer list-none items-center justify-between rounded-[var(--app-radius-sm)] text-small font-semibold [&::-webkit-details-marker]:hidden"
             style={{ color: "var(--app-link)" }}
           >
             <span>{moreRows.length} more {moreRows.length === 1 ? "note" : "notes"}</span>

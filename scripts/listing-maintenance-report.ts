@@ -29,6 +29,35 @@ export function parseMaintenanceArguments(args: string[]): { outputDir?: string;
   return result;
 }
 
+/** Both reports use the same public identities and offline source clocks. */
+export function loadListingHours(now: Date) {
+  const source = new Map(publicPlaces().map((place) => [place.slug, place]));
+  const googleObservations: (string | undefined)[] = [];
+  const inventory: Record<string, HoursInventory> = {};
+  const places = (CLIENT as unknown as MaintenancePlace[]).map((client) => {
+    const raw = source.get(client.slug);
+    if (!raw) throw new Error(`Promoted client slug has no canonical source: ${client.slug}`);
+    const canonical = decoratePlace(raw, undefined, now);
+    const row = (REFRESH as Record<string, { place_id?: string; weekday_hours?: string[]; refreshed_at?: string }>)[client.slug];
+    const accepted = hoursRefreshForAcceptedIdentity(row, canonical.google_place_id);
+    if (accepted) googleObservations.push(accepted.refreshed_at);
+    inventory[client.slug] = { hasSchedule: Boolean((row?.weekday_hours && parseGoogleHours(row.weekday_hours)) || raw.hours),
+      observedAt: accepted?.refreshed_at ?? client.hours_updated_at,
+      // A rejected identity is not allowed to contribute historical hours.
+      identityAccepted: !row?.weekday_hours || Boolean(accepted) };
+    // Retain only the promoted hero. Rich exact attribution is already in the
+    // canonical offline loader; it cannot create an extra Google browse fetch.
+    return { ...client, google_photo_attribution: canonical.google_photo_attribution, google_photo_attributions: canonical.google_photo_attributions };
+  });
+  if (source.size !== places.length) throw new Error("Promoted client/canonical public catalog counts differ.");
+  return {
+    places, asOf: now, officialHours: OFFICIAL, merchantHours: MERCHANT,
+    websiteHours: indexWebsiteHoursArtifact(WEBSITE), hoursInventory: inventory,
+    googleObservations: REFRESH._meta?.rows === Object.keys(REFRESH).filter(key => !key.startsWith("_")).length
+      ? googleObservations : null,
+  };
+}
+
 export function runListingMaintenanceReport(args: string[] = process.argv.slice(2)) {
   const options = parseMaintenanceArguments(args);
   const now = new Date();
@@ -39,25 +68,7 @@ export function runListingMaintenanceReport(args: string[] = process.argv.slice(
   if (options.gitSha && options.gitSha !== actualSha) throw new Error("Supplied revision differs from the checked-out report source.");
   const gitSha = options.gitSha ?? actualSha;
   const readModelState = execFileSync("git", ["status", "--porcelain", "--untracked-files=all"], { cwd: ROOT, encoding: "utf8" }).trim() ? "working_tree" : "committed";
-  const source = new Map(publicPlaces().map((place) => [place.slug, place]));
-  const inventory: Record<string, HoursInventory> = {};
-  const places = (CLIENT as unknown as MaintenancePlace[]).map((client) => {
-    const raw = source.get(client.slug);
-    if (!raw) throw new Error(`Promoted client slug has no canonical source: ${client.slug}`);
-    const canonical = decoratePlace(raw, undefined, now);
-    const row = (REFRESH as Record<string, { place_id?: string; weekday_hours?: string[]; refreshed_at?: string }>)[client.slug];
-    const accepted = hoursRefreshForAcceptedIdentity(row, canonical.google_place_id);
-    inventory[client.slug] = { hasSchedule: Boolean((row?.weekday_hours && parseGoogleHours(row.weekday_hours)) || raw.hours),
-      observedAt: accepted?.refreshed_at ?? client.hours_updated_at,
-      // A rejected identity is not allowed to contribute historical hours.
-      identityAccepted: !row?.weekday_hours || Boolean(accepted) };
-    // Retain only the promoted hero. Rich exact attribution is already in the
-    // canonical offline loader; it cannot create an extra Google browse fetch.
-    return { ...client, google_photo_attribution: canonical.google_photo_attribution, google_photo_attributions: canonical.google_photo_attributions };
-  });
-  if (source.size !== places.length) throw new Error("Promoted client/canonical public catalog counts differ.");
-  const report = { ...buildListingMaintenanceReport({ places, asOf: now, gitSha, dataVersion: manifest.data_version,
-    officialHours: OFFICIAL, merchantHours: MERCHANT, websiteHours: indexWebsiteHoursArtifact(WEBSITE), hoursInventory: inventory,
+  const report = { ...buildListingMaintenanceReport({ ...loadListingHours(now), gitSha, dataVersion: manifest.data_version,
     candidateLimit: options.candidateLimit,
     localAssetExists: (src) => { const file = resolve(ROOT, "public", `.${src}`); return file.startsWith(`${resolve(ROOT, "public")}/`) && existsSync(file); } }), read_model_state: readModelState };
   if (options.outputDir) {

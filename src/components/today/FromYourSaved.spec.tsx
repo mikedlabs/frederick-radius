@@ -55,10 +55,41 @@ describe("Today confirmed saved choices", () => {
   });
 
   it("retains closed saves and never calls saved membership a current opening", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-10-26T20:00:00Z")); // Monday, 4 PM Eastern.
     membership.slugs = new Set(["closed-cafe"]); await render();
-    await respond(0, [{ ...place("closed-cafe", "Closed cafe"), open_status: { state: "closed" } }]);
-    expect(host.textContent).toContain("Closed cafe"); expect(host.textContent).toContain("Closed");
+    await respond(0, [{
+      ...place("closed-cafe", "Closed cafe"),
+      hours_verified: true, hours_updated_at: "2026-10-26T12:00:00Z", hours_source: "google_places",
+      hours: { mon: [{ open: "08:00", close: "13:00" }] },
+    }]);
+    expect(host.textContent).toContain("Closed cafe");
+    expect(host.textContent).toMatch(/Closed cafe.*Closed/);
+    expect(host.querySelector("[data-hours-evidence]")?.textContent).toContain("Google");
     expect(host.textContent).not.toContain("These saved places are open now");
+  });
+
+  it("expires a valid schedule without refetching or trusting a cached status", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-10-26T19:59:30Z"));
+    membership.slugs = new Set(["cafe"]);
+    await render();
+    await respond(0, [{
+      ...place("cafe", "Saved cafe"), hours_verified: true, hours_updated_at: "2026-10-19T20:00:00Z",
+      hours: { mon: [{ open: "12:00", close: "19:00" }] },
+    }]);
+    expect(host.querySelector("[data-hours-evidence]")).not.toBeNull();
+    await act(async () => vi.advanceTimersByTimeAsync(60_000));
+    expect(host.textContent).toContain("Hours not confirmed");
+    expect(host.querySelector("[data-hours-evidence]")).toBeNull();
+    expect(requests).toHaveLength(1);
+  });
+
+  it("keeps an undated cached verdict out of the preview", async () => {
+    membership.slugs = new Set(["cafe"]); await render();
+    await respond(0, [{ ...place("cafe", "Neighborhood cafe"), open_status: { state: "closed" } }]);
+    expect(host.textContent).not.toContain("Closed");
+    expect(host.textContent).toContain("Hours not confirmed");
   });
 
   it("distinguishes unknown/empty membership without sending a detail request", async () => {
@@ -149,9 +180,22 @@ describe("Today confirmed saved choices", () => {
 
   it("releases a hung detail reader on its UI deadline even if the transport ignores abort", async () => {
     vi.useFakeTimers(); membership.slugs = new Set(["hung"]); await render();
+    expect(host.querySelector('[aria-busy="true"] .shimmer')).not.toBeNull();
+    expect(host.querySelector('a[href="/my-radius"]')).not.toBeNull();
+    expect(host.textContent).not.toMatch(/Loading|Checking/);
     await act(async () => vi.advanceTimersByTimeAsync(8_001));
     expect(requests[0].signal.aborted).toBe(true); expect(host.textContent).toContain("could not load");
+    expect(host.querySelector('[aria-busy="true"]')).toBeNull();
+    expect(host.querySelector('a[href="/my-radius"]')).not.toBeNull();
     await respond(0, [place("hung", "Late place")]); expect(host.textContent).not.toContain("Late place");
+  });
+
+  it("offers recovery when a successful response lacks a usable name", async () => {
+    membership.slugs = new Set(["partial"]); await render();
+    await respond(0, [place("partial", "   ")]);
+    expect(host.querySelector('[role="status"]')?.textContent).toContain("could not load");
+    expect(host.querySelector("button")?.textContent).toContain("Try again");
+    expect(requests).toHaveLength(1);
   });
 
   it("keeps unavailable catalog records distinct from an empty saved list", async () => {

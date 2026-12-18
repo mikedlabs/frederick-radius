@@ -73,6 +73,8 @@ export const TileCategoryReadability: Story = {
 const openNearby: PlaceCardData = {
   ...place, slug: "place-without-photography", name: "Example Taproom", category: "brewery",
   address: "100 Example St, Frederick, MD", tags: ["dog-friendly"], distance_m: 480,
+  // Demonstration evidence belongs to this example, independent of the listing date.
+  hours_verified: true, hours_source: "first_party", hours_updated_at: new Date(Date.now() - 3_600_000).toISOString(),
   open_status: { state: "open", closesAt: "21:00", closingSoon: false }, google_photo_url: undefined,
 };
 
@@ -84,7 +86,7 @@ export const EachFactOnce: Story = {
   },
   render: (args) => <div style={{ display: "grid", gap: 12 }}>
     {(["answer", "grid", "row"] as const).map((variant) => <div key={variant} data-variant={variant}><PlaceCard {...args} variant={variant} /></div>)}
-    <div data-variant="row-dog-chip"><PlaceCard {...args} variant="row" place={{ ...openNearby, open_status: { state: "unknown" } }} /></div>
+    <div data-variant="row-dog-chip"><PlaceCard {...args} variant="row" place={{ ...openNearby, hours_verified: false, hours_updated_at: undefined, open_status: { state: "unknown" } }} /></div>
     {/* 112px: a narrow two-up grid cell, tight enough that the category and
         the distance cannot share a line now that the cell has no padding. */}
     <div data-variant="grid-narrow" style={{ width: 112 }}><PlaceCard {...args} variant="grid" /></div>
@@ -136,6 +138,9 @@ export const EachFactOnce: Story = {
     await expect(chips("answer")).toEqual(["Dog-friendly"]);
     await expect(within(card("answer")).getByText(/^Open/)).toBeVisible();
     // Row and grid keep the open chip (their only open signal) and leave the distance seat empty.
+    for (const variant of ["grid", "row", "answer", "tile-long-fact"]) {
+      await expect(card(variant).querySelectorAll("[data-hours-evidence]")).toHaveLength(1);
+    }
     await expect(chips("grid")).toEqual(["Open now"]);
     await expect(chips("row")).toEqual(["Open now"]);
     await expect(card("row").querySelector('svg[aria-label="Dog-friendly"]')).not.toBeNull();

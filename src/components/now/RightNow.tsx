@@ -72,6 +72,7 @@ import { scopeLabel, subscribeScopeChange, scopeTownSlug, type DecisionOriginSou
 import {
   canUseOriginForRanking,
   compareRightNowCandidates,
+  rightNowClosureMatters,
   resolveRightNowAvailabilityMode,
   rightNowHasOpenTier,
   rightNowOrderSentence,
@@ -425,10 +426,9 @@ export default function RightNow({
       .filter((p) => !townKey || p.municipality === townKey)
       .map((p) => {
         const dist = origin ? haversineMeters(origin, p.geom) : Infinity;
-        // Always-available cravings (lodging) count as open regardless of
-        // verified hours — a hotel you can book any night must never be hidden
-        // by the open-now gate just because its front-desk hours aren't posted.
-        const open = Boolean(craving?.alwaysOpen) || isOpenNow(p.open_status);
+        // A desk schedule describes the desk. Lodging ignores closure for
+        // ranking without inventing a verified-open claim for the hotel.
+        const open = isOpenNow(p.open_status);
         return { p, dist, open };
       });
   }, [
@@ -487,7 +487,7 @@ export default function RightNow({
       .map((place) => ({
         place,
         distance: haversineMeters(origin, place.geom),
-        open: Boolean(craving?.alwaysOpen) || isOpenNow(place.open_status),
+        open: isOpenNow(place.open_status),
       }))
       .sort((a, b) =>
         compareRightNowCandidates(
@@ -650,7 +650,7 @@ export default function RightNow({
     rightNowHasOpenTier(rankingAvailability, hasRankingOrigin);
   const orderSentence = rightNowOrderSentence(sort, hasRankingOrigin, {
     openFirst,
-    closedLast: !openFirst && results.some((place) => place.open_status.state === "closed"),
+    closedLast: !openFirst && results.some(place => rightNowClosureMatters(place, rankingAvailability)),
   });
   const countSentence = nearbyCountSentence({
     mode: legacyHoursFilter

@@ -4,6 +4,7 @@ import { sunTimes } from "@/lib/sun";
 import DaylightLeftInline from "@/components/today/DaylightLeftInline";
 import { forecastTemperatureF } from "@/lib/today/forecast-range";
 import { frederickForecastRange } from "@/lib/today/retained-forecast-high";
+import { activeNwsAlerts, isFreshNwsAlertsResult } from "@/lib/weather-safety";
 import { weatherVerdict } from "@/lib/weather-verdict";
 import { getNwsAlertsResult, type NwsAlertsResult } from "@/lib/integrations/nws-alerts";
 import { airQualityObservedAt, getAirQuality, isFreshAqiObservation, pickWorstAqi } from "@/lib/integrations/airnow";
@@ -88,10 +89,16 @@ export function compactWeatherRead({
     };
   }
 
+  // A serious air reading must keep its headline without implying that
+  // weather alerts were also checked.
+  if (!alertsAvailable) {
+    return { headline: verdict, safetyNote: "The weather-alert feed is unavailable.", safetyNoteRoutine: false };
+  }
+
   // An active alert owns the headline. It does not make a missing reading
   // disappear: the routine note still waits behind the forecast details, so
   // an alert day never reads as though the air was checked and found fine.
-  if (alertsAvailable && !airQualityAvailable && hasForecast) {
+  if (!airQualityAvailable && hasForecast) {
     return {
       headline: verdict,
       safetyNote: "The air-quality reading is unavailable.",
@@ -155,8 +162,12 @@ export default async function TodayCard({ density = "standard" }: { density?: To
     parameter: worstAir.parameter,
     observedAt: airQualityObservedAt(worstAir)?.toISOString() ?? null,
   } : null;
+  // An in-force warning still matters if the next feed check fails.
+  // Only a current feed check can justify an all-clear.
+  const alertsAvailable = isFreshNwsAlertsResult(alertResult, now);
+  const activeAlerts = activeNwsAlerts(alertResult.alerts, now);
   const hasSafetySignal =
-    alertResult.alerts.length > 0 ||
+    activeAlerts.length > 0 ||
     (worstAir !== null && worstAir.aqi > 100);
 
   // Alerts and measured air quality still deserve the top slot when the
@@ -170,6 +181,7 @@ export default async function TodayCard({ density = "standard" }: { density?: To
         {...dayFacts}
         airQuality={airQualitySummary}
         airQualityUnavailable={!airQualityAvailable}
+        alertsUnavailable={!alertsAvailable}
       />
     );
   }
@@ -196,10 +208,10 @@ export default async function TodayCard({ density = "standard" }: { density?: To
     shortForecast: cur?.shortForecast ?? "",
     precipNow: cur?.probabilityOfPrecipitation ?? 0,
     forecastHigh: retainedHighIssuedAt ? null : highF,
-    activeAlerts: alertResult.alerts,
+    activeAlerts,
     airQuality: worstAir ? { aqi: worstAir.aqi, category: worstAir.category.name } : null,
     airQualityParameters: freshAir.map((observation) => observation.parameter),
-    alertsAvailable: alertResult.available,
+    alertsAvailable,
     airQualityAvailable,
     weatherAvailable: Boolean(cur && forecast),
     hourly: forecast?.hourly ?? [],
@@ -208,9 +220,9 @@ export default async function TodayCard({ density = "standard" }: { density?: To
   const weatherRead = compactWeatherRead({
     verdict,
     condition,
-    alertsAvailable: alertResult.available,
+    alertsAvailable,
     airQualityAvailable,
-    activeAlertCount: alertResult.alerts.length,
+    activeAlertCount: activeAlerts.length,
     airQualityIndex: worstAir?.aqi ?? null,
   });
 

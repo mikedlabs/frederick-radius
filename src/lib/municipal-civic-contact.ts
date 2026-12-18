@@ -1,3 +1,4 @@
+import { sourceTimeMs } from "@/lib/source-time";
 import { isHoursFresh } from "@/lib/hours-freshness";
 
 export type CivicContact = {
@@ -52,8 +53,8 @@ export function normalizeMunicipalContacts<T extends Record<string, unknown>>(ra
 }
 
 export function municipalCheckedDate(checkedAt: string | undefined, now = new Date()): string | null {
-  const timestamp = Date.parse(checkedAt ?? "");
-  if (!Number.isFinite(timestamp) || timestamp > now.getTime() + 5 * 60_000) return null;
+  const timestamp = sourceTimeMs(checkedAt);
+  if (!Number.isFinite(timestamp) || !Number.isFinite(now.getTime()) || timestamp > now.getTime()) return null;
   return new Date(timestamp).toLocaleDateString("en-US", {
     timeZone: "America/New_York", month: "short", day: "numeric", year: "numeric",
   });

@@ -4,12 +4,15 @@ import { Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } 
 import { useSearchParams } from "next/navigation";
 import styles from "./DaypartNeeds.module.css";
 import PlaceCardPhoto, { PlaceCardPhotoCredit } from "@/components/place/PlaceCardPhoto";
+import { useHoursClock } from "@/components/ui/useHoursClock";
+import { mayAssertOpenState } from "@/lib/hours-freshness";
+import HoursEvidence from "@/components/place/HoursEvidence";
 import TodayPlacePreview from "./TodayPlacePreview";
 import { useTodayPlacePhoto } from "./useTodayPlacePhoto";
 import Link from "next/link";
 import CategoryIcon from "@/components/place/CategoryIcon";
 import TodaySectionHeading from "@/components/today/TodaySectionHeading";
-import type { DaypartPick, DaypartRow } from "@/lib/loaders/daypartPicks";
+import type { daypartOpenCount, DaypartPick, DaypartRow } from "@/lib/loaders/daypartPicks";
 import { getWantAnswer } from "@/lib/want-cache";
 import { GEOLOCATION_CHANGE_EVENT } from "@/hooks/useGeolocation";
 import { daypartBrowseHref, openNowBrowseHref } from "@/lib/today/daypart-needs";
@@ -18,7 +21,7 @@ import Skeleton from "@/components/ui/Skeleton";
 import { persistOfflineTodaySnapshot } from "@/lib/offline-snapshot";
 import { easternDayKey } from "@/lib/tz";
 
-type WantRow = {
+type WantRow = Pick<DaypartPick, "hoursExpires" | "hours_verified" | "hours_source" | "hours_updated_at"> & {
   slug: string;
   name: string;
   photo: string | null;
@@ -152,6 +155,10 @@ export function liveShelfFromWantAnswer(
     where: candidate.where,
     distance: candidate.distance,
     fact: candidate.fact,
+    hours_verified: candidate.hours_verified,
+    hoursExpires: candidate.hoursExpires,
+    hours_updated_at: candidate.hours_updated_at,
+    hours_source: candidate.hours_source,
     decisionReasons: candidate.decisionReasons,
     confidence: candidate.confidence ?? "unconfirmed",
   });
@@ -478,6 +485,7 @@ function DaypartAlternativeCard({ place, category }: { place: DaypartPick; categ
         <span className={styles.photoRead}>
           <span data-today-pick-name className={styles.pickName}>{place.name}</span>
           <PickContext place={place} fact={fact} />
+          <HoursEvidence place={place} />
           {!place.fact && place.rating ? <span className={styles.rating}>{place.rating.toFixed(1)}★</span> : null}
         </span>
       </Link>
@@ -538,7 +546,7 @@ type DaypartNeedsProps = {
   note?: string | null;
   variant?: DaypartNeedsVariant;
   /** Countywide count of places confirmed open right now (matches /open-now). */
-  countyConfirmedOpenCount?: number;
+  countyConfirmedOpenCount?: ReturnType<typeof daypartOpenCount>;
 };
 
 /** Only this resolver reads request-specific URL state. The local boundary
@@ -593,7 +601,7 @@ function DaypartNeedsShelf({
   const activeCategory = baseActive?.category ?? "";
   const activeHref = baseActive?.href ?? "";
   const liveActive = baseActive ? liveShelves[baseActive.category] : undefined;
-  const active = useMemo(
+  const projected = useMemo(
     () =>
       baseActive && liveActive
         ? {
@@ -607,6 +615,22 @@ function DaypartNeedsShelf({
   );
   const contextLabel = liveActive?.contextLabel ?? "Across Frederick County";
   const contextSource = liveActive?.contextSource ?? "county";
+  // Invalidate an old response without polling the network. A county-wide
+  // fallback and a scoped reply have the same evidence requirement.
+  const timedRows = useMemo(() => projected ? [...projected.picks, projected.openingSoon] : [], [projected]);
+  const nowMs = useHoursClock(timedRows, countyConfirmedOpenCount?.validUntilMs);
+  const expired = nowMs === null ? "" : timedRows.flatMap((pick) =>
+    pick && pick.confidence === "confirmed" && (
+      !mayAssertOpenState(pick.hours_verified, pick.hours_updated_at, new Date(nowMs)) ||
+      (pick.hoursExpires !== undefined && !(Date.parse(pick.hoursExpires) > nowMs))
+    ) ? [pick.slug] : []
+  ).join("|");
+  const active = useMemo(() => {
+    if (!projected || !expired) return projected;
+    const invalid = new Set(expired.split("|"));
+    return { ...projected, picks: projected.picks.filter((p) => !invalid.has(p.slug)),
+      openingSoon: projected.openingSoon && invalid.has(projected.openingSoon.slug) ? null : projected.openingSoon };
+  }, [projected, expired]);
   const activeRequest = requestSnapshot?.revision === dataRevision && requestSnapshot.category === activeCategory
     ? requestSnapshot : null;
   const requestedTown = scopeTownSlug(requestedScope) ? scopeLabel(requestedScope) : null;
@@ -771,7 +795,7 @@ function DaypartNeedsShelf({
         label={DAYPART_SHELF_TITLE.confirmed}
         contextLabel={shelfContextLabel}
         countywide={countywide}
-        mayReportNoneOpen={liveActive?.mayAssertNoneOpen === true}
+        mayReportNoneOpen={!expired && liveActive?.mayAssertNoneOpen === true}
         groupLabel={active.label}
       />
     );
@@ -856,7 +880,7 @@ function DaypartNeedsShelf({
         cta={variant === "brief" ? "Browse places" : "See all"}
       />
       {note ? (
-        <p className="-mt-1 px-0.5 text-[12.5px] leading-snug" style={{ color: "var(--app-ink-2)" }}>
+        <p className="-mt-1 px-0.5 text-meta-lg leading-snug" style={{ color: "var(--app-ink-2)" }}>
           {note}
         </p>
       ) : null}
@@ -901,7 +925,7 @@ function DaypartNeedsShelf({
                   );
                   tabs?.[nextIndex]?.focus();
                 }}
-                className="tap-44 min-h-11 shrink-0 rounded-full border px-3 text-[12.5px] font-semibold transition active:scale-[0.98]"
+                className="tap-44 min-h-11 shrink-0 rounded-full border px-3 text-meta-lg font-semibold transition active:scale-[0.98]"
                 style={{
                   borderColor: selected ? "var(--app-brand)" : "var(--app-border)",
                   background: selected
@@ -916,7 +940,7 @@ function DaypartNeedsShelf({
           })}
         </div>
       ) : variant === "full" ? (
-        <h3 className="mt-3 text-[13px] font-semibold" style={{ color: "var(--app-ink-2)" }}>
+        <h3 className="mt-3 text-meta-lg font-semibold" style={{ color: "var(--app-ink-2)" }}>
           {active.label}
         </h3>
       ) : null}
@@ -1023,19 +1047,20 @@ function DaypartNeedsShelf({
                         data-decision-id={place.slug}
                         data-decision-position="brief-more"
                         data-decision-action="open"
-                        className="tap-44 flex min-h-11 items-center justify-between gap-3 py-2 text-[13.5px] transition hover:opacity-85"
+                        className="tap-44 flex min-h-11 min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-2 text-small transition [overflow-wrap:anywhere] hover:opacity-85"
                       >
-                        <span className="min-w-0 truncate font-semibold" style={{ color: "var(--app-ink)" }}>
+                        <span className="min-w-0 max-w-full font-semibold" style={{ color: "var(--app-ink)" }}>
                           {place.name}
                         </span>
                         {detail ? (
                           <span
-                            className="shrink-0 truncate text-[12px] tabular-nums"
+                            className="min-w-0 max-w-full text-meta tabular-nums"
                             style={{ color: "var(--app-ink-2)" }}
                           >
                             {detail}
                           </span>
                         ) : null}
+                        <span className="basis-full min-w-0"><HoursEvidence place={place} /></span>
                       </Link>
                     </li>
                   );
@@ -1045,16 +1070,16 @@ function DaypartNeedsShelf({
             {variant === "brief" &&
             !briefUsesOpeningSoon &&
             briefOpenScope === "county" &&
-            typeof countyConfirmedOpenCount === "number" &&
-            countyConfirmedOpenCount > 0 ? (
-              <div className="mt-2 flex items-center justify-between gap-2 px-0.5 text-[12.5px]">
+            countyConfirmedOpenCount && countyConfirmedOpenCount.count > 0 &&
+            (nowMs === null || countyConfirmedOpenCount.validUntilMs > nowMs) ? (
+              <div className="mt-2 flex min-w-0 flex-wrap items-center justify-between gap-x-2 px-0.5 text-meta-lg [overflow-wrap:anywhere]">
                 <span className="tabular-nums" style={{ color: "var(--app-ink-2)" }}>
-                  <strong style={{ color: "var(--app-ink)" }}>{countyConfirmedOpenCount}</strong> confirmed open now across Frederick County
+                  <strong style={{ color: "var(--app-ink)" }}>{countyConfirmedOpenCount.count}</strong> confirmed open now across Frederick County
                 </span>
                 <Link
                   href="/open-now?in=county"
                   prefetch={false}
-                  className="tap-44 inline-flex min-h-11 shrink-0 items-center font-semibold underline decoration-1 underline-offset-4"
+                  className="tap-44 inline-flex min-h-11 min-w-0 max-w-full items-center font-semibold underline decoration-1 underline-offset-4"
                   style={{ color: "var(--app-link)" }}
                 >
                   See all open places
@@ -1074,11 +1099,11 @@ function DaypartNeedsShelf({
             {leadReason ? (
               <p
                 data-today-decision-reason="true"
-                className="mt-2 flex items-baseline gap-2 text-[13px] leading-snug"
+                className="mt-2 flex items-baseline gap-2 text-meta-lg leading-snug"
                 style={{ color: "var(--app-ink-2)" }}
               >
                 <span
-                  className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.1em]"
+                  className="shrink-0 text-caption font-semibold uppercase tracking-[0.1em]"
                   style={{ color: "var(--app-ink-3)" }}
                 >
                   Why it leads
@@ -1097,7 +1122,7 @@ function DaypartNeedsShelf({
               {daypartEmptyCopy(
                 contextLabel,
                 isDaypartCountywideContext(contextSource),
-                liveActive?.mayAssertNoneOpen === true,
+                !expired && liveActive?.mayAssertNoneOpen === true,
                 active.label,
               )}
             </p>
@@ -1105,7 +1130,7 @@ function DaypartNeedsShelf({
               <Link
                 href={active.href}
                 prefetch={false}
-                className="tap-44 shrink-0 text-[12px] font-semibold underline decoration-1 underline-offset-4"
+                className="tap-44 shrink-0 text-meta font-semibold underline decoration-1 underline-offset-4"
                 style={{ color: "var(--app-link)" }}
               >
                 Browse

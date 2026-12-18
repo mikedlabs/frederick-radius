@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Share2, Check } from "lucide-react";
 import { haptic } from "@/lib/haptics";
+import { Button } from "@/components/ui/Button";
 
 /**
  * Native share on supported platforms (mobile Safari, mobile Chrome, etc.).
@@ -88,13 +89,11 @@ export default function ShareButton({
   };
 
   return (
-    <button
-      type="button"
+    <Button
+      variant="quiet"
+      size="sm"
       onClick={onClick}
-      className={`tap-44-y ${
-        className ?? "inline-flex items-center gap-1 text-xs font-medium transition active:scale-95"
-      }`}
-      style={{ color: "var(--app-ink-2)" }}
+      className={`px-0 gap-1 ${className ?? ""}`}
       aria-label={`Share ${title}`}
     >
       {copied ? (
@@ -108,6 +107,6 @@ export default function ShareButton({
           Share
         </>
       )}
-    </button>
+    </Button>
   );
 }

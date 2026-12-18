@@ -344,6 +344,33 @@ describe("BottomDrawer keyboard focus", () => {
     expect(document.activeElement).toBe(opener);
   });
 
+  it("slots a single panel into Vaul and preserves its name, description and inner Escape owner", async () => {
+    const delegate = vi.fn((event: KeyboardEvent) => event.preventDefault());
+    const changed = vi.fn();
+    await act(async () => root.render(
+      <BottomDrawer open bareHeader title="Map details" subtitle="Selected place"
+        onOpenChange={changed} onEscapeKeyDown={delegate}>
+        <button type="button">Review selection</button>
+      </BottomDrawer>,
+    ));
+    await flushScheduledWork();
+    const panel = dialog();
+    expect(document.querySelectorAll("[data-bottom-sheet-panel]")).toHaveLength(1);
+    expect(panel.matches("[data-bottom-sheet-panel][data-vaul-drawer]")).toBe(true);
+    const name = document.getElementById(panel.getAttribute("aria-labelledby")!);
+    expect(name?.closest("header")?.classList.contains("sr-only")).toBe(true);
+    expect(name?.textContent).toBe("Map details");
+    expect(document.getElementById(panel.getAttribute("aria-describedby")!)?.textContent).toBe("Selected place");
+    const body = panel.querySelector<HTMLElement>("[data-sheet-body]")!;
+    expect(body.classList.contains("overflow-y-auto")).toBe(true);
+    await act(async () => {
+      body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    });
+    expect(delegate).toHaveBeenCalledOnce();
+    expect(changed).not.toHaveBeenCalled();
+    expect(panel.dataset.state).toBe("open");
+  });
+
   it("returns focus when a route drawer is removed instead of receiving open=false", async () => {
     await act(async () => root.render(createElement(RouteDrawer)));
     const opener = container.querySelector<HTMLButtonElement>("button");

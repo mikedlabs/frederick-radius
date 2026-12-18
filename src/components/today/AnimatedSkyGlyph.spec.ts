@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -26,6 +27,7 @@ describe("AnimatedSkyGlyph", () => {
 
     // The Pulse weather header draws the glyph on navy even in light
     // appearance, where the appearance-following tone would not read.
-    expect(html).toMatch(/--sky-moon-color:\s*#E9E3D2/i);
+    expect(html).toContain("--sky-moon-color:var(--app-moon-on-dark-sky)");
+    expect(readFileSync("src/app/globals.css", "utf8")).toMatch(/--app-moon-on-dark-sky:\s*#E9E3D2/i);
   });
 });

@@ -63,13 +63,13 @@ export default function MunicipalityStrip() {
                 population ordering is legible, not just implied. */}
             <div className="flex items-baseline gap-2">
               <span
-                className="min-w-0 flex-1 truncate text-[14px] font-semibold tracking-tight"
+                className="min-w-0 flex-1 truncate text-small font-semibold tracking-tight"
                 style={{ color: "var(--app-ink)" }}
               >
                 {m.name}
               </span>
               <span
-                className="shrink-0 text-[10px] tabular-nums"
+                className="shrink-0 text-caption tabular-nums"
                 style={{ color: "var(--app-ink-3)" }}
                 aria-label={`Population ${m.population.toLocaleString()}`}
               >
@@ -78,7 +78,7 @@ export default function MunicipalityStrip() {
             </div>
             {/* The interesting fact — short, the town's identity. */}
             <span
-              className="mt-0.5 block truncate text-[11px] leading-snug"
+              className="mt-0.5 block truncate text-caption leading-snug"
               style={{ color: "var(--app-ink-3)" }}
             >
               {m.fact}
@@ -87,7 +87,7 @@ export default function MunicipalityStrip() {
                 on, so the card answers "what's the move here?" (E2). */}
             {m.next && (
               <span
-                className="mt-1 flex items-center gap-1 text-[11px] leading-snug"
+                className="mt-1 flex items-center gap-1 text-caption leading-snug"
                 style={{ color: "var(--app-ink-2)" }}
               >
                 <CalendarDays

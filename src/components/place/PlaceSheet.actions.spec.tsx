@@ -71,13 +71,18 @@ describe("place sheet task-first actions", () => {
     vi.stubGlobal("fetch", fetchMock);
     host = document.createElement("div"); document.body.append(host); root = createRoot(host);
   });
-  afterEach(async () => { await act(async () => root.unmount()); host.remove(); vi.unstubAllGlobals(); });
+  afterEach(async () => { await act(async () => root.unmount()); host.remove(); vi.useRealTimers(); vi.unstubAllGlobals(); });
   async function render(place = fixture(), metadataPending = false) {
     await act(async () => root.render(<PlaceSheet place={place} metadataPending={metadataPending} historyLayerId="declared-place-layer" onClose={() => {}} />));
   }
   const precedes = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
 
-  it("keeps the source and observation time of confirmed hours that are not an official schedule", async () => {
+  it.each([
+    ["2026-10-29T16:00:00Z", "Verified Oct 28, 2026 via Google"],
+    ["2026-11-04T12:00:01Z", "Unverified, call ahead"],
+  ])("retains provider provenance and gates the verification label at %s", async (instant, label) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(instant));
     await render(fixture({
       hours_source: "google_places", hours_updated_at: "2026-10-28T12:00:00Z",
       hours: { thu: [{ open: "09:00", close: "17:00" }] },
@@ -85,7 +90,7 @@ describe("place sheet task-first actions", () => {
     }));
     const provenance = host.querySelector("[data-place-hours-provenance]");
     expect(provenance?.textContent).toBe("Hours from Google, observed Oct 28, 2026 at 8:00 AM ET.");
-    expect(host.querySelector("[data-hours-verification-label]")?.textContent).toBe("Verified Oct 28, 2026 via Google");
+    expect(host.querySelector("[data-hours-verification-label]")?.textContent).toBe(label);
     expect(host.querySelector("[data-hours-check-action]")).not.toBeNull();
   });
 

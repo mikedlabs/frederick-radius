@@ -17,10 +17,10 @@
  */
 import type { Event } from "@/data/events";
 import { eventDateBlock } from "@/lib/events/format";
-import { publishedEventTime } from "@/lib/events/published-time";
+import { isConfirmedLiveEvent } from "@/lib/events/decision-verification";
 import { isRangeListing } from "@/lib/eventHorizon";
 import { eventSourceLabel } from "@/lib/events/source-label";
-import { isEventLiveNow, isEventToday } from "@/lib/eventWhenLabel";
+import { isEventToday } from "@/lib/eventWhenLabel";
 
 export type EventLipFact = {
   text: string;
@@ -37,12 +37,11 @@ export type EventLipFact = {
  *   1. live right now  -> "On now" (vermilion live dot)
  *   2. today, upcoming -> "FRI JUL 8" (salient, not dimmed)
  *   3. later           -> "SAT JUL 12" (dimmed)
- * Never asserts liveness the data doesn't support (isEventLiveNow is the
+ * Never asserts liveness the data doesn't support (isConfirmedLiveEvent is the
  * shared, all-day-safe gate). A placeholder end cannot prove a show is live.
  */
 export function eventLipFact(e: Event, now: Date): EventLipFact {
-  if ((e.status ?? "scheduled") === "scheduled" && isEventLiveNow(e, now) &&
-      publishedEventTime(e) === "range" && !isRangeListing(e)) {
+  if (isConfirmedLiveEvent(e, now) && !isRangeListing(e)) {
     return { text: "On now", live: true, dim: false };
   }
   const d = eventDateBlock(e);

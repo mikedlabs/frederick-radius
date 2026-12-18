@@ -68,8 +68,9 @@ function fixtureEvent(slug: string, index: number): EventWithMeta {
     starts_at: starts.toISOString(), ends_at: new Date(starts.getTime() + 3_600_000).toISOString(), timezone: "America/New_York",
     venue_name: "Regression fixture venue", address: "Frederick County, Maryland", geom: { lat: 39.414, lng: -77.41 },
     municipality: "frederick", municipality_name: "Frederick", category: "arts", category_name: "Arts & culture", audience: [], is_free: true,
-    source: "manual", is_verified: false, source_id: `coordination-fixture:${slug}`, source_url: null, license: "Local test fixture", confidence: "curated",
-    first_seen_at: now.toISOString(), last_verified_at: null, geo_confidence: "area",
+    source: "manual", is_verified: true, source_id: `coordination-fixture:${slug}`,
+    source_url: `https://example.test/save-coordination/${slug}`, license: "Local test fixture", confidence: "curated",
+    first_seen_at: now.toISOString(), last_verified_at: now.toISOString(), geo_confidence: "area",
   };
 }
 

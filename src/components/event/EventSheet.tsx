@@ -15,6 +15,7 @@ import { CATEGORY_BY_SLUG } from "@/data/categories";
 import { eventDetailDestinations, eventPlanLink } from "@/lib/events/detail-destinations";
 import { eventPlanEligibility } from "@/lib/plan/event-plan-eligibility";
 import { eventDateBlock } from "@/lib/events/format";
+import { EventEvidence } from "./EventEvidence";
 import { eventDecisionLocation, eventDecisionTime, eventTimeCaution } from "@/lib/events/decision-facts";
 import { eventHasPreciseLocation } from "@/lib/events/geo-confidence";
 import { isDateOnlyEventAnchor } from "@/lib/eventWhenLabel";
@@ -197,7 +198,7 @@ function EventSheetContent({ event, onClose }: { event: EventWithMeta; onClose: 
           {/* Cancelled / postponed — loud, first, never mistakable for "on". */}
           {statusText && (
             <p
-              className="mt-3 inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-white"
+              className="mt-3 inline-flex rounded-full px-2.5 py-1 text-caption font-bold uppercase tracking-[0.1em] text-white"
               style={{ background: statusBg }}
             >
               {statusText}
@@ -218,10 +219,10 @@ function EventSheetContent({ event, onClose }: { event: EventWithMeta; onClose: 
             {soldOut && <SoldOutLabel className="ml-1.5" />}
           </p>
           {timeCaution && (
-            <p className="mt-1 text-[13px] leading-relaxed" style={{ color: "var(--app-ink-3)" }}>{timeCaution}</p>
+            <p className="mt-1 text-meta-lg leading-relaxed" style={{ color: "var(--app-ink-3)" }}>{timeCaution}</p>
           )}
           {event.recurrence_text && (
-            <p className="mt-0.5 text-[12.5px]" style={{ color: "var(--app-ink-3)" }}>
+            <p className="mt-0.5 text-meta-lg" style={{ color: "var(--app-ink-3)" }}>
               {event.recurrence_text}
             </p>
           )}
@@ -250,6 +251,8 @@ function EventSheetContent({ event, onClose }: { event: EventWithMeta; onClose: 
               )}
             </div>
           )}
+
+          <EventEvidence event={event} nowMs={openedAt.getTime()} />
 
           {/* Cost — free is a headline, a price is a fact, silence is
            *  honest when the source told us neither. */}
@@ -281,7 +284,7 @@ function EventSheetContent({ event, onClose }: { event: EventWithMeta; onClose: 
                 target="_blank"
                 rel="noopener noreferrer"
                 data-press-target="control"
-                className="flex min-h-11 w-full items-center justify-center rounded-[var(--app-radius-md)] px-4 text-[12.5px] font-semibold"
+                className="flex min-h-11 w-full items-center justify-center rounded-[var(--app-radius-md)] px-4 text-meta-lg font-semibold"
                 style={{
                   backgroundColor: "var(--app-brand-press)",
                   color: "var(--app-on-brand)",
@@ -320,7 +323,7 @@ function EventSheetContent({ event, onClose }: { event: EventWithMeta; onClose: 
                 target="_blank"
                 rel="noopener noreferrer"
                 data-press-target="control"
-                className={`flex min-h-11 w-full items-center justify-center rounded-[var(--app-radius-md)] px-4 text-[12.5px] font-semibold ${
+                className={`flex min-h-11 w-full items-center justify-center rounded-[var(--app-radius-md)] px-4 text-meta-lg font-semibold ${
                   secondaryDirections ? "border" : ""
                 }`}
                 style={
@@ -353,12 +356,12 @@ function EventSheetContent({ event, onClose }: { event: EventWithMeta; onClose: 
               </a>
             )}
             {!multipleSites && sourceHref && (!canAttend || sourceHref !== ticketHref) && (
-              <a href={sourceHref} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center justify-center gap-2 rounded-[var(--app-radius-md)] border px-4 text-[13px] font-semibold" style={{ borderColor: "var(--app-border)", color: "var(--app-link)" }}>
+              <a href={sourceHref} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center justify-center gap-2 rounded-[var(--app-radius-md)] border px-4 text-meta-lg font-semibold" style={{ borderColor: "var(--app-border)", color: "var(--app-link)" }}>
                 <ExternalLink className="h-4 w-4" aria-hidden />
                 {sourceLabel}
               </a>
             )}
-            {!canAttend && <Link href="/events?lens=today" prefetch={false} onClick={onClose} className="flex min-h-11 items-center justify-center rounded-[var(--app-radius-md)] px-4 text-[13px] font-semibold" style={{ background: "var(--app-brand-press)", color: "var(--app-on-brand)" }}>Find upcoming events</Link>}
+            {!canAttend && <Link href="/events?lens=today" prefetch={false} onClick={onClose} className="flex min-h-11 items-center justify-center rounded-[var(--app-radius-md)] px-4 text-meta-lg font-semibold" style={{ background: "var(--app-brand-press)", color: "var(--app-on-brand)" }}>Find upcoming events</Link>}
             {showPlan && (
               <Link href={eventPlanLink(event.slug, browseOrigin)} prefetch={false} onClick={onClose} className="tap-44 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4" style={{ color: "var(--app-link)" }}>
                 Plan around this event <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
@@ -393,7 +396,7 @@ function EventSheetContent({ event, onClose }: { event: EventWithMeta; onClose: 
           )}
 
           {(event.presenter || event.organizer) && (
-            <p className="mt-2 text-[12.5px]" style={{ color: "var(--app-ink-3)" }}>
+            <p className="mt-2 text-meta-lg" style={{ color: "var(--app-ink-3)" }}>
               Presented by {event.presenter ?? event.organizer}
             </p>
           )}
@@ -439,7 +442,7 @@ function EventSheetContent({ event, onClose }: { event: EventWithMeta; onClose: 
             {physicalAttendance && event.venue_place_slug && event.sheet_venue && venueName && (
               <Link href={withBrowseReturnTo(`/places/${event.venue_place_slug}`, eventPageHref)} prefetch={false} onClick={onClose} className="tap-44 inline-flex min-h-11 items-center break-words font-medium" style={{ color: "var(--app-link)" }}>{venueLabel}</Link>
             )}
-            <span className="font-mono text-[11px]" style={{ color: "var(--app-ink-3)" }}>
+            <span className="font-mono text-caption" style={{ color: "var(--app-ink-3)" }}>
               {event.municipality_name}
             </span>
           </div>

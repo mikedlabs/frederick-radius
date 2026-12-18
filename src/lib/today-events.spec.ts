@@ -132,6 +132,9 @@ describe("Today event shortlist", () => {
       event({ slug: "tonight", title: "Evening Concert", starts_at: "2026-07-16T23:00:00.000Z", ends_at: "2026-07-17T01:00:00.000Z" }),
     ], now);
     expect(result.map((item) => item.moment)).toEqual(["Now", "Later", "Tonight"]);
+    expect(result[0]).toMatchObject({
+      sourceLabel: "Frederick Radius editorial", checkedAt: "2026-07-16T15:00:00.000Z",
+    });
   });
 
   it("trusts an official publisher row without pretending Radius verified it", () => {
@@ -303,6 +306,16 @@ describe("Today selected event visual resolution", () => {
   });
 });
 
+
+it("never presents a placeholder clock or duration as a publisher fact", () => {
+  const show = event({ slug: "show", title: "Community Concert" });
+  const day = selectTodayEvents([{ ...show, published_time: "date" }], now)[0];
+  expect(day).toMatchObject({ moment: "Today", time: "Time not listed" });
+  expect(day).not.toHaveProperty("endTime");
+  const start = selectTodayEvents([{ ...show, published_time: "start" }], now)[0];
+  expect(start.time).toBe("7:00 PM");
+  expect(start).not.toHaveProperty("endTime");
+});
 
 it("carries only published admission and end clocks into the Today choice", () => {
   const published = event({ slug: "published", title: "Concert", price_text: "$10 at the door" });

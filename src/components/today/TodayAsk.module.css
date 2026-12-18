@@ -243,4 +243,47 @@
 }
 
 .headerFind .launcher:hover { background: var(--masthead-hover); }
+@media (max-width: 40rem) { .askLabel { display: none; } }
+
+.primary { container: primary-actions / inline-size; }
+.primaryTools {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-block: var(--app-space-2);
+  border-block: 1px solid var(--app-border);
+  margin-block: .375rem .625rem;
+}
+.primaryLink {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .375rem;
+  min-width: 0;
+  min-height: 44px;
+  padding: .5rem .25rem;
+  color: var(--app-ink);
+  text-align: center;
+  font-size: var(--app-size-small);
+  line-height: 1.25;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  border-radius: var(--app-radius-md);
+}
+.primaryLink > svg { width: 1.25rem; height: 1.25rem; color: var(--app-link); flex: none; }
+.primaryLink strong, .primaryLink .toolCaption strong { font: inherit; font-weight: 600; }
+.primaryLink .toolCaption { display: block; min-width: 0; padding: 0; }
+.primaryLink:focus-visible { outline: 2px solid var(--app-focus); outline-offset: -2px; }
+.primaryLink:active { background: var(--app-bg-sunken); }
+@media (hover: hover) { .primaryLink:hover { background: var(--app-bg-sunken); } }
+@container primary-actions (min-width: 31rem) {
+  .primaryLink { flex-direction: row; justify-content: center; font-size: var(--app-size-small); }
+}
+@media (max-height: 41rem) {
+  .primaryTools { margin-block: .25rem; padding-block: .125rem; }
+  .primaryLink { padding-block: .375rem; gap: .25rem; }
+}
+@container primary-actions (max-width: 15rem) {
+  .primaryTools { grid-template-columns: 1fr; }
+  .primaryLink { flex-direction: row; text-align: start; }
+}
 .headerFind .searchIcon, .headerFind .searchIcon svg { width: 18px; height: 18px; }

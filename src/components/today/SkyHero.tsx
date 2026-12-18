@@ -136,7 +136,7 @@ export default function SkyHero({
           "--sky-top": sky.top,
           "--sky-mid": sky.mid,
           "--sky-bottom": sky.bottom,
-          color: sky.tone === "dark" ? "#FCFBF8" : "#11100C",
+          color: sky.tone === "dark" ? "var(--app-ink-inverse)" : "var(--app-media-ink)",
           viewTransitionName: "radius-weather",
         } as React.CSSProperties
       }

@@ -18,7 +18,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The shared mobile detail layer. Vaul supplies drag, focus trapping, Escape handling and scroll locking. Radius supplies an opaque surface, a 760 pixel cap from the tablet breakpoint, the Back rule (`historyLayerId`) and a toast that stays usable above the drawer.",
+          "The docked SheetPanel uses Vaul for drag, focus trapping, Escape and scroll locking. Its title, scroll region and width follow the same rules as Sheet. Back can close it in place and a toast stays usable above it.",
       },
     },
   },
@@ -167,6 +167,8 @@ export const TranslucentSurface: Story = {
 
 async function openDrawerFrame(): Promise<DOMRect> {
   const drawer = await within(document.body).findByRole("dialog", { name: "Nearby essentials" });
+  await expect(drawer).toHaveAttribute("data-bottom-sheet-panel");
+  await expect(drawer.querySelectorAll("[data-sheet-body]")).toHaveLength(1);
   // Vaul slides the panel in. The horizontal frame is final from the first frame.
   return drawer.getBoundingClientRect();
 }
@@ -200,6 +202,14 @@ export const WideAtDesktop: Story = {
   },
 };
 
+async function expectDrawerExit(drawer: HTMLElement) {
+  // Closing must start promptly. Vaul keeps the closed node for the exit
+  // animation, which may finish on a later frame on a busy browser worker.
+  await waitFor(() => expect(drawer.isConnected && drawer.dataset.state !== "closed").toBe(false));
+  await waitFor(() => expect(drawer.isConnected).toBe(false), { timeout: 2_000 });
+  await expect(within(document.body).queryByRole("dialog")).not.toBeInTheDocument();
+}
+
 export const BackClosesInPlace: Story = {
   parameters: {
     docs: { description: { story: "With a history layer the drawer pushes one entry when it opens. Back closes it without leaving the page and returns focus to the opener." } },
@@ -211,13 +221,13 @@ export const BackClosesInPlace: Story = {
     const here = window.location.href;
     const originalState: unknown = window.history.state;
     await userEvent.click(launcher);
-    await body.findByRole("dialog", { name: "Nearby essentials" });
+    const drawer = await body.findByRole("dialog", { name: "Nearby essentials" });
     // The pushed entry is read from its own state. history.length cannot
     // prove it: a forward entry left by an earlier Back makes a push replace
     // that entry, so the count stays the same.
     await waitFor(() => expect(window.history.state?.__frederickRadiusLayer).toBe("story-nearby-essentials"));
     window.history.back();
-    await waitFor(() => expect(body.queryByRole("dialog", { name: "Nearby essentials" })).not.toBeInTheDocument());
+    await expectDrawerExit(drawer);
     await expect(window.location.href).toBe(here);
     await expect(window.history.state).toEqual(originalState);
     await waitFor(() => expect(launcher).toHaveFocus());
@@ -380,7 +390,7 @@ export const EscapeDelegation: Story = {
     await expect(outcomes).toHaveTextContent("Inner closes: 1. Outer closes: 0.");
     await waitFor(() => expect(panelOpener).toHaveFocus());
     await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(body.queryByRole("dialog", { name: "Escape delegation" })).not.toBeInTheDocument());
+    await expectDrawerExit(drawer);
     await expect(outcomes).toHaveTextContent("Inner closes: 1. Outer closes: 1.");
     await waitFor(() => expect(launcher).toHaveFocus());
   },

@@ -6,7 +6,7 @@ import {
 } from "@/lib/loaders/todayEventSnapshot";
 import { buildHorizonBounds } from "@/lib/eventHorizon";
 import { prepareEventsForBrowse } from "@/lib/events/browsePayload";
-import { isEventLiveNow } from "@/lib/eventWhenLabel";
+import { isConfirmedLiveEvent } from "@/lib/events/decision-verification";
 import { isPublicEvent } from "@/lib/events/classify";
 import { allUpcoming } from "@/lib/loaders/events";
 import { isRateLimited, isSameOriginRequest } from "@/lib/origin-check";
@@ -82,7 +82,7 @@ export async function GET(request: Request) {
     snapshot?.publicEvents ?? allUpcoming(now).filter(isPublicEvent);
   const sourceHealth = publicEventArchiveSourceHealth(snapshot?.sourceHealth);
   const liveSlugs = publicEvents
-    .filter((event) => isEventLiveNow(event, now))
+    .filter((event) => isConfirmedLiveEvent(event, now))
     .map((event) => event.slug);
   const bounds = buildHorizonBounds(now, new Set(liveSlugs));
   const prepared = prepareEventsForBrowse(publicEvents, bounds);

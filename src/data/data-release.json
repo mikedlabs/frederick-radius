@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "data_version": "sha256:ed02cfa7dbf9a42f0648f8f06232dc850b05a02cfeb505388ec60b061f01d636",
+  "data_version": "sha256:267da5204de86dd498ab0c62b4ba4b1017f053e43c4a8e9837c8426f9f471f70",
   "streams": {
     "basemap": {
       "promoted_at": "2026-12-03T21:08:32.561Z",
@@ -14,7 +14,7 @@
       ]
     },
     "places": {
-      "promoted_at": "2026-12-18T09:34:15.504Z",
+      "promoted_at": "2026-12-18T16:55:51.086Z",
       "artifacts": [
         {
           "path": "src/data/places.ts",
@@ -642,9 +642,9 @@
         },
         {
           "path": "src/data/places-client-hours.json",
-          "sha256": "ecd6dc54baf53cd0958000e199b88d2d42e9b00f521a49693a7255d83c8d0bd6",
+          "sha256": "04ec4ddb15aadffb343c729ee613b06ba4be419de3c6b02c62749bd0bf445ec0",
           "records": 280,
-          "bytes": 213402
+          "bytes": 221186
         },
         {
           "path": "src/data/event-venue-photo-credits.json",
@@ -655,13 +655,25 @@
       ]
     },
     "sources": {
-      "promoted_at": "2026-12-11T21:18:37.968Z",
+      "promoted_at": "2026-12-18T16:55:29.471Z",
       "artifacts": [
         {
           "path": "src/data/source-registry.generated.json",
-          "sha256": "4af648f42f0e446e84e86f57336a3ace8b12a4132db8510bfc4fe75a2ac18886",
-          "records": 173,
-          "bytes": 117128
+          "sha256": "246e16e5092690d527f29b917c04ecee25b296d2be45747b99a55ad5345ededd",
+          "records": 175,
+          "bytes": 118749
+        },
+        {
+          "path": "src/data/md-state-parks.geojson.json",
+          "sha256": "b4bee065aae06ed33a7f26f433783790d5bd623fa4fa85ded5f8743d77161752",
+          "records": 5,
+          "bytes": 39615
+        },
+        {
+          "path": "public/data/md-imap/dnr-lands-metadata.xml",
+          "sha256": "f0db00ca6ec8efeac83133a080827cfa5061b3bfc050c8b634a8acdd4be2329a",
+          "records": null,
+          "bytes": 8109
         }
       ]
     },

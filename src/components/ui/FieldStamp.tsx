@@ -68,7 +68,8 @@ export default function FieldStamp({
       <text
         fill="currentColor"
         stroke="none"
-        style={{ fontFamily: "var(--font-mono, monospace)", fontSize: "8px", fontWeight: 600, letterSpacing: topSpacing }}
+        fontSize="8"
+        style={{ fontFamily: "var(--font-mono, monospace)", fontWeight: 600, letterSpacing: topSpacing }}
       >
         <textPath href={`#${topId}`} startOffset="50%" textAnchor="middle">
           {top}
@@ -77,7 +78,8 @@ export default function FieldStamp({
       <text
         fill="currentColor"
         stroke="none"
-        style={{ fontFamily: "var(--font-mono, monospace)", fontSize: "8px", fontWeight: 600, letterSpacing: "1.6px" }}
+        fontSize="8"
+        style={{ fontFamily: "var(--font-mono, monospace)", fontWeight: 600, letterSpacing: "1.6px" }}
       >
         <textPath href={`#${botId}`} startOffset="50%" textAnchor="middle">
           {bottom}

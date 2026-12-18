@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Button } from "@/components/ui/Button";
 import { useSearchParams } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { ChevronRight } from "lucide-react";
@@ -18,10 +18,14 @@ export default function TodayPlanTonightLink() {
   const params = useSearchParams();
   const storedScope = useSyncExternalStore(subscribe, getScope, () => null);
   return (
-    <Link href={tonightEntryHref(params.get("in"), storedScope)} prefetch={false}
-      className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold"
-      style={{ color: "var(--app-link)" }}>
-      Plan tonight <ChevronRight aria-hidden className="h-4 w-4" />
-    </Link>
+    <Button
+      variant="quiet"
+      href={tonightEntryHref(params.get("in"), storedScope)}
+      prefetch={false}
+      className="mt-1 gap-1.5 px-0 text-body text-app-link"
+      iconRight={<ChevronRight aria-hidden className="h-4 w-4" />}
+    >
+      Plan tonight
+    </Button>
   );
 }

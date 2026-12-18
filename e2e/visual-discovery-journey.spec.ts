@@ -4,7 +4,8 @@ import { expect, test, type BrowserContext, type Locator, type Page, type TestIn
 import type { EventWithMeta } from "../src/lib/loaders/events";
 import { easternWallToUtcISO } from "../src/lib/tz";
 import { buildHorizonBounds } from "../src/lib/eventHorizon";
-import { isEventLiveNow } from "../src/lib/eventWhenLabel";
+import { isConfirmedLiveEvent } from "../src/lib/events/decision-verification";
+import { eventCredit } from "../src/lib/events/source-label";
 import { sentinelSafeEndISO } from "./sentinelSafeEventEnd";
 import { eventCardVisual } from "../src/components/event/eventVisuals";
 import { dismissReturnBridge, emptyReturnBridgeState, RETURN_BRIDGE_STORAGE_KEY } from "../src/lib/return-bridge";
@@ -134,7 +135,7 @@ async function prepare(context: BrowserContext, page: Page, baseURL: string | un
     if (request.method() === "GET" && url.pathname === "/api/events/browse") {
       if (fixtures) {
         const now = new Date();
-        const liveSlugs = fixtures.filter((event) => isEventLiveNow(event, now)).map((event) => event.slug);
+        const liveSlugs = fixtures.filter((event) => isConfirmedLiveEvent(event, now)).map((event) => event.slug);
         return route.fulfill({ status: 200, json: { events: fixtures, liveSlugs, generatedAt: now.toISOString(), sourceHealth: { degraded: false, issues: [] } } });
       }
       return route.continue();
@@ -144,6 +145,7 @@ async function prepare(context: BrowserContext, page: Page, baseURL: string | un
       evidence.todayScopes.push(url.searchParams.get("in"));
       if (fixtures) {
         const summary = (event: EventWithMeta, moment: "Now" | "Later") => ({
+          ...eventCredit(event),
           slug: event.slug, title: event.title, venue: event.venue_name, municipality: event.municipality,
           time: new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }).format(new Date(event.starts_at)),
           endTime: new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }).format(new Date(event.ends_at)),

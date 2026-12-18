@@ -1,4 +1,4 @@
-name: Publish validated data snapshot
+name: Legacy snapshot publisher (data-snapshots only)
 
 # The fetch job never receives write credentials. This isolated reusable job
 # accepts only bounded pipeline artifacts, validates their path and size, copies

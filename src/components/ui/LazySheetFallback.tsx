@@ -98,7 +98,7 @@ export default function LazySheetFallback({
             ref={closeRef}
             type="button"
             onClick={dismiss}
-            className="inline-flex min-h-11 items-center rounded-[var(--app-radius-md)] px-3 text-[12px] font-semibold"
+            className="inline-flex min-h-11 items-center rounded-[var(--app-radius-md)] px-3 text-meta font-semibold"
             style={{ color: "var(--app-ink)" }}
           >
             Close

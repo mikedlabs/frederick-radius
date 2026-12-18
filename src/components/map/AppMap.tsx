@@ -88,11 +88,6 @@ import {
   eventInMapScope,
   type MapTaskId,
 } from "./mapListTask";
-// TYPE ONLY: importing the loader at runtime drags the ~12MB
-// places-enrichment.json into the client bundle (a 13MB chunk) and
-// the map never loads. Places arrive already decorated from the
-// server page; the client only attaches a viewport distance.
-import type { PlaceCardData } from "@/lib/loaders/places";
 // TYPE ONLY: the amenities loader only reads the small static
 // amenities.json, but to keep this component strictly loader-free
 // (the rule that closed the 12MB bundle leak) the points arrive as a
@@ -355,9 +350,10 @@ import {
 import { parkingTone, PARKING_TONE_STYLE, type ParkingPin } from "@/lib/map/parking";
 import TimeScrubber from "./TimeScrubber";
 import { ArrowRight, ChevronRight, Landmark, Shrink, Truck, X } from "lucide-react";
-import { withinScrubWindow } from "@/lib/map/scrubTime";
+import { isClosedAtScrubHour, withinScrubWindow } from "@/lib/map/scrubTime";
 import { easternDayKey } from "@/lib/tz";
-import { getOpenStatus, shouldDimForHours } from "@/lib/hours";
+import { subscribeToEvidenceClock } from "@/components/ui/FreshnessChip";
+import type { ClientPlaceHours } from "@/lib/loaders/places-client-hours";
 import { groupMapEvents, type MapEventGroup } from "./mapContent";
 import { resolveMapLocationSeed } from "./mapLocationSeed";
 import type { LiveIncidentSignal } from "@/lib/live/incidentSnapshot";
@@ -1001,8 +997,7 @@ export default function AppMap({
   // camera, and it stops cleanly when this map unmounts.
   const [discoveryClockMs, setDiscoveryClockMs] = useState(() => Date.now());
   useEffect(() => {
-    const timer = window.setInterval(() => setDiscoveryClockMs(Date.now()), 60_000);
-    return () => window.clearInterval(timer);
+    return subscribeToEvidenceClock(() => setDiscoveryClockMs(Date.now()));
   }, []);
   const [hover, setHover] = useState<{ lng: number; lat: number; label: string; sub?: string } | null>(null);
   // The hover preview is for a real hovering pointer (a mouse) only. On touch
@@ -3053,7 +3048,7 @@ export default function AppMap({
   // (the deliberately-slimmed browse payload carries no hours), then reused.
   // Reapplied whenever the source data changes (Mapbox clears feature-state on
   // setData) or the hour moves; cleared when the scrubber turns off.
-  const clientHoursRef = useRef<globalThis.Map<string, { hours: PlaceCardData["hours"]; verified: boolean }> | null>(null);
+  const clientHoursRef = useRef<{ clock: number; rows: globalThis.Map<string, ClientPlaceHours> } | null>(null);
   const scrubDimStateRef = useRef(new globalThis.Map<string, boolean>());
   const scrubSourceRef = useRef<typeof curatedGeoJson | null>(null);
   useEffect(() => {
@@ -3067,18 +3062,17 @@ export default function AppMap({
         scrubSourceRef.current = curatedGeoJson;
         return;
       }
-      if (!clientHoursRef.current) {
+      // Keep the compact module lazy. Recheck the operational policy on
+      // each real clock change, independently of slider playback.
+      if (clientHoursRef.current?.clock !== discoveryClockMs) {
         const mod = await import("@/lib/loaders/places-client-hours");
         if (cancelled) return;
-        clientHoursRef.current = new globalThis.Map(
-          mod.clientPlaceHours().map((p) => [
-            p.slug,
-            { hours: p.hours, verified: p.hours_verified },
-          ] as const),
-        );
+        clientHoursRef.current = {
+          clock: discoveryClockMs,
+          rows: new globalThis.Map(mod.clientPlaceHours().map(row => [row.slug, row] as const)),
+        };
       }
-      const hoursBySlug = clientHoursRef.current;
-      if (!hoursBySlug) return;
+      const hoursBySlug = clientHoursRef.current.rows;
       // setData clears Mapbox feature-state. A changed GeoJSON object therefore
       // needs one complete reapply; ordinary playback ticks only write places
       // whose open/closed result changed since the previous step.
@@ -3086,7 +3080,8 @@ export default function AppMap({
         scrubDimStateRef.current.clear();
         scrubSourceRef.current = curatedGeoJson;
       }
-      const at = scrubInstant(scrubHour);
+      const observedNow = new Date();
+      const at = scrubInstant(scrubHour, observedNow);
       for (const p of resultScopedPlaces) {
         const h = hoursBySlug.get(p.slug);
         // Dim means PROVABLY closed at the scrubbed hour. A place without a
@@ -3095,7 +3090,7 @@ export default function AppMap({
         // stale (7-day window) every place lands in this fallback and the
         // loop dims nothing; TimeScrubber detects that zero-coverage state
         // and says so in the control rather than letting it read as a no-op.
-        const dim = h?.hours ? shouldDimForHours(getOpenStatus(h.hours, { verified: h.verified }, at)) : false;
+        const dim = h ? isClosedAtScrubHour(h, observedNow, at) : false;
         if (scrubDimStateRef.current.get(p.slug) === dim) continue;
         m.setFeatureState({ source: "curated-places", id: p.slug }, { dim });
         scrubDimStateRef.current.set(p.slug, dim);
@@ -3105,7 +3100,7 @@ export default function AppMap({
     if (m && m.isSourceLoaded("curated-places")) apply();
     else if (m) m.once("idle", apply);
     return () => { cancelled = true; };
-  }, [scrubHour, curatedGeoJson, resultScopedPlaces]);
+  }, [scrubHour, curatedGeoJson, resultScopedPlaces, discoveryClockMs]);
 
   const selectedPlace = useMemo(
     () => (selectedSlug ? visiblePlaces.find((place) => place.slug === selectedSlug) ?? null : null),
@@ -7743,6 +7738,7 @@ export default function AppMap({
           discoveryDeckLength={discoveryDeck.length}
           showDiscoveryAt={showDiscoveryAt}
           selectedEvent={selectedEvent}
+          nowMs={discoveryClockMs}
           selected={selected}
           rawSelectionContext={rawSelectionContext}
           civicTown={civicTown}

@@ -48,7 +48,7 @@ export default function PlaceListsCard({ slug }: { slug: string }) {
                 type="button"
                 onClick={() => toggle(slug, t)}
                 aria-label={`Remove from ${t}`}
-                className="tap-44 inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[13px] font-medium"
+                className="tap-44 inline-flex items-center gap-1 rounded-full border px-3 py-1 text-meta-lg font-medium"
                 style={{ borderColor: "var(--app-ink)", background: "var(--app-ink)", color: "var(--app-bg)" }}
               >
                 {t}
@@ -67,7 +67,7 @@ export default function PlaceListsCard({ slug }: { slug: string }) {
           maxLength={24}
           placeholder="Add to a list…"
           aria-label="Add this place to one of your lists"
-          className="min-h-11 min-w-0 flex-1 rounded-[var(--app-radius-md)] border bg-[var(--app-bg)] px-2.5 text-[15px]"
+          className="min-h-11 min-w-0 flex-1 rounded-[var(--app-radius-md)] border bg-[var(--app-bg)] px-2.5 text-body"
           style={{ borderColor: "var(--app-control-border)", color: "var(--app-ink)" }}
         />
         <button
@@ -75,7 +75,7 @@ export default function PlaceListsCard({ slug }: { slug: string }) {
           onClick={add}
           disabled={!normalizeListLabel(draft)}
           aria-label="Add list"
-          className="tap-44 inline-flex min-h-11 shrink-0 items-center gap-1 rounded-[var(--app-radius-md)] px-4 text-[15px] font-semibold disabled:opacity-40"
+          className="tap-44 inline-flex min-h-11 shrink-0 items-center gap-1 rounded-[var(--app-radius-md)] px-4 text-body font-semibold disabled:opacity-40"
           style={{ background: "var(--app-ink)", color: "var(--app-bg)" }}
         >
           <Plus className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden /> Add
@@ -89,7 +89,7 @@ export default function PlaceListsCard({ slug }: { slug: string }) {
               <button
                 type="button"
                 onClick={() => toggle(slug, s)}
-                className="tap-44 inline-flex items-center gap-1 rounded-full border border-dashed px-2.5 py-1 text-[12px]"
+                className="tap-44 inline-flex items-center gap-1 rounded-full border border-dashed px-2.5 py-1 text-meta"
                 style={{ borderColor: "var(--app-border)", color: "var(--app-ink-3)" }}
               >
                 <Plus className="h-3 w-3" strokeWidth={2.25} aria-hidden />
@@ -99,7 +99,7 @@ export default function PlaceListsCard({ slug }: { slug: string }) {
           ))}
         </ul>
       )}
-      <p className="mt-2 text-[13px]" style={{ color: "var(--app-ink-3)" }}>
+      <p className="mt-2 text-meta-lg" style={{ color: "var(--app-ink-3)" }}>
         Saved on this device · filter by list on the Saved page
       </p>
     </section>

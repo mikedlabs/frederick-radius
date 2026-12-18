@@ -14,6 +14,8 @@ import PlaceCard from "./PlaceCard";
 const base: PlaceCardData = {
   slug: "nearby-answer-open", name: "Example Tap House and Kitchen on the Creek",
   category: "restaurant", tags: [], city: "Frederick", municipality: "frederick",
+  // This compact example has its own hours check, distinct from the listing date.
+  hours_verified: true, hours_source: "first_party", hours_updated_at: new Date(Date.now() - 3_600_000).toISOString(),
   open_status: { state: "open", closesAt: "22:00", closingSoon: false },
   short_blurb: "", state: "MD", postal_code: "21701", is_verified: true,
   feature_score: 6, source: "manual", updated_at: "2026-09-01",
@@ -25,6 +27,7 @@ const base: PlaceCardData = {
 };
 const unknown: PlaceCardData = {
   ...base, slug: "nearby-answer-unknown", name: "Example Diner",
+  hours_verified: false, hours_updated_at: undefined, hours_source: undefined,
   open_status: { state: "unknown" }, distance_m: 610, field_notes: false,
 };
 const closed: PlaceCardData = {

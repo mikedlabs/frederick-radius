@@ -296,9 +296,13 @@ describe("event detail where and the phone bar", () => {
     const description = headerNodes.findIndex((node) => node.type === "p" && node.props.children === library.description);
     expect(description).toBeGreaterThan(-1);
     expect(line).toBeGreaterThan(description);
-    const lineNodes = elements(headerNodes[line]);
-    expect(lineNodes.some((node) => node.props.children === "Published by Frederick County Public Libraries")).toBe(true);
-    expect(lineNodes.some((node) => typeof node.type === "function" && node.type.name === "EventSourceLink")).toBe(true);
+    const sourceLine = renderToStaticMarkup(headerNodes[line]);
+    expect(sourceLine).toContain("data-source-chip");
+    expect(sourceLine).toContain(">Published by Frederick County Public Libraries</span>");
+    expect(sourceLine).toContain("data-freshness-chip");
+    expect(sourceLine).toContain(`dateTime="${library.last_verified_at}"`);
+    expect(sourceLine).toContain("data-event-source-link");
+    expect(sourceLine).toContain(`href="${library.source_url}"`);
     expect(headerNodes.some((node) => node.type === "dt" && node.props.children === "Source")).toBe(false);
   });
 });

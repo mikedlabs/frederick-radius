@@ -105,7 +105,7 @@ export function parseHappyHour(schedule: string): HHWindow[] {
   return windows;
 }
 
-function easternNow(now: Date): { day: number; min: number } {
+export function happyHourTime(now: Date): { day: number; min: number } {
   const p = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/New_York", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false,
   }).formatToParts(now);
@@ -132,7 +132,7 @@ export type HHStatus =
 export function happyHourStatus(schedule: string, now: Date): HHStatus {
   const windows = parseHappyHour(schedule);
   if (!windows.length) return { state: "unknown" };
-  const { day, min } = easternNow(now);
+  const { day, min } = happyHourTime(now);
   for (const w of windows) {
     if (w.days.includes(day) && min >= w.start && min < w.end) return { state: "now" };
   }

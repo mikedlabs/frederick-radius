@@ -38,6 +38,24 @@ describe("search event constraints", () => {
     expect(found.sort()).toEqual([...expected].sort());
   });
 
+  it("restricts Happening now to verified sessions without hiding dated listings", () => {
+    const confirmed = {
+      ...event("show", "2026-09-06T15:00:00Z", "2026-09-06T17:00:00Z"),
+      source_url: "https://example.org/calendar/show", confidence: "curated",
+      last_verified_at: "2026-09-06T14:00:00Z", published_time: "range",
+    } as const;
+    const rows = [
+      confirmed,
+      { ...confirmed, slug: "stale", last_verified_at: "2026-09-01T14:00:00Z" },
+      { ...confirmed, slug: "unconfirmed", confidence: undefined },
+      { ...confirmed, slug: "no-end", published_time: "start" as const },
+    ];
+    const results = qualifiedSearch("events right now", 10, rows, { now });
+    expect(results.meta.eventWindow?.label).toBe("Happening now");
+    expect(results.hits.flatMap(hit => hit.type === "event" ? [hit.event.slug] : [])).toEqual(["show"]);
+    expect(rows.every(searchEventWindow("events today", now).matches)).toBe(true);
+  });
+
   it("combines town, date and admission without relaxing any of them", () => {
     const paid = { ...tonight, slug: "paid", is_free: false };
     const inFrederick = { ...tonight, slug: "frederick", municipality: "frederick" };

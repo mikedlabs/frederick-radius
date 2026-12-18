@@ -2,6 +2,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { EventWithMeta } from "@/lib/loaders/events";
+import { SCHEDULE_PREVIEW_SIZE } from "./scheduleOrder";
 import EventsRestorePreview, { eventsForRestorePreview } from "./EventsRestorePreview";
 
 const NOW = "2030-04-18T16:00:00.000Z";
@@ -29,6 +30,7 @@ describe("public restore-preview server HTML", () => {
     const last = event("last", { ...same, starts_at: "2030-04-19T00:30:00Z", ends_at: "2030-04-19T02:30:00Z" });
     const root = render([last, first]);
     expect(root.querySelectorAll("[data-showtime-card]")).toHaveLength(1);
+    expect(root.querySelector("[data-events-preview-count]")?.textContent).toBe("1 listing shown");
     const links = [...root.querySelectorAll<HTMLAnchorElement>("a[data-events-preview-link]")];
     expect(links.map(a => a.getAttribute("href"))).toEqual(["/events/first", "/events/last"]);
     expect(links.map(a => a.querySelector("[data-events-preview-time]")?.textContent)).toEqual(["6:00 PM", "8:30 PM"]);
@@ -40,10 +42,14 @@ describe("public restore-preview server HTML", () => {
   it("contains usable canonical anchors before effects or client JavaScript, with honest countywide scope", () => {
     const root = render();
     const preview = root.querySelector("[data-events-restore-preview]")!;
-    expect(preview.hasAttribute("data-events-restoring-view")).toBe(true);
+    expect(preview.querySelector("[role=status], [aria-busy=true]")).toBeNull();
     expect(preview.querySelector("h1")?.textContent).toBe("County calendar preview");
-    expect(preview.textContent).toContain("Radius is restoring your town, time, and event filters.");
-    expect(preview.textContent).toContain("These countywide listings may be outside your selected view.");
+    expect(preview.textContent).toContain("Countywide, without filters");
+    expect(preview.textContent).not.toMatch(/restoring|loading|checking/i);
+    expect(preview.querySelector("[data-events-browse-month]")?.getAttribute("href")).toBe("/events/calendar");
+    expect(preview.querySelectorAll("[data-events-preview-count]")).toHaveLength(1);
+    expect(preview.querySelector("[data-source-chip]")?.textContent).toBe("Frederick Radius editorial");
+    expect(preview.querySelector("[data-freshness-chip]")?.getAttribute("datetime")).toBe(NOW);
     const link = preview.querySelector<HTMLAnchorElement>("a[data-events-preview-link]")!;
     expect(link.getAttribute("href")).toBe("/events/preview-concert");
     expect(link.closest("[hidden],[inert],[aria-hidden='true']")).toBeNull();
@@ -55,11 +61,14 @@ describe("public restore-preview server HTML", () => {
     expect(root.querySelector("a a,a button")).toBeNull();
     expect(root.textContent).not.toMatch(/Happening now|Ranked near you|event listings shown|No upcoming events/);
   });
-  it("caps the existing public rows at three, preserves order and leaves its input unchanged", () => {
-    const events = ["one", "two", "three", "four"].map(slug => Object.freeze(event(slug)));
+  it("counts the visible public schedule after grouping and bounding, preserving order and inputs", () => {
+    const events = Array.from({ length: SCHEDULE_PREVIEW_SIZE + 2 }, (_, index) => Object.freeze(event(`show-${index}`)));
     const before = JSON.stringify(events);
-    expect(eventsForRestorePreview(Object.freeze(events), NOW).map(row => row.slug)).toEqual(["one", "two", "three"]);
-    expect(render(events).querySelectorAll("a[data-events-preview-link]")).toHaveLength(3);
+    expect(eventsForRestorePreview(Object.freeze(events), NOW)).toEqual(events.slice(0, SCHEDULE_PREVIEW_SIZE));
+    const root = render(events);
+    expect(root.querySelectorAll("ol > li")).toHaveLength(SCHEDULE_PREVIEW_SIZE);
+    expect(root.querySelectorAll("a[data-events-preview-link]")).toHaveLength(SCHEDULE_PREVIEW_SIZE);
+    expect(root.querySelector("[data-events-preview-count]")?.textContent).toBe(`${SCHEDULE_PREVIEW_SIZE} listings shown`);
     expect(JSON.stringify(events)).toBe(before);
   });
   it("does not replay URL filters, remembered scope, or local private data into shared server HTML", () => {
@@ -94,13 +103,14 @@ describe("public restore-preview server HTML", () => {
     // Site audit, November 25, 2026: the start-sorted list put an exhibit
     // that opened weeks earlier first, labeled with its opening day.
     const exhibit = event("running-exhibit", { starts_at: "2030-04-01T16:00:00Z", ends_at: "2030-04-30T22:00:00Z" });
-    const concerts = ["one", "two", "three"].map(slug => event(slug));
-    expect(eventsForRestorePreview([exhibit, ...concerts], NOW).map(row => row.slug)).toEqual(["one", "two", "three"]);
+    const concerts = Array.from({ length: SCHEDULE_PREVIEW_SIZE }, (_, index) => event(index ? `show-${index}` : "one"));
+    expect(eventsForRestorePreview([exhibit, ...concerts], NOW)).toEqual(concerts);
     // It still fills a slot the dated listings leave open, after them.
     expect(eventsForRestorePreview([exhibit, concerts[0]], NOW).map(row => row.slug)).toEqual(["one", "running-exhibit"]);
     const links = [...render([exhibit, concerts[0]]).querySelectorAll<HTMLAnchorElement>("a[data-events-preview-link]")];
     expect(links[1].querySelector("[data-events-preview-time]")?.textContent).toBe("Running through Apr 30");
-    expect(links[1].querySelector("time")).toBeNull();
+    expect(links[1].querySelector("time:not([data-freshness-chip])")).toBeNull();
+    expect(links[1].querySelector("[data-freshness-chip]")?.getAttribute("datetime")).toBe(exhibit.last_verified_at);
     expect(links[1].textContent).not.toMatch(/APR 1\b|Mon/);
     expect(links[0].querySelector("time")?.textContent).toBe("Thu APR 18");
   });
@@ -130,6 +140,8 @@ describe("public restore-preview server HTML", () => {
     expect(root.querySelector("[data-events-restore-preview]")).not.toBeNull();
     expect(root.querySelector("a[data-events-preview-link]")).toBeNull();
     expect(root.textContent).toContain("Preview listings are unavailable.");
+    expect(root.querySelector("[data-events-preview-count]")).toBeNull();
+    expect(root.textContent).not.toMatch(/restoring|loading|while your view loads/i);
     expect(root.textContent).not.toMatch(/No upcoming events|0 events|All events/);
     const official = [...root.querySelectorAll<HTMLAnchorElement>("a")];
     expect(official.map(link => link.href)).toEqual(["https://www.frederickcountymd.gov/calendar.aspx", "https://www.celebratefrederick.com/events/"]);

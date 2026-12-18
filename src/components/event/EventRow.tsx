@@ -1,5 +1,6 @@
 import { SoldOutLabel } from "./SoldOutLabel";
 import Link from "next/link";
+import { Surface } from "@/components/ui/Row";
 import { useId } from "react";
 import type { EventScheduleMark } from "@/lib/events/day-schedule";
 import EventTimeRail from "./EventTimeRail";
@@ -30,6 +31,7 @@ export type EventRowProps = {
   where?: string | null;
   /** Supporting lines under the facts (recurrence, price, access). */
   extra?: ReactNode;
+  evidence?: ReactNode;
   /** The page's one lead row. Its time column becomes the solid coral block,
    * the single bold field on Events. Every other row keeps an ink column. */
   lead?: boolean;
@@ -90,6 +92,7 @@ export default function EventRow({
   cancelled = false,
   where,
   extra,
+  evidence,
   lead = false,
   showDate = true,
   dateLabel,
@@ -144,7 +147,7 @@ export default function EventRow({
   ].filter(Boolean).join(" ");
   const bannerElement = banner ? <div data-event-banner className={styles.banner}>{banner}</div> : null;
   return (
-    <article
+    <Surface variant="ruled"
       data-decision-impression="true"
       data-decision-surface={surface}
       data-decision-entity="event"
@@ -204,6 +207,7 @@ export default function EventRow({
         {where ? <p data-event-card-venue className={styles.where}>{where}</p> : null}
         {note && !endInColumn ? <p data-event-card-time className={styles.note}>{note}</p> : null}
         {extra}
+        {evidence}
         {action && !trailingAction ? <div className={styles.action}>{action}</div> : null}
       </div>
       {/* After the facts in reading and tab order, outside the event link. */}
@@ -211,6 +215,6 @@ export default function EventRow({
       {bannerAfterFacts && bannerElement}
       {mediaCredit}
       {schedule && <EventTimeRail mark={schedule} id={scheduleId} />}
-    </article>
+    </Surface>
   );
 }

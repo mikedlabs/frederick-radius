@@ -129,6 +129,7 @@ test("Events calendar overflow link navigates instead of opening a detail sheet"
       return;
     }
 
+    const fixtureCheck = new Date().toISOString();
     const laterStart = Date.now() + 45 * 86_400_000;
     const overflowEvents = Array.from({ length: 48 }, (_, index) => {
       const startsAt = laterStart + index * 60_000;
@@ -136,6 +137,11 @@ test("Events calendar overflow link navigates instead of opening a detail sheet"
         ...template,
         slug: `calendar-overflow-${index}`,
         title: `Calendar overflow ${index + 1}`,
+        // Each fictional entry owns its evidence, never a borrowed real organizer check.
+        source: "manual", source_id: `calendar-overflow-${index}`,
+        source_url: `https://example.test/calendar-overflow/${index}`,
+        first_seen_at: fixtureCheck, last_verified_at: fixtureCheck,
+        confidence: "curated", is_verified: true, published_time: "range", status: "scheduled",
         category: "music",
         starts_at: new Date(startsAt).toISOString(),
         ends_at: new Date(startsAt + 7_200_000).toISOString(),
@@ -186,7 +192,12 @@ test("Place field notes lead with visit decisions and disclose the rest", async 
   await expect(primaryRows.nth(1)).toContainText("Park");
   await expect(notes.getByText(/Open mic night every Monday/)).toBeHidden();
   await expect(notes.getByRole("link", { name: "cafe-nola.com" }).first()).toBeVisible();
-  await expect(notes.getByText(/verified \d+w ago/).first()).toBeVisible();
+  const happy = primaryRows.nth(0);
+  // The published Cafe Nola record is a June 15 check, not a current offer.
+  await expect(happy.getByRole("link", { name: "cafe-nola.com" })).toHaveAttribute("href", "https://www.cafe-nola.com/");
+  await expect(happy.getByText("last checked Jun 2026", { exact: true })).toBeVisible();
+  await expect(happy.getByText("Check with the venue.", { exact: true })).toBeVisible();
+  await expect(happy).not.toContainText(/verified|on now|available now/i);
 
   await notes.locator("summary").click();
   await expect(notes.getByText(/Open mic night every Monday/)).toBeVisible();

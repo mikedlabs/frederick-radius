@@ -100,11 +100,8 @@ import {
   MUNICIPALITY_BY_SLUG,
   type Municipality,
 } from "@/data/municipalities";
-import {
-  fieldNoteCheck,
-  fieldNotesFor,
-  placesWithFieldHappyHour,
-} from "@/lib/loaders/fieldNotes";
+import { fieldNotesFor, placesWithFieldHappyHour } from "@/lib/loaders/fieldNotes";
+import { isCurrentOffer, offerSource, venueOpenForOffer } from "@/lib/offer-confidence";
 import { parseSearchQualifiers } from "@/lib/search/qualifiers";
 import { FREDERICK_HEALTH_URGENT_CARE_URL, POISON_CONTROL } from "@/data/departments";
 import { formatPhone, telHref } from "@/lib/format/usPhone";
@@ -372,7 +369,8 @@ function answerHappyHourRequest(
     Boolean(context.origin && context.canShowDistance === true);
   const candidates = placesWithFieldHappyHour()
     .flatMap(({ slug, happy_hour: happyHour }) => {
-      const place = clientPlaceBySlug(slug);
+      if (!isCurrentOffer(happyHour, now)) return [];
+      const place = clientPlaceBySlug(slug, now);
       if (!place) return [];
       if (!placeAllowedByAskFit(place, fit)) return [];
       if (
@@ -388,30 +386,18 @@ function answerHappyHourRequest(
         return [];
       }
       if (nearbyOnly && (distance ?? Infinity) > 5_000) return [];
-      const activeWindow = parseHappyHour(happyHour.schedule).find(
+      const activeWindow = venueOpenForOffer(place, now) && parseHappyHour(happyHour.schedule).find(
         (window) =>
           window.days.includes(day) &&
           minute >= window.start &&
           minute < window.end,
       );
       if (currentOnly && !activeWindow) return [];
-      if (
-        currentOnly &&
-        !isOpenNow(
-          getOpenStatus(
-            place.hours,
-            { verified: place.hours_verified ?? false },
-            now,
-          ),
-        )
-      ) {
-        return [];
-      }
       return [{
         place,
         happyHour,
         distance,
-        activeWindow,
+        activeWindow: activeWindow || undefined,
       }];
     })
     .sort((a, b) => {
@@ -433,16 +419,13 @@ function answerHappyHourRequest(
       null,
       canExposeDistance(context),
     );
-    // "Verified" only while the recorded source check is inside the Field
-    // Notes check window; an older check is still listed, without the claim.
-    const verified = fieldNoteCheck(happyHour.last_verified, now.getTime())?.current === true;
-    source.eyebrow = currentOnly
-      ? `${verified ? "Verified happy hour" : "Happy hour"} · On now`
-      : verified ? "Verified happy-hour schedule" : "Happy-hour schedule";
+    source.eyebrow = currentOnly ? "Verified happy hour · On now" : "Verified happy-hour schedule";
+    source.detail = [offerSource(happyHour.source_url), happyHour.last_verified?.slice(0, 10)]
+      .filter(Boolean).join(" · ");
     source.status = activeWindow
       ? `On now · until ${happyHourClock(activeWindow.end)}`
       : happyHour.schedule;
-    source.confidence = happyHour.confidence === "low" ? "medium" : "high";
+    source.confidence = happyHour.confidence === "high" ? "high" : "medium";
     return source;
   });
   const scope = nearbyOnly
@@ -464,7 +447,7 @@ function answerHappyHourRequest(
       usedModel: false,
       answer: currentOnly
         ? `I couldn’t confirm a happy hour running right now ${scope}. I won’t substitute a bar just because it stays open late.`
-        : `I don’t have a happy-hour schedule on file that fits ${scope}. The full guide lists every schedule Radius has, with the date each one was last checked.`,
+        : `I don’t have a happy-hour schedule on file that fits ${scope}. Check with the venue for current specials.`,
       sources: [],
       context: context.contextLabel ?? "Frederick County",
       intent,
@@ -2099,16 +2082,10 @@ function parkingContextBlock(now: Date): string {
   return `DOWNTOWN PARKING (City of Frederick, rates verified):\nAll five city garages: ${rates}.\n${garages}\n- Parking office: ${PARKING_OFFICE.phone}.\n\n`;
 }
 
-/** One LOCAL NOTE per place — the field-notes moat, compact. Insider detail
- *  first (the thing you can't Google), then the parking trick, then the
- *  happy hour. */
+/** Keep generic place context free of unconfirmed happy-hour schedules. */
 function localNoteFor(slug: string): string {
   const fn = fieldNotesFor(slug);
-  if (!fn) return "";
-  const tip =
-    fn.insider?.[0]?.text ??
-    fn.parking?.text ??
-    (fn.happy_hour ? `Happy hour ${fn.happy_hour.schedule}${fn.happy_hour.details ? ` (${fn.happy_hour.details})` : ""}` : "");
+  const tip = fn?.insider?.[0]?.text ?? fn?.parking?.text;
   if (!tip) return "";
   const compact = tip.length > 160 ? `${tip.slice(0, 157)}…` : tip;
   return `; LOCAL NOTE: ${compact}`;

@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight, Clock3, Footprints, Route, Search } from "lucide-react";
 import { preloadFindOverlay, requestFind } from "@/lib/findBridge";
 import { haptic } from "@/lib/haptics";
 import PracticalIllustration from "./PracticalIllustration";
 import BrowsePlacesDisclosure from "./BrowsePlacesDisclosure";
 import { useId, useSyncExternalStore, type ReactNode } from "react";
-import { getScope, scopeToParam, subscribeScopeChange } from "@/lib/scope";
+import { getScope, scopeToParam, subscribeScopeChange, type Scope } from "@/lib/scope";
 import styles from "./TodayAsk.module.css";
 
 const subscribeReady = () => () => {};
@@ -79,7 +79,7 @@ export default function TodayAsk({
         >
           <Search className="h-6 w-6" strokeWidth={1.8} />
         </span>
-        {density === "header" && <span>Find</span>}
+        {density === "header" && <span>Find<span className={styles.askLabel}> or ask</span></span>}
         {shortcut && <kbd aria-hidden>{shortcut === "Meta+K" ? "⌘K" : "Ctrl K"}</kbd>}
         {density !== "header" && <span className="min-w-0 flex-1">
           <span className={styles.prompt}>
@@ -105,44 +105,53 @@ export default function TodayAsk({
 export function TodayQuickNeeds({
   children,
   showShortcuts = true,
+  section = "all",
+  initialScope,
 }: {
   children?: ReactNode;
   showShortcuts?: boolean;
+  section?: "all" | "primary" | "services";
+  initialScope?: Scope;
 }) {
-  const scope = useSyncExternalStore(subscribeScopeChange, getScope, () => null);
+  const scope = useSyncExternalStore(subscribeScopeChange, getScope, () => initialScope ?? null) ?? initialScope;
+  const primary = section === "primary";
+  const openHref = scope && scope !== "county" ? `/open-now?in=${scopeToParam(scope)}` : "/open-now";
   const id = useId();
   const planHref = `/ask?q=${encodeURIComponent("Plan the next two hours")}${scope ? `&in=${scopeToParam(scope)}` : ""}`;
   return (
-    <div data-today-quick-needs className={styles.find}>
+    <div data-today-quick-needs={section} className={primary ? styles.primary : styles.find}>
       {showShortcuts ? <div
-        className={styles.shortcuts}
+        className={primary ? styles.primaryTools : styles.shortcuts}
         role="group"
-        aria-label="Quick needs"
+        aria-label={primary ? "Start here" : "Quick needs"}
       >
-        <Link href="/open-now" prefetch={false} className={styles.shortcut}
+        {section !== "services" && <Link href={openHref} prefetch={false} className={primary ? styles.primaryLink : styles.shortcut}
           aria-labelledby={`${id}-hours`} aria-describedby={`${id}-hours-detail`}>
-          <PracticalIllustration kind="hours" />
+          {primary ? <Clock3 aria-hidden /> : <PracticalIllustration kind="hours" />}
           <span className={styles.toolCaption}><strong id={`${id}-hours`}>Open now</strong>
-            <small id={`${id}-hours-detail`}>Places by their listed hours</small></span>
-        </Link>
-        <Link href="/amenities" prefetch={false} className={styles.shortcut}
+            <small className={primary ? "sr-only" : undefined} id={`${id}-hours-detail`}>Places by their listed hours</small></span>
+        </Link>}
+        {!primary && <Link href="/amenities" prefetch={false} className={styles.shortcut}
           aria-labelledby={`${id}-essentials`} aria-describedby={`${id}-essentials-detail`}>
           <PracticalIllustration kind="essentials" />
           <span className={styles.toolCaption}><strong id={`${id}-essentials`}>Public essentials</strong>
             <small id={`${id}-essentials-detail`}>Restrooms, water &amp; seating</small></span>
-        </Link>
-        <Link href={planHref} prefetch={false} className={styles.shortcut}
+        </Link>}
+        {section !== "services" && <Link href={planHref} prefetch={false} className={primary ? styles.primaryLink : styles.shortcut}
           aria-labelledby={`${id}-outing`} aria-describedby={`${id}-outing-detail`}>
-          <PracticalIllustration kind="outing" />
+          {primary ? <Route aria-hidden /> : <PracticalIllustration kind="outing" />}
           <span className={styles.toolCaption}><strong id={`${id}-outing`}>Plan a few hours</strong>
-            <small id={`${id}-outing-detail`}>Ask for a two-hour outing</small></span>
-        </Link>
-        <Link href="/contacts" prefetch={false} className={styles.shortcut}
+            <small className={primary ? "sr-only" : undefined} id={`${id}-outing-detail`}>Ask for a two-hour outing</small></span>
+        </Link>}
+        {primary && <Link href="/today/two-hours-downtown" prefetch={false} className={styles.primaryLink}>
+          <Footprints aria-hidden /><strong>Walk downtown</strong>
+        </Link>}
+        {!primary && <Link href="/contacts" prefetch={false} className={styles.shortcut}
           aria-labelledby={`${id}-services`} aria-describedby={`${id}-services-detail`}>
           <PracticalIllustration kind="services" />
           <span className={styles.toolCaption}><strong id={`${id}-services`}>Local services</strong>
             <small id={`${id}-services-detail`}>City &amp; county contacts</small></span>
-        </Link>
+        </Link>}
       </div> : null}
 
       {children ? (

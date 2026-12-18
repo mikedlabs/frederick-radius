@@ -4,6 +4,7 @@ import OFFICIAL_HOURS_RAW from "@/data/places-official-hours.json" with { type: 
 import { validateOfficialHoursArtifact } from "@/lib/official-hours";
 import BUSINESS_INFO_RAW from "@/data/business-info.json" with { type: "json" };
 import MUNICIPAL_CIVIC_RAW from "@/data/municipal-civic.json" with { type: "json" };
+import { validatedStateParkCapture } from "@/lib/integrations/mdStateParkCapture";
 import TRANSIT_RAW from "@/data/transit.json" with { type: "json" };
 import VENUE_EVENTS_RAW from "@/data/venue-events.json" with { type: "json" };
 import type { SourceEvidence } from "./source-ledger";
@@ -113,6 +114,7 @@ export function bundledSourceArtifactEvidence(): SourceEvidence[] {
     ? transit.routes.length
     : 0;
 
+  const parks = validatedStateParkCapture();
   let officialHours: ArtifactEvidenceInput[] = [];
   try {
     validateOfficialHoursArtifact(OFFICIAL_HOURS_RAW);
@@ -120,6 +122,12 @@ export function bundledSourceArtifactEvidence(): SourceEvidence[] {
   } catch { /* Missing/invalid evidence cannot report a successful publication. */ }
   return [...merchantSourceArtifactEvidence(MERCHANT_HOURS_RAW), ...buildSourceArtifactEvidence([
     ...officialHours,
+    ...(parks ? [{
+      sourceKey: "md_dnr_owned_state_parks",
+      timestamps: [parks.metadata.observedAt],
+      recordCount: parks.features.length,
+      timestampCoverage: "artifact" as const,
+    }] : []),
     {
       sourceKey: "business_info_extraction",
       timestamps: Object.values(businessInfo).map(

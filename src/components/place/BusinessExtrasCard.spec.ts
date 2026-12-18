@@ -2,10 +2,29 @@
 
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import BusinessExtrasCard from "./BusinessExtrasCard";
 
 describe("BusinessExtrasCard", () => {
+  it("labels each stale offer and preserves the venue link without asserting availability", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-08-19T12:00:00Z"));
+    try {
+      const html = renderToStaticMarkup(createElement(BusinessExtrasCard, {
+        info: {
+          happy_hour: "4 to 6 PM", specials: ["Tuesday tasting flight"],
+          source: { url: "https://example.com/menu", fetchedAt: "2026-08-09T12:00:00Z" },
+        },
+      }));
+      expect(html).toContain("Happy hour last checked");
+      expect(html).toContain("Special last checked");
+      expect(html).toContain("Check before you go.");
+      expect(html).toContain('href="https://example.com/menu"');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("groups every definition term and description as direct siblings", () => {
     document.body.innerHTML = renderToStaticMarkup(
       createElement(BusinessExtrasCard, {

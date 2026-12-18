@@ -69,6 +69,7 @@ import { MobileActionBar, MobileBarLink } from "@/components/ui/MobileActionBar"
 import EventCard from "@/components/event/EventCard";
 import EventSmartPairings from "@/components/event/EventSmartPairings";
 import TrustChip from "@/components/ui/TrustChip";
+import SourceChip from "@/components/ui/SourceChip";
 import FreshnessChip from "@/components/ui/FreshnessChip";
 import { eventTrust } from "@/lib/trust";
 import { easternOffsetIso, jsonLdScript } from "@/lib/seo/jsonld";
@@ -128,9 +129,9 @@ function SeriesDateRow({
       style={{ borderColor: "var(--app-border)", opacity: isPast ? 0.55 : 1 }}
     >
       <span className="w-11 shrink-0 text-center" aria-hidden>
-        <span className="block text-[10px] font-bold uppercase tracking-wider" style={{ color: "var(--app-ink-2)" }}>{date.month}</span>
+        <span className="block text-caption font-bold uppercase tracking-wider" style={{ color: "var(--app-ink-2)" }}>{date.month}</span>
         <span className="block font-sans text-lg font-bold leading-none tabular-nums" style={{ color: "var(--app-ink)" }}>{date.day}</span>
-        <span className="block text-[10px]" style={{ color: "var(--app-ink-3)" }}>{date.weekday}</span>
+        <span className="block text-caption" style={{ color: "var(--app-ink-3)" }}>{date.weekday}</span>
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-semibold" style={{ color: "var(--app-ink)" }}>{label}</span>
@@ -592,7 +593,7 @@ export default async function EventPage({
           mistaken for an invitation. */}
       {hasEnded && (
         <div
-          className="flex max-w-[720px] items-center gap-2 border-y py-2.5 text-[13px] font-medium"
+          className="flex max-w-[720px] items-center gap-2 border-y py-2.5 text-meta-lg font-medium"
           style={{ borderColor: "var(--app-border)", color: "var(--app-ink-2)" }}
         >
           <Calendar className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden style={{ color: "var(--app-ink-3)" }} />
@@ -616,12 +617,12 @@ export default async function EventPage({
               border: `1px solid ${tone}`,
             }}
           >
-            <div className="flex items-center gap-2 text-[13px] font-semibold" style={{ color: tone }}>
+            <div className="flex items-center gap-2 text-meta-lg font-semibold" style={{ color: tone }}>
               <BannerIcon className="h-4 w-4 shrink-0" strokeWidth={2.25} aria-hidden />
               {lead}
             </div>
             {notice?.note && (
-              <p className="mt-1 pl-6 text-[12.5px]" style={{ color: "var(--app-ink-2)" }}>
+              <p className="mt-1 pl-6 text-meta-lg" style={{ color: "var(--app-ink-2)" }}>
                 {notice.note}
               </p>
             )}
@@ -630,7 +631,7 @@ export default async function EventPage({
                 href={notice.source_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="tap-44 mt-1 inline-flex min-h-11 items-center pl-6 text-[12px] font-semibold underline"
+                className="tap-44 mt-1 inline-flex min-h-11 items-center pl-6 text-meta font-semibold underline"
                 style={{ color: "var(--app-ink-2)" }}
               >
                 Organizer&rsquo;s announcement
@@ -660,7 +661,7 @@ export default async function EventPage({
       >
         <div className="relative min-w-0">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.06em]" style={{ color: "var(--app-ink-2)" }}>{cat?.name ?? "Event"}</p>
+            <p className="text-meta-lg font-semibold uppercase tracking-[0.06em]" style={{ color: "var(--app-ink-2)" }}>{cat?.name ?? "Event"}</p>
             <div className="flex shrink-0 items-center gap-1">
               <EventActions event={event} actions={["share"]} />
               <div className="hidden lg:block"><SaveButton refType="event" refId={event.slug} label={`Save ${eventDisplayTitle(event)}`} /></div>
@@ -675,25 +676,25 @@ export default async function EventPage({
               title, as the page's second-strongest element. */}
           <dl className="border-t" style={{ borderColor: "var(--app-border)" }}>
             <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-3 border-b py-3" style={{ borderColor: "var(--app-border)" }}>
-              <dt className="pt-0.5 text-[13px] font-semibold uppercase tracking-[0.06em]" style={{ color: "var(--app-ink-2)" }}>When</dt>
+              <dt className="pt-0.5 text-meta-lg font-semibold uppercase tracking-[0.06em]" style={{ color: "var(--app-ink-2)" }}>When</dt>
               <dd className="min-w-0">
                 <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
                   <span className="text-[1.0625rem] font-semibold leading-tight" style={{ color: "var(--app-ink)" }}>
                     {whenDate}
                   </span>
                   {whenTime && (
-                    <span className="text-[15px] tabular-nums" style={{ color: "var(--app-ink)" }}>
+                    <span className="text-body tabular-nums" style={{ color: "var(--app-ink)" }}>
                       {whenTime}
                     </span>
                   )}
                   {soldOut && <SoldOutLabel />}
                 </span>
-                {timeCaution && <span className="mt-1 block text-[13px] leading-relaxed" style={{ color: "var(--app-ink-2)" }}>{timeCaution}</span>}
+                {timeCaution && <span className="mt-1 block text-meta-lg leading-relaxed" style={{ color: "var(--app-ink-2)" }}>{timeCaution}</span>}
                 {event.is_recurring && event.recurrence_text && (
-                  <span className="mt-1 block text-[13px] leading-snug" style={{ color: "var(--app-ink-2)" }}>{event.recurrence_text}</span>
+                  <span className="mt-1 block text-meta-lg leading-snug" style={{ color: "var(--app-ink-2)" }}>{event.recurrence_text}</span>
                 )}
                 {saveCount !== null && (
-                  <span className="mt-1 block text-[12px]" style={{ color: "var(--app-ink-3)" }}>
+                  <span className="mt-1 block text-meta" style={{ color: "var(--app-ink-3)" }}>
                     Saved {saveCount} times
                   </span>
                 )}
@@ -705,13 +706,13 @@ export default async function EventPage({
               // there is somewhere to go, the whole fact opens directions.
               const place = (
                 <>
-                  {attendanceLabel && <span className="block text-[15px] leading-snug" style={{ color: "var(--app-ink)" }}>{attendanceLabel}</span>}
-                  {whereAddress && <span data-event-address className="mt-0.5 block text-[14px] leading-snug" style={{ color: "var(--app-ink-2)" }}>{whereAddress}</span>}
+                  {attendanceLabel && <span className="block text-body leading-snug" style={{ color: "var(--app-ink)" }}>{attendanceLabel}</span>}
+                  {whereAddress && <span data-event-address className="mt-0.5 block text-small leading-snug" style={{ color: "var(--app-ink-2)" }}>{whereAddress}</span>}
                 </>
               );
               return (
                 <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-3 border-b py-3" style={{ borderColor: "var(--app-border)" }}>
-                  <dt className="pt-0.5 text-[13px] font-semibold uppercase tracking-[0.06em]" style={{ color: "var(--app-ink-2)" }}>{physicalAttendance ? "Where" : "Online"}</dt>
+                  <dt className="pt-0.5 text-meta-lg font-semibold uppercase tracking-[0.06em]" style={{ color: "var(--app-ink-2)" }}>{physicalAttendance ? "Where" : "Online"}</dt>
                   <dd className="min-w-0 break-words">
                     {goDirectionsUrl ? (
                       <a
@@ -726,7 +727,7 @@ export default async function EventPage({
                         {place}
                         {/* Visible before hover: the trailing link-colored
                             "Directions" says the fact is a link. */}
-                        <span className="mt-1 inline-flex items-center gap-1 text-[13px] font-semibold underline-offset-2 group-hover:underline" style={{ color: "var(--app-link)" }}>
+                        <span className="mt-1 inline-flex items-center gap-1 text-meta-lg font-semibold underline-offset-2 group-hover:underline" style={{ color: "var(--app-link)" }}>
                           <Navigation className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden />
                           {directionsLabel}
                         </span>
@@ -744,14 +745,14 @@ export default async function EventPage({
             })()}
             {!soldOut && (event.is_free || event.price_text) && (
               <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-3 border-b py-3" style={{ borderColor: "var(--app-border)" }}>
-                <dt className="pt-0.5 text-[13px] font-semibold uppercase tracking-[0.06em]" style={{ color: "var(--app-ink-2)" }}>Price</dt>
-                <dd className="min-w-0 break-words text-[15px] leading-snug tabular-nums" style={{ color: "var(--app-ink)" }}>{event.is_free ? "Free" : event.price_text}</dd>
+                <dt className="pt-0.5 text-meta-lg font-semibold uppercase tracking-[0.06em]" style={{ color: "var(--app-ink-2)" }}>Price</dt>
+                <dd className="min-w-0 break-words text-body leading-snug tabular-nums" style={{ color: "var(--app-ink)" }}>{event.is_free ? "Free" : event.price_text}</dd>
               </div>
             )}
             {event.organizer && (
               <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-3 border-b py-3" style={{ borderColor: "var(--app-border)" }}>
-                <dt className="pt-0.5 text-[13px] font-semibold uppercase tracking-[0.06em]" style={{ color: "var(--app-ink-2)" }}>Organizer</dt>
-                <dd className="min-w-0 break-words text-[15px] leading-snug" style={{ color: "var(--app-ink)" }}>{event.organizer}</dd>
+                <dt className="pt-0.5 text-meta-lg font-semibold uppercase tracking-[0.06em]" style={{ color: "var(--app-ink-2)" }}>Organizer</dt>
+                <dd className="min-w-0 break-words text-body leading-snug" style={{ color: "var(--app-ink)" }}>{event.organizer}</dd>
               </div>
             )}
             {communicationAccess.length > 0 && (
@@ -760,13 +761,13 @@ export default async function EventPage({
               // breaking the word. The captions glyph names ASL and
               // captioning, not wheelchair access.
               <div className="grid grid-cols-1 gap-y-1 border-b py-3" style={{ borderColor: "var(--app-border)" }}>
-                <dt className="flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-[0.06em]" style={{ color: "var(--app-ink-2)" }}>
+                <dt className="flex items-center gap-1.5 text-meta-lg font-semibold uppercase tracking-[0.06em]" style={{ color: "var(--app-ink-2)" }}>
                   <Captions className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden />
                   Communication access
                 </dt>
                 <dd className="min-w-0">
-                  <span className="block text-[15px] leading-snug" style={{ color: "var(--app-ink)" }}>{communicationAccess.join(" · ")}</span>
-                  <span className="mt-0.5 block text-[12px]" style={{ color: "var(--app-ink-2)" }}>Shown only when stated by the event publisher.</span>
+                  <span className="block text-body leading-snug" style={{ color: "var(--app-ink)" }}>{communicationAccess.join(" · ")}</span>
+                  <span className="mt-0.5 block text-meta" style={{ color: "var(--app-ink-2)" }}>Shown only when stated by the event publisher.</span>
                 </dd>
               </div>
             )}
@@ -778,11 +779,11 @@ export default async function EventPage({
             deadline={arrivalDeadline} soldOut={soldOut} />}
           {travel && <GettingThere key={event.slug} travel={travel} />}
           {desc && (
-            <div className="max-w-[68ch] text-[15px] leading-relaxed" style={{ color: "var(--app-ink-2)" }}>
+            <div className="max-w-[68ch] text-body leading-relaxed" style={{ color: "var(--app-ink-2)" }}>
               <p>{description.preview}</p>
               {description.rest ? (
                 <details className="group mt-1">
-                  <summary className="tap-44 inline-flex cursor-pointer list-none items-center gap-1 text-[13px] font-semibold [&::-webkit-details-marker]:hidden" style={{ color: "var(--app-link)" }}>
+                  <summary className="tap-44 inline-flex cursor-pointer list-none items-center gap-1 text-meta-lg font-semibold [&::-webkit-details-marker]:hidden" style={{ color: "var(--app-link)" }}>
                     Read full description
                     <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" strokeWidth={2} aria-hidden />
                   </summary>
@@ -803,11 +804,10 @@ export default async function EventPage({
             style={{ color: "var(--app-ink-3)" }}
           >
             <span className={SOURCE_LINE_ITEM}><TrustChip signal={trust} /></span>
-            <span className={SOURCE_LINE_ITEM}>{trust.basis}</span>
-            {/* FreshnessChip fills its slot after hydration; the empty
-                wrapper collapses with its separator until then. */}
+            <span className={SOURCE_LINE_ITEM}><SourceChip label={trust.basis} /></span>
             <span className={SOURCE_LINE_ITEM}>
-              <FreshnessChip iso={event.last_verified_at ?? undefined} subject="Event" />
+              <FreshnessChip iso={event.last_verified_at ?? undefined} subject="Event" compact nowMs={nowMs}
+                eventStartsAt={event.starts_at} />
             </span>
             {/* On desktop the action row may already link this exact page
                 (desktopRowLinkHref); then only phones keep the inline copy. */}
@@ -1010,7 +1010,7 @@ export default async function EventPage({
 
       {event.info && (event.info.admission || event.info.drinks || event.info.food) && (
         <section className="space-y-2">
-          <h2 className="font-sans text-[20px] font-bold leading-tight tracking-[-0.02em]" style={{ color: "var(--app-ink)" }}>
+          <h2 className="font-sans text-title font-bold leading-tight tracking-[-0.02em]" style={{ color: "var(--app-ink)" }}>
             Good to know
           </h2>
           <ul
@@ -1021,7 +1021,7 @@ export default async function EventPage({
               <li className="flex items-start gap-3 py-2.5" style={{ borderColor: "var(--app-border)" }}>
                 <Ticket className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} style={{ color: "var(--app-brand-text)" }} aria-hidden />
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--app-ink-3)" }}>Admission</p>
+                  <p className="text-caption font-semibold uppercase tracking-wide" style={{ color: "var(--app-ink-3)" }}>Admission</p>
                   <p className="text-sm" style={{ color: "var(--app-ink-2)" }}>{event.info.admission}</p>
                 </div>
               </li>
@@ -1030,7 +1030,7 @@ export default async function EventPage({
               <li className="flex items-start gap-3 py-2.5" style={{ borderColor: "var(--app-border)" }}>
                 <Wine className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} style={{ color: "var(--app-brand-text)" }} aria-hidden />
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--app-ink-3)" }}>Drinks</p>
+                  <p className="text-caption font-semibold uppercase tracking-wide" style={{ color: "var(--app-ink-3)" }}>Drinks</p>
                   <p className="text-sm" style={{ color: "var(--app-ink-2)" }}>{event.info.drinks}</p>
                 </div>
               </li>
@@ -1042,7 +1042,7 @@ export default async function EventPage({
               <li className="flex items-start gap-3 py-2.5" style={{ borderColor: "var(--app-border)" }}>
                 <Utensils className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} style={{ color: "var(--app-brand-text)" }} aria-hidden />
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--app-ink-3)" }}>Food vendors</p>
+                  <p className="text-caption font-semibold uppercase tracking-wide" style={{ color: "var(--app-ink-3)" }}>Food vendors</p>
                   <p className="text-sm" style={{ color: "var(--app-ink-2)" }}>{event.info.food}</p>
                 </div>
               </li>
@@ -1057,7 +1057,7 @@ export default async function EventPage({
       {event.food_trucks && event.food_trucks.length > 0 && (
         <section className="space-y-2">
           <h2
-            className="font-sans text-[20px] font-bold leading-tight tracking-[-0.02em]"
+            className="font-sans text-title font-bold leading-tight tracking-[-0.02em]"
             style={{ color: "var(--app-ink)" }}
           >
             Food trucks this week
@@ -1067,7 +1067,7 @@ export default async function EventPage({
             {event.food_trucks.map((name) => (
               <li
                 key={name}
-                className="py-2.5 text-[15px] font-semibold"
+                className="py-2.5 text-body font-semibold"
                 style={{ borderColor: "var(--app-border)", color: "var(--app-ink)" }}
               >
                 {name}
@@ -1080,7 +1080,7 @@ export default async function EventPage({
       {lineup.length > 0 && (
         <section className="space-y-3">
           <div className="flex items-baseline justify-between">
-            <h2 className="font-sans text-[20px] font-bold leading-tight tracking-[-0.02em]" style={{ color: "var(--app-ink)" }}>
+            <h2 className="font-sans text-title font-bold leading-tight tracking-[-0.02em]" style={{ color: "var(--app-ink)" }}>
               More dates
             </h2>
             <span className="text-xs" style={{ color: "var(--app-ink-3)" }}>{lineup.length} dates</span>
@@ -1095,7 +1095,7 @@ export default async function EventPage({
           </ul>
           {moreLineupDates.length > 0 ? (
             <details className="group">
-              <summary className="tap-44 flex cursor-pointer list-none items-center justify-between text-[13px] font-semibold [&::-webkit-details-marker]:hidden" style={{ color: "var(--app-link)" }}>
+              <summary className="tap-44 flex cursor-pointer list-none items-center justify-between text-meta-lg font-semibold [&::-webkit-details-marker]:hidden" style={{ color: "var(--app-link)" }}>
                 Show {moreLineupDates.length} more dates
                 <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" strokeWidth={2} aria-hidden />
               </summary>
@@ -1121,7 +1121,7 @@ export default async function EventPage({
         <section className="space-y-3">
           <div className="flex items-baseline justify-between gap-2">
             <h2
-              className="font-sans text-[20px] font-bold leading-tight tracking-[-0.02em]"
+              className="font-sans text-title font-bold leading-tight tracking-[-0.02em]"
               style={{ color: "var(--app-ink)" }}
             >
               {moreUpcoming.title}
@@ -1129,7 +1129,7 @@ export default async function EventPage({
             <Link
               prefetch={false}
               href="/events"
-              className="tap-44 inline-flex items-center text-[12px] font-semibold"
+              className="tap-44 inline-flex items-center text-meta font-semibold"
               style={{ color: "var(--app-link)" }}
             >
               See all <ArrowRight aria-hidden className="ml-1 inline h-3.5 w-3.5 -translate-y-px" strokeWidth={2.25} />
@@ -1147,7 +1147,7 @@ export default async function EventPage({
           </ul>
           {remainingUpcoming.length > 0 ? (
             <details className="group">
-              <summary className="tap-44 flex cursor-pointer list-none items-center justify-between text-[13px] font-semibold [&::-webkit-details-marker]:hidden" style={{ color: "var(--app-link)" }}>
+              <summary className="tap-44 flex cursor-pointer list-none items-center justify-between text-meta-lg font-semibold [&::-webkit-details-marker]:hidden" style={{ color: "var(--app-link)" }}>
                 Show {remainingUpcoming.length} more
                 <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" strokeWidth={2} aria-hidden />
               </summary>
@@ -1163,14 +1163,14 @@ export default async function EventPage({
 
       {(nearbyFood.length > 0 || nearbyParking.length > 0) ? (
         <details className="group border-y" style={{ borderColor: "var(--app-border)" }}>
-          <summary className="tap-44 flex cursor-pointer list-none items-center justify-between gap-3 py-2 text-[14px] font-semibold [&::-webkit-details-marker]:hidden" style={{ color: "var(--app-ink)" }}>
+          <summary className="tap-44 flex cursor-pointer list-none items-center justify-between gap-3 py-2 text-small font-semibold [&::-webkit-details-marker]:hidden" style={{ color: "var(--app-ink)" }}>
             More food &amp; parking nearby
             <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" strokeWidth={2} style={{ color: "var(--app-ink-3)" }} aria-hidden />
           </summary>
           <div className="space-y-5 pb-4 pt-2">
             {nearbyFood.length > 0 ? (
               <section className="space-y-2.5">
-                <h2 className="font-sans text-[20px] font-bold leading-tight tracking-[-0.02em]" style={{ color: "var(--app-ink)" }}>Eat &amp; drink nearby</h2>
+                <h2 className="font-sans text-title font-bold leading-tight tracking-[-0.02em]" style={{ color: "var(--app-ink)" }}>Eat &amp; drink nearby</h2>
                 <ul className="border-t" style={{ borderColor: "var(--app-border)" }}>
                   {nearbyFood.map((p) => <li key={p.slug}><PlaceCard place={p} variant="row" /></li>)}
                 </ul>
@@ -1178,7 +1178,7 @@ export default async function EventPage({
             ) : null}
             {nearbyParking.length > 0 ? (
               <section className="space-y-2.5">
-                <h2 className="font-sans text-[20px] font-bold leading-tight tracking-[-0.02em]" style={{ color: "var(--app-ink)" }}>Parking nearby</h2>
+                <h2 className="font-sans text-title font-bold leading-tight tracking-[-0.02em]" style={{ color: "var(--app-ink)" }}>Parking nearby</h2>
                 <ul className="border-t" style={{ borderColor: "var(--app-border)" }}>
                   {nearbyParking.map((p) => <li key={p.slug}><PlaceCard place={p} variant="row" /></li>)}
                 </ul>
@@ -1302,9 +1302,9 @@ export default async function EventPage({
    action, then unboxed icon-and-label links on the page ground. Each keeps a
    48px target. */
 const DESKTOP_ACTION_ROW ="hidden flex-wrap items-center gap-x-6 gap-y-1 lg:flex";
-const DESKTOP_PRIMARY_CLASS = "tap-44 flex min-h-12 items-center justify-center gap-2 rounded-[var(--app-radius-md)] px-4 text-[15px] font-semibold";
+const DESKTOP_PRIMARY_CLASS = "tap-44 flex min-h-12 items-center justify-center gap-2 rounded-[var(--app-radius-md)] px-4 text-body font-semibold";
 const DESKTOP_PRIMARY_STYLE = { background: "var(--app-brand-press)", color: "var(--app-on-brand)" };
 const DESKTOP_PRIMARY_ICON = { color: "var(--app-on-brand)" };
-const DESKTOP_QUIET_CLASS = "tap-44 flex min-h-12 items-center justify-start gap-2 px-1 text-[15px] font-semibold hover:underline";
+const DESKTOP_QUIET_CLASS = "tap-44 flex min-h-12 items-center justify-start gap-2 px-1 text-body font-semibold hover:underline";
 const DESKTOP_QUIET_STYLE = { color: "var(--app-ink)" };
 const DESKTOP_QUIET_ICON = { color: "var(--app-ink-2)" };

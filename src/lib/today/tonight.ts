@@ -17,7 +17,8 @@
 import type { EventWithMeta } from "@/lib/loaders/events";
 import { featuredEventSlugs } from "@/lib/events/featured";
 import { eventLeadTier, eventProminence, pickLeadEvent } from "@/lib/events/lead-rank";
-import { isEventToday, isEventEnded, isEventLiveNow } from "@/lib/eventWhenLabel";
+import { isEventToday, isEventEnded } from "@/lib/eventWhenLabel";
+import { isConfirmedLiveEvent } from "@/lib/events/decision-verification";
 
 // Event titles that look like internal/admin business — board meetings,
 // hearings, classes, rehearsals. Public meetings live on /events under their
@@ -57,7 +58,7 @@ export function pickTonightEvent(now: Date, pool: EventWithMeta[]): EventWithMet
   // the best event still catchable today. A clearly larger verified draw keeps
   // the headline until it begins.
   const liveDraws = tonight.filter(
-    (e) => isEventLiveNow(e, now) && eventLeadTier(e) === 0,
+    (e) => isConfirmedLiveEvent(e, now) && eventLeadTier(e) === 0,
   );
   if (liveDraws.length > 0) {
     const bestLive = pickLeadEvent(liveDraws);

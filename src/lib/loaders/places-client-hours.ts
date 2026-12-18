@@ -1,15 +1,17 @@
-import { isDisplayOnlyHours, isScheduleEvidenceCurrent } from "@/lib/hours";
+import { hasDisplayableHours } from "@/lib/hours-availability";
 import CLIENT_HOURS_RAW from "@/data/places-client-hours.json" with { type: "json" };
-import type { Hours } from "@/data/places";
-import { isHoursFresh } from "@/lib/hours-freshness";
-import { mayPublishVisitabilityHours } from "@/lib/hours-visitability";
+import type { Hours, OperationalStatus, Place } from "@/data/places";
+import { clientPlaceOperationalState, type CompactOperationalCorrection } from "@/lib/place-operational-policy";
 
 export type ClientPlaceHours = {
   slug: string;
   hours: Hours;
   hours_verified: true;
   hours_updated_at?: string;
+  hours_source?: Place["hours_source"];
   hours_policy_strict: boolean;
+  is_operational?: OperationalStatus;
+  operational_correction?: CompactOperationalCorrection;
 };
 
 const CLIENT_HOURS = CLIENT_HOURS_RAW as ClientPlaceHours[];
@@ -24,13 +26,9 @@ const CLIENT_HOURS = CLIENT_HOURS_RAW as ClientPlaceHours[];
  */
 export function clientPlaceHours(
   now: Date = new Date(),
+  rows: readonly ClientPlaceHours[] = CLIENT_HOURS,
 ): ClientPlaceHours[] {
-  return CLIENT_HOURS.filter(
-    (place) =>
-      (!place.hours_policy_strict ||
-        isHoursFresh(place.hours_updated_at, now)) &&
-      ((place.hours._official?.kind === "merchant" && isDisplayOnlyHours(place.hours)) || mayPublishVisitabilityHours(place.slug, place.hours, now)) &&
-      (!place.hours._official || place.hours._official.slug === place.slug) &&
-      isScheduleEvidenceCurrent(place.hours, now),
+  return rows.filter(place =>
+    hasDisplayableHours(place, now) && clientPlaceOperationalState(place, now).mayAssertHours,
   );
 }

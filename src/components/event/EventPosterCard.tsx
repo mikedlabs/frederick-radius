@@ -20,7 +20,9 @@ import { useEventVisualWithVenueFallback } from "./useEventVisualWithVenueFallba
 import EventVisualCredit from "./EventVisualCredit";
 import EventArtwork from "./EventArtwork";
 import ItineraryButton from "@/components/saved/ItineraryButton";
-import { eventHasTrustworthyEnd, isEventLiveNow } from "@/lib/eventWhenLabel";
+import { isConfirmedLiveEvent } from "@/lib/events/decision-verification";
+import { EventEvidence } from "./EventEvidence";
+import { eventCredit } from "@/lib/events/source-label";
 import { proxyPhotoAtWidth } from "@/lib/format/img";
 import styles from "./EventPosterCard.module.css";
 import EventRow from "./EventRow";
@@ -106,15 +108,14 @@ export default function EventPosterCard({ event, visual, venuePhotos, allowVenue
   if (hasShowtimes(event)) {
     return <ShowtimeCard title={eventDisplayTitle(event)} venue={venueLabel} surface="events"
       accessLabel={communicationAccessLabels(event).join(" · ")}
-      showtimes={event.showtimes} headingLevel={headingLevel} visual={approved} fallbackVenueSlug={fallbackSlug}
+      showtimes={event.showtimes} credit={eventCredit(event)} nowMs={cardNow?.getTime()} headingLevel={headingLevel} visual={approved} fallbackVenueSlug={fallbackSlug}
       lead={layout === "hero"} priorityImage={priorityImage} save={saveControl}
       dateLabel={`${date.weekday}, ${date.month} ${date.day}`} />;
   }
   const status = event.status ?? "scheduled";
   const statusText = statusLabel(status);
   const isCancelled = status === "cancelled";
-  const confirmedLive = status === "scheduled" && live && (cardNow
-    ? isEventLiveNow(event, cardNow) : !event.is_all_day && eventHasTrustworthyEnd(event));
+  const confirmedLive = live && cardNow !== null && isConfirmedLiveEvent(event, cardNow);
   const timingText = eventDecisionTime(event, cardNow ?? undefined);
   // Reasons are informational, so they read as plain text in the facts line,
   // not as capsules. Distance and live state are already stated elsewhere.
@@ -168,14 +169,15 @@ export default function EventPosterCard({ event, visual, venuePhotos, allowVenue
       timing={timingText}
       category={concise ? undefined : categoryLabel}
       live={confirmedLive}
+      evidence={<EventEvidence event={event} nowMs={cardNow?.getTime()} />}
       status={statusText}
       soldOut={isSoldOut(event)}
       statusColor={isCancelled ? "var(--app-danger-text)" : "var(--state-closing)"}
       cancelled={isCancelled}
       where={venueLabel}
       extra={whyItMatters || facts.length > 0 ? <>
-        {whyItMatters ? <p className="mt-2 text-[14px] leading-relaxed" style={{ color: "var(--app-ink-2)" }}>{whyItMatters}</p> : null}
-        {facts.length > 0 ? <p className="mt-1 text-[13px] leading-snug tabular-nums" style={{ color: "var(--app-ink-2)" }}>{facts.join(" · ")}</p> : null}
+        {whyItMatters ? <p className="mt-2 text-small leading-relaxed" style={{ color: "var(--app-ink-2)" }}>{whyItMatters}</p> : null}
+        {facts.length > 0 ? <p className="mt-1 text-meta-lg leading-snug tabular-nums" style={{ color: "var(--app-ink-2)" }}>{facts.join(" · ")}</p> : null}
       </> : null}
       action={saveControl ? <ItineraryButton eventId={event.slug} eventName={eventDisplayTitle(event)} appearance="plain" /> : undefined}
       actionPlacement={saveControl ? "trailing" : undefined}

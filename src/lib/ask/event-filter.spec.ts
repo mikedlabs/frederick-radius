@@ -10,11 +10,27 @@ function event(starts_at: string, ends_at: string): Event {
 describe("eventFitsAskIntent", () => {
   const now = new Date("2026-07-18T23:00:00.000Z"); // 7 PM Eastern
 
-  it("makes right now mean active, not merely listed today", () => {
+  it("requires current evidence and a published session for right now", () => {
     const intent = parseAskIntent("events right now", now);
-    expect(eventFitsAskIntent(event("2026-07-18T22:00:00Z", "2026-07-19T00:00:00Z"), intent, now)).toBe(true);
-    expect(eventFitsAskIntent(event("2026-07-19T01:00:00Z", "2026-07-19T02:00:00Z"), intent, now)).toBe(false);
-    expect(eventFitsAskIntent(event("2026-07-18T19:00:00Z", "2026-07-18T22:00:00Z"), intent, now)).toBe(false);
+    const active = {
+      ...event("2026-07-18T22:00:00Z", "2026-07-19T00:00:00Z"),
+      source: "county", source_url: "https://example.org/calendar/show",
+      confidence: "verified", published_time: "range",
+      last_verified_at: "2026-07-17T23:00:00Z",
+    } as const;
+    expect(eventFitsAskIntent(active, intent, now)).toBe(true);
+    for (const patch of [
+      { starts_at: "2026-07-18T23:30:00Z" },
+      { ends_at: now.toISOString() },
+      { last_verified_at: "2026-07-17T22:59:59Z" },
+      { last_verified_at: null }, { source_url: null },
+      { confidence: undefined }, { confidence: "scraped" },
+      { status: "postponed" }, { status: "cancelled" },
+      { is_all_day: true }, { published_time: "date" },
+      { published_time: "start" }, { published_time: undefined },
+    ] as const) {
+      expect(eventFitsAskIntent({ ...active, ...patch }, intent, now), JSON.stringify(patch)).toBe(false);
+    }
   });
 
   it("respects an explicit weekday and time", () => {

@@ -61,7 +61,7 @@ describe("radiusResultLine", () => {
 
   it("only reports none open after the caller clears the coverage gate", () => {
     expect(radiusResultLine(61, 0, false, true)).toBe(
-      "61 places · None open now",
+      "61 places · No confirmed openings",
     );
     expect(radiusResultLine(61, 0, true, true)).toBe(
       "None open within reach",

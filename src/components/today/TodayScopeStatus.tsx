@@ -127,7 +127,7 @@ export default function TodayScopeStatus({ dateline, initialScope = null, densit
         aria-live="polite"
         aria-atomic="true"
         data-testid="today-scope-status"
-        className={compactCounty ? "sr-only" : "flex w-full flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] leading-normal"}
+        className={compactCounty ? "sr-only" : "flex w-full flex-wrap items-center gap-x-1.5 gap-y-1 text-meta leading-normal"}
         style={{ color: "var(--app-ink-3)" }}
       >
         {dateline && (
@@ -145,13 +145,13 @@ export default function TodayScopeStatus({ dateline, initialScope = null, densit
         />
         {todayScopeStatusText(scope, hasDeviceLocation)}
       </p>
-      <label className="inline-flex min-h-11 max-w-full items-center gap-2 text-[13px] font-medium">
+      <label className="inline-flex min-h-11 max-w-full items-center gap-2 text-meta-lg font-medium">
         <span className="sr-only">Choose your area</span>
         <select
           disabled={!ready}
           value={scope ?? "county"}
           onChange={(event) => applyTodayScope(event.target.value as Scope)}
-          className="min-h-11 max-w-full rounded-[var(--app-radius-sm)] border bg-[var(--app-bg-elevated)] px-3 text-[16px]"
+          className="min-h-11 max-w-full rounded-[var(--app-radius-sm)] border bg-[var(--app-bg-elevated)] px-3 text-body-lg"
           style={{ borderColor: "var(--app-control-border)", color: "var(--app-ink)" }}
         >
           <option value="county">Whole county</option>
@@ -168,7 +168,7 @@ export default function TodayScopeStatus({ dateline, initialScope = null, densit
           // ("error") keeps the button because a retry there can succeed.
           <p
             data-testid="today-location-blocked"
-            className="max-w-[30ch] text-[12px] leading-normal"
+            className="max-w-[30ch] text-meta leading-normal"
             style={{ color: "var(--app-ink-3)" }}
           >
             {location.status === "denied"
@@ -180,7 +180,7 @@ export default function TodayScopeStatus({ dateline, initialScope = null, densit
             type="button"
             onClick={useMyLocation}
             disabled={location.status === "loading"}
-            className="tap-44 inline-flex h-11 shrink-0 items-center px-0 text-[14px] font-semibold underline decoration-1 underline-offset-4 transition disabled:opacity-55"
+            className="tap-44 inline-flex h-11 shrink-0 items-center px-0 text-small font-semibold underline decoration-1 underline-offset-4 transition disabled:opacity-55"
             style={{
               color: "var(--app-link)",
               textDecorationColor: "var(--app-brand-tint-22)",

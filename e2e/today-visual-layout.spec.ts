@@ -473,7 +473,9 @@ for (const width of [320, 375, 390, 430, 768, 1366]) {
     await expect(explore).toHaveCount(1);
     await expect(quickNeeds).toHaveCount(1);
     await expect(explore.getByRole("group", { name: "Quick needs", exact: true })).toHaveCount(1);
-    await expect(quickNeeds.getByRole("link")).toHaveCount(4);
+    await expect(quickNeeds.getByRole("link")).toHaveCount(2);
+    const primary = masthead.getByRole("group", { name: "Start here" });
+    await expect(primary.getByRole("link")).toHaveCount(3);
     const quickNeedsBox = (await quickNeeds.boundingBox())!;
     let primaryNavBox: { x: number; y: number; width: number; height: number } | null = null;
     if (width < 640) {
@@ -522,12 +524,14 @@ for (const width of [320, 375, 390, 430, 768, 1366]) {
     expect(headingBox.y + headingBox.height).toBeLessThanOrEqual(areaBox.y + areaBox.height + 1);
     expect(weatherBox.y + weatherBox.height).toBeLessThanOrEqual(mastheadBox.y + mastheadBox.height + 1);
 
-    for (const name of ["Open now", "Public essentials", "Plan a few hours", "Local services"]) {
+    for (const name of ["Open now", "Public essentials", "Plan a few hours", "Walk downtown", "Local services"]) {
       const shortcut = page.getByRole("link", { name, exact: true });
       await expect(shortcut, `${name} occurs once across Today`).toHaveCount(1);
-      await expect(quickNeeds.getByRole("link", { name, exact: true })).toHaveCount(1);
+      const group = name === "Public essentials" || name === "Local services" ? quickNeeds : primary;
+      await expect(group.getByRole("link", { name, exact: true })).toHaveCount(1);
       const expectedHref = ({
         "Open now": "/open-now",
+        "Walk downtown": "/today/two-hours-downtown",
         "Public essentials": "/amenities",
         "Plan a few hours": "/ask?q=Plan%20the%20next%20two%20hours&in=county",
         "Local services": "/contacts",
@@ -694,7 +698,7 @@ for (const width of [320, 375, 390, 430, 768, 1366]) {
     await transport.locator("summary").click();
     await expect(transit).toBeVisible();
     const travelLinks = transport.getByRole("link");
-    await expect(travelLinks).toHaveText(["Walk downtown", "Find parking", "Bus map & MARC trains"]);
+    await expect(travelLinks).toHaveText(["Find parking", "Bus map & MARC trains"]);
     for (const link of await travelLinks.all()) {
       expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
     }

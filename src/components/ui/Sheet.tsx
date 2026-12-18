@@ -2,6 +2,7 @@
 
 import type { ReactNode, RefObject } from "react";
 import BottomSheet, { SheetHandle } from "@/components/ui/BottomSheet";
+import { SheetContent } from "./SheetPanel";
 
 /**
  * Compatibility wrapper for the app's canonical progressive-detail surface.
@@ -54,57 +55,9 @@ export default function Sheet({
       {(dismiss) => (
         <>
           <SheetHandle onClose={dismiss} closeLabel={`Close ${label}`} />
-
-          {title || subtitle ? (
-            <header
-              className="border-b pb-3 pt-1"
-              style={{
-                borderColor: "var(--app-border)",
-                paddingLeft: "max(1.25rem, env(safe-area-inset-left, 0px))",
-                paddingRight: "max(1.25rem, env(safe-area-inset-right, 0px))",
-              }}
-            >
-              {title ? (
-                <h2
-                  className="font-sans text-[20px] font-bold leading-tight tracking-[-0.02em]"
-                  style={{ color: "var(--app-ink)" }}
-                >
-                  {title}
-                </h2>
-              ) : null}
-              {subtitle ? (
-                <p
-                  className="mt-0.5 text-[13px] leading-snug"
-                  style={{ color: "var(--app-ink-3)" }}
-                >
-                  {subtitle}
-                </p>
-              ) : null}
-            </header>
-          ) : null}
-
-          <div
-            className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-5 pt-3"
-            style={{
-              paddingLeft: "max(1.25rem, env(safe-area-inset-left, 0px))",
-              paddingRight: "max(1.25rem, env(safe-area-inset-right, 0px))",
-            }}
-          >
+          <SheetContent title={title} subtitle={subtitle} footer={footer}>
             {children}
-          </div>
-
-          {footer ? (
-            <footer
-              className="shrink-0 border-t py-3"
-              style={{
-                borderColor: "var(--app-border)",
-                paddingLeft: "max(1.25rem, env(safe-area-inset-left, 0px))",
-                paddingRight: "max(1.25rem, env(safe-area-inset-right, 0px))",
-              }}
-            >
-              {footer}
-            </footer>
-          ) : null}
+          </SheetContent>
         </>
       )}
     </BottomSheet>

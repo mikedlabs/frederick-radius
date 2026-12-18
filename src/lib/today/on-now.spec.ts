@@ -30,7 +30,8 @@ function inMin(n: number): string {
 
 function ev(p: Partial<OnNowEvent> & { title: string }): OnNowEvent {
   // Started 30 min ago, ends in 90 — live at NOW unless overridden.
-  return { slug: "e", starts_at: inMin(-30), ends_at: inMin(90), ...p };
+  return { slug: "e", starts_at: inMin(-30), ends_at: inMin(90), source_url: "https://example.test/event",
+    confidence: "verified", last_verified_at: inMin(-60), ...p };
 }
 
 describe("pickLiveEvent", () => {
@@ -53,6 +54,10 @@ describe("pickLiveEvent", () => {
       NOW,
     );
     expect(picked).toBe(concert);
+  });
+
+  it("skips an unchecked draw rather than claiming it is live", () => {
+    expect(pickLiveEvent([ev({ title: "Bluegrass on the Creek", last_verified_at: null })], NOW)).toBeNull();
   });
 
   it("ranks live draws with compareForLead (imagery first, then soonest)", () => {

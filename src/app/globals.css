@@ -55,6 +55,22 @@
   /* Product identity — Design System 2.0 (Editorial Daylight light ground;
    * Obsidian Studio Dark is the default in :root[data-appearance="dark"] below). */
   --app-bedrock: #090A0C;
+  /* Product type follows the reader’s preferred root size. */
+  --app-size-caption: 0.6875rem;
+  --app-size-meta: 0.75rem;
+  --app-size-meta-lg: 0.8125rem;
+  --app-size-small: 0.875rem;
+  --app-size-body: 0.9375rem;
+  --app-size-body-lg: 1rem;
+  --app-size-title-sm: 1rem;
+  --app-size-row-title: 1.0625rem;
+  --app-size-lead: 1.125rem;
+  --app-size-title: 1.25rem;
+  --app-size-heading: 1.5rem;
+  --app-size-headline: 1.875rem;
+  --app-size-display: 2.25rem;
+  --app-size-reading: 3rem;
+
   --app-paper: #FFFFFF;
   --app-paper-2: #EFECE6;
 
@@ -74,6 +90,7 @@
   --app-ink-inverse: #FFFFFF;
   /* Photo overlays keep a fixed deep ink ground in both color schemes. */
   --app-media-ink: #111111;
+  --app-moon-on-dark-sky: #E9E3D2;
   --app-control-border-safe: color-mix(in srgb, var(--app-control-border) 95%, var(--app-media-ink));
 
   /* Single Signal Accent: Signal Vermilion (#FF4F17) + text/fill-safe Vermilion (#C23305) + Instrument Amber (#F59E0B) */
@@ -714,6 +731,55 @@ html:has([data-spatial-viewport-lock="true"]) body {
 }
 
 @theme inline {
+  --color-app-bg: var(--app-bg);
+  --color-app-bg-elevated-solid: var(--app-bg-elevated-solid);
+  --color-app-bg-sunken: var(--app-bg-sunken);
+  --color-app-ink: var(--app-ink);
+  --color-app-ink-2: var(--app-ink-2);
+  --color-app-ink-3: var(--app-ink-3);
+  --color-app-ink-inverse: var(--app-ink-inverse);
+  --color-app-brand: var(--app-brand);
+  --color-app-brand-text: var(--app-brand-text);
+  --color-app-link: var(--app-link);
+  --color-app-border: var(--app-border);
+  --color-app-border-strong: var(--app-border-strong);
+  --color-app-focus: var(--app-focus);
+  --color-app-forest-text: var(--app-forest-text);
+  --color-app-warning-text: var(--app-warning-text);
+  --color-app-danger-text: var(--app-danger-text);
+  --radius-app-sm: var(--app-radius-sm);
+  --radius-app-md: var(--app-radius-md);
+  --radius-app-lg: var(--app-radius-lg);
+  --radius-app-xl: var(--app-radius-xl);
+  --text-caption: var(--app-size-caption);
+  --text-caption--line-height: 1.4;
+  --text-meta: var(--app-size-meta);
+  --text-meta--line-height: 1.45;
+  --text-meta-lg: var(--app-size-meta-lg);
+  --text-meta-lg--line-height: 1.5;
+  --text-small: var(--app-size-small);
+  --text-small--line-height: 1.5;
+  --text-body: var(--app-size-body);
+  --text-body--line-height: 1.55;
+  --text-body-lg: var(--app-size-body-lg);
+  --text-body-lg--line-height: 1.6;
+  --text-title-sm: var(--app-size-title-sm);
+  --text-title-sm--line-height: 1.25;
+  --text-row-title: var(--app-size-row-title);
+  --text-row-title--line-height: 1.25;
+  --text-lead: var(--app-size-lead);
+  --text-lead--line-height: 1.55;
+  --text-title: var(--app-size-title);
+  --text-title--line-height: 1.15;
+  --text-heading: var(--app-size-heading);
+  --text-heading--line-height: 1.2;
+  --text-headline: var(--app-size-headline);
+  --text-headline--line-height: 1.15;
+  --text-display: var(--app-size-display);
+  --text-display--line-height: 1.1;
+  --text-reading: var(--app-size-reading);
+  --text-reading--line-height: 1.05;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);
@@ -2579,14 +2645,11 @@ input[type="range"]:active::-moz-range-thumb { transform: scale(1.18); }
  *   600 semibold -> titles/primary label; 700 bold -> numerics only.
  * Don't reach past 600 for prose; let SIZE + the display face carry
  * headlines, not heavier sans weight. */
-.text-caption  { font-size: 11px; line-height: 1.4;  }
-.text-meta     { font-size: 12px; line-height: 1.45; }
-.text-meta-lg  { font-size: 13px; line-height: 1.5;  }
-.text-body     { font-size: 15px; line-height: 1.55; }
-.text-body-lg  { font-size: 16px; line-height: 1.6;  }
-.text-lead     { font-size: 18px; line-height: 1.55; }
-.text-title-sm { font-size: 16px; line-height: 1.25; font-weight: 600; }
-.text-title    { font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif; font-size: 20px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; }
+/* These two semantic headings add emphasis to the size utilities above. */
+@layer base {
+  .text-title-sm { font-weight: 600; }
+  .text-title { font-family: var(--font-sans-base); font-weight: 600; letter-spacing: -0.01em; }
+}
 .display-3     { font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif; font-size: clamp(1.375rem, 1.1rem + 1.2vw, 1.625rem); line-height: 1.12; font-weight: 600; letter-spacing: -0.015em; text-wrap: balance; }
 
 .text-balance { text-wrap: balance; }

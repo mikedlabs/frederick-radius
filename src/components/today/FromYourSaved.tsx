@@ -5,6 +5,11 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, BookmarkCheck, MapPin } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
+import Skeleton from "@/components/ui/Skeleton";
+import { Button } from "@/components/ui/Button";
+import { subscribeToEvidenceClock } from "@/components/ui/FreshnessChip";
+import { placeOpenStatus } from "@/lib/hours-availability";
+import { clientPlaceOperationalState } from "@/lib/place-operational-policy";
 import CategoryIcon from "@/components/place/CategoryIcon";
 import PlaceCardPhoto, { PlaceCardPhotoCredit } from "@/components/place/PlaceCardPhoto";
 import PlaceStatus from "@/components/place/PlaceStatus";
@@ -24,6 +29,22 @@ const MAX_SHOWN = 2;
 const READ_DEADLINE_MS = 8_000;
 type Details = { key: string; state: "ready"; places: PlaceCardData[] } | { key: string; state: "error" };
 
+const currentMinute = () => Math.floor(Date.now() / 60_000);
+
+/** Recheck the actual schedule on the shared evidence clock. Cached API
+ * verdicts and the archive preview time cannot establish current hours. */
+function SavedHours({ place }: { place: PlaceCardData }) {
+  const minute = useSyncExternalStore(subscribeToEvidenceClock, currentMinute, () => null);
+  const now = minute === null ? null : new Date();
+  const status = now && clientPlaceOperationalState(place, now).mayAssertHours
+    ? placeOpenStatus(place, now)
+    : null;
+  if (!status || status.state === "unknown" || status.state === "unverified") {
+    return <span className={styles.hours}>Hours not confirmed</span>;
+  }
+  return <PlaceStatus status={status} place={place} />;
+}
+
 function SavedPlacePreview({ place, returnTo }: { place: PlaceCardData; returnTo: string }) {
   const plan = todaySavedPlacePhotoPlan(place.slug);
   const [result, setResult] = useState<PlaceCardPhotoState | null>(null);
@@ -36,7 +57,6 @@ function SavedPlacePreview({ place, returnTo }: { place: PlaceCardData; returnTo
   const mapScope = MUNICIPALITY_BY_SLUG[place.municipality] ? place.municipality : "county";
   const detailHref = withBrowseReturnTo(`/places/${place.slug}`, returnTo);
   const mapHref = withBrowseReturnTo(`/map?${new URLSearchParams({ place: place.slug, in: mapScope })}`, returnTo);
-  const unknownHours = place.open_status.state === "unknown" || place.open_status.state === "unverified";
   return <article className={styles.card} data-today-saved-place={place.slug}>
     <Link href={detailHref} prefetch={false} className={styles.destination} aria-label={`View saved place: ${place.name}`}>
       <div className={styles.media} data-today-saved-media={source ? "photo" : "artwork"}>
@@ -47,7 +67,7 @@ function SavedPlacePreview({ place, returnTo }: { place: PlaceCardData; returnTo
       <div className={styles.copy}>
         <h3>{place.name}</h3>
         <span className={styles.town}>{town}</span>
-        {unknownHours ? <span className={styles.hours}>Hours not confirmed</span> : <PlaceStatus status={place.open_status} />}
+        <SavedHours place={place} />
       </div>
     </Link>
     <div className={styles.actions}>
@@ -68,12 +88,22 @@ export function FromYourSavedView({ places, state = "ready", returnTo = "/today"
   if (state === "ready" && places.length === 0) return null;
   return <section id="today-saved" data-today-saved aria-label="Your saved places" className={styles.section}>
     <SectionHeading title="Your saved places" href="/my-radius" cta="All saved" size="sm" />
-    {state === "loading" ? <p role="status" className={styles.notice}>Loading your saved places…</p>
-      : state === "error" ? <div className={styles.notice} role="status">
-        <p>Your saved list is kept, but the place details could not load.</p>
-        {onRetry && <button type="button" onClick={onRetry}>Try again</button>}
+    {state === "loading" ? (
+      <div role="status" aria-label="Saved place details pending" aria-busy="true" className={styles.pending}>
+        <Skeleton.Block width="var(--saved-media-size)" height="var(--saved-media-size)" />
+        <div className="grid min-w-0 gap-2">
+          <Skeleton.Block width="70%" height="1rem" />
+          <Skeleton.Block width="42%" height="0.75rem" />
+        </div>
       </div>
-      : state === "unavailable" ? <p className={styles.notice}>These saved places are not available in the current guide. You can still open All saved.</p>
+    ) : state === "error" ? (
+      <div className={styles.notice}>
+        <p role="status">Your saved list is kept, but the place details could not load.</p>
+        {onRetry && <Button variant="quiet" size="sm" className="px-0" onClick={onRetry}>Try again</Button>}
+      </div>
+    ) : state === "unavailable" ? (
+      <p role="status" className={styles.notice}>These saved places are not available in the current guide. You can still open All saved.</p>
+    )
       : <div className={styles.grid}>{places.slice(0, MAX_SHOWN).map(place => <SavedPlacePreview key={place.slug} place={place} returnTo={returnTo} />)}</div>}
   </section>;
 }
@@ -133,7 +163,10 @@ export default function FromYourSaved() {
       .then(async response => {
         if (!response.ok) throw new Error("Saved details unavailable");
         const data = await response.json() as { places?: PlaceCardData[] };
-        if (!Array.isArray(data.places) || data.places.some(place => !place || typeof place.slug !== "string")) throw new Error("Invalid saved details");
+        if (!Array.isArray(data.places) || data.places.some(place =>
+          !place || typeof place.slug !== "string" || typeof place.name !== "string" ||
+          !place.name.trim() || typeof place.category !== "string"
+        )) throw new Error("Invalid saved details");
         const bySlug = new Map(data.places.filter(place => requested.has(place.slug)).map(place => [place.slug, place]));
         return selected.flatMap(slug => { const place = bySlug.get(slug); return place ? [place] : []; });
       });

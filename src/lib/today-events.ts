@@ -3,13 +3,15 @@ import { nextEasternMidnight } from "@/lib/today/tomorrow";
 import { eventPublisherArtwork } from "@/components/event/eventVisuals";
 import type { Event } from "@/data/events";
 import type { EventCardVisual } from "@/components/event/eventVisuals";
-import { eventHasTrustworthyEnd, isEventEnded, isEventLiveNow, isEventToday } from "@/lib/eventWhenLabel";
+import { isEventEnded, isEventToday } from "@/lib/eventWhenLabel";
+import { publishedEventTime } from "@/lib/events/published-time";
 import { eventLeadTier, rankRecommendations } from "@/lib/events/lead-rank";
 import type { SourceConfidence } from "@/lib/provenance";
-import { eventDecisionVerification } from "@/lib/events/decision-verification";
+import { eventDecisionVerification, isConfirmedLiveEvent } from "@/lib/events/decision-verification";
 import { eventAttendanceLabel, hasRecommendationAttendance } from "@/lib/events/attendance";
 import { scopeLabel as areaLabel } from "@/lib/scope";
 
+import { eventCredit, type EventCredit } from "@/lib/events/source-label";
 import { groupShowtimes, type Showtime } from "@/lib/events/showtimes";
 import type { TicketStatus } from "@/lib/events/ticket-status";
 
@@ -17,7 +19,7 @@ export type TodayEventCandidate = Event & { confidence: SourceConfidence; ticket
 
 export type TodayEventMoment = "Now" | "Later" | "Tonight" | "Today";
 
-export type TodayEvent = {
+export type TodayEvent = EventCredit & {
   /** Present only for a source-matched group. Keep the first occurrence usable by older clients. */
   showtimes?: Showtime[];
   ticket_status?: TicketStatus;
@@ -39,6 +41,8 @@ export type TodayEvent = {
 };
 
 export type TodayEventResponse = {
+  /** Server selection clock for the initial HTML. Recovery uses the browser clock. */
+  nowMs?: number;
   events: TodayEvent[];
   tomorrow?: TodayEvent;
   partial: boolean;
@@ -99,9 +103,9 @@ function easternHour(date: Date): number {
   }).format(date));
 }
 
-function momentFor(event: Event, now: Date): TodayEventMoment {
-  if (isEventLiveNow(event, now)) return "Now";
-  if (event.is_all_day) return "Today";
+function momentFor(event: TodayEventCandidate, now: Date): TodayEventMoment {
+  if (isConfirmedLiveEvent(event, now)) return "Now";
+  if (publishedEventTime(event) === "date" || Date.parse(event.starts_at) <= now.getTime()) return "Today";
   return easternHour(new Date(event.starts_at)) >= 17 ? "Tonight" : "Later";
 }
 
@@ -154,7 +158,7 @@ function selectDay(
   // a matinee cannot crowd out its evening show in the one-card briefing.
   const eligible = pool.filter(event => isStrongTodayEvent(event, now, startsOn));
   const rows: Array<TodayEventCandidate & { showtimes?: Showtime[] }> =
-    selection === "cards" ? groupShowtimes(eligible) : eligible;
+    selection === "cards" ? groupShowtimes(eligible, now.getTime()) : eligible;
   const candidates = rows.map(event => ({ event, moment: momentFor(event, now) }));
 
   const grouped = new Map<TodayEventMoment, typeof candidates>([
@@ -188,16 +192,18 @@ function selectDay(
     if (resolveLeadVisual) {
       try { visual = resolveLeadVisual(event); } catch { /* Keep factual recovery usable. */ }
     }
+    const precision = publishedEventTime(event);
     return {
       slug: event.slug,
+      ...eventCredit(event),
       ...(event.showtimes ? { showtimes: event.showtimes } : {}),
       ...(event.ticket_status ? { ticket_status: event.ticket_status } : {}),
       title: event.title,
       ...(typeof event.presenter === "string" && event.presenter.trim() ? { presenter: event.presenter } : {}),
       venue: eventAttendanceLabel(event),
       municipality: event.municipality,
-      time: event.is_all_day ? "All day" : clock(event.starts_at),
-      ...(!event.is_all_day && eventHasTrustworthyEnd(event) && event.ends_at ? { endTime: clock(event.ends_at) } : {}),
+      time: event.is_all_day ? "All day" : precision === "date" ? "Time not listed" : clock(event.starts_at),
+      ...(precision === "range" ? { endTime: clock(event.ends_at) } : {}),
       ...(event.price_text?.trim() ? { price: event.price_text.trim() } : {}),
       moment,
       image: eventPublisherArtwork(event)?.src ?? null,

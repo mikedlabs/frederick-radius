@@ -150,6 +150,8 @@ export const DATA_RELEASE_STREAMS = Object.freeze({
   places: PLACE_RELEASE_ARTIFACTS,
   sources: Object.freeze([
     "src/data/source-registry.generated.json",
+    "src/data/md-state-parks.geojson.json",
+    "public/data/md-imap/dnr-lands-metadata.xml",
   ]),
   transit: Object.freeze([
     "src/data/transit.json",
@@ -216,10 +218,16 @@ export function inspectArtifact(root, relativePath) {
       const detail = error instanceof Error ? error.message : String(error);
       throw new Error(`${relativePath} is not valid JSON: ${detail}`);
     }
-    records = ["src/data/places-official-hours.json", "src/data/places-merchant-hours.json", "src/data/places-website-hours.json", "src/data/places-osm-hours.json"].includes(relativePath) && Array.isArray(value?.places)
+    if (relativePath === "src/data/md-state-parks.geojson.json") {
+      if (value.type !== "FeatureCollection" || !Array.isArray(value.features) || !value.features.length ||
+          value.metadata?.metadataSha256 !== sha256(readFileSync(pathWithinRoot(root, "public/data/md-imap/dnr-lands-metadata.xml")))) {
+        throw new Error("Missing park geometry or original Maryland metadata.");
+      }
+      records = value.features.length;
+    } else records = ["src/data/places-official-hours.json", "src/data/places-merchant-hours.json", "src/data/places-website-hours.json", "src/data/places-osm-hours.json"].includes(relativePath) && Array.isArray(value?.places)
       ? value.places.length
       : jsonRecordCount(value);
-  } else if (extension !== ".ts" && !([".jpg", ".webp"].includes(extension) && PLACE_RELEASE_ARTIFACTS.includes(relativePath))) {
+  } else if (extension !== ".ts" && relativePath !== "public/data/md-imap/dnr-lands-metadata.xml" && !([".jpg", ".webp"].includes(extension) && PLACE_RELEASE_ARTIFACTS.includes(relativePath))) {
     throw new Error(
       `${relativePath} has unsupported release artifact type ${extension || "(none)"}`,
     );

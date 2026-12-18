@@ -1,20 +1,19 @@
 import Link from "next/link";
 import { ArrowRight, Clock, PlusCircle } from "lucide-react";
-import { fieldNoteCheck, recordedFieldNoteVerificationDate } from "@/lib/loaders/fieldNotes";
+import OfferEvidence from "@/components/happy/OfferEvidence";
+import { OfferSchedule, OfferUntil } from "./OfferSchedule";
+import { isCurrentOffer, offerExpiresAt, offerTransitionAt, venueOfferWindow, type OfferEvidence as CheckedOffer } from "@/lib/offer-confidence";
 import { getMergedHappyHours } from "@/lib/loaders/fieldNotesDb";
 // eslint-disable-next-line no-restricted-imports -- SERVER component: client index never enters client bundle here
 import { clientPlaceBySlug } from "@/lib/loaders/places-client";
 import { MUNICIPALITY_BY_SLUG } from "@/data/municipalities";
 import { CATEGORY_BY_SLUG } from "@/data/categories";
 import { parseHappyHour, type HHWindow } from "@/lib/happyHour";
-import { isClosedNow } from "@/lib/hours";
 import { dealQuality } from "@/lib/happyHourDeal";
 import DealLines from "@/components/happy/DealLines";
 import { CategoryShapeGlyph } from "@/components/place/CategoryBadge";
 
 const SHOW_CAP = 6;
-
-const WEEKDAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 
 function easternNowParts(now: Date): { day: number; min: number; dayLabel: string } {
   const parts = new Intl.DateTimeFormat("en-US", {
@@ -43,19 +42,6 @@ function fmtMin(m: number): string {
   return mm === 0 ? `${h12} ${mer}` : `${h12}:${String(mm).padStart(2, "0")} ${mer}`;
 }
 
-function happyHourCheckedLabel(iso: string | undefined, nowMs: number): string | null {
-  const check = fieldNoteCheck(iso, nowMs);
-  if (!check) return null;
-  if (check.current) {
-    return `${check.label.charAt(0).toUpperCase()}${check.label.slice(1)}`;
-  }
-  const recorded = recordedFieldNoteVerificationDate(iso);
-  if (!recorded) return "Confirm on arrival";
-  const days = Math.max(1, Math.floor((nowMs - Date.parse(recorded)) / 86_400_000));
-  const months = Math.max(2, Math.round(days / 30));
-  return `Checked ${months} months ago · confirm on arrival`;
-}
-
 type TodayHappyHourRow = {
   slug: string;
   name: string;
@@ -63,15 +49,16 @@ type TodayHappyHourRow = {
   categoryLabel: string;
   town: string;
   deal: string;
-  status: "live" | "later" | "upcoming";
+  status: "live" | "later";
   timeBadge: string;
-  checkedLabel: string | null;
+  note: CheckedOffer;
   sortKey: number;
+  expiresAt: number;
 };
 
 /**
  * Promoted "Today's happy hours" section in /today's main reading spine.
- * Draws from sourced field-notes records (41 venues), highlights active and
+ * Draws from sourced field-notes records, highlights active and
  * later-today windows in Eastern time, and always prints honest check dates.
  */
 export default async function TodaysHappyHours({ now }: { now: Date }) {
@@ -80,7 +67,8 @@ export default async function TodaysHappyHours({ now }: { now: Date }) {
   const rows: TodayHappyHourRow[] = [];
 
   for (const entry of entries) {
-    const place = clientPlaceBySlug(entry.slug);
+    if (!isCurrentOffer(entry.happy_hour, now)) continue;
+    const place = clientPlaceBySlug(entry.slug, now);
     if (!place) continue;
     const windows = parseHappyHour(entry.happy_hour.schedule);
     if (windows.length === 0) continue;
@@ -94,9 +82,10 @@ export default async function TodaysHappyHours({ now }: { now: Date }) {
     const town = MUNICIPALITY_BY_SLUG[place.municipality]?.name ?? place.city;
     const categoryLabel = CATEGORY_BY_SLUG[place.category]?.name ?? place.category;
     const deal = entry.happy_hour.details ?? "";
-    const checkedLabel = happyHourCheckedLabel(entry.happy_hour.last_verified, now.getTime());
-
-    if (live && !isClosedNow(place.hours, place.hours_verified ?? false, now)) {
+    const venue = live && venueOfferWindow(place, now);
+    if (live && venue) {
+      const expiresAt = offerExpiresAt(entry.happy_hour, now, live.end, venue.venueOpenUntil);
+      if (expiresAt <= now.getTime()) continue;
       rows.push({
         slug: entry.slug,
         name: place.name,
@@ -105,14 +94,17 @@ export default async function TodaysHappyHours({ now }: { now: Date }) {
         town,
         deal,
         status: "live",
-        timeBadge: live.end >= 1440 ? "On now · till close" : `On now · till ${fmtMin(live.end)}`,
-        checkedLabel,
+        expiresAt,
+        timeBadge: live.end >= 1440 || expiresAt < offerTransitionAt(now, live.end)
+          ? "On now · check end time"
+          : `On now · till ${fmtMin(live.end)}`,
+        note: entry.happy_hour,
         sortKey: -100_000 - dealQuality(deal) * 1_000 + live.end,
       });
       continue;
     }
 
-    if (later) {
+    if (later && isCurrentOffer(entry.happy_hour, new Date(offerTransitionAt(now, later.start)))) {
       rows.push({
         slug: entry.slug,
         name: place.name,
@@ -121,59 +113,34 @@ export default async function TodaysHappyHours({ now }: { now: Date }) {
         town,
         deal,
         status: "later",
+        expiresAt: offerExpiresAt(entry.happy_hour, now, later.start),
         timeBadge:
-          later.end >= 1440
-            ? `${dayLabel} · ${fmtMin(later.start)} to close`
+          later.end >= 1440 || offerExpiresAt(entry.happy_hour, now) < offerTransitionAt(now, later.end)
+            ? `${dayLabel} · scheduled ${fmtMin(later.start)}`
             : `${dayLabel} · ${fmtMin(later.start)} to ${fmtMin(later.end)}`,
-        checkedLabel,
+        note: entry.happy_hour,
         sortKey: later.start * 10 - dealQuality(deal) * 100,
       });
     }
   }
 
-  // Fallback when nothing runs today (e.g. quiet late night): show soonest upcoming
-  if (rows.length === 0) {
-    for (const entry of entries) {
-      const place = clientPlaceBySlug(entry.slug);
-      if (!place) continue;
-      const windows = parseHappyHour(entry.happy_hour.schedule);
-      let soonest: { offset: number; start: number; end: number; targetDay: number } | null = null;
-      for (const w of windows) {
-        for (const d of w.days) {
-          let offset = (d - day + 7) % 7;
-          if (offset === 0 && w.start <= min) offset = 7;
-          const total = offset * 1440 + w.start;
-          if (!soonest || total < soonest.offset * 1440 + soonest.start) {
-            soonest = { offset, start: w.start, end: w.end, targetDay: d };
-          }
-        }
-      }
-      if (!soonest) continue;
-      const town = MUNICIPALITY_BY_SLUG[place.municipality]?.name ?? place.city;
-      const categoryLabel = CATEGORY_BY_SLUG[place.category]?.name ?? place.category;
-      rows.push({
-        slug: entry.slug,
-        name: place.name,
-        category: place.category,
-        categoryLabel,
-        town,
-        deal: entry.happy_hour.details ?? "",
-        status: "upcoming",
-        timeBadge: `${WEEKDAY_NAMES[soonest.targetDay]} · ${fmtMin(soonest.start)}${soonest.end < 1440 ? ` to ${fmtMin(soonest.end)}` : ""}`,
-        checkedLabel: happyHourCheckedLabel(entry.happy_hour.last_verified, now.getTime()),
-        sortKey: soonest.offset * 10_000 + soonest.start,
-      });
-    }
-  }
-
-  if (rows.length === 0) return null;
+  // Keep the legacy anchor available when the final window passes.
+  const empty = (
+      <section id="happy-hours" aria-labelledby="today-happy-hours-heading" className="mt-6 border-t pt-5">
+        <h2 id="today-happy-hours-heading" className="font-semibold">Happy hours</h2>
+        <p className="text-sm">Check with the venue for current offers.</p>
+      </section>
+  );
+  if (!rows.length) return empty;
 
   rows.sort((a, b) => a.sortKey - b.sortKey);
   const shown = rows.slice(0, SHOW_CAP);
   const liveCount = rows.filter((r) => r.status === "live").length;
-  const totalToday = rows.filter((r) => r.status === "live" || r.status === "later").length;
+  const laterCount = rows.length - liveCount;
+  const countExpiresAt = Math.min(...rows.map(row => row.expiresAt));
 
   return (
+    <OfferSchedule checkedAt={now.getTime()} deadlines={[countExpiresAt, ...shown.map(row => row.expiresAt)]} fallback={empty}>
     <section
       id="happy-hours"
       aria-labelledby="today-happy-hours-heading"
@@ -185,27 +152,27 @@ export default async function TodaysHappyHours({ now }: { now: Date }) {
         <div className="min-w-0">
           <h2
             id="today-happy-hours-heading"
-            className="editorial-heading text-[20px] font-extrabold leading-tight"
+            className="editorial-heading text-title font-extrabold leading-tight"
             style={{ color: "var(--app-ink)" }}
           >
             Today&apos;s happy hours
           </h2>
-          <p className="mt-1 text-[13px]" style={{ color: "var(--app-ink-2)" }}>
+          <OfferUntil expiresAt={countExpiresAt}>
+          <p className="mt-1 text-meta-lg" style={{ color: "var(--app-ink-2)" }}>
             {liveCount > 0
-              ? `${liveCount} running right now and ${totalToday} scheduled today across Frederick County.`
-              : totalToday > 0
-                ? `${totalToday} scheduled later today. Confirm specials on arrival.`
-                : "These are the next scheduled happy hours across Frederick County."}
+              ? laterCount > 0 ? `${liveCount} on now, ${laterCount} scheduled later.` : `${liveCount} on now.`
+              : `${laterCount} scheduled later today. Check with the venue.`}
           </p>
+          </OfferUntil>
         </div>
         <div className="flex items-center gap-[10px]">
           <Link
             href="/search?q=happy+hour"
             prefetch={false}
-            className="tap-44 inline-flex min-h-[44px] items-center gap-[4px] text-[13px] font-semibold"
+            className="tap-44 inline-flex min-h-[44px] items-center gap-[4px] text-meta-lg font-semibold"
             style={{ color: "var(--app-link)" }}
           >
-            <span>All {entries.length} spots</span>
+            <span>Search places</span>
             <ArrowRight className="h-[14px] w-[14px]" aria-hidden />
           </Link>
         </div>
@@ -213,7 +180,8 @@ export default async function TodaysHappyHours({ now }: { now: Date }) {
 
       <ul className="mt-3 min-w-0 divide-y border-y" style={{ borderColor: "var(--app-border)" }}>
         {shown.map((row) => (
-          <li key={row.slug} className="min-w-0">
+          <OfferUntil key={row.slug} expiresAt={row.expiresAt}>
+          <li className="min-w-0">
             <Link
               href={`/places/${row.slug}`}
               prefetch={false}
@@ -224,14 +192,14 @@ export default async function TodaysHappyHours({ now }: { now: Date }) {
               </span>
               <div className="min-w-0 flex-1 space-y-[4px]">
                 <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-[8px] gap-y-[2px]">
-                  <p className="min-w-0 max-w-full truncate text-[15.5px] font-semibold leading-snug" style={{ color: "var(--app-ink)" }}>
+                  <p className="min-w-0 max-w-full truncate text-body-lg font-semibold leading-snug" style={{ color: "var(--app-ink)" }}>
                     {row.name}
-                    <span className="font-normal text-[13px]" style={{ color: "var(--app-ink-3)" }}>
+                    <span className="font-normal text-meta-lg" style={{ color: "var(--app-ink-3)" }}>
                       {" · "}{row.town}
                     </span>
                   </p>
                   <span
-                    className="telemetry-mono inline-flex max-w-full shrink-0 items-center gap-[6px] rounded-full border px-[8px] py-[2px] text-[11px] font-bold"
+                    className="telemetry-mono inline-flex max-w-full shrink-0 items-center gap-[6px] rounded-full border px-[8px] py-[2px] text-caption font-bold"
                     style={{
                       borderColor: row.status === "live" ? "var(--app-signal)" : "var(--app-border)",
                       background: row.status === "live" ? "var(--app-brand-tint-14)" : "var(--app-bg-sunken)",
@@ -253,25 +221,22 @@ export default async function TodaysHappyHours({ now }: { now: Date }) {
                     layout="inline"
                     uniform
                     vague={dealQuality(row.deal) === 0}
-                    className="text-[13.5px]"
+                    className="text-small"
                   />
                 ) : (
-                  <p className="text-[13.5px]" style={{ color: "var(--app-ink-2)" }}>
-                    Specials are posted on site.
+                  <p className="text-small" style={{ color: "var(--app-ink-2)" }}>
+                    Check specials with the venue.
                   </p>
                 )}
-                {row.checkedLabel && (
-                  <p className="text-[12px]" style={{ color: "var(--app-ink-3)" }}>
-                    {row.checkedLabel}
-                  </p>
-                )}
+                <OfferEvidence note={row.note} subject="Happy hour" now={now} />
               </div>
             </Link>
           </li>
+          </OfferUntil>
         ))}
       </ul>
 
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12.5px]" style={{ color: "var(--app-ink-3)" }}>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-meta-lg" style={{ color: "var(--app-ink-3)" }}>
         <span>Schedules come from local field notes and venue menus.</span>
         <Link
           href="/submit/place"
@@ -284,5 +249,6 @@ export default async function TodaysHappyHours({ now }: { now: Date }) {
         </Link>
       </div>
     </section>
+    </OfferSchedule>
   );
 }

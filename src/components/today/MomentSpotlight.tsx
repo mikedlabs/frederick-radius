@@ -105,7 +105,7 @@ export default function MomentSpotlight({ moment, isDayOf }: { moment: Spotlight
             style={{ background: "linear-gradient(to top, color-mix(in srgb, var(--app-media-ink) 76%, transparent), transparent)" }}
           />
           {moment.spotlightImage.credit && (
-            <figcaption className="absolute inset-x-0 bottom-0 px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--app-on-brand)] sm:px-6">
+            <figcaption className="absolute inset-x-0 bottom-0 px-5 py-3 text-caption font-semibold uppercase tracking-[0.1em] text-[var(--app-on-brand)] sm:px-6">
               {moment.spotlightImage.credit}
             </figcaption>
           )}
@@ -128,14 +128,14 @@ export default function MomentSpotlight({ moment, isDayOf }: { moment: Spotlight
       )}
 
       <div className="relative pr-10">
-        <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--app-ink-2)" }}>
+        <p className="inline-flex items-center gap-1.5 text-meta-lg font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--app-ink-2)" }}>
           <Sparkles className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden />
           {isDayOf ? "Today in Frederick County" : "This weekend"}
         </p>
-        <h2 className="mt-1 text-[28px] font-bold leading-[1.04] tracking-[-0.025em] sm:text-[32px]" style={{ color: "var(--app-ink)" }}>
+        <h2 className="mt-1 text-headline font-bold leading-[1.04] tracking-[-0.025em] sm:text-headline" style={{ color: "var(--app-ink)" }}>
           {moment.title}
         </h2>
-        <p className="mt-1 max-w-[46ch] text-[15px] leading-snug" style={{ color: "var(--app-ink-2)" }}>
+        <p className="mt-1 max-w-[46ch] text-body leading-snug" style={{ color: "var(--app-ink-2)" }}>
           {moment.spotlightLead}
         </p>
 
@@ -143,15 +143,15 @@ export default function MomentSpotlight({ moment, isDayOf }: { moment: Spotlight
           <dl className="mt-4 grid max-w-2xl gap-x-6 sm:grid-cols-3">
             {moment.spotlightFacts.map((fact) => (
               <div key={fact.label} className="border-t py-2.5" style={{ borderColor: "var(--app-border)" }}>
-                <dt className="text-[13px] font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--app-ink-2)" }}>{fact.label}</dt>
-                <dd className="mt-0.5 text-[14px] font-semibold leading-snug" style={{ color: "var(--app-ink)" }}>{fact.value}</dd>
+                <dt className="text-meta-lg font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--app-ink-2)" }}>{fact.label}</dt>
+                <dd className="mt-0.5 text-small font-semibold leading-snug" style={{ color: "var(--app-ink)" }}>{fact.value}</dd>
               </div>
             ))}
           </dl>
         )}
 
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Link href={`/moments/${moment.slug}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--app-radius-md)] px-3.5 text-[13px] font-semibold" style={{ background: "var(--app-ink)", color: "var(--app-bg)" }} onClick={() => {
+          <Link href={`/moments/${moment.slug}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--app-radius-md)] px-3.5 text-meta-lg font-semibold" style={{ background: "var(--app-ink)", color: "var(--app-bg)" }} onClick={() => {
             trackDecision(momentSpotlightDecision(moment.slug, "open", "open"));
             track("moment_spotlight_open", { slug: moment.slug, day_of: isDayOf ? "true" : "false" });
           }}>
@@ -159,7 +159,7 @@ export default function MomentSpotlight({ moment, isDayOf }: { moment: Spotlight
             <ArrowRight className="h-4 w-4" strokeWidth={2.5} aria-hidden />
           </Link>
           {moment.spotlightSourceUrl && (
-            <a href={moment.spotlightSourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 text-[13px] font-semibold" style={{ color: "var(--app-link)" }} onClick={() => trackDecision(momentSpotlightDecision(moment.slug, "action", "website"))}>
+            <a href={moment.spotlightSourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 text-meta-lg font-semibold" style={{ color: "var(--app-link)" }} onClick={() => trackDecision(momentSpotlightDecision(moment.slug, "action", "website"))}>
               Official event details
               <ExternalLink className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden />
             </a>
@@ -207,15 +207,15 @@ function DayOfMomentSpotlight({ moment }: { moment: SpotlightMoment }) {
           style={{ background: "linear-gradient(to top, color-mix(in srgb, var(--app-media-ink) 86%, transparent) 0%, color-mix(in srgb, var(--app-media-ink) 40%, transparent) 45%, transparent 74%)" }}
         />
         <div className="absolute inset-x-0 bottom-0 p-5 pr-28 sm:p-7 sm:pr-36">
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--app-on-brand)]">
+          <p className="inline-flex items-center gap-1.5 text-caption font-bold uppercase tracking-[0.14em] text-[var(--app-on-brand)]">
             <Sparkles className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden />
             {when}
           </p>
-          <h2 className="mt-1 max-w-[14ch] text-[38px] font-extrabold leading-[0.98] tracking-[-0.03em] text-[var(--app-on-brand)] sm:text-[52px]">
+          <h2 className="mt-1 max-w-[14ch] text-display font-extrabold leading-[0.98] tracking-[-0.03em] text-[var(--app-on-brand)] sm:text-reading">
             {moment.title}
           </h2>
           {where && (
-            <p className="mt-2 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--app-on-brand)] sm:text-[15px]">
+            <p className="mt-2 inline-flex items-center gap-1.5 text-small font-semibold text-[var(--app-on-brand)] sm:text-body">
               <MapPin className="h-4 w-4" strokeWidth={2.25} aria-hidden />
               {where}
             </p>
@@ -223,7 +223,7 @@ function DayOfMomentSpotlight({ moment }: { moment: SpotlightMoment }) {
         </div>
         {image.credit && (
           <figcaption
-            className="absolute right-3 top-3 max-w-[8.5rem] rounded-[var(--app-radius-xs)] px-2 py-1 text-right text-[8px] font-semibold uppercase leading-tight tracking-[0.1em] text-[var(--app-on-brand)] sm:right-5 sm:top-5 sm:max-w-none sm:text-[9px]"
+            className="absolute right-3 top-3 max-w-[8.5rem] rounded-[var(--app-radius-xs)] px-2 py-1 text-right text-caption font-semibold uppercase leading-tight tracking-[0.1em] text-[var(--app-on-brand)] sm:right-5 sm:top-5 sm:max-w-none sm:text-caption"
             style={{ background: "color-mix(in srgb, var(--app-media-ink) 58%, transparent)" }}
           >
             {image.credit}
@@ -233,7 +233,7 @@ function DayOfMomentSpotlight({ moment }: { moment: SpotlightMoment }) {
 
       <div className="py-4 sm:py-5">
         {facts.length > 0 && (
-          <dl className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-semibold leading-snug" style={{ color: "var(--app-ink)" }}>
+          <dl className="flex flex-wrap items-center gap-x-3 gap-y-1 text-meta-lg font-semibold leading-snug" style={{ color: "var(--app-ink)" }}>
             {facts.map((fact, index) => (
               <div key={fact.label} className="inline-flex items-center gap-x-3">
                 {index > 0 && <span aria-hidden style={{ color: "var(--app-ink-3)" }}>·</span>}
@@ -247,7 +247,7 @@ function DayOfMomentSpotlight({ moment }: { moment: SpotlightMoment }) {
         <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
           <Link
             href={`/moments/${moment.slug}`}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[var(--app-radius-md)] px-4 text-[13px] font-semibold sm:w-auto"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[var(--app-radius-md)] px-4 text-meta-lg font-semibold sm:w-auto"
             style={{ background: "var(--app-ink)", color: "var(--app-bg)" }}
             onClick={() => {
               trackDecision(momentSpotlightDecision(moment.slug, "open", "open"));
@@ -259,13 +259,13 @@ function DayOfMomentSpotlight({ moment }: { moment: SpotlightMoment }) {
           </Link>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {moment.spotlightDirectionsUrl && (
-              <a href={moment.spotlightDirectionsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 text-[13px] font-semibold" style={{ color: "var(--app-link)" }} onClick={() => trackDecision(momentSpotlightDecision(moment.slug, "action", "directions"))}>
+              <a href={moment.spotlightDirectionsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 text-meta-lg font-semibold" style={{ color: "var(--app-link)" }} onClick={() => trackDecision(momentSpotlightDecision(moment.slug, "action", "directions"))}>
                 Get directions
                 <MapPin className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden />
               </a>
             )}
             {moment.spotlightSourceUrl && (
-              <a href={moment.spotlightSourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 text-[13px] font-semibold" style={{ color: "var(--app-link)" }} onClick={() => trackDecision(momentSpotlightDecision(moment.slug, "action", "website"))}>
+              <a href={moment.spotlightSourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 text-meta-lg font-semibold" style={{ color: "var(--app-link)" }} onClick={() => trackDecision(momentSpotlightDecision(moment.slug, "action", "website"))}>
                 Official schedule
                 <ExternalLink className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden />
               </a>

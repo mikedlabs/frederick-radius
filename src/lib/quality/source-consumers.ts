@@ -11,6 +11,12 @@ export type SourceArtifactConsumerContract = {
 
 export const SOURCE_ARTIFACT_CONSUMERS: readonly SourceArtifactConsumerContract[] = [
   {
+    sourceIds: ["md_dnr_owned_state_parks"],
+    powers: "Reviewed state-owned park outlines on the Cunningham Falls and Gambrill place pages",
+    artifactPath: "src/data/md-state-parks.geojson.json",
+    consumerPaths: ["src/components/place/StateParkReference.tsx", "src/app/(app)/places/[slug]/page.tsx"],
+  },
+  {
     sourceIds: ["business_info_extraction"],
     powers: "Published business details on place surfaces",
     artifactPath: "src/data/business-info.json",

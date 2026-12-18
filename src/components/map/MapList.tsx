@@ -10,10 +10,12 @@ import {
 import { CalendarDays } from "lucide-react";
 import { CATEGORY_BY_SLUG } from "@/data/categories";
 import { eventDisplayTitle } from "@/lib/events/display-title";
+import { EventCreditLine } from "@/components/event/EventEvidence";
 import { MUNICIPALITY_BY_SLUG } from "@/data/municipalities";
 import { haversineMeters, type LngLat } from "@/lib/geo";
 import { distanceFrom, mapDistanceOriginLabel } from "./distanceOrigin";
 import { haptic } from "@/lib/haptics";
+import HoursEvidence from "@/components/place/HoursEvidence";
 import CategoryIcon from "@/components/place/CategoryIcon";
 import { usePlacePhotoData } from "@/components/place/usePlacePhoto";
 import CompactPlacePhoto from "@/components/place/CompactPlacePhoto";
@@ -136,6 +138,7 @@ function MapListPlaceRow({ p, userLoc, onPick }: {
                   <span style={{ color: open.tone, fontWeight: 600 }}>
                     {open.text}
                   </span>
+                  <HoursEvidence place={p} />
                 </>
               )}
             </span>
@@ -288,11 +291,12 @@ export default function MapList({
                           <span className="map-list-name">{eventDisplayTitle(event)}</span>
                           <span className="map-list-sub">
                             <span style={{ color: "var(--app-ink-2)", fontWeight: 650 }}>
-                              {eventClock(event.starts_at)}
+                              {eventClock(event)}
                             </span>
                             <span aria-hidden className="map-list-mid">·</span>
                             <span>{event.venue_name}</span>
                           </span>
+                          <EventCreditLine sourceLabel={event.source_label} checkedAt={event.verified_at} startsAt={event.starts_at} />
                         </span>
                         {dist && <span className="map-list-dist">{dist}</span>}
                       </button>
@@ -330,9 +334,13 @@ export default function MapList({
   );
 }
 
-function eventClock(value: string): string {
-  const date = new Date(value);
+function eventClock(event: EventPin): string {
+  const date = new Date(event.starts_at);
   if (!Number.isFinite(date.getTime())) return "Time not listed";
+  if (event.is_all_day || event.published_time === "date") {
+    const day = date.toLocaleDateString("en-US", { weekday: "short", timeZone: "America/New_York" });
+    return `${day} · ${event.is_all_day ? "All day" : "Time not listed"}`;
+  }
   return new Intl.DateTimeFormat("en-US", {
     timeZone: "America/New_York",
     weekday: "short",

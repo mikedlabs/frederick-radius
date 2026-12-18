@@ -10,6 +10,7 @@ import { PRODUCT_NAMES } from "@/lib/product-names";
 import { ACCENTS } from "@/data/categories";
 import { BRAND } from "@/lib/brand";
 import { isEventLiveNow } from "@/lib/eventWhenLabel";
+import { isConfirmedLiveEvent, type LiveEventInput } from "@/lib/events/decision-verification";
 
 /**
  * True only when `now` falls inside a trustworthy event window. Missing,
@@ -46,7 +47,7 @@ export function buildActivities({
   civicAlertCount,
   now = new Date(),
 }: {
-  liveEvents: Array<{ slug: string; title: string; venue_name: string; starts_at?: string; ends_at?: string }>;
+  liveEvents: Array<Partial<LiveEventInput> & { slug: string; title: string; venue_name: string }>;
   upcomingEvents: Array<{ slug: string; title: string; venue_name: string; starts_at: string }>;
   weather?: { shortForecast: string; probabilityOfPrecipitation?: number; temperature: number };
   civicAlertCount?: number;
@@ -59,7 +60,7 @@ export function buildActivities({
     // Self-defensive: a "Live now" label must be temporal, not a
     // provenance guess. When the caller provides times, only label it
     // live if it is genuinely happening now. Provenance alone is never enough.
-    if (!e.starts_at || !isHappeningNow(e.starts_at, e.ends_at, now)) continue;
+    if (!e.starts_at || !isConfirmedLiveEvent({ ...e, starts_at: e.starts_at }, now)) continue;
     list.push({
       id: `live-${e.slug}`,
       kind: "live-event",

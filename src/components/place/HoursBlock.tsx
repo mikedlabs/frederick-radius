@@ -7,6 +7,7 @@ import { easternDayKey, easternParts } from "@/lib/tz";
 
 const WEEKDAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
 import { placeHoursTrust } from "@/lib/trust";
+import { mayAssertOpenState } from "@/lib/hours-freshness";
 import TrustChip from "@/components/ui/TrustChip";
 import { ChevronDown, AlertCircle } from "lucide-react";
 
@@ -46,10 +47,12 @@ function hoursTodayFacts(hours: Hours, verified: boolean, qualified: boolean, no
 export default function HoursBlock({
   hours,
   verified = false,
+  hoursCheckedAt,
   provenance,
 }: {
   hours: Hours;
   verified?: boolean;
+  hoursCheckedAt?: string;
   /** Hours source + freshness line (e.g. "Hours from Google, confirmed 3
    *  days ago."). Lives inside the expanded details so it stays honest
    *  without competing with the open/closed dot in the decision zone. */
@@ -66,7 +69,9 @@ export default function HoursBlock({
   const week = formatFullHours(hours);
   const currentDay = now ? WEEKDAY_KEYS[easternParts(now).weekday] : null;
   const qualification = isDisplayOnlyHours(hours) ? hours._official?.qualification : undefined;
-  const todayFacts = now ? hoursTodayFacts(hours, verified, Boolean(qualification), now) : null;
+  const todayFacts = now ? hoursTodayFacts(hours,
+    mayAssertOpenState(verified, hours._official?.observed_at ?? hoursCheckedAt, now),
+    Boolean(qualification), now) : null;
   const label = qualification ? qualification.label : "Hours";
 
   const disclosure = (
@@ -77,9 +82,9 @@ export default function HoursBlock({
           {/* The SCHEDULE fact, not open/closed: the header's LiveOpenStatus
               is the page's one status voice, and this summary used to
               restate it (the duplicate the July 2026 review flagged). */}
-          <span className="text-[17px] font-semibold" style={{ color: "var(--app-ink)" }}>
+          <span className="text-row-title font-semibold" style={{ color: "var(--app-ink)" }}>
             {todayFacts
-              ? `${label} today · ${todayFacts.today ? formatWindows(todayFacts.today) : "Hours not confirmed"}`
+              ? `${label} today · ${!todayFacts.needsNewCheck && todayFacts.today ? formatWindows(todayFacts.today) : "Hours not confirmed"}`
               : label}
           </span>
           {todayFacts && <TrustChip signal={todayFacts.trust} className="shrink-0" />}
@@ -95,7 +100,7 @@ export default function HoursBlock({
       <div className="pt-2">
         {todayFacts?.needsNewCheck && (
           <p
-            className="mb-2 flex items-start gap-1.5 text-[11px] leading-relaxed"
+            className="mb-2 flex items-start gap-1.5 text-caption leading-relaxed"
             style={{ color: "var(--app-ink-2)" }}
           >
             <AlertCircle className="mt-0.5 h-3 w-3 shrink-0" strokeWidth={2} aria-hidden style={{ color: "var(--app-warning-text)" }} />
@@ -117,7 +122,7 @@ export default function HoursBlock({
               : <>{todayFacts?.exception && todayFacts.today ? `${todayFacts.exception.reason}. ` : ""}The table shows normal weekly hours. Dated closures take priority.</>}
           </p>
         )}
-        <ul aria-label={qualification ? `${qualification.label} by day` : "Weekly hours"} className="divide-y divide-[var(--app-border)] border-t text-[15px]" style={{ borderColor: "var(--app-border)" }}>
+        <ul aria-label={qualification ? `${qualification.label} by day` : "Weekly hours"} className="divide-y divide-[var(--app-border)] border-t text-body" style={{ borderColor: "var(--app-border)" }}>
           {week.map((row) => {
             const isToday = currentDay === row.day;
             return (
@@ -133,7 +138,7 @@ export default function HoursBlock({
                   {row.label}
                   {isToday && (
                     <span
-                      className="ml-2 font-mono text-[10px] font-semibold uppercase tracking-[0.1em]"
+                      className="ml-2 font-mono text-caption font-semibold uppercase tracking-[0.1em]"
                       style={{ color: "var(--app-cool-text)" }}
                     >
                       Today
@@ -157,7 +162,7 @@ export default function HoursBlock({
           </p>
         )}
         {provenance && (
-          <p className="mt-2 text-[11px]" style={{ color: "var(--app-ink-3)" }}>
+          <p className="mt-2 text-caption" style={{ color: "var(--app-ink-3)" }}>
             {provenance}
           </p>
         )}

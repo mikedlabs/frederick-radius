@@ -2,6 +2,7 @@ import type { Event } from "@/data/events";
 import type { AskIntent } from "@/lib/ask/intent";
 import { eventOccursOnDate } from "@/lib/ask/time";
 import { isRangeListing } from "@/lib/eventHorizon";
+import { isConfirmedLiveEvent, type LiveEventInput } from "@/lib/events/decision-verification";
 import {
   EVENT_EVENING_START_HOUR,
   hasUsableTonightOccurrence,
@@ -85,17 +86,18 @@ function isExplicitOvernightTonight(
 }
 
 export function eventFitsAskIntent(
-  event: Event,
+  event: Event & Pick<LiveEventInput, "confidence">,
   intent: AskIntent,
   now = new Date(),
   query = "",
 ): boolean {
   if (intent.budget === "free" && !event.is_free) return false;
+  // Search and Ask share the same live claim as Today. A raw seed without
+  // publisher confidence can still answer a date query, but never "now".
+  if (intent.timeNeed === "now") return isConfirmedLiveEvent(event, now);
   const start = new Date(event.starts_at);
   const end = new Date(event.ends_at);
   if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime())) return false;
-
-  if (intent.timeNeed === "now") return start <= now && end > now;
 
   // Natural "tonight" parsing also resolves the current calendar date. The
   // semantic evening gate must win before the generic requested-date branch,

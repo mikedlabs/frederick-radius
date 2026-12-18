@@ -46,7 +46,7 @@ export default function SlowSuspenseFallback({
           className="mt-3 flex flex-col items-start gap-2 border-t py-4"
           style={{ borderColor: "var(--app-border)" }}
         >
-          <p className="text-[13px] leading-relaxed" style={{ color: "var(--app-ink-2)" }}>
+          <p className="text-meta-lg leading-relaxed" style={{ color: "var(--app-ink-2)" }}>
             {label}
           </p>
           <div className="flex items-center gap-2 pt-0.5">
@@ -55,7 +55,7 @@ export default function SlowSuspenseFallback({
               onClick={() => {
                 if (typeof window !== "undefined") window.location.reload();
               }}
-              className="min-h-11 rounded-[var(--app-radius-md)] px-4 text-[13px] font-semibold"
+              className="min-h-11 rounded-[var(--app-radius-md)] px-4 text-meta-lg font-semibold"
               style={{ background: "var(--app-brand-press)", color: "var(--app-on-brand)" }}
             >
               Reload
@@ -63,7 +63,7 @@ export default function SlowSuspenseFallback({
             {altHref && (
               <Link
                 href={altHref}
-                className="inline-flex min-h-11 items-center rounded-[var(--app-radius-md)] border px-4 text-[13px] font-semibold"
+                className="inline-flex min-h-11 items-center rounded-[var(--app-radius-md)] border px-4 text-meta-lg font-semibold"
                 style={{ borderColor: "var(--app-control-border)", color: "var(--app-ink)" }}
               >
                 {altLabel ?? "Browse instead"}

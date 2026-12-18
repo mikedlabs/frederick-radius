@@ -55,12 +55,12 @@ function primaryName(props: Record<string, unknown>): string | undefined {
 }
 
 function primaryCategory(props: Record<string, unknown>): string | undefined {
-  const cats = props.categories;
-  if (cats && typeof cats === "object") {
+  for (const cats of [props.taxonomy, props.categories]) {
+    if (!cats || typeof cats !== "object") continue;
     const p = (cats as Record<string, unknown>).primary;
     if (typeof p === "string" && p.trim()) return p.trim();
   }
-  return str(props["@category"]) ?? str(props.category);
+  return str(props.basic_category) ?? str(props["@category"]) ?? str(props.category);
 }
 
 function firstAddress(props: Record<string, unknown>): string | undefined {
@@ -86,14 +86,14 @@ function sourceTags(props: Record<string, unknown>): string | undefined {
 }
 
 /**
- * Pure feature → candidate. Returns null when there's no name, no usable
+ * Pure feature → candidate. Returns null when there’s no ID, name or usable
  * Point coordinate, or the point is outside the Frederick County ring.
  * Exported for tests.
  */
 export function normalizeOvertureFeature(f: OvertureFeature): OvertureCandidate | null {
   const props = f.properties ?? {};
   const name = primaryName(props);
-  if (!name) return null;
+  if (!name || f.geometry?.type !== "Point") return null;
 
   const coords = f.geometry?.coordinates;
   if (!Array.isArray(coords) || coords.length < 2) return null;
@@ -101,7 +101,8 @@ export function normalizeOvertureFeature(f: OvertureFeature): OvertureCandidate 
   if (typeof lng !== "number" || typeof lat !== "number") return null;
   if (!isInFrederickCountyArea(lng, lat)) return null;
 
-  const id = str(props.id) ?? str(props["@id"]) ?? `${lng},${lat}`;
+  const id = str(props.id) ?? str(props["@id"]);
+  if (!id) return null;
   return {
     id,
     name,
@@ -130,11 +131,15 @@ export function findNewCandidates(
     geom: { lng: c.lng, lat: c.lat },
     source: "overture",
   });
+  // No Google IDs on this side. A latitude gap of .003° alone exceeds
+  // the widest 250 m name rule, so skip costly name work for distant rows.
+  const near = (a: DedupeRecord, b: DedupeRecord) =>
+    Math.abs(a.geom.lat - b.geom.lat) < 0.003 && isSamePlace(a, b);
   const kept: OvertureCandidate[] = [];
   for (const c of overture) {
     const rec = asRecord(c);
-    if (curated.some((p) => isSamePlace(rec, p))) continue; // already have it
-    if (kept.some((k) => isSamePlace(rec, asRecord(k)))) continue; // Overture dup
+    if (curated.some((p) => near(rec, p))) continue; // already have it
+    if (kept.some((k) => near(rec, asRecord(k)))) continue; // Overture dup
     kept.push(c);
   }
   return kept;

@@ -73,7 +73,7 @@ export async function GET(request: Request) {
   const selectionTime = new Date();
   const town = scopeTownSlug(parseScope(new URL(request.url).searchParams.get("in")));
   const pool = (snapshot?.publicEvents ?? allUpcoming(selectionTime)).filter((event) => !town || event.municipality === town);
-  const events = selectTodayEvents(pool, selectionTime, 1,
+  const events = selectTodayEvents(pool, selectionTime, 3,
     (event) => parseRecoveryEventVisual(eventCardVisual(event, { venuePhotos: "free-reviewed" })),
     "cards",
   );

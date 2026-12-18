@@ -10,11 +10,12 @@
  * Read-tolerant by design: every probe is wrapped in a timeout + try /
  * catch, so a hung host or DNS failure becomes a row in the table, never
  * an uncaught throw. The process exits 1 only when a CRITICAL endpoint is
- * down, so the daily GitHub Action shows red (and can alert) on real
+ * down, so the manual GitHub Action shows red (and can alert) on real
  * breakage while staying quiet on flaky non-critical hosts.
  *
  * Usage: npm run feed:health
  */
+import { reportHoursCoverage, writeJobSummary } from "./hours-coverage";
 import { VERIFIED_TOWN_WEBSITES } from "@/data/town-websites";
 import { approvedCountyHealthEndpoints } from "@/lib/integrations/fcCountyHealth";
 import {
@@ -98,6 +99,7 @@ const ENDPOINTS: Endpoint[] = [
 );
 
 async function main() {
+  await reportHoursCoverage();
   console.log(`Feed health: probing ${ENDPOINTS.length} endpoints...\n`);
 
   const results = await probeFeedEndpoints(ENDPOINTS, { concurrency: 6 });
@@ -124,8 +126,8 @@ async function main() {
     results,
   );
 
-  console.log(
-    `\nSummary: ${results.filter((r) => r.ok).length} healthy, ` +
+  writeJobSummary(
+    `Feed probes: ${results.filter((r) => r.ok && !r.skipped).length} healthy, ` +
       `${skipped.length} not configured, ${downCritical.length} critical down, ` +
       `${downOther.length} non-critical down.`,
   );

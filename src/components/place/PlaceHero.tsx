@@ -115,7 +115,7 @@ export default function PlaceHero({
           dark surface. */}
       <div
         data-place-hero-pill
-        className="pointer-events-none absolute left-3 top-3 z-20 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[color:var(--place-cat)] shadow-[var(--app-shadow-1)] backdrop-blur [[data-place-hero-source=none]_&]:bg-[var(--app-bg-elevated-solid)] [[data-place-hero-source=none]_&]:text-[color:var(--app-ink-2)] [[data-place-hero-source=none]_&]:shadow-[inset_0_0_0_1px_var(--app-border)] [[data-place-hero-source=none]_&]:backdrop-blur-none"
+        className="pointer-events-none absolute left-3 top-3 z-20 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-caption font-semibold uppercase tracking-wider text-[color:var(--place-cat)] shadow-[var(--app-shadow-1)] backdrop-blur [[data-place-hero-source=none]_&]:bg-[var(--app-bg-elevated-solid)] [[data-place-hero-source=none]_&]:text-[color:var(--app-ink-2)] [[data-place-hero-source=none]_&]:shadow-[inset_0_0_0_1px_var(--app-border)] [[data-place-hero-source=none]_&]:backdrop-blur-none"
         style={tone}
       >
         <CategoryIcon

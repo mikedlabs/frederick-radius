@@ -15,7 +15,7 @@ const fixture: EventWithMeta = {
 };
 const meta = {
   title: "Events/Restore preview", component: EventsRestorePreview,
-  parameters: { layout: "fullscreen", a11y: { test: "error" }, docs: { description: { component: "Actual countywide public fallback while URL/device filters restore. Fictional event facts; no live data, storage snapshot, provider, model or image calls. The links are ordinary anchors and do not require hydration." } } },
+  parameters: { layout: "fullscreen", a11y: { test: "error" }, docs: { description: { component: "The countywide list works without scripts. The examples use fictional event details and ordinary links." } } },
   globals: { viewport: { value: "radiusMobileNarrow", isRotated: false }, motion: "reduce" },
   decorators: [(Story) => <main className="mx-auto min-w-0 p-4" style={{ maxWidth: 720, background: "var(--app-bg)", color: "var(--app-ink)" }}>
     <p className="mb-3 text-sm">This preview uses fictional event facts for testing.</p><Story />
@@ -54,6 +54,8 @@ export const CountyPreviewAt320: Story = {
     const canvas = within(canvasElement);
     expect(canvas.getByRole("heading", { level: 1, name: "County calendar preview" })).toBeVisible();
     expect(canvas.getByRole("link", { name: /Fictional community performance/ })).toHaveAttribute("href", "/events/offline-restore-preview");
+    expect(canvas.getByText("1 listing shown")).toBeVisible();
+    expect(canvas.getByRole("link", { name: "Browse by date" })).toHaveAttribute("href", "/events/calendar");
     await geometry(canvasElement);
     const style = document.documentElement.style;
     const previous = style.getPropertyValue("font-size"), priority = style.getPropertyPriority("font-size");
@@ -88,7 +90,7 @@ export const RunningRangeAfterDatedRows: Story = {
     const links = [...canvasElement.querySelectorAll<HTMLAnchorElement>("a[data-events-preview-link]")];
     expect(links.map(link => link.getAttribute("href"))).toEqual(["/events/offline-restore-preview", "/events/offline-restore-exhibit"]);
     expect(within(links[1]).getByText("Running through May 10")).toBeVisible();
-    expect(links[1].querySelector("time")).toBeNull();
+    expect(links[1].querySelector("time:not([data-freshness-chip])")).toBeNull();
     await geometry(canvasElement);
   },
 };

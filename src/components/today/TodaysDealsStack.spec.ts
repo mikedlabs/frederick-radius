@@ -13,6 +13,9 @@ function deal(photo?: string): TodaysDeal {
     offer: "$5 special",
     headline: "$5 special",
     verified: "Verified",
+    verifiedCurrent: true,
+    last_verified: "2026-07-25",
+    source_url: "https://example.com/deals",
     confidence: "high",
   };
 }
@@ -33,6 +36,9 @@ describe("TodaysDealsStack footer denominator", () => {
     ...deal(),
     slug,
     name: `Venue ${slug}`,
+    last_verified: "2026-07-13",
+    venueOpenAt: tue6pm.toISOString(),
+    venueOpenUntil: tue6pm.getTime() + 60 * 60_000,
     hours,
   });
 
@@ -54,11 +60,13 @@ describe("TodaysDealsStack footer denominator", () => {
 
     // 4 actionable (live/later/all-day/soft), 2 already over. The footer
     // must agree with the band's split counts, not restate the raw total.
-    expect(html).toContain("See all 4 specials still on today");
+    expect(html).toContain("Available now");
+    expect(html).not.toContain("/places/over-");
+    expect(html).toContain("Find food nearby");
     expect(html).not.toContain("6 specials");
   });
 
-  it("offers the weekly browser instead of a redundant count when every special is visible", () => {
+  it("links to the actual food search when every special is visible", () => {
     const html = renderToStaticMarkup(
       createElement(TodaysDealsStack, {
         deals: [timedDeal("live", "5–9 PM"), timedDeal("later", "8–10 PM")],
@@ -67,11 +75,11 @@ describe("TodaysDealsStack footer denominator", () => {
       }),
     );
 
-    expect(html).toContain("See the full week of specials");
+    expect(html).toContain("Find food nearby");
     expect(html).not.toContain("See all 2");
   });
 
-  it("keeps the Today briefing to two specials while preserving the full count", () => {
+  it("keeps the Today briefing to two specials", () => {
     const html = renderToStaticMarkup(
       createElement(TodaysDealsStack, {
         deals: [
@@ -88,7 +96,7 @@ describe("TodaysDealsStack footer denominator", () => {
     expect(html).toContain("/places/first");
     expect(html).toContain("/places/second");
     expect(html).not.toContain("/places/third");
-    expect(html).toContain("See all 3 specials still on today");
+    expect(html).toContain("Find food nearby");
   });
 });
 
@@ -112,43 +120,16 @@ describe("TodaysDealsStack business media", () => {
   });
 });
 
-describe("TodaysDealsStack verified pill", () => {
-  const tue6pm = new Date("2026-07-14T18:00:00-04:00");
-  const checked = (slug: string, current: boolean): TodaysDeal => ({
-    ...deal(),
-    slug,
-    name: `Venue ${slug}`,
-    hours: "5–9 PM",
-    verified: current ? "verified 2d ago" : "last checked Jun 2026",
-    verifiedCurrent: current,
-  });
-  const html = (deals: TodaysDeal[], embedded = false) =>
-    renderToStaticMarkup(
-      createElement(TodaysDealsStack, { deals, weekday: "Tuesday", now: tue6pm, embedded }),
-    );
-
-  it("says Verified only when every shown special was checked inside the window", () => {
-    const markup = html([checked("one", true), checked("two", true)]);
-    expect(markup).toContain(">Verified</span>");
-    expect(markup).toContain("lucide-badge-check");
-  });
-
-  it("drops the pill when any shown special has an older check", () => {
-    for (const deals of [
-      [checked("one", true), checked("two", false)],
-      [checked("one", false), checked("two", false)],
-      // A row with no freshness flag (an older caller) is not current.
-      [{ ...deal(), slug: "bare", hours: "5–9 PM" }],
-    ]) {
-      const markup = html(deals);
-      expect(markup).not.toMatch(/verified/i);
-      expect(markup).not.toContain("lucide-badge-check");
-    }
-  });
-
-  it("judges only the specials it shows, not ones cut by the row limit", () => {
-    const markup = html([checked("one", true), checked("two", true), checked("three", false)], true);
-    expect(markup).not.toContain("/places/three");
-    expect(markup).toContain(">Verified</span>");
+describe("TodaysDealsStack source evidence", () => {
+  it("shows the source per special and omits expired or unverified offers", () => {
+    const html = renderToStaticMarkup(createElement(TodaysDealsStack, {
+      deals: [deal(), { ...deal(), slug: "old", last_verified: "2026-06-01" },
+        { ...deal(), slug: "bare", verifiedCurrent: undefined }],
+      weekday: "Sunday",
+      now: new Date("2026-07-26T16:00:00.000Z"),
+    }));
+    expect(html).toContain("example.com");
+    expect(html).toContain("/places/test-special");
+    expect(html).not.toMatch(/\/places\/(old|bare)|lucide-badge-check/);
   });
 });

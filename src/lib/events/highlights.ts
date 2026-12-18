@@ -89,7 +89,7 @@ export function selectEventHighlights(
   const originals = new Map(possible.map(row => [row.slug, row]));
   const members = new Map<EventWithMeta, EventWithMeta[]>();
   const promoted = new Set(featured);
-  for (const event of groupShowtimes(possible)) {
+  for (const event of groupShowtimes(possible, bounds.now)) {
     const times = event.showtimes?.map(time => originals.get(time.slug))
       .filter((row): row is EventWithMeta => !!row) ?? [event];
     if (event.showtimes && times.length !== event.showtimes.length) continue;

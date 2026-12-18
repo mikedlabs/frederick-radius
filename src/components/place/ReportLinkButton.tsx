@@ -35,7 +35,7 @@ export default function ReportLinkButton({
 
   if (state === "done") {
     return (
-      <p className="text-[12px]" style={{ color: "var(--app-ink-3)" }} role="status">
+      <p className="text-meta" style={{ color: "var(--app-ink-3)" }} role="status">
         Thanks. We&apos;ll take a look.
       </p>
     );
@@ -48,7 +48,7 @@ export default function ReportLinkButton({
         onClick={() => setOpen(true)}
         disabled={!interactionReady}
         data-report-interaction-ready={interactionReady ? "true" : "false"}
-        className="inline-flex min-h-11 min-w-11 items-center gap-1.5 text-[12px] font-medium"
+        className="inline-flex min-h-11 min-w-11 items-center gap-1.5 text-meta font-medium"
         style={{ color: "var(--app-ink-3)" }}
       >
         <Flag className="h-3 w-3" strokeWidth={1.75} aria-hidden />
@@ -84,7 +84,7 @@ export default function ReportLinkButton({
       {links.length > 1 && (
         <label
           htmlFor="report-link-choice"
-          className="text-[12px]"
+          className="text-meta"
           style={{ color: "var(--app-ink-2)" }}
         >
           Which link is broken?
@@ -92,7 +92,7 @@ export default function ReportLinkButton({
             id="report-link-choice"
             value={selectedIndex}
             onChange={(event) => setSelectedIndex(Number(event.target.value))}
-            className="mt-1 block h-11 w-full rounded-[var(--app-radius-sm)] border px-2.5 py-2 text-[13px]"
+            className="mt-1 block h-11 w-full rounded-[var(--app-radius-sm)] border px-2.5 py-2 text-meta-lg"
             style={{
               borderColor: "var(--app-border)",
               background: "var(--app-bg-elevated-solid)",
@@ -107,7 +107,7 @@ export default function ReportLinkButton({
           </select>
         </label>
       )}
-      <label htmlFor="report-link-note" className="text-[12px]" style={{ color: "var(--app-ink-2)" }}>
+      <label htmlFor="report-link-note" className="text-meta" style={{ color: "var(--app-ink-2)" }}>
         Anything else? (optional)
       </label>
       <textarea
@@ -118,7 +118,7 @@ export default function ReportLinkButton({
         maxLength={280}
         placeholder="e.g. this opens the wrong location"
         aria-label="What is broken about this link?"
-        className="min-h-11 w-full rounded-[var(--app-radius-sm)] border px-2.5 py-2 text-[13px]"
+        className="min-h-11 w-full rounded-[var(--app-radius-sm)] border px-2.5 py-2 text-meta-lg"
         style={{ borderColor: "var(--app-border)", background: "var(--app-bg-elevated-solid)", color: "var(--app-ink)" }}
       />
       <div className="flex items-center gap-2">
@@ -126,7 +126,7 @@ export default function ReportLinkButton({
           type="button"
           onClick={send}
           disabled={state === "sending"}
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--app-radius-md)] px-4 text-[14px] font-semibold disabled:opacity-60"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--app-radius-md)] px-4 text-small font-semibold disabled:opacity-60"
           style={{ background: "var(--app-ink)", color: "var(--app-bg)" }}
         >
           {state === "sending" ? "Sending…" : "Send report"}
@@ -134,7 +134,7 @@ export default function ReportLinkButton({
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="inline-flex min-h-11 min-w-11 items-center justify-center text-[12px] font-medium"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center text-meta font-medium"
           style={{ color: "var(--app-ink-3)" }}
         >
           Cancel

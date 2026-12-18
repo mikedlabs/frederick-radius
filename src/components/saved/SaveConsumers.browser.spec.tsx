@@ -88,6 +88,10 @@ describe("Existing save consumers report only confirmed changes", () => {
     expect(button("Remove Test stop from saved").disabled).toBe(false);
     expect(mocks.toast.error).toHaveBeenCalledWith("Could not remove from Saved", expect.any(Object));
   });
+  it("does not repeat unsourced tip text in the saved wallet", async () => {
+    await render(<SavedWallet places={[{ ...place, field_note_tip: "The side lot is free" }]} openSlug={place.slug} />);
+    expect(container.textContent).not.toContain("The side lot is free");
+  });
   it("reports an unchanged place removal refused by the account seam", async () => {
     mocks.toggle.mockImplementation(async () => { mocks.failure?.("Change still pending."); return true; });
     await render(<SavedWallet places={[place]} openSlug={place.slug} />); await click("Remove Test stop from saved");

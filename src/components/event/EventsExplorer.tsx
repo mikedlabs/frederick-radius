@@ -10,6 +10,7 @@ import { buildDaySchedule, type EventScheduleMark } from "@/lib/events/day-sched
 import EventsOverview from "@/components/event/EventsOverview";
 import { boardEveningStart, selectEventHighlights, eventMatchesTonight, eventMatchesHighlightWeekend } from "@/lib/events/highlights";
 import EventsRestorePreview from "@/components/event/EventsRestorePreview";
+import EventsLoading from "./EventsLoading";
 import EventSheetBoundary from "@/components/event/EventSheetBoundary";
 import EventsSchedule, { CalendarPanorama } from "./EventsSchedule";
 import { chronoKey, SCHEDULE_PREVIEW_SIZE } from "./scheduleOrder";
@@ -937,7 +938,7 @@ export default function EventsExplorer({
 
   // Keep every occurrence in the sheet and map. Group only after applying
   // the user's day, time, price and other filters, before display quotas.
-  const cards = useMemo(() => groupShowtimes(filtered), [filtered]);
+  const cards = useMemo(() => groupShowtimes(filtered, now), [filtered, now]);
 
   // Collapse repeated series only for the untouched Recommended list. The
   // master `filtered` collection deliberately keeps every dated occurrence so
@@ -1214,25 +1215,27 @@ export default function EventsExplorer({
     if (first) schedule.get(first)!.showAxis = true;
   }
 
+  // The shared HTML has one public list. Do not render a second, hidden
+  // board with a different count, browser controls, or a permanent busy state.
+  if (!urlReady) {
+    return (
+      <div data-events-interaction-ready="false" data-events-complete={dataComplete ? "true" : "false"}>
+        <EventsRestorePreview events={events} nowISO={nowISO} degraded={sourceHealth.degraded} />
+      </div>
+    );
+  }
+
   // Sheet boundary: a plain tap on any event link below opens the
   // EventSheet in place (essentials without a page navigation; the
   // full page stays one tap away and every anchor stays real).
   // Modified clicks and unknown slugs fall through to navigation.
   return (
     <div
-      data-events-interaction-ready={urlReady ? "true" : "false"}
+      data-events-interaction-ready="true"
       data-events-complete={dataComplete ? "true" : "false"}
-      aria-busy={!urlReady || loadingAll}
+      aria-busy={loadingAll}
     >
-      {!urlReady ? (
-        <EventsRestorePreview events={events} nowISO={nowISO} degraded={sourceHealth.degraded} />
-      ) : null}
-      <noscript>
-        <p className="rounded-[var(--app-radius-md)] border p-4 text-[13px]" style={{ borderColor: "var(--app-border)" }}>
-          Turn on JavaScript to restore local event filters and browse the interactive calendar.
-        </p>
-      </noscript>
-      <div data-events-personalized-view hidden={!urlReady} data-dated-board={scheduleView || undefined} onClickCapture={event => {
+      <div data-events-personalized-view data-dated-board={scheduleView || undefined} onClickCapture={event => {
         if (view !== "map" || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
         if (!link || (link.target && link.target !== "_self")) return;
@@ -1312,7 +1315,7 @@ export default function EventsExplorer({
             style={{ color: "var(--app-link)" }}
           />
           <span className="min-w-0 flex-1">
-            <span className="block text-[12px] font-semibold" style={{ color: "var(--app-ink)" }}>
+            <span className="block text-meta font-semibold" style={{ color: "var(--app-ink)" }}>
               {geolocation.state.status === "denied"
                 ? "Location is off."
                 : geolocation.state.status === "unavailable"
@@ -1321,7 +1324,7 @@ export default function EventsExplorer({
                     ? "Radius could not read your location."
                     : "Use your location to rank nearby events."}
             </span>
-            <span className="mt-0.5 block text-[10.5px] leading-snug" style={{ color: "var(--app-ink-3)" }}>
+            <span className="mt-0.5 block text-caption leading-snug" style={{ color: "var(--app-ink-3)" }}>
               {geolocation.state.status === "denied"
                 ? "Allow location in your browser, or choose a town under Where."
                 : geolocation.state.status === "unavailable"
@@ -1337,7 +1340,7 @@ export default function EventsExplorer({
               type="button"
               onClick={() => geolocation.request()}
               disabled={geolocation.state.status === "loading"}
-              className="tap-44-y inline-flex min-h-11 shrink-0 items-center px-1 text-[11px] font-semibold disabled:opacity-55"
+              className="tap-44-y inline-flex min-h-11 shrink-0 items-center px-1 text-caption font-semibold disabled:opacity-55"
               style={{ color: "var(--app-link)" }}
             >
               {geolocation.state.status === "loading"
@@ -1381,7 +1384,7 @@ export default function EventsExplorer({
 
       {currentSourceHealth.degraded && eventPool.length > 0 && (
         <details
-          className="group rounded-[var(--app-radius-md)] border px-3 text-[12px] leading-relaxed"
+          className="group rounded-[var(--app-radius-md)] border px-3 text-meta leading-relaxed"
           style={{
             borderColor: "color-mix(in srgb, var(--app-warning) 35%, var(--app-border))",
             background: "color-mix(in srgb, var(--app-warning) 7%, var(--app-bg-elevated))",
@@ -1414,19 +1417,11 @@ export default function EventsExplorer({
         </details>
       )}
 
-      {loadingAll && (
-        <p
-          role="status"
-          className="rounded-[var(--app-radius-md)] px-3 py-2 text-center text-[12px]"
-          style={{ background: "var(--app-bg-sunken)", color: "var(--app-ink-3)" }}
-        >
-          Loading the complete calendar…
-        </p>
-      )}
+      {loadingAll && <span role="status" className="sr-only">Updating the calendar</span>}
       {loadError && (
         <div
           role="alert"
-          className="flex items-center justify-between gap-3 rounded-[var(--app-radius-md)] border px-3 py-2 text-[12px]"
+          className="flex items-center justify-between gap-3 rounded-[var(--app-radius-md)] border px-3 py-2 text-meta"
           style={{ borderColor: "var(--app-border)", color: "var(--app-ink-2)" }}
         >
           <span>{loadError}</span>
@@ -1450,7 +1445,9 @@ export default function EventsExplorer({
 
       {/* Results */}
       <div aria-busy={loadingAll} className="space-y-3">
-      {view === "calendar" && filtered.length > 0 ? (
+      {loadingAll && filtered.length === 0 ? (
+        <EventsLoading />
+      ) : view === "calendar" && filtered.length > 0 ? (
         <EventAgenda events={cards} nowMs={now} />
       ) : view === "map" && filtered.length > 0 ? (
         <LinkedEventsMap events={filtered} nowISO={nowISO} selectedId={selectedOccurrence}
@@ -1471,7 +1468,7 @@ export default function EventsExplorer({
           ))}
           {cards.length > 200 && (
             <li
-              className="px-3 py-3 text-center text-[11px]"
+              className="px-3 py-3 text-center text-caption"
               style={{ color: "var(--app-ink-3)" }}
             >
               Showing the first 200. Tighten filters or switch to the calendar view for the long tail.
@@ -1485,13 +1482,13 @@ export default function EventsExplorer({
         <div className="space-y-4">
           <div data-events-empty-state className="max-w-sm py-2">
             <h3
-              className="font-sans text-[18px] font-semibold leading-snug"
+              className="font-sans text-lead font-semibold leading-snug"
               style={{ color: "var(--app-ink)" }}
             >
               {emptyState.title}
             </h3>
             <p
-              className="mt-1.5 text-[13.5px] leading-relaxed text-pretty"
+              className="mt-1.5 text-small leading-relaxed text-pretty"
               style={{ color: "var(--app-ink-2)" }}
             >
               {emptyState.description}
@@ -1500,7 +1497,7 @@ export default function EventsExplorer({
               <button
                 type="button"
                 onClick={() => void ensureAllEvents(true)}
-                className="tap-44-y mt-1 flex min-h-11 w-fit items-center text-[13px] font-semibold underline"
+                className="tap-44-y mt-1 flex min-h-11 w-fit items-center text-meta-lg font-semibold underline"
                 style={{ color: "var(--app-link)" }}
               >
                 Check the calendar again
@@ -1512,7 +1509,7 @@ export default function EventsExplorer({
                   href="https://www.frederickcountymd.gov/calendar.aspx"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="tap-44-y inline-flex min-h-11 items-center text-[13px] font-semibold underline"
+                  className="tap-44-y inline-flex min-h-11 items-center text-meta-lg font-semibold underline"
                   style={{ color: "var(--app-link)" }}
                 >
                   County calendar
@@ -1521,7 +1518,7 @@ export default function EventsExplorer({
                   href="https://www.celebratefrederick.com/events/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="tap-44-y inline-flex min-h-11 items-center text-[13px] font-semibold underline"
+                  className="tap-44-y inline-flex min-h-11 items-center text-meta-lg font-semibold underline"
                   style={{ color: "var(--app-link)" }}
                 >
                   Celebrate Frederick
@@ -1539,7 +1536,7 @@ export default function EventsExplorer({
                   type="button"
                   onClick={() => { setWantedOccurrence(null); r.drop(); }}
                   aria-label={`Remove ${r.label} filter`}
-                  className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border bg-[var(--app-bg-elevated-solid)] px-4 text-[13px] font-semibold transition-colors hover:bg-[var(--app-bg-sunken)]"
+                  className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border bg-[var(--app-bg-elevated-solid)] px-4 text-meta-lg font-semibold transition-colors hover:bg-[var(--app-bg-sunken)]"
                   style={{ borderColor: "var(--app-control-border)", color: "var(--app-ink)" }}
                 >
                   <span className="truncate">{r.label}</span>
@@ -1550,7 +1547,7 @@ export default function EventsExplorer({
                 <button
                   type="button"
                   onClick={clear}
-                  className="inline-flex min-h-11 items-center px-2 text-[13px] font-semibold underline"
+                  className="inline-flex min-h-11 items-center px-2 text-meta-lg font-semibold underline"
                   style={{ color: "var(--app-link)" }}
                 >
                   Clear all filters
@@ -1582,7 +1579,7 @@ export default function EventsExplorer({
           ))}
           {cards.length > 100 && (
             <li
-              className="col-span-full pt-2 text-center text-[11px]"
+              className="col-span-full pt-2 text-center text-caption"
               style={{ color: "var(--app-ink-3)" }}
             >
               Showing the first 100. Use filters or the calendar view to narrow further.
@@ -1680,7 +1677,7 @@ export default function EventsExplorer({
                           }}
                           aria-expanded={isOpen}
                           disabled={isOpen && loadingAll}
-                          className="flex min-h-11 w-fit items-center gap-1.5 rounded-[var(--app-radius-sm)] text-[13px] font-semibold underline-offset-4 hover:underline disabled:opacity-60"
+                          className="flex min-h-11 w-fit items-center gap-1.5 rounded-[var(--app-radius-sm)] text-meta-lg font-semibold underline-offset-4 hover:underline disabled:opacity-60"
                           style={{ color: "var(--app-link)" }}
                         >
                           {isOpen && !dataComplete
@@ -1701,7 +1698,7 @@ export default function EventsExplorer({
                           <div className="pt-1">
                             <Link
                               href="/events/calendar"
-                              className="tap-44 inline-flex items-center gap-1.5 text-[13px] font-semibold underline-offset-4 hover:underline"
+                              className="tap-44 inline-flex items-center gap-1.5 text-meta-lg font-semibold underline-offset-4 hover:underline"
                               style={{ color: "var(--app-link)" }}
                             >
                               {dataComplete ? `${overflow} more on the calendar` : "See more on the calendar"} <ArrowRight aria-hidden className="ml-1 inline h-3.5 w-3.5 -translate-y-px" strokeWidth={2.25} />
@@ -1744,7 +1741,7 @@ export default function EventsExplorer({
                     <button
                       type="button"
                       onClick={() => void ensureAllEvents()}
-                      className="tap-44-y px-3 text-[12px] font-semibold underline"
+                      className="tap-44-y px-3 text-meta font-semibold underline"
                       style={{ color: "var(--app-link)" }}
                     >
                       Load all {summary.utilityCount} civic events

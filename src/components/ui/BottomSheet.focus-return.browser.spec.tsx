@@ -3,6 +3,8 @@ import { act, createRef, useLayoutEffect, useState, type ComponentPropsWithoutRe
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { SheetPanel } from "./SheetPanel";
+
 vi.mock("next/navigation", () => ({ usePathname: () => window.location.pathname }));
 vi.mock("@/lib/haptics", () => ({ haptic: vi.fn() }));
 vi.mock("framer-motion", async () => {
@@ -19,9 +21,12 @@ vi.mock("framer-motion", async () => {
       return children;
     },
     motion: {
-      div: forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(function MotionDiv({ children, onClickCapture, className, style, tabIndex }, ref) {
-        return <div ref={ref} onClickCapture={onClickCapture} className={className} style={style} tabIndex={tabIndex}>{children}</div>;
-      }),
+      create: (Panel: typeof SheetPanel) =>
+        forwardRef<HTMLDivElement, ComponentPropsWithoutRef<typeof SheetPanel>>(function MotionPanel(
+          { children, leaveTo, tabIndex }, ref,
+        ) {
+          return <Panel ref={ref} leaveTo={leaveTo} tabIndex={tabIndex}>{children}</Panel>;
+        }),
       button: forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"button">>(function MotionButton({ children, onClick, className, style, tabIndex, "aria-label": label }, ref) {
         return <button ref={ref} onClick={onClick} className={className} style={style} tabIndex={tabIndex} aria-label={label}>{children}</button>;
       }),

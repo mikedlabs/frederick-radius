@@ -4,6 +4,16 @@ import { freshnessLabel, freshnessTitle } from "./FreshnessChip";
 const NOW = Date.parse("2026-08-10T16:00:00.000Z");
 
 describe("freshnessLabel", () => {
+  it("uses elapsed minutes until a full hour passes", () => {
+    const age = (ms: number) => freshnessLabel({
+      subject: "Event", now: NOW, iso: new Date(NOW - ms).toISOString(),
+    })?.label;
+    expect(age(0)).toMatch(/just now$/);
+    expect(age(3_599_999)).toMatch(/59m ago$/);
+    expect(age(3_600_000)).toMatch(/1h ago$/);
+    expect(age(-1)).toBeUndefined();
+  });
+
   it("names the exact field that was checked", () => {
     expect(
       freshnessLabel({
@@ -37,6 +47,24 @@ describe("freshnessLabel", () => {
   it("titles a real timestamp with its Eastern date and time", () => {
     expect(freshnessTitle("2026-07-22T02:30:00Z")).toBe("July 21, 2026 at 10:30 PM");
     expect(freshnessTitle("not a date")).toBeNull();
+  });
+
+  it("uses the claim's own window, including an event feed's tighter check", () => {
+    for (const subject of ["Special", "Hours", "Happy hour", "Event"] as const) {
+      const iso = new Date(NOW - 7 * 86_400_000).toISOString();
+      expect(freshnessLabel({ subject, iso, now: NOW })?.tier).toBe("fresh");
+      expect(freshnessLabel({ subject, iso, now: NOW + 1 })?.tier).toBe("stale");
+    }
+    expect(freshnessLabel({ subject: "Event", now: NOW, maxAgeMs: 86_400_000,
+      iso: new Date(NOW - 86_400_001).toISOString() })?.tier).toBe("stale");
+  });
+
+  it("applies an explicit annual reference cadence without extending hours", () => {
+    const maxAgeMs = 365 * 86_400_000;
+    const args = { now: NOW, iso: new Date(NOW - maxAgeMs).toISOString(), maxAgeMs };
+    expect(freshnessLabel({ ...args, subject: "Feed" })?.tier).toBe("recent");
+    expect(freshnessLabel({ ...args, subject: "Hours" })?.tier).toBe("stale");
+    expect(freshnessLabel({ ...args, subject: "Feed", now: NOW + 1 })?.tier).toBe("stale");
   });
 
   it("rejects invalid and future timestamps", () => {

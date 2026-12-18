@@ -37,8 +37,8 @@ describe("canonical calendar loader", () => {
     const early = "2026-11-02T19:00:00Z";
     const late = "2026-11-03T00:30:00Z";
     mocks.snapshot.mockResolvedValue({ unified: [
-      event("winter-evening", late, { ...show, ends_at: late, ticket_status: "check_tickets" }),
-      event("winter-matinee", early, { ...show, ends_at: early, ticket_status: "sold_out" }),
+      event("winter-evening", late, { ...show, ends_at: late, ticket_status: "check_tickets", last_verified_at: "2026-11-02T10:00:00Z" }),
+      event("winter-matinee", early, { ...show, ends_at: early, ticket_status: "sold_out", last_verified_at: "2026-11-02T13:00:00Z" }),
     ], sourceHealth: health });
     const result = await getMonthEvents(new Date("2026-11-01T12:00:00Z"), NOW);
     expect(result.total).toBe(1);
@@ -46,6 +46,7 @@ describe("canonical calendar loader", () => {
     const [card] = result.byDay["2026-11-02"];
     expect(card).toMatchObject({
       id: "winter-matinee", href: "/events/winter-matinee", startUtc: early,
+      sourceLabel: "Official venue page", checkedAt: "2026-11-02T10:00:00.000Z",
       title: "Stage Company: Winter Lights (School Show)", venue: "New Spire Arts · Frederick",
     });
     expect(card.soldOut).toBeUndefined();

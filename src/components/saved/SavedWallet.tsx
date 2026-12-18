@@ -227,19 +227,8 @@ function Card({
           </span>
         </div>
 
-        {/* Raised-only face content: the verified field note + deal tag —
-            the rich, human fields stay on the brand plate. */}
-        {(place.field_note_tip || place.deal_hook) && (
-          <div className="sw-facebody">
-            {place.field_note_tip && (
-              <>
-                <p className="sw-tip">{place.field_note_tip}</p>
-                <p className="sw-tipsrc">Field note · verified at the source</p>
-              </>
-            )}
-            {place.deal_hook && <span className="sw-dealtag">{place.deal_hook}</span>}
-          </div>
-        )}
+        {/* Saved receives only tip text. Leave advice on the place detail
+            page where the selected note carries its own source and date. */}
       </div>
 
       {/* THE STUB — cream specimen label, perforated off the card foot.

@@ -129,7 +129,9 @@ export const PendingForecast: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(canvas.getByRole("region", { name: "Loading Frederick forecast" })).toBeVisible();
+    await expect(canvas.getByRole("region", { name: "Frederick forecast" })).toBeVisible();
+    await expect(canvas.getByRole("status", { name: "Forecast pending" })).toHaveAttribute("aria-busy", "true");
+    await expect(canvasElement.querySelector(".shimmer")).toBeVisible();
     await expect(canvas.getByRole("link", { name: /Full forecast.*Frederick/ })).toBeVisible();
     await expect(canvas.queryByText("Forecast unavailable")).not.toBeInTheDocument();
     await expect(canvasElement.querySelector("summary")).toBeNull();

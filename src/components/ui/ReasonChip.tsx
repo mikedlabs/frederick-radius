@@ -1,3 +1,4 @@
+import { Chip } from "./Chip";
 import { Fragment, type CSSProperties } from "react";
 
 /**
@@ -12,13 +13,7 @@ import { Fragment, type CSSProperties } from "react";
  * fill, ring, corner or capsule. The open cue keeps a small status dot
  * in its own hue; every label uses a readable ink in either appearance.
  *
- * Tones keep their meaning through the dot and the data attribute:
- *   open      positive green (open / live now), drawn as a status dot
- *   near      Carroll Creek (distance / walkable)
- *   verified  Catoctin green (recently verified)
- *   free      positive green (no admission)
- *   rated     almanac gold (top rated / local favorite)
- *   neutral   catch-all
+ * The tone remains available as a data attribute for all six cases.
  *
  * Capped at 3 per card by the producers (placeReasons / eventReasons)
  * so a card never reads as a list of labels.
@@ -31,15 +26,6 @@ export type ReasonTone =
   | "rated"
   | "neutral";
 
-const TONE_TOKENS: Record<ReasonTone, { color: string; dot?: boolean }> = {
-  open: { color: "var(--state-open)", dot: true },
-  near: { color: "var(--app-cool-text)" },
-  verified: { color: "var(--app-forest-text)" },
-  free: { color: "var(--app-cool-text)" },
-  rated: { color: "var(--app-accent-text)" },
-  neutral: { color: "var(--app-ink-2)" },
-};
-
 export default function ReasonChip({
   label,
   tone = "neutral",
@@ -51,21 +37,13 @@ export default function ReasonChip({
   className?: string;
   style?: CSSProperties;
 }) {
-  const t = TONE_TOKENS[tone];
   return (
-    <span
-      data-reason-tone={tone}
-      className={`inline-flex items-center gap-1 text-[12px] font-semibold leading-snug ${className}`}
-      style={{
-        color: "var(--app-ink-2)",
-        ...style,
-      }}
-    >
-      {t.dot && (
-        <span aria-hidden className="inline-block h-[6px] w-[6px] rounded-full" style={{ background: t.color }} />
+    <Chip data-reason-tone={tone} className={className} style={style}>
+      {tone === "open" && (
+        <span aria-hidden className="inline-block h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: "var(--state-open)" }} />
       )}
       {label}
-    </span>
+    </Chip>
   );
 }
 

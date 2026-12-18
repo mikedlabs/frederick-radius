@@ -35,6 +35,17 @@ describe("TodayEventsRecoveryView", () => {
     expect(html).toContain('data-today-event-recovery="true"');
   });
 
+  it("shows the original check on first paint and rejects a check after the selection clock", () => {
+    const nowMs = Date.parse("2026-08-27T18:00:00Z");
+    const firstPaint = (checkedAt: string) => renderToStaticMarkup(
+      createElement(TodayEventsRecoveryView, { response: {
+        nowMs, partial: false, events: [{ ...event, sourceLabel: "Downtown Frederick Partnership", checkedAt }],
+      } }),
+    );
+    expect(firstPaint("2026-08-27T16:00:00Z")).toContain("Event checked 2h ago");
+    expect(firstPaint("2026-08-27T18:00:00.001Z")).toContain("Check time with organizer");
+  });
+
   it("associates each showtime and its own ticket status with its event link", () => {
     const show = { ...event, title: "Irish Christmas in America", venue: "New Spire Arts" };
     const html = renderToStaticMarkup(createElement(TodayEventsRecoveryView, {

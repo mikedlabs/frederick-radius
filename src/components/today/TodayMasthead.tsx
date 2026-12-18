@@ -2,13 +2,14 @@ import type { ReactNode } from "react";
 import styles from "./Dashboard.module.css";
 
 /** The heading is immediate; only the supplied factual weather read may suspend. */
-export default function TodayMasthead({ title, shortTitle, dateline, compactDate, weather, photo, area }: {
+export default function TodayMasthead({ title, shortTitle, dateline, compactDate, weather, photo, area, actions }: {
   title: string;
   shortTitle?: string;
   dateline?: string;
   compactDate?: string;
   weather: ReactNode;
   photo?: ReactNode;
+  actions?: ReactNode;
   area?: ReactNode;
 }) {
   return (
@@ -28,6 +29,7 @@ export default function TodayMasthead({ title, shortTitle, dateline, compactDate
         )}
       </div>
       {photo}
+      {actions}
       <section data-today-weather className={styles.weather}>
         {weather}
       </section>
