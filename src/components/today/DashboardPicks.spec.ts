@@ -34,14 +34,14 @@ const project = (publicEvents: EventWithMeta[], scope: "county" | "town:frederic
 
 describe("a chosen arrival on Today", () => {
   const arrival = { slug: show.slug, title: "Private title", start: Date.parse(show.starts_at),
-    mode: "drive" as const, minutes: 20, dinner: true };
+    mode: "drive" as const, minutes: 20, dinner: true, afterDinner: 3 };
   it("prioritizes the exact performance over earlier bookmarks without saving it twice", async () => {
     const earlier = { ...show, slug: "other", starts_at: "2026-12-12T22:00:00Z" };
     const { events } = await project([concert]);
     const plan = dashboardPlanRows({ ...state, saved: [{ ...membership, id: earlier.slug }], events: [earlier, ...events], arrival });
     expect(plan.nextKey).toBe("event:show");
     expect(plan.rows.find(row => row.key === plan.nextKey)).toMatchObject({
-      departure: "Leave by 5:45 PM", title: concert.title, href: expect.stringMatching(/#arrival$/),
+      departure: "Leave by 5:42 PM", title: concert.title, href: expect.stringMatching(/#arrival$/),
     });
     expect(plan.recheck).toBeNull();
     expect(dashboardPlanRows({ ...state, events, arrival }).rows).toHaveLength(1);
@@ -49,7 +49,7 @@ describe("a chosen arrival on Today", () => {
   it("keeps sold-out status for a valid performance from the county supplement", async () => {
     const batch = await project([{ ...concert, ticket_status: "sold_out" }], "town:brunswick");
     expect(dashboardPlanRows({ ...state, ...batch, saved: [], arrival }).rows[0]).toMatchObject({
-      departure: "Leave by 5:45 PM", pick: { event: { ticket_status: "sold_out" } },
+      departure: "Leave by 5:42 PM", pick: { event: { ticket_status: "sold_out" } },
     });
   });
   it("offers a listing check instead of stale or moved times, even when also bookmarked", async () => {

@@ -76,7 +76,7 @@ describe("Returning for a show", () => {
       const html = renderToStaticMarkup(<DashboardPlanView initialScope="county"
         events={[{ ...show, arrivalEligible: true, verifiedUntil: Date.parse(show.starts_at) }]} savedTimes={[]} />);
       expect(html).toContain("My plan");
-      expect(html).toContain("Leave by 5:55 PM");
+      expect(html).toContain("Leave by 5:45 PM");
       expect(html).toContain("Starts 7:30 PM");
       expect(html).toContain("Sold out");
       expect(html).toContain("/events/downtown-evening/before-the-show?");

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { changeArrival, useArrivalPlan } from "@/hooks/useArrivalPlan";
 import { formatEventTime } from "@/lib/format/eventTime";
 import {
-  arrivalTiming, departureLabel, matchesArrival, plannedShowtime, DINNER_MINUTES, EARLY_MINUTES, PARK_MINUTES,
+  arrivalTiming, departureLabel, matchesArrival, plannedShowtime, AFTER_DINNER_MINUTES, DEFAULT_AFTER_DINNER, DINNER_MINUTES, EARLY_MINUTES, PARK_MINUTES,
   TRAVEL_MINUTES, type ArrivalOptions, type ArrivalPlan,
 } from "@/lib/plan/arrival";
 import styles from "./ArrivalPlanner.module.css";
@@ -94,7 +94,7 @@ export default function ArrivalPlanner({ slug, start, title, deadline, soldOut }
         })}
       </div>
       <label className={styles.duration}>
-        {draft.mode === "drive" ? "Estimated drive" : "Estimated walk"}
+        {draft.mode === "drive" ? "Drive" : "Walk"} {draft.dinner ? "to dinner" : "to venue"}
         <select value={draft.minutes} disabled={busy} onChange={e => setDraft({ ...draft, minutes: Number(e.target.value) })}>
           {TRAVEL_MINUTES.map(minutes => <option value={minutes} key={minutes}>{minutes} min</option>)}
         </select>
@@ -104,10 +104,17 @@ export default function ArrivalPlanner({ slug, start, title, deadline, soldOut }
           onChange={e => setDraft({ ...draft, dinner: e.target.checked })} />
         Dinner first (+{DINNER_MINUTES} min)
       </label>
+      {draft.dinner && <label className={styles.duration}>
+        Dinner to venue
+        <select value={draft.afterDinner ?? DEFAULT_AFTER_DINNER} disabled={busy}
+          onChange={e => setDraft({ ...draft, afterDinner: Number(e.target.value) })}>
+          {AFTER_DINNER_MINUTES.map(minutes => <option value={minutes} key={minutes}>{minutes} min</option>)}
+        </select>
+      </label>}
       <div className={styles.result} role="status" aria-atomic="true">
         {leave < now ? <strong>That departure time has passed.</strong> : <>
           <strong>{departureLabel(start, draft, now)}</strong>
-          <span>Arrive by <time dateTime={new Date(arrival).toISOString()}>{formatEventTime(new Date(arrival).toISOString())}</time> · {EARLY_MINUTES} min early</span>
+          <span>Estimated arrival <time dateTime={new Date(arrival).toISOString()}>{formatEventTime(new Date(arrival).toISOString())}</time> · {EARLY_MINUTES} min early</span>
           {draft.mode === "drive" && <span>Includes {PARK_MINUTES} min to park and walk.</span>}
         </>}
       </div>

@@ -44,10 +44,12 @@ export const TicketsInHand: Story = {
     await expect(screen.getByText("Sold out. Plan only if you have tickets.")).toBeVisible();
     await expect(screen.getByText("Leave by 6:45 PM")).toBeVisible();
     await userEvent.click(screen.getByRole("checkbox"));
-    await expect(screen.getByText("Leave by 5:45 PM")).toBeVisible();
+    await expect(screen.getByText("Leave by 5:35 PM")).toBeVisible();
+    await userEvent.selectOptions(screen.getByLabelText("Dinner to venue"), "3");
+    await expect(screen.getByText("Leave by 5:42 PM")).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Walk" }));
-    await expect(screen.getByText("Leave by 5:55 PM")).toBeVisible();
+    await expect(screen.getByText("Leave by 5:52 PM")).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Save arrival plan" }));
-    await expect(await screen.findByRole("button", { name: "Leave by 5:55 PM" })).toBeVisible();
+    await expect(await screen.findByRole("button", { name: "Leave by 5:52 PM" })).toBeVisible();
   },
 };

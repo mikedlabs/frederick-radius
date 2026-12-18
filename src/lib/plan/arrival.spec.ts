@@ -44,8 +44,18 @@ describe("Frederick departure times", () => {
       leave: start - 35 * minute, arrival: start - 15 * minute, parking: 0, meal: 0,
     });
     expect(arrivalTiming(start, { ...plan, mode: "drive", dinner: true })).toEqual({
-      leave: start - 105 * minute, arrival: start - 15 * minute, parking: 10, meal: 60,
+      leave: start - 115 * minute, arrival: start - 15 * minute, parking: 10, meal: 60,
     });
+  });
+
+  it("allows a restaurant-to-venue estimate and accounts for it only on a dinner trip", () => {
+    const dinner = { ...plan, mode: "drive" as const, dinner: true, afterDinner: 3 };
+    expect(parseArrival(JSON.stringify(dinner))).toEqual(dinner);
+    expect(departureLabel(start, dinner, start - 3 * hour)).toBe("Leave by 5:42 PM");
+    expect(arrivalTiming(start, { ...dinner, dinner: false }).leave).toBe(start - 45 * minute);
+    for (const afterDinner of [-1, 0.5, 1000, "3", null]) {
+      expect(parseArrival(JSON.stringify({ ...dinner, afterDinner }))).toBeNull();
+    }
   });
 
   it("labels the preceding Eastern day when a midnight show requires leaving the day before", () => {
