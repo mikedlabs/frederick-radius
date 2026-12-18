@@ -1,7 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
-import type { Event } from "@/data/events";
+import { EVENT_BY_SLUG, type Event } from "@/data/events";
+import { isPublicEvent } from "@/lib/events/classify";
+import { REVIEWED_EVENT_VENUE_ALIASES } from "@/lib/events/venue-resolver";
 import { publicPlaceBySlug } from "@/lib/loaders/places";
 import { currentSeason } from "@/lib/aerial";
 import { getOwnedPlacePhoto } from "@/lib/owned-place-photos";
@@ -23,10 +25,21 @@ function ownedPhoto(slug: string | undefined, date: Date): CardPhoto | undefined
   if (place?.slug !== slug) return;
   const photo = getOwnedPlacePhoto(slug);
   if (!photo || photo.referenceContext || !Number.isFinite(date.getTime())) return;
-  // The Fair at night is a particular event, not a neutral fairgrounds view.
   if (!photo.src.startsWith("/images/places/") &&
       !photo.src.startsWith("/images/seasons/" + currentSeason(date) + "/")) return;
   return { src: photo.src, label: place.name, position: photo.objectPosition ?? "center" };
+}
+
+function photoForEvent(event: Event): CardPhoto | undefined {
+  // This approved photo shows the midway at the Fair. Other events at the
+  // same address and ordinary visits to the grounds cannot borrow it.
+  if (event === EVENT_BY_SLUG["great-frederick-fair-2026"]) {
+    const fair = getOwnedPlacePhoto(REVIEWED_EVENT_VENUE_ALIASES.frederickfairgrounds);
+    if (fair && !fair.referenceContext && fair.src.startsWith("/images/fair/")) {
+      return { src: fair.src, label: event.venue_name, position: fair.objectPosition ?? "center" };
+    }
+  }
+  return ownedPhoto(eventVenuePhotoSlug(event), new Date(event.starts_at));
 }
 
 export function eventCardData(event: Event): VisitorCard {
@@ -37,7 +50,7 @@ export function eventCardData(event: Event): VisitorCard {
     title: eventDisplayTitle(event),
     label: [state, shareWhen(event)].filter(Boolean).join(" · "),
     detail,
-    photo: ownedPhoto(eventVenuePhotoSlug(event), new Date(event.starts_at)),
+    photo: photoForEvent(event),
   };
 }
 
@@ -54,10 +67,10 @@ export async function outingCardData(
     const slug = key.slice(2);
     if (key.startsWith("e.")) {
       const event = await lookup(slug);
-      if (!event || event.slug !== slug || (event.status && event.status !== "scheduled") ||
+      if (!event || event.slug !== slug || !isPublicEvent(event) ||
           isSoldOut(event) || isOnlineOnlyEvent(event) || eventHasMultipleSites(event)) return null;
       stops.push(eventDisplayTitle(event));
-      photo ??= ownedPhoto(eventVenuePhotoSlug(event), new Date(event.starts_at));
+      photo ??= photoForEvent(event);
     } else {
       const place = publicPlaceBySlug(slug);
       if (!place || place.slug !== slug) return null;
@@ -75,7 +88,7 @@ export async function outingCardData(
 // Only registry paths enter this loader. Re-encode without camera metadata.
 // A missing or corrupt photo leaves the card, title and dates usable.
 export async function visitorPhoto(photo: CardPhoto | undefined, story: boolean) {
-  if (!photo || !/^\/images\/(?:places|seasons\/(?:winter|spring|summer|fall))\/[\w -]+\.jpg$/.test(photo.src)) return null;
+  if (!photo || !/^\/images\/(?:places|fair|seasons\/(?:winter|spring|summer|fall))\/[\w -]+\.jpg$/.test(photo.src)) return null;
   try {
     const file = await readFile(join(process.cwd(), "public", photo.src));
     const image = await sharp(file).rotate().resize(story ? 1080 : 540, story ? 900 : 630, {

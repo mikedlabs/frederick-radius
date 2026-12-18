@@ -11,6 +11,7 @@ import { isDeepStrictEqual, parseArgs } from "node:util";
 import OpeningHours from "opening_hours";
 import { z } from "zod";
 import { haversineMeters, isInFrederickCountyArea } from "../src/lib/geo";
+import { parseCountyAddressInput } from "../src/lib/ingest/fc-address-lookup";
 import { osmHoursExpiry, parseOsmOpeningHours, validateOsmHoursArtifact, type OsmHoursRecord } from "../src/lib/osm-hours";
 import { buildOsmHoursArtifact } from "./refresh-osm-hours";
 
@@ -101,6 +102,16 @@ function loadCapture(input: z.infer<typeof pins>) {
   return { row, places, elements, replaySha };
 }
 
+// Use just the County parser, never the GIS lookup. Keep directional
+// prefixes and suffixes significant and hold an unparseable street tag.
+function sameStreet(address: string, street: string) {
+  const expected = parseCountyAddressInput(address);
+  if (!expected.ok) return false;
+  const actual = parseCountyAddressInput(expected.query.houseNumber + " " + street);
+  return actual.ok && !actual.query.city && !actual.query.zip && !actual.query.unitNumber
+    && actual.query.streetFull === expected.query.streetFull;
+}
+
 function flags(raw: string) {
   const kinds: string[] = [];
   if (/\bPH\b/i.test(raw)) kinds.push("public_holiday");
@@ -161,8 +172,9 @@ export function reviewOsmExceptions(args: string[], baseline: Buffer) {
   const unboundSample = [];
   const unboundReasons: Record<string, number> = {};
   for (const element of elements) {
-    const raw = element.tags?.opening_hours?.trim();
-    if (!raw) continue;
+    const tags = element.tags;
+    const raw = tags?.opening_hours?.trim();
+    if (!tags || !raw) continue;
     const key = element.type + "/" + element.id;
     const prior = byObject.get(key);
     const kinds = flags(raw);
@@ -185,11 +197,17 @@ export function reviewOsmExceptions(args: string[], baseline: Buffer) {
       continue;
     }
     const place = places.get(prior.slug);
-    const house = element.tags?.["addr:housenumber"];
-    const phone = element.tags?.phone ?? element.tags?.["contact:phone"];
+    // Match buildOsmHoursArtifact's ordered primary name, including
+    // brand-only features. An alias must never override a conflicting name.
+    const primaryName = [tags.name, tags.brand, tags.short_name, tags.alt_name, tags.official_name]
+      .map(value => value?.trim()).find(Boolean);
+    const house = tags["addr:housenumber"];
+    const street = tags["addr:street"];
+    const phone = tags.phone ?? tags["contact:phone"];
     const digits = (n: string) => n.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
-    if (!place || !prior.osm_name || prior.osm_name !== element.tags?.name || place.name !== prior.osm_name
+    if (!place || !prior.osm_name || prior.osm_name !== primaryName || place.name !== prior.osm_name
       || (house && house !== place.address.trim().split(/\s+/)[0])
+      || (street !== undefined && !sameStreet(place.address, street))
       || (phone && place.phone && digits(phone) !== digits(place.phone))
       || (place.is_operational && place.is_operational !== "operational")
       || lat === undefined || lng === undefined || !isInFrederickCountyArea(lng, lat)

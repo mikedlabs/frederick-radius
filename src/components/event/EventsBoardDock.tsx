@@ -600,7 +600,7 @@ export default function EventsBoardDock(props: EventsBoardDockProps) {
   const jumpNextWeekend = () => {
     if (!nextLens) return;
     haptic("light");
-    edit({ lens: draft.lens === nextLens ? "all" : nextLens, day: null });
+    edit({ lens: draft.lens === nextLens ? "all" : nextLens, day: null, tod: null });
   };
   const closeMobileDisplay = () => closeDisplay(mobileDisplayRef.current);
   const viewLabel = VIEW_ITEMS.find((item) => item.key === view)?.label ?? "List";

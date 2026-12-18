@@ -112,7 +112,7 @@ const nextConfig: NextConfig = {
   // production function's filesystem limited to these small local cohorts.
   outputFileTracingIncludes: {
     "/api/og": [
-      "./public/images/places/*.jpg",
+      "./public/images/places/*.jpg", "./public/images/fair/fairgrounds-night-mike-d-1920.jpg",
       "./public/images/seasons/spring/010.jpg", "./public/images/seasons/spring/016.jpg",
       "./public/images/seasons/spring/aerial-view-baseball-field.jpg",
       "./public/images/seasons/fall/001.jpg", "./public/images/seasons/fall/018.jpg",

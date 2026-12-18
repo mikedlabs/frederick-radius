@@ -21,7 +21,7 @@ The comparison covers seven days from the original capture. It uses Eastern time
 
 * `interval_conflict` flags different intervals in that window. Check the exact listing, all seven days and dated notices against a primary source. A calendar calculation alone cannot establish holiday service.
 * `no_difference_in_window` can still hide exceptions outside that week. Both cases stay held.
-* `check_identity` and `ambiguous_binding` require identity review. The diagnostic requires a unique existing OSM type and ID, matching names, consistent available address and phone details, and nearby in-area geometry. A strict mismatch can reflect harmless spelling differences.
+* `check_identity` and `ambiguous_binding` require identity review. The diagnostic requires a unique existing OSM type and ID, matching names, consistent available address and phone details, and nearby in-area geometry. The primary name follows the collector’s first nonempty name, brand, short name, alternate name or official name. Where a street tag is present, the offline county address parser compares the street including its directional prefix or suffix. A strict mismatch can reflect harmless spelling differences.
 * `older_capture`, `baseline_mismatch` and `unresolved_rule` stay unknown. School holidays, warnings, guessed intervals and unsupported syntax are held.
 * Unbound conditional objects have no approved listing match. The report counts them separately and shows up to 20 object references. It checks rule syntax and intervals for at most the first 200 candidates, subject to the county geography check. `needs_binding` means the rule parsed but no business has been identified. These are regional object counts, not new listings.
 

@@ -33,7 +33,8 @@ export async function generateMetadata({ searchParams }: {
     ...socialMetadata({
       title: "Plan an outing in Frederick County",
       description: "Build a route from real Frederick County places.",
-      ...(image ? { image, imageAlt: "A Frederick County outing and its public stops" } : { url: "/plan" }),
+      url: "/plan",
+      ...(image ? { image, imageAlt: "A Frederick County outing and its public stops" } : {}),
     }),
   };
 }

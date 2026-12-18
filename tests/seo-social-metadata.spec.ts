@@ -112,6 +112,7 @@ describe("synchronized OpenGraph and Twitter Card metadata", () => {
     });
     const meta = await planMeta({ searchParams: Promise.resolve({ p: token }) });
     const image = "/api/og?type=outing&stop=p.baker-park-frederick&stop=p.carroll-creek-linear-park-frederick";
+    expect(meta.openGraph?.url).toBe("/plan");
     expect(firstImageUrl(meta.openGraph?.images)).toBe(image);
     expect(firstImageUrl(meta.twitter?.images)).toBe(image);
     expect(JSON.stringify(meta)).not.toContain(token);

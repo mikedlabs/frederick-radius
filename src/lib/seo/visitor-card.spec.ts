@@ -42,6 +42,22 @@ describe("event and outing cards", () => {
     expect(JSON.stringify(data)).not.toMatch(/private note|18:15|39\.4/);
     expect(outingCardUrl([])).toBeUndefined();
   });
+  it("limits the midway photo to the curated Fair listing", async () => {
+    const fair = EVENT_BY_SLUG["great-frederick-fair-2026"];
+    const photo = eventCardData(fair).photo;
+    expect(photo?.src).toBe("/images/fair/fairgrounds-night-mike-d-1920.jpg");
+    expect((await visitorPhoto(photo, false))?.caption).toBe(fair.venue_name);
+    const stop = new URLSearchParams("stop=e." + fair.slug);
+    expect((await outingCardData(stop, async () => fair))?.photo).toEqual(photo);
+    expect(eventCardData({
+      ...fair, title: "Other fairgrounds show", slug: "other-show",
+      venue_place_slug: "frederick-fairgrounds-home-of-the-great-frederick-fair-frederick",
+    }).photo).toBeUndefined();
+  });
+  it.each(["Private rental", "City Council Meeting", "Cancelled concert"])("blocks non-public stops such as %s", async title => {
+    const stop = new URLSearchParams("stop=e." + concert.slug);
+    expect(await outingCardData(stop, async () => ({ ...concert, title }))).toBeNull();
+  });
   it("declines duplicate, excessive, missing or mismatched references", async () => {
     const fake = new URLSearchParams();
     for (let i = 0; i < 9; i++) fake.append("stop", "p.place-" + i);

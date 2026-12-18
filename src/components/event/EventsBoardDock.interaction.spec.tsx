@@ -5,8 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { replaceHistoryLayerUrl } from "@/hooks/useReversibleHistoryLayer";
 import EventsBoardDock, { type EventsBoardDockProps } from "./EventsBoardDock";
 
-vi.mock("next/link", () => ({ default: ({ href, children }: { href: string; children: React.ReactNode }) =>
-  <a href={href}>{children}</a> }));
+vi.mock("next/link", () => ({
+  default: ({ prefetch, ...props }: React.ComponentProps<"a"> & { prefetch?: boolean }) =>
+    <a {...props} data-prefetch={prefetch} />,
+}));
 vi.mock("@/lib/haptics", () => ({ haptic: vi.fn() }));
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -60,14 +62,17 @@ async function open() {
 }
 
 describe("Event filter ownership", () => {
-  it("stages and applies the following Friday instead of reselecting this weekend", async () => {
+  it.each([
+    ["weekend", "weekend-2026-10-16"],
+    ["weekend-2026-10-16", "all"],
+  ] as const)("clears an earlier daypart when switching from %s to %s", async (lens, expected) => {
     const applyFilters = vi.fn();
-    await act(async () => root.render(fixture({ applyFilters })));
+    await act(async () => root.render(fixture({ applyFilters, filters: { ...props.filters, lens, tod: "evening" } })));
     await open();
     await act(async () => container.querySelector<HTMLButtonElement>("#eb-tab-when")!.click());
     const jump = container.querySelector<HTMLButtonElement>(".eb-jumpwk")!;
     await act(async () => jump.click());
-    expect(jump.getAttribute("aria-pressed")).toBe("true");
+    expect(jump.getAttribute("aria-pressed")).toBe(String(expected !== "all"));
     expect(jump.textContent).toContain("Oct 16–18");
     expect(applyFilters).not.toHaveBeenCalled();
     await act(async () => {
@@ -76,7 +81,24 @@ describe("Event filter ownership", () => {
       await popped;
     });
     // The history owner commits the draft on the next task after popstate.
-    await vi.waitFor(() => expect(applyFilters).toHaveBeenCalledWith({ ...props.filters, lens: "weekend-2026-10-16" }, false));
+    await vi.waitFor(() => expect(applyFilters).toHaveBeenCalledWith({ ...props.filters, lens: expected }, false));
+  });
+  it("lets the calendar link close the owned filter entry before navigation", async () => {
+    await open();
+    await act(async () => container.querySelector<HTMLButtonElement>("#eb-tab-when")!.click());
+    const calendar = container.querySelector<HTMLAnchorElement>('a[href="/events/calendar"]')!;
+    expect(calendar.dataset.prefetch).toBe("false");
+    const back = vi.spyOn(window.history, "back").mockImplementation(() => {});
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true });
+    await act(async () => {
+      calendar.dispatchEvent(click);
+      // A different path wins before the queued navigation, so jsdom has
+      // no real browser navigation to perform.
+      window.history.replaceState(null, "", "/today");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    expect(click.defaultPrevented).toBe(true);
+    expect(back).toHaveBeenCalledTimes(1);
   });
   it("native Back closes Filters first, retains externally applied URL/context and restores the trigger", async () => {
     await open();

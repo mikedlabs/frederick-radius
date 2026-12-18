@@ -97,6 +97,27 @@ describe("private review of captured OSM exception rules", () => {
     expect(reviewOsmExceptions(args(), baseline).findings[0].reason).toBe("interval_conflict");
   });
 
+  it.each(["brand", "short_name", "alt_name", "official_name"])("uses the collector's %s fallback for an unnamed feature", field => {
+    const item = element("Mo-Su 09:00-17:00; PH off", 3, "  ");
+    Object.assign(item.tags, { [field]: "  Fixture Books  ", "addr:housenumber": "10", "addr:street": "Test Street" });
+    const { args } = capture([item]);
+    expect(reviewOsmExceptions(args(), baseline).findings[0]).toMatchObject({ slug: place.slug, reason: "interval_conflict" });
+  });
+
+  it("does not override a changed primary name with a matching brand", () => {
+    const item = element("sunrise-sunset", 3, "Other shop");
+    Object.assign(item.tags, { brand: place.name });
+    const { args } = capture([item]);
+    expect(reviewOsmExceptions(args(), baseline).findings).toEqual([{ object: "way/3", reason: "check_identity" }]);
+  });
+
+  it.each(["Different Street", "North Test St", "Test Lane", "Test"])("holds a mismatched or incomplete street %s even at the same number", street => {
+    const item = element("sunrise-sunset");
+    Object.assign(item.tags, { "addr:housenumber": "10", "addr:street": street });
+    const { args } = capture([item]);
+    expect(reviewOsmExceptions(args(), baseline).findings).toEqual([{ object: "way/3", reason: "check_identity" }]);
+  });
+
   it("refuses to interpret a changed house number", () => {
     const item = element("sunrise-sunset");
     Object.assign(item.tags, { "addr:housenumber": "999" });

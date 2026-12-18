@@ -72,6 +72,31 @@ describe("GET /api/search map fast path", () => {
   });
   afterEach(() => { vi.useRealTimers(); });
 
+  it.each([
+    ["global", null, "nearme", "nearme"],
+    ["global", "county", "nearme", "county"],
+    ["global", "brunswick", "nearme", "brunswick"],
+    ["global", null, "not-a-scope", "county"],
+    ["map", null, "nearme", "county"],
+  ] as const)("keeps the right next-weekend area for %s, query %s, cookie %s", async (origin, area, cookie, expected) => {
+    const req = request("free events next weekend", origin);
+    if (origin === "global") {
+      req.nextUrl.searchParams.delete("lat");
+      req.nextUrl.searchParams.delete("lng");
+    }
+    if (area) req.nextUrl.searchParams.set("in", area);
+    req.cookies.set("fr_scope", cookie);
+    mocks.loadEventArchiveSnapshot.mockRejectedValue(new Error("Unavailable"));
+    const body = await (await GET(req)).json();
+    const action = body.results.find((row: { id: string }) => row.id === "action:events");
+    const url = new URL(action.href, req.url);
+    expect(url.searchParams.get("in")).toBe(expected);
+    expect(url.searchParams.get("lens")).toMatch(/^weekend-\d{4}-\d{2}-\d{2}$/);
+    expect(url.searchParams.get("free")).toBe("1");
+    expect(url.searchParams.has("lat")).toBe(false);
+    expect(url.searchParams.has("lng")).toBe(false);
+  });
+
   it("honors an explicit town over both map coordinates and a different stored town", async () => {
     const req = request("coffee");
     req.nextUrl.searchParams.set("in", "brunswick");

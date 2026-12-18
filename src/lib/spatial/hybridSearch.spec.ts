@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   computeCanonicalContentHash,
   computeSemanticConceptScore,
@@ -42,8 +42,19 @@ describe("hybridSearch & 100m spatio-semantic deduplication", () => {
       const text = [place.name, place.category, ...(place.subcategories ?? []), place.municipality, place.short_blurb ?? "", ...(place.tags ?? [])].join(" ");
       expect(hit.semanticScore).toBe(computeSemanticConceptScore(["quiet", "patio"], text));
     }
-    const open = await searchRadiusHybrid({ ...options, openNowOnly: true });
-    expect(open.every(hit => isOpenNow(places.get(hit.slug)!.open_status))).toBe(true);
+    // Use a known state for this predicate. Real schedules can expire.
+    const loader = await import("@/lib/loaders/places-client");
+    const sample = places.get(hits[0].slug)!;
+    const stub = vi.spyOn(loader, "clientPlaces").mockReturnValueOnce([
+      { ...sample, slug: "open-cafe", open_status: { state: "open", closesAt: "18:00", closingSoon: false } },
+      { ...sample, slug: "unknown-cafe", open_status: { state: "unknown" } },
+    ]);
+    try {
+      const open = await searchRadiusHybrid({ ...options, openNowOnly: true });
+      expect(open.map(hit => hit.slug)).toEqual(["open-cafe"]);
+    } finally {
+      stub.mockRestore();
+    }
   });
 
   it("merges duplicate events within 100m and 90 minutes while preserving higher-confidence records", () => {
