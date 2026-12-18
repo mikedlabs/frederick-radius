@@ -189,7 +189,7 @@ describe("browser-local arrival plan", () => {
   it("rejects an edit that moves departure into the past while preserving a workable plan", async () => {
     const soon = { ...plan, start: now + 45 * minute };
     expect(await change(null, soon, now + minute)).toBeNull();
-    expect(await change(soon, { ...soon, dinner: true }, now + minute)).toEqual(expect.any(String));
+    expect(await change(soon, { ...soon, dinner: true }, now + minute)).toBe("Choose a shorter trip or check the showtime.");
     expect(raw()).toBe(JSON.stringify(soon));
     expect(state().plan).toEqual(soon);
   });

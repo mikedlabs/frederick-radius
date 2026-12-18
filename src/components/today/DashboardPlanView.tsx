@@ -24,7 +24,7 @@ import styles from "./DashboardPicks.module.css";
 type Row = ReturnType<typeof dashboardPlanRows>["rows"][number];
 
 function Stop({ row, next }: { row: Row; next: boolean }) {
-  const { media, credit } = useDashboardPhoto(row.pick, row.departure ? "96px" : undefined);
+  const { media, credit } = useDashboardPhoto(row.pick, row.departure ? "auto, (max-width: 16rem) 20vw, (max-width: 23rem) 4.5rem, 6rem" : undefined);
   return <li className={styles.stop} data-arrival={row.departure ? "" : undefined} data-next={next || undefined}>
     <Link href={row.href} prefetch={false} className={styles.stopLink}>
       <span className={styles.clock}>

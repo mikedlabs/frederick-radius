@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { Clock3 } from "lucide-react";
 import { changeArrival } from "@/hooks/useArrivalPlan";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { withBrowseReturnTo } from "@/lib/browse-return";
 import type { ArrivalPlan } from "@/lib/plan/arrival";
 import { plannedShowtime } from "@/lib/plan/arrival";
+import { walletFocusAfterRemoval } from "./SavedWallet";
 
 // A private reminder may outlive the listing. Only detail and Today's
 // matched public snapshot can confirm travel or the scheduled start.
@@ -25,7 +26,12 @@ export default function SavedArrival({ plan }: { plan: ArrivalPlan }) {
         className="inline-flex min-h-11 items-center font-semibold text-[var(--app-link)] underline underline-offset-4">
         Check time and venue
       </Link>
-      <Button variant="quiet" onClick={async () => setError(await changeArrival(plan, null))}>Remove plan</Button>
+      <Button variant="quiet" onClick={async (event: MouseEvent<HTMLButtonElement>) => {
+        const moveFocus = walletFocusAfterRemoval(event.currentTarget);
+        const problem = await changeArrival(plan, null);
+        if (problem) setError(problem);
+        else moveFocus();
+      }}>Remove plan</Button>
     </div>
     {error && <p role="alert">{error}</p>}
   </section>;

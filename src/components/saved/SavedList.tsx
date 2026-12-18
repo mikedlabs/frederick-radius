@@ -1133,10 +1133,10 @@ export default function SavedList({
   ) {
     return (
       <div className="space-y-4">
-        <Masthead stand={arrivalRow ? "On this device" : parked ? "Parking saved on this device" : "Nothing saved yet"} />
+        <Masthead stand={arrival ? "On this device" : parked ? "Parking saved on this device" : "Nothing saved yet"} />
         {parked && <ParkedGarage />}
         {arrivalRow}
-        {!parked && !arrivalRow && <><EmptyState /><KeepRadiusCard variant="row" /></>}
+        {!parked && !arrival && <><EmptyState /><KeepRadiusCard variant="row" /></>}
       </div>
     );
   }

@@ -63,12 +63,24 @@ describe("the Saved page acts on saved events the catalog cannot show", () => {
     expect(host.textContent).not.toContain("Nothing saved yet");
   });
 
+  it("keeps the empty state and search link beside an unreadable arrival notice", async () => {
+    localStorage.setItem(ARRIVAL_KEY, "{broken");
+    await act(async () => root.render(<SavedList />));
+    await settle();
+    expect(host.textContent).toContain("Can’t read arrival plans on this device.");
+    expect(stand()).toBe("Nothing saved yet");
+    expect(host.querySelector('[data-saved-empty-state] a[href="/search"]')?.textContent).toContain("Find a place or event");
+    expect(localStorage.getItem(ARRIVAL_KEY)).toBe("{broken");
+  });
+
+  const reminder = (bound: boolean) => JSON.stringify({
+    slug: "winter-show", title: "Winter show", start: Date.now() + 7_200_000,
+    venue: bound ? { key: "W".repeat(22), name: "Weinberg Center" } : undefined,
+    mode: "walk", minutes: 20, dinner: false,
+  });
+
   it.each([true, false])("keeps a private reminder removable with a venue binding of %s", async bound => {
-    const venue = bound ? { key: "W".repeat(22), name: "Weinberg Center" } : undefined;
-    localStorage.setItem(ARRIVAL_KEY, JSON.stringify({
-      slug: "winter-show", title: "Winter show", start: Date.now() + 7_200_000, venue,
-      mode: "walk", minutes: 20, dinner: false,
-    }));
+    localStorage.setItem(ARRIVAL_KEY, reminder(bound));
     await act(async () => root.render(<SavedList />));
     await settle();
     const section = host.querySelector('[aria-label="Arrival plan"]');
@@ -76,9 +88,38 @@ describe("the Saved page acts on saved events the catalog cannot show", () => {
     expect(section?.textContent).not.toContain("Leave by");
     expect(section?.querySelector("a")?.getAttribute("href")).toBe("/events/winter-show?returnTo=%2Fmy-radius#arrival");
     expect(eventRequests()).toHaveLength(0);
-    await act(async () => section!.querySelector("button")!.click());
+    const remove = section!.querySelector("button")!;
+    remove.focus();
+    await act(async () => remove.click());
     await settle();
+    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
     expect(localStorage.getItem(ARRIVAL_KEY)).toBeNull();
+    expect(document.activeElement).toBe(host.querySelector("#saved-page-heading"));
+  });
+
+  it("keeps the plan, alert and keyboard focus on a failed removal", async () => {
+    const saved = reminder(true);
+    localStorage.setItem(ARRIVAL_KEY, saved);
+    await act(async () => root.render(<SavedList />));
+    await settle();
+    const section = host.querySelector('[aria-label="Arrival plan"]')!;
+    const remove = section.querySelector("button")!;
+    remove.focus();
+    const original = Storage.prototype.removeItem;
+    const failure = vi.spyOn(Storage.prototype, "removeItem").mockImplementation(function (this: Storage, key: string) {
+      if (key === ARRIVAL_KEY) throw new Error("Storage unavailable");
+      original.call(this, key);
+    });
+    try {
+      await act(async () => remove.click());
+      await settle();
+      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+      expect(localStorage.getItem(ARRIVAL_KEY)).toBe(saved);
+      expect(section.querySelector('[role="alert"]')?.textContent).toBe("Couldn’t confirm this plan on this device.");
+      expect(document.activeElement).toBe(remove);
+    } finally {
+      failure.mockRestore();
+    }
   });
 
   it("keeps the walk back on Saved when there are no saved events or places", async () => {

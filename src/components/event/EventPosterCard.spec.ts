@@ -416,11 +416,13 @@ describe("owned venue rendering without Google activation", () => {
       ],
     }));
     const lazy = render(false);
-    expect(lazy).toMatch(/<img [^>]*sizes="auto, [^"]+112px"/);
+    expect(lazy).toMatch(/<img [^>]*sizes="auto, [^"]+22rem"/);
+    expect(lazy).toMatch(/<img [^>]*loading="lazy"/);
     expect(lazy).toContain('data-showtime="early" data-sold="true"');
     expect(lazy).not.toContain('data-showtime="late" data-sold');
     const lead = render(true);
     expect(lead).toContain("<img ");
+    expect(lead).not.toMatch(/<img [^>]*loading="lazy"/);
     expect(lead).not.toContain('sizes="auto,');
   });
 

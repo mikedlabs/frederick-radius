@@ -68,6 +68,14 @@ describe("event detail planner entry", () => {
 });
 
 describe("arrival planning on event details", () => {
+  it("passes sold-out status to the planner for ticket holders at this performance", async () => {
+    mocks.resolve.mockResolvedValue({ kind: "live", event: { ...event, ticket_status: "sold_out" } });
+    const page = await EventPage({ params: Promise.resolve({ slug: event.slug }), searchParams: Promise.resolve({}) });
+    expect(elements(page).find(node => node.type === ArrivalPlanner)?.props).toMatchObject({
+      slug: event.slug, start: Date.parse(event.starts_at), soldOut: true,
+    });
+  });
+
   it("keeps travel planning for a matinee without offering dinner beforehand", async () => {
     mocks.resolve.mockResolvedValue({ kind: "live", event: { ...event,
       starts_at: "2026-10-06T14:00:00-04:00", ends_at: "2026-10-06T16:00:00-04:00",
