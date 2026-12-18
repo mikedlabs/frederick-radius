@@ -72,6 +72,7 @@ import { scopeLabel, subscribeScopeChange, scopeTownSlug, type DecisionOriginSou
 import {
   canUseOriginForRanking,
   compareRightNowCandidates,
+  rightNowClosureMatters,
   resolveRightNowAvailabilityMode,
   rightNowHasOpenTier,
   rightNowOrderSentence,
@@ -649,7 +650,7 @@ export default function RightNow({
     rightNowHasOpenTier(rankingAvailability, hasRankingOrigin);
   const orderSentence = rightNowOrderSentence(sort, hasRankingOrigin, {
     openFirst,
-    closedLast: rankingAvailability !== "not-applicable" && !openFirst && results.some((place) => place.open_status.state === "closed"),
+    closedLast: !openFirst && results.some(place => rightNowClosureMatters(place, rankingAvailability)),
   });
   const countSentence = nearbyCountSentence({
     mode: legacyHoursFilter

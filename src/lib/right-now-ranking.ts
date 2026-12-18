@@ -174,6 +174,12 @@ export function rightNowHasOpenTier(
   return availabilityMode === "required" && !hasOrigin;
 }
 
+/** A desk closure does not block booking a room. The same closure
+ * remains actionable for parks and theaters, even without an open tier. */
+export function rightNowClosureMatters(place: Pick<PlaceCardData, "category" | "open_status">, mode: RightNowAvailabilityMode) {
+  return place.open_status?.state === "closed" && !(mode === "not-applicable" && place.category === "lodging");
+}
+
 export function compareRightNowCandidates(
   a: RightNowCandidate,
   b: RightNowCandidate,
@@ -187,14 +193,10 @@ export function compareRightNowCandidates(
     // intents keep the familiar open-first tier, but only after the caller has
     // verified sufficient hours coverage.
     if (a.open !== b.open) return a.open ? -1 : 1;
-  } else if (availabilityMode !== "not-applicable") {
-    // A hotel desk can be closed while the hotel remains bookable. Only
-    // demote closed places when the task depends on opening hours.
-    // Unknown hours are not a closure and must stay eligible.
-    const aClosed = !a.open && a.p.open_status?.state === "closed";
-    const bClosed = !b.open && b.p.open_status?.state === "closed";
+  } else {
+    const aClosed = !a.open && rightNowClosureMatters(a.p, availabilityMode);
+    const bClosed = !b.open && rightNowClosureMatters(b.p, availabilityMode);
     if (aClosed !== bClosed) return aClosed ? 1 : -1;
-
   }
 
   // “Nearest” is an explicit user-selected sort, so it must mean literal

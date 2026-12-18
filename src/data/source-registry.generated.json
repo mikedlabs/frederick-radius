@@ -2431,7 +2431,7 @@
     "id": "md_dnr_owned_state_parks",
     "name": "Maryland state park reference outlines",
     "owner": "Maryland Department of Natural Resources",
-    "url": "https://mdgeodata.md.gov/imap/rest/services/Environment/MD_ProtectedLands/FeatureServer/0/query?where=UPPER%28County%29+LIKE+%27%25FREDERICK%25%27+AND+%28UPPER%28DNRName%29+LIKE+%27%25GAMBRILL%25%27+OR+UPPER%28DNRName%29+LIKE+%27%25CUNNINGHAM%25%27+OR+UPPER%28DNRName%29+LIKE+%27%25GATHLAND%25%27%29&outFields=OBJECTID%2cDNRName%2cDNRType%2cManagedBy%2cCounty%2cWebLink%2cDESIG%2cLandIntere&returnGeometry=true&outSR=4326&geometryPrecision=5&maxAllowableOffset=0.00012&f=geojson",
+    "url": "https://mdgeodata.md.gov/imap/rest/services/Environment/MD_ProtectedLands/FeatureServer/0/query?where=OBJECTID+IN+%28156%2C162%2C441%2C486%2C496%29+AND+LandIntere%3D%27OWN%27&outFields=OBJECTID%2cDNRName%2cDNRType%2cManagedBy%2cCounty%2cWebLink%2cDESIG%2cLandIntere&returnGeometry=true&outSR=4326&geometryPrecision=5&maxAllowableOffset=0.00012&f=geojson",
     "license": "State of Maryland, keep original metadata and acknowledge the State on derivatives",
     "status": "active",
     "collection": "workflow",

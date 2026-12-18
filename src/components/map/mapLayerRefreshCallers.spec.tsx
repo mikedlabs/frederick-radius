@@ -151,10 +151,32 @@ describe("Map refresh through its real callers", () => {
     expect(edge.places).toHaveBeenCalledTimes(1);
   });
 
+  it("retires the same opening on the canvas and deck at its exact deadline", async () => {
+    const checked = Date.now();
+    const pin = { slug: "short", name: "Short", category: "coffee", municipality: "frederick",
+      geom: { lat: 39.41, lng: -77.41 }, subcategories: [], hours_verified: true,
+      hours_updated_at: new Date(checked).toISOString(), hoursExpires: new Date(checked + 500).toISOString(),
+      open_status: { state: "open", closesAt: "18:00", closingSoon: false } };
+    edge.places.mockResolvedValue({ generatedAt: new Date(checked).toISOString(), places: [pin] });
+    await mountBrowse();
+    const overlay = () => (edge.mapProps.children as { props: { mapClock: number;
+      onSpatialFilterChange: (filter: { openNowOnly: boolean; catFilter: string }) => void;
+      linkedPlaces: typeof pin[] } }).props;
+    await act(async () => overlay().onSpatialFilterChange({ openNowOnly: true, catFilter: "all" }));
+    expect(edge.mapProps.places).toEqual([pin]);
+    expect(overlay().linkedPlaces[0].open_status.state).toBe("open");
+    await act(async () => { await vi.advanceTimersByTimeAsync(500); });
+    expect(overlay().mapClock).toBe(checked + 500);
+    expect(overlay().linkedPlaces[0].open_status.state).toBe("unknown");
+    expect(edge.mapProps.places).toEqual([]);
+    expect(edge.places).toHaveBeenCalledTimes(1);
+  });
+
   it("refreshes visible places without clearing pins or carrying old hours through an outage", async () => {
     const pin = {
       slug: "test", name: "Test", category: "coffee", municipality: "frederick",
-      geom: { lat: 39.41, lng: -77.41 }, subcategories: [], open_status: { state: "open" },
+      geom: { lat: 39.41, lng: -77.41 }, subcategories: [], open_status: { state: "open", closesAt: "18:00", closingSoon: false },
+      hours_verified: true, hours_updated_at: "2026-10-06T19:50:00Z", hoursExpires: "2026-10-06T22:00:00Z",
     };
     const next = Promise.withResolvers<never>();
     edge.places

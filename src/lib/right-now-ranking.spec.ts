@@ -139,12 +139,19 @@ describe("right-now no-origin ranking", () => {
   });
 
   it("keeps lodging bookable in nearest order without inventing an open desk", () => {
-    const near = place("Hotel nearby", { open_status: { state: "closed" } });
-    const far = place("Other hotel", { open_status: { state: "unknown" } });
+    const near = place("Hotel nearby", { category: "lodging", open_status: { state: "closed" } });
+    const far = place("Other hotel", { category: "lodging", open_status: { state: "unknown" } });
     const a = { p: near, dist: 10, open: false };
     const b = { p: far, dist: 400, open: false };
     expect(compareRightNowCandidates(a, b, "nearest", true, {}, "not-applicable")).toBeLessThan(0);
     expect(a.p.open_status.state).toBe("closed");
+  });
+
+  it.each(["park", "theater"])("keeps a known %s closure behind unknown hours without an open tier", category => {
+    const near = place("Closed", { category, open_status: { state: "closed" } });
+    const far = place("Other", { category, open_status: { state: "unknown" } });
+    expect(compareRightNowCandidates({ p: near, dist: 10, open: false }, { p: far, dist: 400, open: false },
+      "nearest", true, {}, "not-applicable")).toBeGreaterThan(0);
   });
 
   it("still places a confirmed closure after a nearby unknown-hours option", () => {

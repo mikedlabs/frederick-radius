@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useCurrentPins, useTimedPins } from "@/components/map/useCurrentPins";
 import type { EventPin, MapPinPlace } from "@/components/map/types";
 import { FREDERICK_COUNTY_BOUNDS } from "@/components/map/constants";
 import FloatingStatusCapsule from "@/components/shell/FloatingStatusCapsule";
@@ -115,8 +114,9 @@ function buildInitialTelemetry(townSlug: string | null): SpatialTelemetryState {
 }
 
 export default function SpatialInstrumentOverlay({
-  places: allPins,
-  linkedPlaces: linkedPins,
+  places,
+  linkedPlaces = places,
+  mapClock,
   linkedLabel,
   placesStatus = "ready",
   showParking = false,
@@ -141,6 +141,7 @@ export default function SpatialInstrumentOverlay({
 }: {
   places: MapPinPlace[];
   linkedPlaces?: MapPinPlace[];
+  mapClock: number | null;
   linkedLabel?: string;
   placesStatus?: "loading" | "ready" | "error";
   showParking?: boolean;
@@ -166,8 +167,6 @@ export default function SpatialInstrumentOverlay({
     catFilter: VisualFilterKey;
   }) => void;
 }) {
-  const places = useCurrentPins(allPins);
-  const { places: linkedPlaces, stamp: mapClock } = useTimedPins(linkedPins ?? places);
   const sp = useSearchParams();
   const appearance = useSyncExternalStore<Appearance>(
     subscribeAppearance,

@@ -1,6 +1,6 @@
 import { hasDisplayableHours } from "@/lib/hours-availability";
 import CLIENT_HOURS_RAW from "@/data/places-client-hours.json" with { type: "json" };
-import type { Hours, OperationalStatus } from "@/data/places";
+import type { Hours, OperationalStatus, Place } from "@/data/places";
 import { clientPlaceOperationalState, type CompactOperationalCorrection } from "@/lib/place-operational-policy";
 
 export type ClientPlaceHours = {
@@ -8,6 +8,7 @@ export type ClientPlaceHours = {
   hours: Hours;
   hours_verified: true;
   hours_updated_at?: string;
+  hours_source?: Place["hours_source"];
   hours_policy_strict: boolean;
   is_operational?: OperationalStatus;
   operational_correction?: CompactOperationalCorrection;

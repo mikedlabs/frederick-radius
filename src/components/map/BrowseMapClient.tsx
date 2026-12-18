@@ -7,6 +7,7 @@ import AppMapClient, {
   type MapLineFC,
 } from "@/components/map/AppMapClient";
 import type { MapSpecial } from "@/lib/today/dealAvailability";
+import { useTimedPins } from "./useCurrentPins";
 import { mapEventDestination } from "./mapEventDestination";
 import AmenityFallbackList from "./AmenityFallbackList";
 import CountyLocator from "./CountyLocator";
@@ -334,7 +335,9 @@ export default function BrowseMapClient({
     setDeferredLayers,
     placeLoad.status === "ready",
   );
-  const allPlaces = placeLoad.places;
+  // Expire evidence before deriving either collection. Otherwise the canvas
+  // can retain an expired marker after the deck drops its open-only row.
+  const { places: allPlaces, stamp: mapClock } = useTimedPins(placeLoad.places);
   const {
     civic,
     extraAmenities,
@@ -736,6 +739,7 @@ export default function BrowseMapClient({
       }}
     >
       <SpatialInstrumentOverlay
+        mapClock={mapClock}
         places={allPlaces}
         linkedPlaces={linkedPlaces}
         linkedLabel={linkedLabel}
