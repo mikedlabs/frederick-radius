@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { clientPlaces } from "@/lib/loaders/places-client";
 import { haversineMeters, type LngLat } from "@/lib/geo";
-import { getOpenStatus, isOpenNow } from "@/lib/hours";
+import { isOpenNow } from "@/lib/hours";
 
 interface HybridSpatialHit {
   slug: string;
@@ -79,37 +79,34 @@ function tokenize(text: string): string[] {
     .filter((token) => token.length >= 2);
 }
 
-export function computeSemanticConceptScore(queryTokens: string[], haystack: string): number {
-  if (queryTokens.length === 0) return 0;
-  const lower = haystack.toLowerCase();
-  let matchedGroups = 0;
-  let triggeredGroups = 0;
-
-  for (const group of SEMANTIC_CONCEPT_SYNONYMS) {
-    const triggered = queryTokens.some((tok) =>
-      group.triggers.some((trigger) => tok.includes(trigger) || trigger.includes(tok)),
-    );
-    if (!triggered) continue;
-    triggeredGroups += 1;
-    const hit = group.boostTerms.some((term) => lower.includes(term));
-    if (hit) matchedGroups += 1;
-  }
-
-  if (triggeredGroups === 0) return 0;
-  return matchedGroups / triggeredGroups;
+// Every candidate sees the same concepts. Match the query once, then
+// score only its active groups against each place's normalized text.
+function conceptScorer(tokens: readonly string[]) {
+  const groups = SEMANTIC_CONCEPT_SYNONYMS.filter(group =>
+    tokens.some(token => group.triggers.some(trigger =>
+      token.includes(trigger) || trigger.includes(token))));
+  return (lower: string) => {
+    if (!groups.length) return 0;
+    let hits = 0;
+    for (const group of groups) {
+      if (group.boostTerms.some(term => lower.includes(term))) hits++;
+    }
+    return hits / groups.length;
+  };
 }
 
-/**
- * Deterministic hybrid spatial + lexical + semantic ranker that mirrors the
- * `public.search_radius_hybrid` PostGIS/pgvector RPC and executes in <5ms in-memory
- * when DATABASE_URL is absent (CI / edge fallback) or merges RPC rows when configured.
- */
+export function computeSemanticConceptScore(queryTokens: string[], haystack: string): number {
+  return conceptScorer(queryTokens)(haystack.toLowerCase());
+}
+
+/** Blend text relevance, proximity and reviewed opening status in memory. */
 export async function searchRadiusHybrid(input: HybridSearchInput): Promise<HybridSpatialHit[]> {
   const origin: LngLat = input.origin ?? { lng: -77.4105, lat: 39.4143 };
   const radiusMeters = Math.max(250, Math.min(input.radiusMeters ?? 20_000, 65_000));
   const limit = Math.max(1, Math.min(input.limit ?? 20, 50));
   const now = input.now ?? new Date();
   const queryTokens = tokenize(input.query);
+  const scoreConcepts = conceptScorer(queryTokens);
   const places = clientPlaces(now);
 
   const scored: HybridSpatialHit[] = [];
@@ -121,9 +118,8 @@ export async function searchRadiusHybrid(input: HybridSearchInput): Promise<Hybr
     const distanceMeters = haversineMeters(origin, place.geom);
     if (distanceMeters > radiusMeters) continue;
 
-    const openRightNow = place.hours
-      ? isOpenNow(getOpenStatus(place.hours, { verified: place.hours_verified ?? false }, now))
-      : false;
+    // clientPlaces already applied identity, freshness and service rules at this instant.
+    const openRightNow = isOpenNow(place.open_status);
     if (input.openNowOnly && !openRightNow) continue;
 
     const haystack = [
@@ -156,7 +152,7 @@ export async function searchRadiusHybrid(input: HybridSearchInput): Promise<Hybr
       lexicalScore = 0.5;
     }
 
-    const semanticScore = computeSemanticConceptScore(queryTokens, lowerHaystack);
+    const semanticScore = scoreConcepts(lowerHaystack);
     if (queryTokens.length > 0 && lexicalScore === 0 && semanticScore === 0) {
       continue;
     }

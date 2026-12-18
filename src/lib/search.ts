@@ -626,7 +626,7 @@ const EVENT_INTENTS: EventIntent[] = [
 ];
 
 function detectEventIntent(query: string): EventIntent | null {
-  if (isTimedActivityRequest(query)) return EVENT_INTENTS[0];
+  if (isTimedActivityRequest(query) || /^(?:free\s+)?next\s+weekend(?:\s+in\s+.+)?[?!]?$/i.test(query.trim())) return EVENT_INTENTS[0];
   for (const intent of EVENT_INTENTS) {
     if (intent.triggers.some((term) =>
       new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(query)

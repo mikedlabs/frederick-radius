@@ -30,6 +30,8 @@ import { browseSafePhotoUrl } from "@/lib/google-photo-policy";
 import { freeSearchPlaceVisual, type FreeSearchPlaceVisual } from "./place-visual";
 import { findDepartments, jurisdictionLabel } from "@/data/departments";
 import { eventSourceLabel } from "@/lib/events/source-label";
+import { linkedEventReturnTo } from "@/components/event/linkedEventLocation";
+import { searchEventRecoveryHref } from "./event-coverage";
 import { isHighConfidenceCivicIntent, searchCivicActions, shouldShowDepartmentAnswers } from "@/lib/search/civic";
 import { negatedSearchFeatures, parseSearchQualifiers, searchFeatureCaveat, type SearchPlaceFeature } from "@/lib/search/qualifiers";
 
@@ -812,6 +814,7 @@ export function searchIndex(
   limit = 12,
   eventPool?: readonly Event[],
 ): SearchResult[] {
+  if (/\bnext\s+weekend\b/i.test(query)) return qualifiedSearchIndex(query, limit, eventPool).results;
   const official = officialServiceResults(query);
   if (official.complete) return official.results.slice(0, limit);
   const mapActions = matchMapActions(query).slice(0, 2);
@@ -866,23 +869,28 @@ function searchHead(query: string): SearchResult[] {
   ];
 }
 
-export function contextualSearchResult(result: SearchResult, meta: QualifiedSearchMeta, query: string, fallbackScope?: "county"): SearchResult {
+export function contextualSearchResult(result: SearchResult, meta: QualifiedSearchMeta, query: string, fallbackScope?: "county" | "nearme"): SearchResult {
   if (!result.href.startsWith("/map") && result.href !== "/events") return result;
   const url = new URL(result.href, "https://frederickradius.app");
   if (meta.scopeMunicipality || fallbackScope) url.searchParams.set("in", meta.scopeMunicipality ?? fallbackScope!);
   if (url.pathname === "/events" && meta.eventWindow) {
     const window = meta.eventWindow;
+    if (window.label === "Next weekend") {
+      const board = searchEventRecoveryHref(meta.scopeMunicipality ?? fallbackScope, window);
+      const map = /\bmap\b/i.test(query);
+      return {
+        ...result,
+        href: map ? linkedEventReturnTo(board, "") : board,
+        title: map ? "Show events on the map" : "Browse events",
+        subtitle: window.freeOnly ? "See free events next weekend." : "See what’s on next weekend.",
+      };
+    }
     if (window.date) url.searchParams.set("d", window.date);
     if (window.label === "This weekend") url.searchParams.set("when", "weekend");
     if (window.label === "Tonight") url.searchParams.set("tod", "evening");
     if (window.label === "This morning") url.searchParams.set("tod", "morning");
     if (window.label === "This afternoon") url.searchParams.set("tod", "afternoon");
     if (window.freeOnly) url.searchParams.set("free", "1");
-    // Events has no two-day "next weekend" lens. Make that broader handoff
-    // explicit instead of accidentally sending someone into this weekend.
-    if (/\bnext\s+weekend\b/i.test(query)) {
-      return { ...result, href: `${url.pathname}${url.search}`, title: "Choose dates in the event calendar", subtitle: "Open the full event list to choose next weekend's dates." };
-    }
   }
   return { ...result, href: `${url.pathname}${url.search}` };
 }
@@ -977,12 +985,19 @@ export function qualifiedSearchIndex(
   query: string,
   limit = 12,
   eventPool?: readonly Event[],
-  context: QualifiedSearchContext = {},
+  context: QualifiedSearchContext & { eventScope?: "county" | "nearme" } = {},
 ): QualifiedSearchIndexResult {
   const official = officialServiceResults(query);
+  // A broader map search cannot apply this future interval. The Events
+  // board has a linked map that runs the identical filters on its pins.
+  const nextWeekend = /\bnext\s+weekend\b/i.test(query);
   const rawHead = [...official.results, ...searchHead(query)].filter((result) =>
-    !(result.id === "action:map-weekend" && /\bnext\s+weekend\b/i.test(query)),
+    !(nextWeekend && (result.id === "action:map-weekend" || result.id === "action:map")),
   );
+  if (nextWeekend && (isEventSearchIntent(query) || isWeekendMapQuery(normalizeIntentText(query))) &&
+      !rawHead.some(result => result.id === "action:events")) {
+    rawHead.unshift(...matchQuickActions("events"));
+  }
   const qualified = qualifiedSearch(
     canonicalSearchQuery(query),
     limit + rawHead.length,
@@ -1001,13 +1016,13 @@ export function qualifiedSearchIndex(
       const feature = PLACE_FEATURE_MAP_ACTIONS[result.id];
       return !feature || (!negatedFeatures.includes(feature) && (!hasPlaceIntent || qualifiers.requestedFeatures.includes(feature)));
     })
-    .map((result) => contextualSearchResult(result, qualified.meta, query));
+    .map((result) => contextualSearchResult(result, qualified.meta, query, nextWeekend ? context.eventScope : undefined));
   const deterministicUtilityAction = !hasPlaceIntent && head.some((result) =>
     MAP_ACTIONS_THAT_FULLY_ANSWER_THE_QUERY.has(result.id),
   );
   const ranked = qualified.hits
     .map(hitToResult)
-    .map((result) => contextualSearchResult(result, qualified.meta, query))
+    .map((result) => contextualSearchResult(result, qualified.meta, query, nextWeekend ? context.eventScope : undefined))
     // A live amenity layer is the answer. A nearby business whose name shares
     // one loose token is not a useful second choice and made the flagship
     // search overlay look random after a correct first row. Keep guide/page

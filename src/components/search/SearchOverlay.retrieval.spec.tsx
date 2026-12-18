@@ -184,15 +184,16 @@ describe("Find retrieval-first interactions", () => {
     expect(navigation.recent).toHaveBeenLastCalledWith("Gravel & Grind");
   });
 
-  it("labels next-weekend recovery as a broader date choice while preserving county and free filters", async () => {
+  it("recovers the next weekend’s dates while preserving county and free filters", async () => {
     await render("free events next weekend"); await tick();
     await respond(0, [], { eventCoverage: "unavailable", scopeMunicipality: null,
-      eventWindow: { label: "Next weekend", date: "2026-11-14", freeOnly: true }, qualifiers: {} });
+      eventWindow: { label: "Next weekend", date: "2026-11-14", freeOnly: true, weekendLens: "weekend-2026-11-13" }, qualifiers: {} });
     const recovery = host.querySelector('[data-search-event-coverage] a') as HTMLAnchorElement;
-    expect(recovery.textContent).toBe("Choose dates in Events");
-    expect(recovery.getAttribute("href")).toBe("/events?in=county&free=1");
+    const target = "/events?in=county&lens=weekend-2026-11-13&free=1";
+    expect(recovery.textContent).toBe("See next weekend’s events");
+    expect(recovery.getAttribute("href")).toBe(target);
     await act(async () => recovery.click());
-    expect(navigation.leaveTo).toHaveBeenLastCalledWith("/events?in=county&free=1");
+    expect(navigation.leaveTo).toHaveBeenLastCalledWith(target);
   });
 
   it("keeps explicit county and the supported afternoon/free filters on event recovery", async () => {

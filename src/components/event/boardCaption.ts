@@ -14,10 +14,11 @@
 import type { Daypart } from "@/lib/daypart";
 import type { IntentId } from "@/lib/events/intents";
 import { LENS_WORDS } from "@/lib/timeLens";
+import { isWeekendLens, weekendDates, type WeekendLens } from "@/lib/events/weekend";
 import { BRAND } from "@/lib/brand";
 
 /** The board's time lens (?lens=), matching EventsExplorer's TimeKey. */
-export type TimeKey = "all" | "today" | "weekend" | "week";
+export type TimeKey = "all" | "today" | "weekend" | "week" | WeekendLens;
 
 /**
  * Per-intent accent for the caption ink + the What-pane chip dots. Event
@@ -42,7 +43,7 @@ export const EVENT_INTENT_COLOR: Record<IntentId, string> = {
 /** Human label for each time lens. "all" has no label (it's "Anytime").
  *  Words come from the ONE shared dictionary (lib/timeLens.ts) so the
  *  board and the map dock can never drift (UX-03). */
-export const LENS_LABEL: Record<Exclude<TimeKey, "all">, string> = {
+export const LENS_LABEL: Record<Exclude<TimeKey, "all" | WeekendLens>, string> = {
   today: LENS_WORDS.today,
   weekend: LENS_WORDS.weekend,
   week: LENS_WORDS.laterWeek,
@@ -162,7 +163,8 @@ export function whenCaption(args: {
     return { text: "Tonight", mono: false };
   }
   const bits: string[] = [];
-  if (args.lens !== "all") bits.push(LENS_LABEL[args.lens]);
+  if (isWeekendLens(args.lens)) bits.push(weekendDates(args.lens));
+  else if (args.lens !== "all") bits.push(LENS_LABEL[args.lens]);
   if (args.tod) bits.push(DAYPART_LABEL[args.tod]);
   return { text: bits.length ? bits.join(" · ") : LENS_WORDS.anytime, mono: false };
 }

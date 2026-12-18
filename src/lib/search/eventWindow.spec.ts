@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Event } from "@/data/events";
 import { qualifiedSearch, search } from "@/lib/search";
 import { searchEventWindow } from "./eventWindow";
+import { isWeekendLens, nextWeekend, pinnedWeekend, weekendDates } from "@/lib/events/weekend";
 
 const now = new Date("2026-09-06T16:00:00Z");
 function event(slug: string, start: string, end: string, patch: Partial<Event> = {}): Event {
@@ -17,8 +18,8 @@ const tonight = event("tonight", "2026-09-06T23:00:00Z", "2026-09-07T01:00:00Z")
 const tomorrow = event("tomorrow", "2026-09-07T23:00:00Z", "2026-09-08T01:00:00Z");
 const matinee = event("matinee", "2026-09-06T17:00:00Z", "2026-09-06T19:00:00Z");
 const expired = event("past", "2026-09-05T23:00:00Z", "2026-09-06T01:00:00Z");
-const nextWeekend = event("next-weekend", "2026-09-12T23:00:00Z", "2026-09-13T01:00:00Z");
-const pool = [expired, tomorrow, nextWeekend, matinee, tonight];
+const nextWeekendShow = event("next-weekend", "2026-09-12T23:00:00Z", "2026-09-13T01:00:00Z");
+const pool = [expired, tomorrow, nextWeekendShow, matinee, tonight];
 
 describe("search event constraints", () => {
   it("excludes expired exact-name hits rather than merely downranking them", () => {
@@ -50,6 +51,35 @@ describe("search event constraints", () => {
     const window = searchEventWindow("events tonight", now);
     expect(window.matches({ ...tonight, is_all_day: true })).toBe(false);
     expect(window.matches({ ...tonight, starts_at: "2026-09-01T12:00:00Z", ends_at: "2026-09-30T23:00:00Z" })).toBe(false);
+  });
+
+  it.each([
+    ["2026-10-26T03:59:59Z", "2026-10-30", "2026-10-30T21:00:00Z", "2026-11-02T05:00:00Z"],
+    ["2026-10-26T04:00:00Z", "2026-11-06", "2026-11-06T22:00:00Z", "2026-11-09T05:00:00Z"],
+    ["2027-03-06T13:00:00Z", "2027-03-12", "2027-03-12T22:00:00Z", "2027-03-15T04:00:00Z"],
+    ["2026-12-25T18:00:00Z", "2027-01-01", "2027-01-01T22:00:00Z", "2027-01-04T05:00:00Z"],
+  ])("anchors Friday evening through Monday midnight in Eastern time at %s", (instant, key, start, end) => {
+    const now = new Date(instant);
+    const expected = { now: +now, weekendStart: Date.parse(start), weekendEnd: Date.parse(end) };
+    const range = nextWeekend(now);
+    expect(range).toEqual({ ...expected, lens: "weekend-" + key });
+    expect(pinnedWeekend(range.lens, +now)).toEqual(expected);
+    const window = searchEventWindow("events next weekend", now);
+    expect(window.meta.weekendLens).toBe(range.lens);
+    const iso = (n: number) => new Date(n).toISOString();
+    expect(window.matches(event("too-early", iso(Date.parse(start) - 3_600_000), start))).toBe(false);
+    expect(window.matches(event("overlap", iso(Date.parse(start) - 3_600_000), iso(Date.parse(start) + 3_600_000)))).toBe(true);
+    expect(window.matches(event("friday", start, start))).toBe(true);
+    expect(window.matches(event("sunday", iso(Date.parse(end) - 3_600_000), end))).toBe(true);
+    expect(window.matches(event("monday", end, iso(Date.parse(end) + 3_600_000)))).toBe(false);
+    expect(window.matches(event("season", start, iso(Date.parse(end) + 86_400_000)))).toBe(false);
+  });
+
+  it("accepts only real Friday anchors and labels ranges across months", () => {
+    expect(weekendDates("weekend-2026-10-30")).toBe("Oct 30–Nov 1");
+    for (const key of ["weekend-2026-10-31", "weekend-2026-02-31", "weekend-2026-99-99", "weekend", null]) {
+      expect(isWeekendLens(key)).toBe(false);
+    }
   });
 
   it("keeps an honest empty window empty", () => {

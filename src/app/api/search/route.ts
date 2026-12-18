@@ -82,7 +82,9 @@ export async function GET(request: NextRequest) {
   // The map ranks around the camera the user is looking at. A town/home cookie
   // is useful for global Find, but must not silently override an explicit map
   // origin after someone pans across the county.
-  const mapOrigin = request.nextUrl.searchParams.get("origin") === "map" && deviceOrigin;
+  const mapRequest = request.nextUrl.searchParams.get("origin") === "map";
+  const mapOrigin = mapRequest && deviceOrigin;
+  const storedScope = parseScope(request.cookies.get(SCOPE_COOKIE)?.value);
   const explicitScope = parseScope(request.nextUrl.searchParams.get("in"));
   const context = explicitScope
     ? resolveDecisionContext({ scopeRaw: explicitScope, homeMuniRaw: null, deviceOrigin })
@@ -94,21 +96,25 @@ export async function GET(request: NextRequest) {
         fallbackReason: null,
       }
     : await approxLocation().then((approx) => resolveDecisionContext({
-        scopeRaw: request.cookies.get(SCOPE_COOKIE)?.value ?? null,
+        scopeRaw: storedScope,
         homeMuniRaw: request.cookies.get("fr_home_muni")?.value ?? null,
         deviceOrigin,
         approximateOrigin: approx.origin,
         approximateStatus: approx.status,
       }));
 
+  // Preserve a deliberate Near me selection without requiring a device fix.
+  // An explicit area wins. A map camera never inherits the saved selection.
+  const eventScope = explicitScope ?? (mapRequest ? null : storedScope);
   const searchContext = {
     origin: context.origin,
+    ...(eventScope === "nearme" || (!mapRequest && !eventScope && "source" in context && context.source === "device")
+      ? { eventScope: "nearme" as const } : {}),
     municipality: context.filterMunicipality,
     contextLabel: context.label,
     fallbackReason: context.fallbackReason,
   };
   const base = qualifiedSearchIndex(q, limit, undefined, searchContext);
-  const mapRequest = request.nextUrl.searchParams.get("origin") === "map";
   // Map searches and proven local Find needs can already have a complete
   // answer. Event-shaped and ambiguous phrases retain archive enrichment.
   const normalizedQuery = normalizedSearchText(q);

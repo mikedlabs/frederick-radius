@@ -5,7 +5,7 @@ import { hasShowtimes } from "@/lib/events/showtimes";
 import Image from "next/image";
 import type { EventScheduleMark } from "@/lib/events/day-schedule";
 import { CATEGORY_BY_SLUG } from "@/data/categories";
-import { PAPER_CREAM_BLUR } from "@/lib/blur-placeholder";
+import { venuePreview } from "@/lib/venue-preview";
 import { eventReasons } from "@/lib/event-reasons";
 import { eventDecisionLocation, eventDecisionTime } from "@/lib/events/decision-facts";
 import { communicationAccessLabels } from "@/lib/events/communication-access";
@@ -137,7 +137,7 @@ export default function EventPosterCard({ event, visual, venuePhotos, allowVenue
       <Image key={identity} src={photoSrc} alt="" fill priority={priorityImage}
         unoptimized={photoSrc.startsWith("/api/place-photo")}
         sizes={shelfSizes ?? "(max-width: 640px) 100vw, 720px"}
-        placeholder="blur" blurDataURL={PAPER_CREAM_BLUR}
+        placeholder="blur" blurDataURL={venuePreview(photo.src)}
         className="object-cover"
         style={{ objectPosition: photo.objectPosition }}
         onLoad={loadEvent => inspectLoadedImage(loadEvent.currentTarget)} onError={failImage}

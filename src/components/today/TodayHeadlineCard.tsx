@@ -10,7 +10,7 @@ import ItineraryButton from "@/components/saved/ItineraryButton";
 import EventArtwork from "@/components/event/EventArtwork";
 import EventVisualCredit from "@/components/event/EventVisualCredit";
 import type { EventCardVisual } from "@/components/event/eventVisuals";
-import { PAPER_CREAM_BLUR } from "@/lib/blur-placeholder";
+import { venuePreview } from "@/lib/venue-preview";
 import { proxyPhotoAtWidth } from "@/lib/format/img";
 
 /** Keep optional media and its credit together while the factual headline
@@ -71,7 +71,7 @@ export default function TodayHeadlineCard({
               <Image key={identity} src={thumbSrc} alt="" fill loading="lazy"
                 unoptimized={thumbSrc.startsWith("/api/place-photo")}
                 sizes="64px"
-                placeholder="blur" blurDataURL={PAPER_CREAM_BLUR}
+                placeholder="blur" blurDataURL={venuePreview(visibleVisual.src)}
                 className={visibleVisual.presentation === "artwork" ? "object-contain p-1" : "object-cover"}
                 style={visibleVisual.objectPosition ? { objectPosition: visibleVisual.objectPosition } : undefined}
                 onLoad={(event) => inspectLoadedImage(event.currentTarget)}
@@ -107,7 +107,7 @@ export default function TodayHeadlineCard({
             <Image key={identity} src={placePhotoFailureSignalSrc(visibleVisual.src)} alt="" fill priority={priority}
               unoptimized={visibleVisual.src.startsWith("/api/place-photo")}
               sizes={thumbnailSizes ?? (saveName ? "(max-width: 360px) 100vw, (max-width: 600px) 48vw, 240px" : "(max-width: 640px) 100vw, 720px")}
-              placeholder="blur" blurDataURL={PAPER_CREAM_BLUR}
+              placeholder="blur" blurDataURL={venuePreview(visibleVisual.src)}
               className={saveName ? "object-cover" : "ken-burns object-cover"}
               style={{ objectPosition: visibleVisual.objectPosition }}
               onLoad={(event) => inspectLoadedImage(event.currentTarget)}

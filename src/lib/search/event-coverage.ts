@@ -38,9 +38,10 @@ export function searchEventRecoveryHref(
   // An explicit county Search must not inherit an unrelated saved town when
   // it hands off to Events. Every recovery keeps the scope Search resolved.
   const params = new URLSearchParams({ in: town ?? "county" });
-  // Events has no next-weekend range. Offer its date chooser instead of
-  // silently substituting this weekend or treating one date as that range.
-  if (window?.date && window.label !== "Next weekend") params.set("d", window.date);
+  // Pin the Friday that Search matched. Old responses without a date anchor
+  // open a relative lens that Events immediately resolves to a dated link.
+  if (window?.label === "Next weekend") params.set("lens", window.weekendLens ?? "next-weekend");
+  else if (window?.date) params.set("d", window.date);
   if (window?.label === "This weekend") params.set("when", "weekend");
   if (window?.label === "Tonight") params.set("tod", "evening");
   if (window?.label === "This morning") params.set("tod", "morning");
@@ -50,5 +51,5 @@ export function searchEventRecoveryHref(
 }
 
 export function searchEventRecoveryLabel(window?: QualifiedSearchMeta["eventWindow"]): string {
-  return window?.label === "Next weekend" ? "Choose dates in Events" : "See all events";
+  return window?.label === "Next weekend" ? "See next weekend’s events" : "See all events";
 }

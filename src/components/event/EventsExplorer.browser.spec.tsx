@@ -163,6 +163,34 @@ describe("Linked Events map navigation", () => {
   const selection = () => host.querySelector("[data-selected-occurrence]")?.getAttribute("data-selected-occurrence");
   const detail = () => host.querySelector<HTMLAnchorElement>("[data-selected-occurrence] a")!;
 
+  it("preserves the actual next weekend, free admission and area through the list, map and Back", async () => {
+    recommendationContext.actualDisplay = true;
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    window.history.replaceState(null, "", "/events?in=thurmont&lens=next-weekend&free=1");
+    const show = { ...listedEvent("weekend-show"), starts_at: "2026-10-23T21:00:00Z", ends_at: "2026-10-23T23:00:00Z" };
+    const board = "/events?in=thurmont&lens=weekend-2026-10-23&free=true";
+    await render(props([
+      show, { ...show, slug: "paid", is_free: false }, { ...show, slug: "other-town", municipality: "frederick" },
+      { ...show, slug: "this-weekend", starts_at: "2026-10-17T17:00:00Z", ends_at: "2026-10-17T18:00:00Z" },
+      { ...show, slug: "sunday", starts_at: "2026-10-25T20:00:00Z", ends_at: "2026-10-25T21:00:00Z" },
+    ], healthy));
+    expect(current()).toBe(board);
+    expect(host.querySelector(".eb-title")?.textContent).toBe("Oct 23–25");
+    expect(eventLinks()).toEqual(["/events/weekend-show", "/events/sunday"]);
+    const toggle = host.querySelector<HTMLButtonElement>("[data-events-map-toggle]")!;
+    await act(async () => toggle.click());
+    expect(current()).toBe(board + "#events-map");
+    expect(host.querySelectorAll("[data-test-pin]")).toHaveLength(2);
+    await act(async () => host.querySelector<HTMLButtonElement>(`[data-test-pin="${eventIdentity(show)}"]`)!.click());
+    expect(new URL(detail().href).searchParams.get("returnTo")).toBe(linkedEventReturnTo(board, eventIdentity(show)));
+    await act(async () => {
+      window.history.replaceState(null, "", board);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    expect(current()).toBe(board);
+    expect(eventLinks()).toEqual(["/events/weekend-show", "/events/sunday"]);
+  });
+
   it("enters and leaves the map in one tap while keeping the scoped board and its Today return", async () => {
     recommendationContext.actualDisplay = true;
     vi.stubGlobal("matchMedia", () => ({ matches: true }));

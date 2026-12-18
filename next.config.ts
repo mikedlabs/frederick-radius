@@ -108,6 +108,17 @@ const nextConfig: NextConfig = {
   // The local Next badge intercepts the rail's feedback button, including
   // when browser tests reuse a running development server.
   devIndicators: false,
+  // The social renderer reads only primary, owned venue photos. Keep the
+  // production function's filesystem limited to these small local cohorts.
+  outputFileTracingIncludes: {
+    "/api/og": [
+      "./public/images/places/*.jpg", "./public/images/fair/fairgrounds-night-mike-d-1920.jpg",
+      "./public/images/seasons/spring/010.jpg", "./public/images/seasons/spring/016.jpg",
+      "./public/images/seasons/spring/aerial-view-baseball-field.jpg",
+      "./public/images/seasons/fall/001.jpg", "./public/images/seasons/fall/018.jpg",
+      "./public/images/seasons/winter/013.jpg", "./public/images/seasons/winter/WINTER NEW 7.jpg",
+    ],
+  },
   staticPageGenerationTimeout: 300,
   productionBrowserSourceMaps: false,
   // Browser QA commonly opens the local app through 127.0.0.1 while Next

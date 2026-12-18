@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { PAPER_CREAM_BLUR } from "@/lib/blur-placeholder";
+import { venuePreview } from "@/lib/venue-preview";
 import { proxyPhotoAtWidth } from "@/lib/format/img";
 import EventVisualCredit from "./EventVisualCredit";
 import type { EventCardVisual } from "./eventVisuals";
@@ -27,7 +27,7 @@ export default function EventVenuePhoto({ visual, className = "", priority = fal
       <Image key={identity} src={src} alt="" fill priority={priority}
         unoptimized={src.startsWith("/api/place-photo")}
         sizes="(max-width: 720px) 100vw, 720px"
-        placeholder="blur" blurDataURL={PAPER_CREAM_BLUR}
+        placeholder="blur" blurDataURL={venuePreview(visibleVisual.src)}
         className="object-cover" style={{ objectPosition: visibleVisual.objectPosition }}
         onLoad={event => inspectLoadedImage(event.currentTarget)} onError={failImage}
       />

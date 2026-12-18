@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { MapPin } from "lucide-react";
-import { PAPER_CREAM_BLUR } from "@/lib/blur-placeholder";
+import { venuePreview } from "@/lib/venue-preview";
 import { curatedPhotoCredit } from "@/lib/curated-photo-source";
 import type { PlaceCardPhotoResult, PlaceCardPhotoSource } from "@/lib/place-card-photo";
 import { GooglePhotoAttributionLine } from "./GoogleAttribution";
@@ -76,7 +76,7 @@ export default function PlaceCardPhoto({ source, onResult, width = 360, frame = 
           loading={eager ? "eager" : undefined}
           fetchPriority={eager ? "high" : undefined}
           placeholder={eager ? "empty" : "blur"}
-          blurDataURL={PAPER_CREAM_BLUR}
+          blurDataURL={venuePreview(source.src)}
           className="object-cover"
           style={source.kind !== "google" ? { objectPosition: source.objectPosition } : undefined}
           onLoadCapture={(event) => {

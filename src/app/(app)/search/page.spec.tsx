@@ -212,12 +212,12 @@ describe("submitted search photo budget", () => {
     expect(html).not.toContain("private database failure");
   });
 
-  it("makes next-weekend recovery explicitly broader rather than routing to the wrong weekend", async () => {
-    mocks.meta = { eventWindow: { label: "Next weekend", date: null, freeOnly: true } };
+  it("links to the same dates and town from an unavailable next-weekend search", async () => {
+    mocks.meta = { eventWindow: { label: "Next weekend", date: null, freeOnly: true, weekendLens: "weekend-2026-11-13" } };
     mocks.eventSnapshot.mockResolvedValue({ publicEvents: [], sourceHealth: { degraded: true, issues: [{ code: "event_archive_timeout" }] } });
     const html = renderToStaticMarkup(await SearchPage({ searchParams: Promise.resolve({ q: "free events next weekend", in: "brunswick", kind: "event" }) }));
-    expect(html).toContain("Choose dates in Events");
-    expect(html).toContain('href="/events?in=brunswick&amp;free=1"');
+    expect(html).toContain("See next weekend’s events");
+    expect(html).toContain('href="/events?in=brunswick&amp;lens=weekend-2026-11-13&amp;free=1"');
     expect(html).not.toContain("when=weekend");
   });
 });

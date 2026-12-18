@@ -54,6 +54,7 @@ describe("EventsOverview window labels and empty suppression", () => {
     expect(html).not.toContain("No upcoming picks");
     expect(html).not.toContain("See all events tonight");
     expect(html).not.toContain("See all events this weekend");
+    expect(html).toContain("See all events next weekend");
   });
 
   it("omits empty windows under complete coverage while retaining partial coverage status notes", () => {

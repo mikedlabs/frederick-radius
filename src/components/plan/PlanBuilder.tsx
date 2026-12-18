@@ -9,6 +9,7 @@ import {
   ChevronRight,
   Clock,
   CloudRain,
+  Download,
   Footprints,
   Leaf,
   LocateFixed,
@@ -51,6 +52,7 @@ import { checkPlanBeforeVisit } from "./visit-check-action";
 import type { PlanVisitCheck } from "@/lib/plan/visit-check";
 import styles from "./PlanBuilder.module.css";
 import { decodeSpec } from "@/lib/plan/plan-token";
+import { outingCardUrl } from "@/lib/seo/outing-card";
 import SaveOutingButton from "@/components/saved/SaveOutingButton";
 import { updatedPlanHref } from "@/lib/plan-journey";
 import { isDestinationCategory, isRecommendable } from "@/lib/relevance";
@@ -427,6 +429,7 @@ export default function PlanBuilder({
   };
 
   const inPlan = new Set([...(plan?.stops ?? []).flatMap((stop) => stop.place ? [stop.place.slug] : []), ...(plan?.unscheduled ?? []).map((option) => option.place.slug)]);
+  const cardUrl = plan && outingCardUrl(plan.stops);
   const planReturnTo = plan
     ? updatedPlanHref(new URL(`/plan?${searchParams}`, "https://frederick-radius.invalid"), plan.share)
     : undefined;
@@ -769,6 +772,16 @@ export default function PlanBuilder({
                   </li>
                 )}
               </ol>
+              {/* The preview follows its stops so a weather notice and the
+                  first destination both fit above the phone navigation. */}
+              {cardUrl && controlsReady && !pending && (
+                <a className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold"
+                  style={{ color: "var(--app-link)" }}
+                  href={cardUrl} download="Frederick-Radius-outing.png" referrerPolicy="no-referrer">
+                  <Download className="h-4 w-4" aria-hidden />
+                  Download outing card
+                </a>
+              )}
             </div>
           )}
 
