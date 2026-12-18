@@ -61,7 +61,7 @@ export async function getMonthEvents(
     return event.status !== "cancelled" && event.status !== "postponed" &&
       start >= from.getTime() && start < to.getTime();
   });
-  const cards = groupShowtimes(eligible);
+  const cards = groupShowtimes(eligible, now.getTime());
   for (const event of cards) {
     const row: CalEvent = {
       id: event.slug,

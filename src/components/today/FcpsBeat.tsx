@@ -34,7 +34,7 @@ export default async function FcpsBeat({ now }: { now: Date }) {
   if (!hit) return null;
 
   return (
-    <p className="flex flex-wrap items-center gap-x-1.5 text-[12.5px]" style={{ color: "var(--app-ink-2)" }}>
+    <p className="flex flex-wrap items-center gap-x-1.5 text-meta-lg" style={{ color: "var(--app-ink-2)" }}>
       <School className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden style={{ color: "var(--app-cool-text)" }} />
       <span className="font-semibold" style={{ color: "var(--app-ink)" }}>FCPS {ACTIONABLE[hit.status]}.</span>
       <Link href={hit.url} className="font-semibold" style={{ color: "var(--app-link)" }}>

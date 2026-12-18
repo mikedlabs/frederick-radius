@@ -1,3 +1,4 @@
+import HoursEvidence, { type HoursEvidenceFields } from "./HoursEvidence";
 import type { OpenStatus } from "@/lib/hours";
 import { formatHoursLine } from "@/lib/hours";
 
@@ -25,9 +26,11 @@ import { formatHoursLine } from "@/lib/hours";
 
 export default function PlaceStatus({
   status,
+  place,
   className = "",
 }: {
   status: OpenStatus;
+  place?: HoursEvidenceFields;
   className?: string;
 }) {
   // The common, low-information cases: no claim is the honest, calm
@@ -59,7 +62,7 @@ export default function PlaceStatus({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 text-[12px] font-medium ${className}`}
+      className={`inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-medium ${className}`}
       style={{ color: textColor }}
     >
       <span
@@ -68,6 +71,7 @@ export default function PlaceStatus({
         style={{ background: tone }}
       />
       {label}
+      {place && <HoursEvidence place={place} />}
     </span>
   );
 }

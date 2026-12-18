@@ -89,12 +89,33 @@ describe("event identity across source, browse payload and map pin boundaries", 
     const eventLink = container.querySelector(`a[href="/events/${source.slug}"]`);
 
     expect(eventLink?.textContent).toContain(DISPLAY_TITLE);
+    expect(container.querySelector("[data-event-credit]")?.textContent).toContain("City of Frederick");
+    expect(container.querySelector("[data-freshness-chip]")?.getAttribute("datetime")).toBe(source.last_verified_at);
+    expect(payload.last_verified_at).toBe(source.last_verified_at);
     expect(payload.title).toBe("Live Theatre Production");
     expect(payload.presenter).toBe("Other Voices Theatre");
     expect(source.title).toBe("Live Theatre Production");
     expect(source.presenter).toBe("Other Voices Theatre");
     if (variant === "row") {
       expect(container.querySelector(`[data-save-ref="event:${source.slug}"]`)).not.toBeNull();
+    }
+  });
+
+  it.each(["row", "feature"] as const)("rechecks live flags at the %s card boundary", variant => {
+    const current = sourceEvent({ starts_at: "2030-04-18T15:30:00Z", ends_at: "2030-04-18T17:30:00Z",
+      published_time: "range" });
+    const render = (event: EventWithMeta, nowISO?: string) => renderToStaticMarkup(createElement(EventCard,
+      { event: browseEvent(event), live: true, variant, nowISO }));
+    expect(render(current, NOW.toISOString())).toContain("Happening now");
+    expect(render(current)).not.toContain("Happening now");
+    expect(render({ ...current, last_verified_at: null }, NOW.toISOString())).not.toContain("Happening now");
+    expect(render({ ...current, confidence: "scraped" }, NOW.toISOString())).not.toContain("Happening now");
+    expect(render({ ...current, published_time: "start" }, NOW.toISOString())).not.toContain("Happening now");
+    for (const last_verified_at of [new Date(NOW.getTime() + 1).toISOString(), "2030-04-18", "2030-04-18T15:30:00"]) {
+      const html = render({ ...current, last_verified_at }, NOW.toISOString());
+      expect(html).not.toContain("Happening now");
+      expect(html).not.toContain("data-freshness-chip");
+      expect(html).toContain("Check time with organizer");
     }
   });
 
@@ -125,13 +146,15 @@ describe("event identity across source, browse payload and map pin boundaries", 
     const source = sourceEvent({ presenter });
     const pin = JSON.parse(JSON.stringify(eventPinFromEvent(source, NOW))) as ReturnType<typeof eventPinFromEvent>;
     const container = document.createElement("div");
-    container.innerHTML = renderToStaticMarkup(createElement(MapEventPeek, { event: pin, onClose: () => {} }));
+    container.innerHTML = renderToStaticMarkup(createElement(MapEventPeek, { event: pin, onClose: () => {}, nowMs: NOW.getTime() }));
 
     expect(container.querySelector(".map-peek-name")?.textContent).toBe(displayTitle);
     expect(container.querySelector('[role="region"]')?.getAttribute("aria-label")).toBe(displayTitle);
     expect(container.querySelector("button")?.getAttribute("aria-label")).toBe(`Close ${displayTitle}`);
     expect(container.querySelector(`a[href^="/events/${source.slug}"]`)?.textContent).toBe("Event details");
     expect(container.querySelector(".map-peek-detail")?.textContent).toBe("Baker Park");
+    expect(container.querySelector("[data-event-credit]")?.textContent).toContain("City of Frederick");
+    expect(container.querySelector("[data-freshness-chip]")?.getAttribute("datetime")).toBe(pin.verified_at);
     expect(pin.title).toBe("Live Theatre Production");
     expect(pin.presenter).toBe(presenter);
     expect(pin.lng).toBe(source.geom.lng);

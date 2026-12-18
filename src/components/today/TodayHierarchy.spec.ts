@@ -52,7 +52,7 @@ describe("Today decision hierarchy", () => {
     const events = renderedPage.indexOf("{whatsOn}");
     const news = renderedPage.indexOf("<LocalNewsBrief");
     const explore = renderedPage.indexOf('aria-labelledby="today-explore-heading"');
-    const shortcuts = renderedPage.indexOf("<TodayQuickNeeds><CravingStrip /></TodayQuickNeeds>");
+    const shortcuts = renderedPage.indexOf("<TodayQuickNeeds section=\"services\"><CravingStrip /></TodayQuickNeeds>");
 
     expect(doorway).toBeGreaterThan(-1);
     expect(doorway).toBeLessThan(shortcuts);
@@ -62,19 +62,23 @@ describe("Today decision hierarchy", () => {
     expect(news).toBeGreaterThan(lead);
     expect(explore).toBeGreaterThan(news);
     expect(shortcuts).toBeGreaterThan(explore);
-    expect(renderedPage.match(/<TodayQuickNeeds\b/g)).toHaveLength(1);
+    expect(renderedPage.match(/<TodayQuickNeeds\b/g)).toHaveLength(2);
+    expect(renderedPage.indexOf('<TodayQuickNeeds section="primary"')).toBeLessThan(events);
     expect(renderedPage.slice(explore, renderedPage.indexOf("</section>", explore))).toContain(
-      "<TodayQuickNeeds><CravingStrip /></TodayQuickNeeds>",
+      "<TodayQuickNeeds section=\"services\"><CravingStrip /></TodayQuickNeeds>",
     );
     expect(renderedPage.match(/<CravingStrip\b/g)).toHaveLength(1);
 
     const utilityDoors = todayAsk.slice(todayAsk.indexOf("export function TodayQuickNeeds"));
     expect(utilityDoors).toContain("showShortcuts = true");
     expect(utilityDoors).toContain("{showShortcuts ? <div");
-    expect(utilityDoors.match(/<Link\b/g)).toHaveLength(4);
-    for (const href of ["/open-now", "/amenities", "/contacts"]) {
+    expect(utilityDoors.match(/<Link\b/g)).toHaveLength(5);
+    expect(utilityDoors).toContain('href="/today/two-hours-downtown"');
+    for (const href of ["/amenities", "/contacts"]) {
       expect(utilityDoors).toContain(`href="${href}"`);
     }
+    expect(utilityDoors).toContain("href={openHref}");
+    expect(utilityDoors).toContain("/open-now?in=");
     expect(utilityDoors).toContain("href={planHref}");
     expect(utilityDoors).toContain('encodeURIComponent("Plan the next two hours")');
     expect(utilityDoors).toContain("scopeToParam(scope)");
@@ -184,9 +188,10 @@ describe("Today decision hierarchy", () => {
     const disclosure = renderedPage.match(/<details [^>]*data-today-transport>([\s\S]*?)<\/details>/)?.[1];
     expect(disclosure).toContain("Getting around");
     expect(disclosure?.match(/href="[^"]+"/g)).toEqual([
-      'href="/today/two-hours-downtown"', 'href="/parking"', 'href="/transit"',
+      'href="/parking"', 'href="/transit"',
     ]);
-    expect(disclosure?.match(/prefetch=\{false\}/g)).toHaveLength(3);
+    expect(disclosure?.match(/prefetch=\{false\}/g)).toHaveLength(2);
+    expect(todayAsk).toContain('href="/today/two-hours-downtown"');
     expect(todayPage).not.toContain("TodayTransit");
     expect(renderedPage).not.toContain('label="Follow the day"');
     expect(plan).toBeGreaterThan(follow);
@@ -216,8 +221,9 @@ describe("Today decision hierarchy", () => {
     const events = todayPage.slice(eventsStart);
 
     expect(eventsStart).toBeGreaterThan(-1);
-    expect(events).toMatch(/selectTodayEvents\(snapshot\.publicEvents,\s*now,\s*1,\s*[^;]+,\s*"cards",?\s*\);/);
-    expect(events).toContain("selectTomorrowEvent(snapshot.publicEvents, now, events)");
+    expect(events).toContain("event.municipality === town");
+    expect(events).toMatch(/selectTodayEvents\(pool,\s*now,\s*3,\s*[^;]+,\s*"cards",?\s*\);/);
+    expect(events).toContain("selectTomorrowEvent(pool, now, events)");
     expect(events).toContain('venuePhotos: "free-reviewed"');
     expect(events).toContain("initialResponse={initialResponse} scoped");
     expect(events).not.toContain("Some event sources are still updating.");

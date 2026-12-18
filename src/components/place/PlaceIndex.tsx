@@ -108,7 +108,7 @@ export default function PlaceIndex({
     <div className="space-y-5">
       {showSort && (
         <div
-          className="flex items-center justify-end gap-4 text-[13px]"
+          className="flex items-center justify-end gap-4 text-meta-lg"
           role="group"
           aria-label="Sort places"
         >
@@ -173,13 +173,13 @@ function IndexSectionBlock({
         style={{ top: "var(--app-topbar-offset, 0px)", background: "var(--app-bg)" }}
       >
         <h2
-          className="min-w-0 text-[13px] font-semibold uppercase tracking-[0.08em]"
+          className="min-w-0 text-meta-lg font-semibold uppercase tracking-[0.08em]"
           style={{ color: "var(--app-ink-2)" }}
         >
           {section.label}
         </h2>
         <span
-          className="shrink-0 text-[13px] tabular-nums"
+          className="shrink-0 text-meta-lg tabular-nums"
           style={{ color: "var(--app-ink-3)" }}
         >
           {rows.length}
@@ -206,7 +206,7 @@ function IndexSectionBlock({
                 haptic("light");
                 setExpanded(true);
               }}
-              className="flex min-h-[44px] w-full items-center gap-1.5 text-[14px] font-semibold hover:underline"
+              className="flex min-h-[44px] w-full items-center gap-1.5 text-small font-semibold hover:underline"
               style={{ color: "var(--app-link)" }}
             >
               Show {hidden} more
@@ -265,25 +265,25 @@ function PlaceCell({
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline gap-2">
           <span
-            className="min-w-0 truncate text-[17px] font-semibold leading-[1.3] tracking-tight"
+            className="min-w-0 truncate text-lead font-semibold leading-[1.3] tracking-tight"
             style={{ color: "var(--app-ink)" }}
           >
             {row.name}
           </span>
           {row.distance && (
             <span
-              className="ml-auto shrink-0 text-[14px] tabular-nums"
+              className="ml-auto shrink-0 text-small tabular-nums"
               style={{ color: "var(--app-ink-2)" }}
             >
               {row.distance}
             </span>
           )}
         </span>
-        <span className="mt-0.5 block truncate text-[14px] leading-snug" style={{ color: "var(--app-ink-2)" }}>
+        <span className="mt-0.5 block truncate text-small leading-snug" style={{ color: "var(--app-ink-2)" }}>
           {row.meta}
         </span>
         {(row.status || row.rating != null || row.mark) && (
-          <span className="mt-1 flex items-center gap-2 overflow-hidden text-[13px] tabular-nums whitespace-nowrap">
+          <span className="mt-1 flex items-center gap-2 overflow-hidden text-meta-lg tabular-nums whitespace-nowrap">
             {row.status && (
               <span className="inline-flex shrink-0 items-center gap-1.5" style={{ color: "var(--app-ink-2)" }}>
                 <span
@@ -302,7 +302,7 @@ function PlaceCell({
             )}
             {row.mark && (
               <span
-                className="truncate text-[12px] font-semibold uppercase tracking-[0.06em]"
+                className="truncate text-meta font-semibold uppercase tracking-[0.06em]"
                 style={{ color: "var(--app-accent-text)" }}
               >
                 {row.mark}

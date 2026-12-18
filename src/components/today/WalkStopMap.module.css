@@ -8,7 +8,7 @@
 .footprint { fill: var(--app-border); stroke: var(--app-control-border); stroke-width: 1; }
 .leader { stroke: var(--app-link); stroke-width: 1.4; }
 .dot { fill: var(--app-link); }
-.streetLabel, .creekLabel { font-family: inherit; font-size: 10px; fill: var(--app-ink-2); paint-order: stroke; stroke: var(--app-bg-sunken); stroke-width: 2px; }
+.streetLabel, .creekLabel { font-family: inherit; font-size: var(--app-size-caption); fill: var(--app-ink-2); paint-order: stroke; stroke: var(--app-bg-sunken); stroke-width: 2px; }
 .creekLabel { fill: var(--app-cool-text); font-weight: 650; }
 .north { position: absolute; top: 5px; right: 7px; color: var(--app-ink-2); font-size: 0.75rem; line-height: 1; font-weight: 650; }
 .pin { position: absolute; z-index: 1; display: inline-flex; align-items: center; min-width: 44px; height: 44px; transform: translate(-22px, -50%); color: var(--app-on-brand); border-radius: var(--app-radius-sm); }

@@ -29,6 +29,7 @@ import EventSourceLink from "@/components/event/EventSourceLink";
 import { eventHasPreciseDisplayLocation, type GeoConfidence } from "@/lib/events/geo-confidence";
 import { hasPhysicalAttendance, isLikelyEventActionUrl } from "@/lib/events/attendance";
 import { eventDetailDestinations } from "@/lib/events/detail-destinations";
+import SourceChip from "@/components/ui/SourceChip";
 import FreshnessChip from "@/components/ui/FreshnessChip";
 import { statusLabel } from "@/lib/event-status";
 import { withBrowseReturnTo } from "@/lib/browse-return";
@@ -254,15 +255,16 @@ function Card({
             <div data-event-listing-note className="mt-3">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <p
-                  className="text-[14px] leading-[1.5]"
+                  className="text-small leading-[1.5]"
                   style={{ color: "var(--app-ink-2)" }}
                 >
-                  {listingNote.sentence}
+                  <SourceChip label={listingNote.sentence} />
                 </p>
-                <FreshnessChip iso={event.last_verified_at ?? undefined} subject="Event" />
+                <FreshnessChip iso={event.last_verified_at ?? undefined} subject="Event" compact nowMs={now.getTime()}
+                  eventStartsAt={event.starts_at} />
               </div>
               {destination?.sourceHref && destination.sourceLabel ? (
-                <div className="mt-1 text-[13px]">
+                <div className="mt-1 text-meta-lg">
                   <EventSourceLink href={destination.sourceHref} label={destination.sourceLabel} />
                 </div>
               ) : null}

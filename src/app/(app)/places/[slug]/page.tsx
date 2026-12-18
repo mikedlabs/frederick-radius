@@ -40,6 +40,7 @@ import {
 import PlaceVisitTracker from "@/components/place/PlaceVisitTracker";
 import PlaceHero from "@/components/place/PlaceHero";
 import AerialBeat from "@/components/place/AerialBeat";
+import StateParkReference from "@/components/place/StateParkReference";
 import PlacePhotoGallery from "@/components/place/PlacePhotoGallery";
 import BeenHereToggle from "@/components/place/BeenHereToggle";
 import PlaceAmenityIcons from "@/components/place/PlaceAmenityIcons";
@@ -359,14 +360,14 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
               action, not an icon pair crowding the title. Sharing
               stays in the footer ShareButton. */}
           <div className="min-w-0">
-            <h1 className="text-[34px] font-extrabold leading-[1.04] tracking-[-0.04em] max-[359px]:text-[30px] sm:text-[44px]" style={{ color: "var(--app-ink)" }}>
+            <h1 className="text-display font-extrabold leading-[1.04] tracking-[-0.04em] max-[359px]:text-headline sm:text-reading" style={{ color: "var(--app-ink)" }}>
               {place.name}
             </h1>
             {/* Identity line: what it is + where, at a glance. The street
                 address lives in ONE place, the Location section with
                 directions, instead of being printed here too (July 2026
                 review: same fact twice above the fold). */}
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-[15px]" style={{ color: "var(--app-ink-2)" }}>
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-body" style={{ color: "var(--app-ink-2)" }}>
               <CategoryBadge slug={place.category} label={cat?.name ?? place.category} size="md" />
               <span aria-hidden style={{ color: "var(--app-ink-3)" }}>·</span>
               <span>{place.municipality_name}</span>
@@ -439,7 +440,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
             <div>
               {/* max-w-[68ch]: cap the reading measure — on desktop the content
                   column is ~900px, which ran this prose past 100ch (UX audit). */}
-              <p className="max-w-[68ch] text-[15px] leading-relaxed" style={{ color: "var(--app-ink-2)" }}>
+              <p className="max-w-[68ch] text-body leading-relaxed" style={{ color: "var(--app-ink-2)" }}>
                 {desc}
               </p>
               <PlaceDescriptionCredit
@@ -502,7 +503,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
         <section aria-label="Hours verification" data-place-hours-section className="space-y-3">
           <PlaceSectionLabel>Hours</PlaceSectionLabel>
           {place.hours ? (
-            <HoursBlock hours={place.hours} verified={place.hours_verified ?? false} provenance={hoursConfirmed ?? undefined} />
+            <HoursBlock hoursCheckedAt={place.hours_updated_at} hours={place.hours} verified={place.hours_verified ?? false} provenance={hoursConfirmed ?? undefined} />
           ) : hasGoogleHours ? (
             <GoogleHours lines={place.google_hours!} />
           ) : staleStoredHours ? (
@@ -514,7 +515,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
             />
           ) : (
             <div className="space-y-2.5">
-              <p className="text-[14px] leading-snug" style={{ color: "var(--app-ink-2)" }}>
+              <p className="text-small leading-snug" style={{ color: "var(--app-ink-2)" }}>
                 Current hours have not been verified from this place&apos;s website or OpenStreetMap yet.
               </p>
               {(place.phone || place.website) && (
@@ -523,7 +524,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
                     <a
                       href={`tel:${place.phone}`}
                       data-decision-action="call"
-                      className="tap-44 tactile-press inline-flex min-h-11 items-center gap-1.5 rounded-[var(--app-radius-md)] border px-3 text-[13px] font-semibold"
+                      className="tap-44 tactile-press inline-flex min-h-11 items-center gap-1.5 rounded-[var(--app-radius-md)] border px-3 text-meta-lg font-semibold"
                       style={{
                         borderColor: "var(--app-control-border)",
                         background: "var(--app-bg-elevated-solid)",
@@ -540,7 +541,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
                       target="_blank"
                       rel="noopener noreferrer"
                       data-decision-action="website"
-                      className="tap-44 tactile-press inline-flex min-h-11 items-center gap-1.5 rounded-[var(--app-radius-md)] border px-3 text-[13px] font-semibold"
+                      className="tap-44 tactile-press inline-flex min-h-11 items-center gap-1.5 rounded-[var(--app-radius-md)] border px-3 text-meta-lg font-semibold"
                       style={{
                         borderColor: "var(--app-control-border)",
                         background: "var(--app-bg-elevated-solid)",
@@ -646,7 +647,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
             target="_blank"
             rel="noopener noreferrer"
             data-decision-action="website"
-            className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold underline underline-offset-2"
+            className="inline-flex min-h-11 items-center gap-2 text-body font-semibold underline underline-offset-2"
             style={{ color: "var(--app-ink)" }}
           >
             <Globe className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} aria-hidden style={{ color: "var(--app-ink-2)" }} />
@@ -671,17 +672,18 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
             bar and the desktop row, and "View area" under Nearby opens the
             map here, so there is no separate locator box or raw coordinate
             readout (November 2026 detail audit). */}
-        <div className="flex items-start gap-2 text-[15px] leading-snug">
+        <div className="flex items-start gap-2 text-body leading-snug">
           <MapPin className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} style={{ color: "var(--app-ink-2)" }} aria-hidden />
           <div>
             <p style={{ color: "var(--app-ink)" }}>{place.address}</p>
-            <p className="text-[14px]" style={{ color: "var(--app-ink-2)" }}>{place.city}, {place.state} {place.postal_code}</p>
+            <p className="text-small" style={{ color: "var(--app-ink-2)" }}>{place.city}, {place.state} {place.postal_code}</p>
           </div>
         </div>
         {/* "From above": the nearest geotagged drone shot, when one
             genuinely covers this spot (downtown Frederick). Self-hides
             elsewhere so it never fakes an aerial of a place we don't have. */}
         <AerialBeat lat={place.geom.lat} lng={place.geom.lng} label={place.city || "Frederick"} />
+        <StateParkReference place={place} asOf={new Date()} />
       </section>
 
       <NearbyArchiveContext lat={place.geom.lat} lng={place.geom.lng} excludeName={place.name} />
@@ -690,7 +692,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
         <section className="space-y-1">
           <div className="flex items-baseline justify-between gap-3">
             <PlaceSectionLabel>Upcoming here</PlaceSectionLabel>
-            <span className="text-[14px] tabular-nums" style={{ color: "var(--app-ink-2)" }}>
+            <span className="text-small tabular-nums" style={{ color: "var(--app-ink-2)" }}>
               {eventsAtThisVenue.length} event{eventsAtThisVenue.length === 1 ? "" : "s"}
             </span>
           </div>
@@ -724,7 +726,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
       <section className="space-y-1">
         <div className="flex items-baseline justify-between gap-3">
           <PlaceSectionLabel>Nearby</PlaceSectionLabel>
-          <Link prefetch={false} href={exploreAreaHref} className="tap-44 inline-flex items-center text-[14px] font-semibold underline-offset-2 hover:underline" style={{ color: "var(--app-link)" }}>
+          <Link prefetch={false} href={exploreAreaHref} className="tap-44 inline-flex items-center text-small font-semibold underline-offset-2 hover:underline" style={{ color: "var(--app-link)" }}>
             View area <ArrowRight aria-hidden className="ml-1 h-3.5 w-3.5" strokeWidth={2.25} />
           </Link>
         </div>
@@ -760,7 +762,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
             match and one listing date, after the content. The source speaks
             once, here; it is no longer repeated in the header. */}
         <PlaceSourceLine place={place} />
-        <div className="flex flex-wrap items-center gap-x-5 text-[14px]">
+        <div className="flex flex-wrap items-center gap-x-5 text-small">
           {cat && (
             <Link prefetch={false} href={`/category/${place.category}`} className="tap-44 inline-flex min-h-11 items-center font-semibold underline-offset-2 hover:underline" style={{ color: "var(--app-link)" }}>
               More {cat.name.toLowerCase()} <ArrowRight aria-hidden className="ml-1 inline h-3.5 w-3.5 -translate-y-px" strokeWidth={2.25} />
@@ -793,7 +795,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
             text={safeBlurb(place)}
             url={`/places/${place.slug}`}
             imageUrl={`/api/og?type=place&slug=${place.slug}&format=story`}
-            className="inline-flex min-h-11 items-center gap-1.5 text-[14px] font-semibold underline-offset-2 hover:underline"
+            className="inline-flex min-h-11 items-center gap-1.5 text-small font-semibold underline-offset-2 hover:underline"
           />
         </div>
       </footer>
@@ -887,7 +889,7 @@ const RULED_LIST =
   "grid max-w-[45rem] grid-cols-1 [&>li:last-child>*]:border-b-0!";
 
 const SHOW_MORE_SUMMARY =
-  "tap-44 flex min-h-11 cursor-pointer list-none items-center justify-between text-[14px] font-semibold [&::-webkit-details-marker]:hidden";
+  "tap-44 flex min-h-11 cursor-pointer list-none items-center justify-between text-small font-semibold [&::-webkit-details-marker]:hidden";
 
 function ActionButton({
   href, icon: Icon, label, decisionAction, external, primary = false,
@@ -906,8 +908,8 @@ function ActionButton({
       data-decision-action={decisionAction}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       className={primary
-        ? "tap-44 flex min-h-12 items-center justify-center gap-2 rounded-[var(--app-radius-md)] px-4 text-[15px] font-semibold"
-        : "tap-44 flex min-h-12 items-center justify-start gap-2 px-1 text-[15px] font-semibold hover:underline"}
+        ? "tap-44 flex min-h-12 items-center justify-center gap-2 rounded-[var(--app-radius-md)] px-4 text-body font-semibold"
+        : "tap-44 flex min-h-12 items-center justify-start gap-2 px-1 text-body font-semibold hover:underline"}
       style={primary
         ? { background: "var(--app-brand-press)", color: "var(--app-on-brand)" }
         : { color: "var(--app-ink)" }}
@@ -937,11 +939,11 @@ function ClosureBanner({
     >
       <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden style={{ color: accent }} />
       <div className="min-w-0 flex-1">
-        <p className="text-[17px] font-semibold leading-snug" style={{ color: "var(--app-ink)" }}>{title}</p>
-        <p className="mt-1 text-[15px] leading-relaxed" style={{ color: "var(--app-ink-2)" }}>{body}</p>
+        <p className="text-lead font-semibold leading-snug" style={{ color: "var(--app-ink)" }}>{title}</p>
+        <p className="mt-1 text-body leading-relaxed" style={{ color: "var(--app-ink-2)" }}>{body}</p>
         <a
           href={`mailto:hello@frederickradius.app?subject=Closure status for ${placeName}`}
-          className="inline-flex min-h-11 items-center text-[14px] font-semibold underline underline-offset-2"
+          className="inline-flex min-h-11 items-center text-small font-semibold underline underline-offset-2"
           style={{ color: "var(--app-ink)" }}
         >
           Send a correction
@@ -974,7 +976,7 @@ function IntegrationRow({
             href={a.href}
             target={a.external ? "_blank" : undefined}
             rel={a.external ? "noopener noreferrer" : undefined}
-            className="text-[15px]"
+            className="text-body"
             iconRight={a.external ? <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden style={{ color: "var(--app-ink-3)" }} /> : undefined}
           >
             {a.label}

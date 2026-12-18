@@ -21,6 +21,7 @@ import { formatDistance, type LngLat } from "@/lib/geo";
 import type { SearchResult } from "@/lib/search/index";
 import TimeScrubber from "./TimeScrubber";
 import { haptic } from "@/lib/haptics";
+import Pill from "@/components/ui/Pill";
 import {
   getScope,
   parseScope,
@@ -378,9 +379,8 @@ export type MapDockProps = {
   onExitRadiusScene: () => void;
 };
 
-/** A dock chip: color-dotted pill with an optional mono count. ≥44px
- *  effective target via the vertical extender (rows are horizontal). */
-function Chip({
+/** Map layer markers and localized counts decorate the shared filter. */
+function DockFilter({
   on,
   color,
   inkOnFill = false,
@@ -399,12 +399,12 @@ function Chip({
   count?: number | null;
 }) {
   return (
-    <button
-      type="button"
+    <Pill
+      dock
+      active={on}
       onClick={onClick}
       title={title}
-      aria-pressed={on}
-      className="dock-chip tap-44-y"
+      className="dock-chip"
       data-on={on || undefined}
       data-ink={inkOnFill || undefined}
       style={{ "--c": color } as React.CSSProperties}
@@ -414,7 +414,7 @@ function Chip({
       {typeof count === "number" && (
         <span className="dock-chip-n">{count.toLocaleString("en-US")}</span>
       )}
-    </button>
+    </Pill>
   );
 }
 
@@ -2653,7 +2653,7 @@ export default function MapDock(props: MapDockProps) {
                     <Sect>Events</Sect>
                     <div className="dock-chips">
                       {visibleTimeWindows.map((w) => (
-                        <Chip
+                        <DockFilter
                           key={w.key}
                           on={
                             (browse.timeModeExplicit && browse.timeMode === w.key) ||
@@ -2664,7 +2664,7 @@ export default function MapDock(props: MapDockProps) {
                           count={browse.eventWindowCounts[w.key] || undefined}
                         >
                           {w.label}
-                        </Chip>
+                        </DockFilter>
                       ))}
                     </div>
                     {showLiveMusic && (
@@ -2716,18 +2716,18 @@ export default function MapDock(props: MapDockProps) {
 
                 <Sect>Towns</Sect>
                 <div className="dock-chips">
-                  <Chip on={activeWhereSel.kind === "county"} color="var(--app-cool)" onClick={goCounty}>
+                  <DockFilter on={activeWhereSel.kind === "county"} color="var(--app-cool)" onClick={goCounty}>
                     Whole county
-                  </Chip>
+                  </DockFilter>
                   {MUNICIPALITIES.map((m) => (
-                    <Chip
+                    <DockFilter
                       key={m.slug}
                       on={activeWhereSel.kind === "town" && activeWhereSel.slug === m.slug}
                       color="var(--app-cool)"
                       onClick={() => goTown(m.slug, m.name)}
                     >
                       {m.name}
-                    </Chip>
+                    </DockFilter>
                   ))}
                 </div>
               </div>
@@ -2803,7 +2803,7 @@ export default function MapDock(props: MapDockProps) {
                 <Sect>Fine tune this view</Sect>
                 <div className="dock-chips">
                   {pane === "layers" && (props.parkingCount > 0 || props.providerLayersAvailable) && (
-                    <Chip
+                    <DockFilter
                       on={props.showParking}
                       color="var(--app-cool)"
                       onClick={() => props.setShowParking((v) => !v)}
@@ -2811,19 +2811,19 @@ export default function MapDock(props: MapDockProps) {
                       title="Downtown city parking garages, with availability when the city feed provides it"
                     >
                       Parking
-                    </Chip>
+                    </DockFilter>
                   )}
                   {pane === "layers" && (props.transitHealth.status !== "unavailable" || props.providerLayersAvailable) && (
-                    <Chip
+                    <DockFilter
                       on={props.showTransit}
                       color="var(--app-cool)"
                       onClick={() => props.setShowTransit((v) => !v)}
                       title="TransIT route lines and stops without changing the rest of this map"
                     >
                       Transit routes
-                    </Chip>
+                    </DockFilter>
                   )}
-                  {pane === "conditions" && <Chip
+                  {pane === "conditions" && <DockFilter
                     on={props.showRadar}
                     color="var(--app-cool)"
                     onClick={() => props.setShowRadar((v) => !v)}
@@ -2836,9 +2836,9 @@ export default function MapDock(props: MapDockProps) {
                     }
                   >
                     Radar
-                  </Chip>}
+                  </DockFilter>}
                   {pane === "conditions" && (props.communityReportCount > 0 || communityReportsOn || props.providerLayersAvailable) && (
-                    <Chip
+                    <DockFilter
                       on={communityReportsOn}
                       color="var(--app-warning-press)"
                       onClick={() => toggleAmenity("community")}
@@ -2846,9 +2846,9 @@ export default function MapDock(props: MapDockProps) {
                       title="Reviewed, unexpired reports submitted by the Frederick community"
                     >
                       Community reports
-                    </Chip>
+                    </DockFilter>
                   )}
-                  {pane === "layers" && <Chip
+                  {pane === "layers" && <DockFilter
                     on={props.roadsNowFullyOn}
                     color="var(--app-brand)"
                     onClick={() => props.setShowRoadsNow(!props.roadsNowFullyOn)}
@@ -2857,8 +2857,8 @@ export default function MapDock(props: MapDockProps) {
                     }
                   >
                     Road reports
-                  </Chip>}
-                  {pane === "layers" && <Chip
+                  </DockFilter>}
+                  {pane === "layers" && <DockFilter
                     on={props.showCameras}
                     color="var(--app-cool)"
                     onClick={() => props.setShowCameras((v) => !v)}
@@ -2871,15 +2871,15 @@ export default function MapDock(props: MapDockProps) {
                     }
                   >
                     Cameras
-                  </Chip>}
-                  {pane === "conditions" && <Chip
+                  </DockFilter>}
+                  {pane === "conditions" && <DockFilter
                     on={props.showRotorcraft}
                     color="var(--app-cool)"
                     onClick={() => props.setShowRotorcraft((v) => !v)}
                     title="Privacy-limited public helicopter activity. Medical and personal calls are never shown"
                   >
                     Helicopter activity
-                  </Chip>}
+                  </DockFilter>}
                 </div>
 
                 {(props.showParking || props.showTransit || props.showRadar || communityReportsOn
@@ -3000,7 +3000,7 @@ export default function MapDock(props: MapDockProps) {
                 <Sect>Frederick details</Sect>
                 <div className="dock-chips">
                   {(props.trailCount > 0 || props.providerLayersAvailable) && (
-                    <Chip
+                    <DockFilter
                       on={props.showTrails}
                       color="var(--app-positive)"
                       onClick={() => props.setShowTrails((v) => !v)}
@@ -3009,10 +3009,10 @@ export default function MapDock(props: MapDockProps) {
                     >
                       <Trees className="mr-2 inline-block opacity-75 relative -top-0.5" size={16} />
                       Trails
-                    </Chip>
+                    </DockFilter>
                   )}
                   {(props.scenicRouteCount > 0 || props.providerLayersAvailable) && (
-                    <Chip
+                    <DockFilter
                       on={props.showScenicRoutes}
                       color="#f97316"
                       onClick={() => props.setShowScenicRoutes((v) => !v)}
@@ -3021,10 +3021,10 @@ export default function MapDock(props: MapDockProps) {
                     >
                       <MapPin className="mr-2 inline-block opacity-75 relative -top-0.5" size={16} />
                       Scenic Routes
-                    </Chip>
+                    </DockFilter>
                   )}
                   {(props.coveredBridgeCount > 0 || props.providerLayersAvailable) && (
-                    <Chip
+                    <DockFilter
                       on={props.showCoveredBridges}
                       color="#ef4444"
                       onClick={() => props.setShowCoveredBridges((v) => !v)}
@@ -3033,10 +3033,10 @@ export default function MapDock(props: MapDockProps) {
                     >
                       <Landmark className="mr-2 inline-block opacity-75 relative -top-0.5" size={16} />
                       Covered Bridges
-                    </Chip>
+                    </DockFilter>
                   )}
                   {props.aerialCount > 0 && (
-                    <Chip
+                    <DockFilter
                       on={props.showAerial}
                       color="var(--app-accent)"
                       inkOnFill
@@ -3045,10 +3045,10 @@ export default function MapDock(props: MapDockProps) {
                       title="Drone photos from the Frederick Radius seasonal archive. Each pin marks where a shot was taken"
                     >
                       Aerial photos
-                    </Chip>
+                    </DockFilter>
                   )}
                   {(props.cemeteryCount > 0 || props.providerLayersAvailable) && (
-                    <Chip
+                    <DockFilter
                       on={props.showCemeteries}
                       color="var(--app-ink-2)"
                       onClick={() => props.setShowCemeteries((v) => !v)}
@@ -3056,11 +3056,11 @@ export default function MapDock(props: MapDockProps) {
                       title="Historic cemeteries from county records"
                     >
                       Cemeteries
-                    </Chip>
+                    </DockFilter>
                   )}
                   
                   {OVERLAYS.filter((o) => o.ready).map((o) => (
-                    <Chip
+                    <DockFilter
                       key={o.key}
                       on={props.activeOverlays.includes(o.key)}
                       color="var(--app-brand)"
@@ -3068,7 +3068,7 @@ export default function MapDock(props: MapDockProps) {
                       title={o.sources}
                     >
                       {o.label}
-                    </Chip>
+                    </DockFilter>
                   ))}
                   {props.activeOverlays.includes("land-value") && (
                     <div style={{ padding: 16, background: "rgba(255,255,255,0.05)", borderRadius: 12, marginTop: 12, border: "1px solid var(--app-border)" }}>
@@ -3110,7 +3110,7 @@ export default function MapDock(props: MapDockProps) {
                   <>
                     <Sect>Saved</Sect>
                     <div className="dock-chips">
-                      <Chip
+                      <DockFilter
                         on={props.showSavedOnly}
                         color="var(--app-brand)"
                         onClick={() => props.setShowSavedOnly((v) => !v)}
@@ -3118,7 +3118,7 @@ export default function MapDock(props: MapDockProps) {
                         title="Show only the places you saved"
                       >
                         Saved places
-                      </Chip>
+                      </DockFilter>
                     </div>
                   </>
                 )}
@@ -3127,7 +3127,7 @@ export default function MapDock(props: MapDockProps) {
                   <>
                     <Sect>Radius fieldwork</Sect>
                     <div className="dock-chips">
-                      <Chip
+                      <DockFilter
                         on={props.fieldNotesOnly}
                         color="var(--app-brand)"
                         onClick={() => props.setFieldNotesOnly((v) => !v)}
@@ -3136,7 +3136,7 @@ export default function MapDock(props: MapDockProps) {
                       >
                         <NotebookPen className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
                         Checked field notes
-                      </Chip>
+                      </DockFilter>
                     </div>
                   </>
                 )}

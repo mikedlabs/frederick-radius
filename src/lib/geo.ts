@@ -115,7 +115,7 @@ export function isInsideFrederickCounty(lat: number, lng: number): boolean {
  */
 const RING: ReadonlyArray<readonly [number, number]> = COUNTY_RING as [number, number][];
 
-function pointInCountyRing(lng: number, lat: number): boolean {
+export function pointInCountyRing(lng: number, lat: number): boolean {
   let inside = false;
   let j = RING.length - 1;
   for (let i = 0; i < RING.length; i++) {

@@ -227,17 +227,10 @@ function Card({
           </span>
         </div>
 
-        {/* Raised-only face content: the verified field note + deal tag —
-            the rich, human fields stay on the brand plate. */}
-        {(place.field_note_tip || place.deal_hook) && (
+        {place.field_note_tip && (
           <div className="sw-facebody">
-            {place.field_note_tip && (
-              <>
-                <p className="sw-tip">{place.field_note_tip}</p>
-                <p className="sw-tipsrc">Field note · verified at the source</p>
-              </>
-            )}
-            {place.deal_hook && <span className="sw-dealtag">{place.deal_hook}</span>}
+            <p className="sw-tip">{place.field_note_tip}</p>
+            <p className="sw-tipsrc">Field note</p>
           </div>
         )}
       </div>

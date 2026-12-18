@@ -41,6 +41,7 @@ describe("generated source registry", () => {
         .map((source) => source.id)
         .sort(),
     ).toEqual([
+      "md_dnr_owned_state_parks",
       "nws_forecast",
       "open_brewery_db",
       "transit_gtfs",

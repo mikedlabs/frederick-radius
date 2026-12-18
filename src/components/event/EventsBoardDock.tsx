@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Pill from "@/components/ui/Pill";
 import styles from "./EventsBoardDock.module.css";
 import {
   useEffect,
@@ -158,10 +159,7 @@ export type EventsBoardDockProps = {
   setSort: (s: EventSortKey) => void;
 };
 
-/** One dock chip: a color-dotted pill with an optional mono count. The
- *  active fill DARKENS the accent toward ink (the *-press analog) so white
- *  text clears AA on light golds/ambers — same rule the shipped cards use
- *  for category text on light accents. ≥44px effective via .tap-44-y. */
+/** Keep the compact date ribbon, source colors and counts on the shared filter. */
 function EbChip({
   on,
   color,
@@ -187,18 +185,15 @@ function EbChip({
   className?: string;
 }) {
   return (
-    <button
-      type="button"
+    <Pill
+      dock
+      active={on}
       data-events-preset={preset}
-      aria-pressed={on}
       aria-label={ariaLabel}
       onClick={onClick}
-      className={`eb-chip tap-44-y${quiet ? " eb-chip-quiet" : ""} ${className || ""}`}
+      className={`eb-chip${quiet ? " eb-chip-quiet" : ""} ${className || ""}`}
       data-on={on || undefined}
-      style={{
-        ...(color ? { "--c": color } : {}),
-        minHeight: 44,
-      } as React.CSSProperties}
+      style={color ? { "--c": color } as React.CSSProperties : undefined}
     >
       {Icon ? (
         <Icon className="shrink-0" size={18} strokeWidth={2.25} aria-hidden />
@@ -207,7 +202,7 @@ function EbChip({
       ) : null}
       <span className="truncate">{children}</span>
       {typeof count === "number" && count > 0 && <span className="eb-chip-n">{count}</span>}
-    </button>
+    </Pill>
   );
 }
 
@@ -928,7 +923,7 @@ export default function EventsBoardDock(props: EventsBoardDockProps) {
 
               {categories.length > 0 && (
                 <details className="group mt-4 border-y" style={{ borderColor: "var(--app-border)" }}>
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-[12px] font-semibold text-[var(--app-ink-2)]">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-meta font-semibold text-[var(--app-ink-2)]">
                     <span>
                       {draft.cat
                         ? `Category · ${categories.find((item) => item.slug === draft.cat)?.name ?? draft.cat}`
@@ -1017,7 +1012,7 @@ export default function EventsBoardDock(props: EventsBoardDockProps) {
                   value={draft.day ?? ""}
                   min={new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date(nowISO))}
                   onChange={(e) => pickDay(e.target.value || null)}
-                  className="ml-auto h-8 rounded-[var(--app-radius-sm)] border px-2 font-mono text-[12px]"
+                  className="ml-auto h-8 rounded-[var(--app-radius-sm)] border px-2 font-mono text-meta"
                   style={{ borderColor: "var(--app-border)", background: "var(--app-bg)", color: "var(--app-ink)" }}
                 />
               </label>

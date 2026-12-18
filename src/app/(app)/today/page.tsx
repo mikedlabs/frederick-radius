@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { socialMetadata } from "@/lib/seo/social-metadata";
 import { cookies } from "next/headers";
-import { parseScope, SCOPE_COOKIE, type Scope } from "@/lib/scope";
-import { Fragment, Suspense } from "react";
+import { parseScope, scopeTownSlug, SCOPE_COOKIE, type Scope } from "@/lib/scope";
+import { Suspense } from "react";
 import TodayCard from "@/components/today/TodayCard";
 import { WeatherPending } from "@/components/today/TodayWeatherView";
 import TodayPlanTonightLink from "@/components/today/TodayPlanTonightLink";
@@ -29,7 +29,7 @@ import LocalNewsBrief, { LocalNewsLoading } from "@/components/news/LocalNewsBri
 import { formatEasternDateline } from "@/lib/format/easternClock";
 import DaypartNeeds from "@/components/today/DaypartNeeds";
 import CravingStrip from "@/components/now/CravingStrip";
-import { buildDaypartRows } from "@/lib/loaders/daypartPicks";
+import { buildDaypartRows, daypartOpenCount } from "@/lib/loaders/daypartPicks";
 import TodayEventsRecovery from "@/components/today/TodayEventsRecovery";
 import {
   selectTodayEvents, selectTomorrowEvent,
@@ -118,7 +118,7 @@ export default async function HomePage({ searchParams }: {
     new Promise<null>((resolve) => setTimeout(() => resolve(null), 400)),
   ]);
   const baseDaypartRows = buildDaypartRows(now, null);
-  const countyConfirmedOpenCount = getOpenNowSnapshot(now).count;
+  const countyConfirmedOpenCount = daypartOpenCount(getOpenNowSnapshot(now));
   // A town change updates both the event shortlist and place recommendations.
   const decisionLead = (
     <Suspense fallback={<OpenPlaceLead rows={baseDaypartRows} note={null} countyConfirmedOpenCount={countyConfirmedOpenCount} />}>
@@ -142,10 +142,8 @@ export default async function HomePage({ searchParams }: {
     </div>
   );
 
-  // Include the agenda in the cached county document. A stream segment
-  // would need a client script to move it into place. On a scoped request
-  // the shared snapshot can still stream separately from the masthead.
-  const AgendaBoundary = staticRoute ? Fragment : Suspense;
+  // The bounded archive read also belongs in the town document. Moving a
+  // late agenda fragment out of a streaming template requires JavaScript.
   const whatsOn = (
     <div id="whats-on" style={{ scrollMarginTop: "calc(var(--app-topbar-h, 56px) + 12px)" }}>
       <WhatsOn eventsPromise={eventsPromise} now={now} initialScope={initialScope} />
@@ -195,6 +193,7 @@ export default async function HomePage({ searchParams }: {
                   <TodayScopeStatus density="hero" initialScope={initialScope} />
                 </Suspense>
               }
+              actions={<TodayQuickNeeds section="primary" initialScope={initialScope} />}
               weather={
                 <Suspense fallback={<WeatherPending />}>
                   <TodayCard density="masthead" />
@@ -202,18 +201,15 @@ export default async function HomePage({ searchParams }: {
               }
             />
             <div data-today-events id="day-picks" className={dashboard.picks}>
-              <AgendaBoundary>
-                <DashboardPlan eventsPromise={eventsPromise} now={now} initialScope={initialScope}>
-                  {whatsOn}
-                </DashboardPlan>
-              </AgendaBoundary>
+              <DashboardPlan eventsPromise={eventsPromise} now={now} initialScope={initialScope}>
+                {whatsOn}
+              </DashboardPlan>
             </div>
             <details className={dashboard.travel} data-today-transport>
               <summary>
                 <Footprints size={21} aria-hidden />Getting around
                 <ChevronRight aria-hidden size={19} />
               </summary>
-              <Link href="/today/two-hours-downtown" prefetch={false}>Walk downtown <ChevronRight aria-hidden size={16} /></Link>
               <Link href="/parking" prefetch={false}>Find parking <ChevronRight aria-hidden size={16} /></Link>
               <Link href="/transit" prefetch={false}>Bus map &amp; MARC trains <ChevronRight aria-hidden size={16} /></Link>
             </details>
@@ -249,9 +245,7 @@ export default async function HomePage({ searchParams }: {
 
       <section aria-labelledby="today-explore-heading" className={styles.quickNeeds}>
         <h2 id="today-explore-heading" className={styles.utilityHeading}>Practical information</h2>
-        {/* Keep all four utility doors together once, after the current local
-            answers, with the existing category disclosure below them. */}
-        <TodayQuickNeeds><CravingStrip /></TodayQuickNeeds>
+        <TodayQuickNeeds section="services"><CravingStrip /></TodayQuickNeeds>
         <div className={styles.planLink}>
           <Suspense fallback={null}><TodayPlanTonightLink /></Suspense>
         </div>
@@ -313,7 +307,7 @@ function OpenPlaceLead({
 }: {
   rows: DaypartRows;
   note: string | null;
-  countyConfirmedOpenCount?: number;
+  countyConfirmedOpenCount?: ReturnType<typeof daypartOpenCount>;
 }) {
   return (
     <DaypartNeeds
@@ -337,7 +331,7 @@ async function WeatherAwareOpenPlaceLead({
   now: Date;
   baseRows: DaypartRows;
   forecastPromise: ReturnType<typeof getNwsForecast>;
-  countyConfirmedOpenCount?: number;
+  countyConfirmedOpenCount?: ReturnType<typeof daypartOpenCount>;
 }) {
   const forecast = await forecastPromise;
   const lean = leanFromForecast(forecast, now);
@@ -400,13 +394,15 @@ function easternStartHour(iso: string): number {
 /** The same bounded, source-verified shortlist powers server paint and client recovery. */
 async function WhatsOn({ eventsPromise, now, initialScope }: { eventsPromise: EventsPromise; now: Date; initialScope: Scope }) {
   const snapshot = await eventsPromise;
-  const events = selectTodayEvents(snapshot.publicEvents, now, 1,
+  const town = scopeTownSlug(initialScope);
+  const pool = town ? snapshot.publicEvents.filter(event => event.municipality === town) : snapshot.publicEvents;
+  const events = selectTodayEvents(pool, now, 3,
     (event) => parseRecoveryEventVisual(eventCardVisual(event, { venuePhotos: "free-reviewed" })),
     "cards",
   );
-  const tomorrow = selectTomorrowEvent(snapshot.publicEvents, now, events);
+  const tomorrow = selectTomorrowEvent(pool, now, events);
   const initialResponse = snapshot.sourceHealth.degraded && events.length === 0 && !tomorrow
-    ? undefined : { events, tomorrow, partial: snapshot.sourceHealth.degraded };
+    ? undefined : { events, tomorrow, partial: snapshot.sourceHealth.degraded, nowMs: now.getTime() };
   const weekendFriday = easternDayKey(new Date(buildHorizonBounds(now).weekendStart));
   return <TodayEventsRecovery initialResponse={initialResponse} scoped initialScope={initialScope} weekendFriday={weekendFriday} evening={easternStartHour(now.toISOString()) >= 17} />;
 }

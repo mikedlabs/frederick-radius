@@ -149,6 +149,13 @@
   .caption { display: block; }
   .go { margin-top: .5rem; }
 }
+/* A short single pane keeps today's actions and calendar together. */
+@media (max-height: 41rem) {
+  @container dashboard (max-width: 35.99rem) {
+    .scene { max-height: max(125px, 22svh); }
+    .caption { padding-block: .375rem; }
+  }
+}
 @media (max-height: 30rem) {
   .scene { height: max(125px, 32svh); }
   .caption strong { font-size: 1.7rem; }

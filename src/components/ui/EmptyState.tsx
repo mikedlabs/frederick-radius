@@ -73,7 +73,7 @@ export default function EmptyState({
       style={{ borderColor: "var(--app-border)" }}
     >
       <h3
-        className="flex items-start gap-2 font-sans text-[17px] font-semibold leading-snug tracking-[-0.01em] text-pretty"
+        className="flex items-start gap-2 font-sans text-lead font-semibold leading-snug tracking-[-0.01em] text-pretty"
         style={{ color: "var(--app-ink)" }}
       >
         <Icon aria-hidden className="mt-[3px] h-[18px] w-[18px] shrink-0" strokeWidth={1.75} style={{ color: t.color }} />
@@ -81,7 +81,7 @@ export default function EmptyState({
       </h3>
       {body && (
         <p
-          className="mt-1.5 max-w-prose pl-[26px] text-[14px] leading-relaxed text-pretty"
+          className="mt-1.5 max-w-prose pl-[26px] text-small leading-relaxed text-pretty"
           style={{ color: "var(--app-ink-2)" }}
         >
           {body}
@@ -91,7 +91,7 @@ export default function EmptyState({
         <div className="mt-4 pl-[26px]">
           <Link
             href={cta.href}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--app-radius-md)] border border-[var(--app-control-border)] bg-[var(--app-bg)] px-4 text-[14px] font-semibold text-[var(--app-ink)] transition-colors hover:bg-[var(--app-bg-sunken)]"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--app-radius-md)] border border-[var(--app-control-border)] bg-[var(--app-bg)] px-4 text-small font-semibold text-[var(--app-ink)] transition-colors hover:bg-[var(--app-bg-sunken)]"
           >
             {cta.label}
           </Link>
@@ -101,7 +101,7 @@ export default function EmptyState({
         <div className="mt-2 pl-[26px]">
           <Link
             href={secondary.href}
-            className="tap-44-y inline-flex text-[13px] underline underline-offset-2"
+            className="tap-44-y inline-flex text-meta-lg underline underline-offset-2"
             style={{ color: "var(--app-ink-2)" }}
           >
             {secondary.label}

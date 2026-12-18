@@ -34,7 +34,10 @@ describe("Today masthead composition", () => {
     }));
     expect(html).toContain("<h1");
     expect(html).toContain("This afternoon in Frederick County");
-    expect(html).toContain("Loading forecast");
+    expect(html).toContain('data-weather-state="pending"');
+    expect(html).toContain('aria-busy="true"');
+    expect(html).toContain("shimmer");
+    expect(html).not.toMatch(/Loading forecast|Checking|°/);
     // The real pending owner preserves immediate access without a second route
     // or claiming a provider read before the bounded child resolves.
     expect(html.match(/href="\/pulse\?open=weather"/g)).toHaveLength(1);

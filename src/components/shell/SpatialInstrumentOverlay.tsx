@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useCurrentPins } from "@/components/map/useCurrentPins";
 import type { EventPin, MapPinPlace } from "@/components/map/types";
 import { FREDERICK_COUNTY_BOUNDS } from "@/components/map/constants";
 import FloatingStatusCapsule from "@/components/shell/FloatingStatusCapsule";
@@ -114,8 +115,8 @@ function buildInitialTelemetry(townSlug: string | null): SpatialTelemetryState {
 }
 
 export default function SpatialInstrumentOverlay({
-  places,
-  linkedPlaces = places,
+  places: allPins,
+  linkedPlaces: linkedPins,
   linkedLabel,
   placesStatus = "ready",
   showParking = false,
@@ -165,6 +166,8 @@ export default function SpatialInstrumentOverlay({
     catFilter: VisualFilterKey;
   }) => void;
 }) {
+  const places = useCurrentPins(allPins);
+  const linkedPlaces = useCurrentPins(linkedPins ?? places);
   const sp = useSearchParams();
   const appearance = useSyncExternalStore<Appearance>(
     subscribeAppearance,
@@ -504,6 +507,8 @@ export default function SpatialInstrumentOverlay({
       feature_score: p.feature_score,
       hasCuratedPhoto: Boolean(getLandmarkPhoto(p.slug)),
       openStatusState: p.open_status?.state,
+      hours_verified: p.hours_verified,
+      hours_updated_at: p.hours_updated_at,
     }));
 
     // Honor precomputed open_status on MapPinPlace alongside active category family

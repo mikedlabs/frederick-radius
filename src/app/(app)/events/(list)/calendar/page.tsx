@@ -41,10 +41,10 @@ export default async function CalendarPage({
       <header className="space-y-1">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.1em]" style={{ color: "var(--app-ink-3)" }}>
+            <p className="text-caption font-medium uppercase tracking-[0.1em]" style={{ color: "var(--app-ink-3)" }}>
               Monthly calendar
             </p>
-            <h1 className="font-serif text-[24px] font-semibold tracking-tight" style={{ color: "var(--app-ink)" }}>
+            <h1 className="font-serif text-heading font-semibold tracking-tight" style={{ color: "var(--app-ink)" }}>
               Events calendar
             </h1>
           </div>

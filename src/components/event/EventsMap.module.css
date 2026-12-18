@@ -77,7 +77,7 @@
   cursor: zoom-in;
 }
 .cluster > span {
-  font-size: 14px;
+  font-size: var(--app-size-small);
   font-weight: 600;
 }
 .pin[aria-pressed="true"] .cluster,

@@ -125,7 +125,7 @@ export default function CollapsibleSection({
         <span className="eyebrow" style={{ color: "var(--app-ink-3)" }}>{title}</span>
         {typeof count === "number" && !countAriaOnly && (
           <span
-            className="text-[10px] font-medium uppercase tracking-[0.1em] tabular-nums"
+            className="text-caption font-medium uppercase tracking-[0.1em] tabular-nums"
             style={{ color: "var(--app-ink-3)" }}
           >
             {count}

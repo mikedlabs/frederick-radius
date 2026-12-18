@@ -558,6 +558,29 @@ describe("selected-place decision cue", () => {
     });
   });
 
+  it("rechecks cached map evidence as the start approaches and rejects estimated ends", () => {
+    const pin = {
+      slug: "matinee", title: "Matinee", starts_at: "2026-08-03T15:30:00.000Z",
+      ends_at: "2026-08-03T17:00:00.000Z", venue_name: "Carroll Creek Amphitheater",
+      lng: ORIGIN.lng, lat: ORIGIN.lat, category: "music",
+      source_label: "Example publisher", source_url: "https://example.test/event",
+      source_confidence: "verified" as const, source_verified: true,
+      verified_at: "2026-08-03T15:00:00.000Z", verification_expires_at: "2026-08-06T15:00:00.000Z",
+    };
+    for (const patch of [{ verified_at: "2026-08-01T15:00:00.000Z" },
+      { published_time: "start" as const }, { status: "postponed" as const }]) {
+      const surface = buildMapPeekDecisionSurface({
+        place: { slug: "creek", deal_hook: undefined }, hostedEvent: { ...pin, ...patch }, now: NOW,
+      });
+      expect(surface?.lead?.eventState).not.toBe("happening-now");
+    }
+    const upcoming = buildMapPeekDecisionSurface({
+      place: { slug: "creek", deal_hook: undefined },
+      hostedEvent: { ...pin, starts_at: "2026-08-03T18:00:00Z", published_time: "date" }, now: NOW,
+    });
+    expect(upcoming?.lead?.eventState).not.toBe("upcoming");
+  });
+
   it("keeps a verified event underway and labels it as happening now", () => {
     const surface = buildMapPeekDecisionSurface({
       place: { slug: "creek", deal_hook: undefined },

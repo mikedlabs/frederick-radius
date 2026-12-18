@@ -34,28 +34,16 @@ describe("Field Notes verification evidence", () => {
       label: "verified 5d ago",
       current: true,
     });
-    expect(fieldNoteCheck("2026-06-15", at("2026-07-06T12:00:00Z"))).toEqual({
-      label: "verified 3w ago",
-      current: true,
-    });
-    // A date ahead of the clock (a check recorded later the same day in
-    // another zone) is still a current check.
-    expect(fieldNoteCheck("2026-06-15", at("2026-06-14T23:00:00Z"))).toEqual({
-      label: "verified just now",
-      current: true,
-    });
+    expect(fieldNoteCheck("2026-06-15", at("2026-06-14T23:00:00Z"))).toBeNull();
   });
 
-  it("prints the month of an older check and stops calling it verified", () => {
-    expect(FIELD_NOTE_CHECK_WINDOW_DAYS).toBe(60);
-    // Day 60 is the last day inside the window, day 61 the first outside it.
-    expect(fieldNoteCheck("2026-06-15", at("2026-08-14T12:00:00Z"))).toEqual({
-      label: "verified 8w ago",
-      current: true,
+  it("uses the exact seven-day boundary for every source date", () => {
+    expect(FIELD_NOTE_CHECK_WINDOW_DAYS).toBe(7);
+    expect(fieldNoteCheck("2026-06-15", at("2026-06-22T00:00:00Z"))).toEqual({
+      label: "verified 7d ago", current: true,
     });
-    expect(fieldNoteCheck("2026-06-15", at("2026-08-15T12:00:00Z"))).toEqual({
-      label: "last checked Jun 2026",
-      current: false,
+    expect(fieldNoteCheck("2026-06-15", at("2026-06-22T00:00:00.001Z"))).toEqual({
+      label: "last checked Jun 2026", current: false,
     });
     // The production case: a June check read on November 25.
     const november = at("2026-11-25T15:00:00Z");
@@ -70,12 +58,8 @@ describe("Field Notes verification evidence", () => {
     expect(fieldNoteCheck("2027-06-12", november)).toBeNull();
     expect(verifiedLabel("2027-06-12", november)).toBeNull();
     expect(fieldNoteCheck("2026-11-28T12:00:00Z", november)).toBeNull();
-    // Clock and time zone skew of up to two days still reads as current.
-    expect(fieldNoteCheck("2026-11-26", november)).toEqual({
-      label: "verified just now",
-      current: true,
-    });
-    expect(fieldNoteCheck("2026-11-27T14:00:00Z", november)?.current).toBe(true);
+    expect(fieldNoteCheck("2026-11-26", november)).toBeNull();
+    expect(fieldNoteCheck("2026-11-27T14:00:00Z", november)).toBeNull();
   });
 
   it("reads a date-only check as the calendar day it records", () => {

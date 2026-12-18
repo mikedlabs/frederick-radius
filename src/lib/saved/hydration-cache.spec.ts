@@ -19,6 +19,7 @@ const samplePlace = (slug: string): PlaceCardData =>
     municipality: "frederick",
     geom: { lng: -77.41, lat: 39.41 },
     hours_verified: true,
+    hours_updated_at: "2026-11-30T16:00:00Z",
     hours: {
       mon: [{ open: "11:00", close: "21:00" }],
       tue: [{ open: "11:00", close: "21:00" }],
@@ -69,6 +70,22 @@ describe("saved hydration cache", () => {
     );
     expect(expired.complete).toBe(false);
     expect(expired.places.size).toBe(0);
+  });
+
+  it("drops cached claims when evidence expires or a row loses its schedule", () => {
+    const at = Date.parse("2026-11-30T17:00:00Z");
+    const status = { state: "open", closesAt: "21:00", closingSoon: false } as const;
+    cacheSavedPlaces(["expires", "missing"], [
+      { ...samplePlace("expires"), hours_updated_at: "2026-11-23T17:00:00Z", open_status: status },
+      { ...samplePlace("missing"), hours: undefined, open_status: status },
+    ], at);
+    const result = readCachedSavedPlaces(["expires", "missing"], at + 1);
+    expect(result.complete).toBe(true);
+    for (const row of result.places.values()) {
+      expect(row.hours_verified).toBe(false);
+      expect(row.hours).toBeUndefined();
+      expect(row.open_status.state).toBe("unknown");
+    }
   });
 
   it("caches resolved saved events by canonical and alias slugs without caching transient failures", () => {

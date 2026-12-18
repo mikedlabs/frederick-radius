@@ -104,6 +104,31 @@ it("retains the canonical town and exact return section in server links while th
   expect(doc.body.textContent).not.toContain("County fixture");
 });
 
+it("retains matching town picks and the evening lens in the suspended server preview", () => {
+  navigation.suspend = true;
+  const html = renderToString(<TodayEventsRecovery scoped initialScope="town:brunswick" evening
+    initialResponse={{ partial: false, events: [brunswickEvent] }} />);
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  expect(doc.body.textContent).toContain("Brunswick fixture");
+  expect(doc.querySelector("header a")?.getAttribute("href")).toBe(
+    "/events?in=brunswick&returnTo=%2Ftoday%3Fin%3Dbrunswick%23whats-on&lens=today&tod=evening",
+  );
+});
+
+it("rejects a wrong-town recovery without repeating the read or promising an empty calendar", async () => {
+  navigation.query = "in=brunswick";
+  const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => countyResponse });
+  vi.stubGlobal("fetch", fetchMock);
+  const host = document.createElement("div"), root = createRoot(host);
+  try {
+    await act(async () => root.render(<TodayEventsRecovery scoped initialScope="town:brunswick"
+      initialResponse={{ partial: false, events: [brunswickEvent], tomorrow: countyEvent }} />));
+    await vi.waitFor(() => expect(host.textContent).toContain("Event picks are unavailable here"));
+    expect(host.textContent).not.toContain("County fixture");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  } finally { await act(async () => root.unmount()); }
+});
+
 it("keeps explicit whole-county selection over a remembered town and restores the Today query at its events section", async () => {
   setScope("town:brunswick");
   navigation.query = "in=county&intent=arts";

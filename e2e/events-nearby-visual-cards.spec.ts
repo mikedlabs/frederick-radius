@@ -4,6 +4,7 @@ import type { EventWithMeta } from "../src/lib/loaders/events";
 import { eventCardVisual } from "../src/components/event/eventVisuals";
 import { eventDateBlock } from "../src/lib/events/format";
 import { eventDecisionTime } from "../src/lib/events/decision-facts";
+import { eventCredit } from "../src/lib/events/source-label";
 import { eventRowClockParts, eventRowTimingNote } from "../src/components/event/eventRowTiming";
 import { nearbyParksPhotoPlan } from "../src/lib/nearby-parks-layout";
 import { dismissReturnBridge, emptyReturnBridgeState, RETURN_BRIDGE_STORAGE_KEY } from "../src/lib/return-bridge";
@@ -833,7 +834,7 @@ test("native Event full-document Back restores its actual opener after a BFCache
   await context.route("**/api/today/events?*", async route => {
     expect(route.request().method()).toBe("GET");
     const time = new Intl.DateTimeFormat("en-US", { timeZone: seed.timezone, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-    await route.fulfill({ json: { partial: false, events: [{ slug: seed.slug, title: seed.title,
+    await route.fulfill({ json: { partial: false, events: [{ ...eventCredit(seed), slug: seed.slug, title: seed.title,
       venue: seed.venue_name, municipality: seed.municipality, time: time.format(new Date(seed.starts_at)),
       endTime: time.format(new Date(seed.ends_at)), moment: "Later", image: null, free: seed.is_free,
       ...(seed.price_text ? { price: seed.price_text } : {}) }] } });

@@ -188,6 +188,7 @@ describe("MapListPeek", () => {
     expect(html).toContain("Trivia Night");
     expect(html).toContain("6:30");
     expect(html).toContain("PM");
+    expect(eventTimePlate({ starts_at: event.starts_at, published_time: "date" })).toEqual({ time: "Time", period: "TBA" });
     expect(eventTimePlate({ starts_at: event.starts_at, is_all_day: true })).toEqual({
       time: "All",
       period: "day",

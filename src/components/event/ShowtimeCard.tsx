@@ -2,8 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { Surface } from "@/components/ui/Row";
 import { ChevronRight } from "lucide-react";
 import ItineraryButton from "@/components/saved/ItineraryButton";
+import { EventCreditLine } from "./EventEvidence";
+import type { EventCredit } from "@/lib/events/source-label";
 import type { Showtime } from "@/lib/events/showtimes";
 import { formatEventDate } from "@/lib/format/eventTime";
 import { proxyPhotoAtWidth } from "@/lib/format/img";
@@ -19,6 +22,8 @@ type Props = {
   title: string;
   venue: string;
   showtimes: readonly Showtime[];
+  credit?: EventCredit;
+  nowMs?: number;
   surface: "today" | "events";
   visual?: EventCardVisual | null;
   fallbackVenueSlug?: string;
@@ -35,7 +40,7 @@ type Props = {
 /** The production itself has no single destination or saved state. Every
  * time keeps its own real link and an independent, adjacent Save control. */
 export function ShowtimeCard({
-  title, venue, showtimes, surface, visual = null, fallbackVenueSlug,
+  title, venue, showtimes, credit, nowMs, surface, visual = null, fallbackVenueSlug,
   dateLabel, accessLabel, headingLevel = 3, save = true, preview = false, compact = false, priorityImage = false, lead = false,
 }: Props) {
   const Anchor = preview ? "a" : Link;
@@ -45,7 +50,7 @@ export function ShowtimeCard({
   const source = image && placePhotoFailureSignalSrc(proxyPhotoAtWidth(image.src, 112));
   const canSave = save && !preview;
   return (
-    <article data-showtime-card data-showtime-surface={surface} data-compact={compact || undefined} className={styles.card}>
+    <Surface variant="ruled" data-showtime-card data-showtime-surface={surface} data-compact={compact || undefined} className={styles.card}>
       <div className={styles.content}>
         <header className={styles.header}>
           {image && source && (
@@ -91,8 +96,9 @@ export function ShowtimeCard({
             );
           })}
         </ul>
+        <EventCreditLine sourceLabel={credit?.sourceLabel} checkedAt={credit?.checkedAt} startsAt={showtimes[0]?.starts_at} nowMs={nowMs} />
         {image && <EventVisualCredit visual={image} listedVenue={venue} compact className={styles.credit} />}
       </div>
-    </article>
+    </Surface>
   );
 }

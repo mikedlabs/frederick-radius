@@ -1,4 +1,7 @@
 import type { SourceConfidence } from "@/lib/provenance";
+import { sourceTimeMs } from "@/lib/source-time";
+import { isEventLiveNow } from "@/lib/eventWhenLabel";
+import { publishedEventTime } from "./published-time";
 
 type EventDecisionVerificationInput = {
   starts_at: string;
@@ -23,7 +26,33 @@ const HOUR_MS = 60 * 60 * 1_000;
 const MAP_EVENT_NEAR_TERM_MS = 48 * HOUR_MS;
 const MAP_EVENT_NEAR_TERM_FRESHNESS_MS = 24 * HOUR_MS;
 const MAP_EVENT_LATER_FRESHNESS_MS = 7 * 24 * HOUR_MS;
-const MAP_EVENT_CLOCK_SKEW_MS = 5 * 60 * 1_000;
+
+/** Display the same age limit used for decisions. Without a reliable clock
+ * apply the shorter limit until the browser has one. */
+export function eventCheckMaxAge(startsAt: string | undefined, nowMs?: number): number {
+  const start = startsAt ? Date.parse(startsAt) : Number.NaN;
+  return Number.isFinite(start) && nowMs !== undefined && start - nowMs > MAP_EVENT_NEAR_TERM_MS
+    ? MAP_EVENT_LATER_FRESHNESS_MS
+    : MAP_EVENT_NEAR_TERM_FRESHNESS_MS;
+}
+
+export type LiveEventInput = Partial<EventDecisionVerificationInput> & {
+  starts_at: string;
+  ends_at?: string | null;
+  is_all_day?: boolean;
+  status?: string;
+  source?: string;
+  published_time?: "date" | "start" | "range";
+};
+
+/** A calendar overlap alone is useful for discovery but cannot support
+ * "Happening now". Require an actual published end and fresh publisher evidence. */
+export function isConfirmedLiveEvent(event: LiveEventInput, now: Date): boolean {
+  if ((event.status ?? "scheduled") !== "scheduled" || !event.ends_at ||
+      !event.confidence || !isEventLiveNow(event, now)) return false;
+  return publishedEventTime({ ...event, ends_at: event.ends_at }) === "range" &&
+    eventDecisionVerification({ ...event, confidence: event.confidence }, now).sourceVerified;
+}
 
 /** A far-future performance enters the stricter window while a tab is open.
  * Never let the original seven-day deadline carry a stale check across that boundary. */
@@ -39,13 +68,14 @@ export function eventArrivalDeadline(event: EventDecisionVerificationInput, now:
 
 /** Only an http(s) page may be offered as an event's public source link. */
 function publicSourceUrl(value: string | null | undefined): string | undefined {
-  const url = value?.trim();
-  return url && /^https?:\/\//i.test(url) ? url : undefined;
-}
-
-function validIso(value: string | null | undefined): string | undefined {
-  if (!value || !Number.isFinite(Date.parse(value))) return undefined;
-  return new Date(value).toISOString();
+  const url = typeof value === "string" ? value.trim() : undefined;
+  if (!url || !/^https?:\/\//i.test(url)) return undefined;
+  try {
+    const parsed = new URL(url);
+    return parsed.hostname && !parsed.username && !parsed.password ? url : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /**
@@ -59,21 +89,15 @@ export function eventDecisionVerification(
   now: Date = new Date(),
 ): EventDecisionVerification {
   const sourceUrl = publicSourceUrl(event.source_url);
-  const verifiedAt = validIso(event.last_verified_at);
-  const verifiedAtMs = verifiedAt ? Date.parse(verifiedAt) : Number.NaN;
-  const startsAtMs = Date.parse(event.starts_at);
+  const verifiedAtMs = sourceTimeMs(event.last_verified_at);
   const nowMs = now.getTime();
-  const nearTerm =
-    !Number.isFinite(startsAtMs) || startsAtMs - nowMs <= MAP_EVENT_NEAR_TERM_MS;
-  const maxAge = nearTerm
-    ? MAP_EVENT_NEAR_TERM_FRESHNESS_MS
-    : MAP_EVENT_LATER_FRESHNESS_MS;
+  const maxAge = eventCheckMaxAge(event.starts_at, nowMs);
   const verificationAge = nowMs - verifiedAtMs;
-  const acceptedVerifiedAt =
-    Number.isFinite(verificationAge) &&
-    verificationAge >= -MAP_EVENT_CLOCK_SKEW_MS
-      ? verifiedAt
-      : undefined;
+  // A recorded check must already have happened on the decision clock.
+  // Keep an old timestamp for attribution, but never let it earn a live label.
+  const acceptedVerifiedAt = Number.isFinite(verificationAge) && verificationAge >= 0
+    ? new Date(verifiedAtMs).toISOString()
+    : undefined;
   const verificationExpiresAt = acceptedVerifiedAt
     ? new Date(verifiedAtMs + maxAge).toISOString()
     : undefined;

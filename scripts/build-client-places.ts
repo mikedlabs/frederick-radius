@@ -131,10 +131,8 @@ const slim = publicPlaces().map((p) => {
     // boolean instead of shipping the full author/profile/report record with
     // every client row. Sheets hydrate the rich attribution only when opened.
     google_photo_policy_passed: d.google_photo_url ? true : undefined,
-    // Browser code cannot safely read the private HOURS_FRESHNESS_ENFORCED
-    // env var. Stamp the build policy into each slim row; strict builds can
-    // continue aging schedules out at runtime, staged builds keep legacy
-    // verified schedules available until the refresh snapshot is populated.
+    // Keep the existing field for older clients. Current clients always
+    // recheck the source clock, even on a legacy row without the marker.
     hours_policy_strict: hoursFreshnessEnforced(),
     // /api/want historically matches the canonical RAW category first, then
     // decorates the matched rows. Preserve that distinction so the slim route

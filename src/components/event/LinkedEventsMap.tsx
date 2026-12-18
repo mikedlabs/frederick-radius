@@ -13,6 +13,7 @@ import { withBrowseReturnTo } from "@/lib/browse-return";
 import { statusLabel } from "@/lib/event-status";
 import { hasPhysicalAttendance } from "@/lib/events/attendance";
 import { eventIdentity } from "@/lib/events/browsePayload";
+import { EventEvidence } from "./EventEvidence";
 import { eventDecisionLocation, eventDecisionTime } from "@/lib/events/decision-facts";
 import { eventDetailDestinations } from "@/lib/events/detail-destinations";
 import { eventDisplayTitle } from "@/lib/events/display-title";
@@ -184,6 +185,7 @@ export function LinkedEventsMap({ events, nowISO, selectedId, onSelect, returnTo
                   <ArrowUpRight aria-hidden size={20} />
                 </span>
                 <span className={styles.where}>{[eventDecisionLocation(event), price].filter(Boolean).join(" · ")}</span>
+                <EventEvidence event={event} nowMs={now.getTime()} />
                 {!pin && pins.length > 0 && <span className={styles.where}>No confirmed map location</span>}
               </span>
             </Link>
@@ -204,6 +206,7 @@ export function LinkedEventsMap({ events, nowISO, selectedId, onSelect, returnTo
                       <span className={styles.time}>{[statusLabel(row.event.status ?? "scheduled"), labels[i]].filter(Boolean).join(" · ")}{isSoldOut(row.event) && <SoldOutLabel className="ml-1" />}</span>
                       <strong>{row.title}</strong>
                       <span className={styles.location}>{eventDecisionLocation(row.event)}{!row.pin && pins.length > 0 && " · No pin"}</span>
+                      <EventEvidence event={row.event} nowMs={now.getTime()} />
                     </span>
                   </button>
                   {row.preview && row.preview.src !== cardPhoto &&

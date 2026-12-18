@@ -23,7 +23,7 @@ import LiveOpenStatus from "./LiveOpenStatus";
 import GoogleHours from "./GoogleHours";
 import HoursBlock from "./HoursBlock";
 import HoursCheckAction from "./HoursCheckAction";
-import { getOpenStatus } from "@/lib/hours";
+import { placeOpenStatus } from "@/lib/hours-availability";
 import { placeHoursProvenance, placeHoursVerificationLabel } from "@/lib/place-hours-provenance";
 import SaveButton from "@/components/saved/SaveButton";
 import ShareButton from "./ShareButton";
@@ -125,9 +125,7 @@ function PlaceSheetContent({
   // official schedule is computed at open time so a held or expired one shows
   // its caveat at once.
   const [openedAt] = useState(() => new Date());
-  const currentHoursStatus = place.hours?._official
-    ? getOpenStatus(place.hours, { verified: place.hours_verified }, openedAt)
-    : place.open_status;
+  const currentHoursStatus = placeOpenStatus(place, openedAt);
   const cat = CATEGORY_BY_SLUG[place.category];
   const muni = MUNICIPALITY_BY_SLUG[place.municipality];
   // The sheet mounts only after a client interaction, so its lazy initializer
@@ -337,17 +335,17 @@ function PlaceSheetContent({
               arrives and after every photo candidate has failed. */}
           <header className="mb-3" data-place-sheet-identity>
             <div className="min-w-0 flex-1">
-              <p data-place-sheet-category className="text-[10px] font-semibold uppercase tracking-[0.12em]" style={{ color: "var(--app-ink)" }}>
+              <p data-place-sheet-category className="text-caption font-semibold uppercase tracking-[0.12em]" style={{ color: "var(--app-ink)" }}>
                 {cat?.name ?? place.category}
               </p>
-              <h2 className="font-serif text-[22px] font-semibold leading-tight tracking-tight" style={{ color: "var(--app-ink)" }}>
+              <h2 className="font-serif text-heading font-semibold leading-tight tracking-tight" style={{ color: "var(--app-ink)" }}>
                 {place.name}
               </h2>
             </div>
           </header>
           <PlaceSheetActions groups={actionGroups} entityId={place.slug} placeName={place.name} />
-          {metadataPending && <p role="status" className="mb-3 text-[13px] text-[var(--app-ink-2)]">Loading place details…</p>}
-          {metadataUnavailable && <p role="status" className="mb-3 text-[13px] text-[var(--app-ink-2)]">More details are unavailable. You can keep browsing or open the full page.</p>}
+          {metadataPending && <p role="status" className="mb-3 text-meta-lg text-[var(--app-ink-2)]">Loading place details…</p>}
+          {metadataUnavailable && <p role="status" className="mb-3 text-meta-lg text-[var(--app-ink-2)]">More details are unavailable. You can keep browsing or open the full page.</p>}
 
           {/* The address, then ONE status line. Record provenance (source
            *  tier, Google match, listing date) waits in the source line at
@@ -358,7 +356,7 @@ function PlaceSheetContent({
               editorial name ("Downtown Frederick") which overclaims for the
               many City-of-Frederick addresses that aren't downtown. Falls
               back to the municipality only when a place has no clean city. */}
-          <p className="text-[13px]" style={{ color: "var(--app-ink-3)" }}>
+          <p className="text-meta-lg" style={{ color: "var(--app-ink-3)" }}>
             {place.address}{place.city ? ` · ${place.city}` : muni ? ` · ${muni.name}` : ""}
           </p>
 
@@ -401,7 +399,7 @@ function PlaceSheetContent({
             Its source clocks, dated exceptions and qualifications are unchanged. */}
         {place.hours?._official && (
           <div className="mt-4" data-place-sheet-official-hours>
-            <HoursBlock hours={place.hours} verified={place.hours_verified} provenance={placeHoursProvenance(place)} />
+            <HoursBlock hoursCheckedAt={place.hours_updated_at} hours={place.hours} verified={place.hours_verified} provenance={placeHoursProvenance(place)} />
           </div>
         )}
 
@@ -518,7 +516,7 @@ function PlaceSheetContent({
                     style={{ background: "linear-gradient(180deg, transparent 55%, rgba(0,0,0,0.5) 100%)" }}
                   />
                   <figcaption
-                    className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 p-3 text-[11px] font-semibold text-white"
+                    className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 p-3 text-caption font-semibold text-white"
                     style={{ textShadow: "0 1px 2px rgba(0,0,0,0.5)" }}
                   >
                     <span>{seasonLabel} from the air</span>
@@ -545,12 +543,12 @@ function PlaceSheetContent({
                     className="flex min-h-11 items-center gap-3 rounded-[var(--app-radius-sm)] py-2.5"
                   >
                     <div className="flex w-10 shrink-0 flex-col items-start tabular-nums" style={{ color: "var(--app-ink)" }}>
-                      <span className="text-[11px] font-semibold uppercase leading-none tracking-[0.08em]" style={{ color: "var(--app-ink-2)" }}>{ev.month}</span>
-                      <span className="mt-1 text-[18px] font-bold leading-none">{ev.day}</span>
+                      <span className="text-caption font-semibold uppercase leading-none tracking-[0.08em]" style={{ color: "var(--app-ink-2)" }}>{ev.month}</span>
+                      <span className="mt-1 text-lead font-bold leading-none">{ev.day}</span>
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[15px] font-semibold" style={{ color: "var(--app-ink)" }}>{ev.title}</p>
-                      <p className="text-[14px]" style={{ color: "var(--app-ink-2)" }}>{ev.weekday} · {ev.time}</p>
+                      <p className="truncate text-body font-semibold" style={{ color: "var(--app-ink)" }}>{ev.title}</p>
+                      <p className="text-small" style={{ color: "var(--app-ink-2)" }}>{ev.weekday} · {ev.time}</p>
                     </div>
                     <ChevronRight className="h-4 w-4 shrink-0" strokeWidth={2.25} style={{ color: "var(--app-ink-3)" }} aria-hidden />
                   </Link>
@@ -731,7 +729,7 @@ function PlaceSheetActions({
         className="sticky top-0 z-10 -mx-5 mt-4 grid gap-2 border-y px-5 py-2"
         style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 84px), 1fr))", background: "var(--app-bg-elevated-solid)", borderColor: "var(--app-border)" }}>
         {quick.map(action => <PlaceActionLink key={action.key} action={action} priority={action === primary ? "primary" : "secondary"} entityId={entityId} quick />)}
-        <div className="flex min-w-0 rounded-[var(--app-radius-md)] border [&>button]:w-full [&>button]:min-w-0 [&>button]:text-[13px] [&>button]:leading-snug"
+        <div className="flex min-w-0 rounded-[var(--app-radius-md)] border [&>button]:w-full [&>button]:min-w-0 [&>button]:text-meta-lg [&>button]:leading-snug"
           style={{ borderColor: "var(--app-border-strong)" }}>
           <SaveButton refType="place" refId={entityId} label={`Save ${placeName}`} barLabel="Save" />
         </div>
@@ -750,12 +748,12 @@ function PlaceSheetActions({
           style={{ borderColor: "var(--app-border)" }}
         >
           <summary
-            className="tap-44-y flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-[var(--app-radius-sm)] text-[14px] font-semibold [&::-webkit-details-marker]:hidden"
+            className="tap-44-y flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-[var(--app-radius-sm)] text-small font-semibold [&::-webkit-details-marker]:hidden"
             style={{ color: "var(--app-ink-2)" }}
           >
             <span>More actions</span>
             <span className="flex items-center gap-2">
-              <span className="font-mono text-[10px] tabular-nums" style={{ color: "var(--app-ink-3)" }}>
+              <span className="font-mono text-caption tabular-nums" style={{ color: "var(--app-ink-3)" }}>
                 {remainingMore.length}
               </span>
               <ChevronDown
@@ -810,8 +808,8 @@ function PlaceActionLink({
       rel={action.external ? "noopener noreferrer" : undefined}
       className={
         row
-          ? "tap-44-y flex min-h-11 items-center gap-2.5 border-b py-2 text-[12.5px] font-semibold last:border-b-0"
-          : `tactile-interactive flex min-w-0 items-center justify-center rounded-[var(--app-radius-md)] text-center font-semibold ${quick ? "min-h-[52px] flex-col gap-1 px-2 py-2 text-[13px]" : "min-h-11 gap-2 px-3 text-[12.5px]"} ${
+          ? "tap-44-y flex min-h-11 items-center gap-2.5 border-b py-2 text-meta-lg font-semibold last:border-b-0"
+          : `tactile-interactive flex min-w-0 items-center justify-center rounded-[var(--app-radius-md)] text-center font-semibold ${quick ? "min-h-[52px] flex-col gap-1 px-2 py-2 text-meta-lg" : "min-h-11 gap-2 px-3 text-meta-lg"} ${
               primary ? "tactile-lift" : "border bg-[var(--app-bg-elevated)]"
             }`
       }

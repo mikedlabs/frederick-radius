@@ -19,6 +19,7 @@ import { haversineMeters } from "@/lib/geo";
 import { isOpenNow } from "@/lib/hours";
 import type { Amenity, AmenityKind } from "@/lib/loaders/amenities";
 import type { ParkingPin } from "@/lib/map/parking";
+import { useCurrentPins } from "./useCurrentPins";
 import MapLoadingScene from "./MapLoadingScene";
 import MapList from "./MapList";
 import type { SmartMapDefault } from "@/lib/map/smartDefaults";
@@ -267,7 +268,7 @@ export function MapLoadFailure({
 }
 
 export default function AppMapClient({
-  places,
+  places: suppliedPins,
   civic = [],
   extraAmenities = [],
   amenities = [],
@@ -440,6 +441,7 @@ export default function AppMapClient({
   children?: ReactNode;
 }) {
   const hasMapboxToken = Boolean(process.env.NEXT_PUBLIC_MAPBOX_TOKEN?.trim());
+  const places = useCurrentPins(suppliedPins);
   const [sovereignListOnly, setSovereignListOnly] = useState(false);
   // Keep the branded map scene in this light wrapper, outside the deferred
   // Mapbox bundle. That makes it part of the initial HTML instead of waiting

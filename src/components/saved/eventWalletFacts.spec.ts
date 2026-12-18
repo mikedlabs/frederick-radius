@@ -36,7 +36,9 @@ const NOW = new Date("2026-07-08T20:00:00Z");
 describe("eventLipFact: one fact, chosen by value", () => {
   it("a live event wins and carries the live dot", () => {
     // Started 3 PM EDT, ends 6 PM EDT — live at 4 PM.
-    const live = mk({ starts_at: "2026-07-08T19:00:00Z", ends_at: "2026-07-08T22:00:00Z" });
+    const live = { ...mk({ starts_at: "2026-07-08T19:00:00Z", ends_at: "2026-07-08T22:00:00Z" }),
+      source_url: "https://example.test/event", confidence: "verified" as const, last_verified_at: NOW.toISOString() };
+    expect(eventLipFact({ ...live, last_verified_at: null }, NOW).live).toBe(false);
     expect(eventLipFact(live, NOW)).toEqual({ text: "On now", live: true, dim: false });
   });
   it("an upcoming event TODAY reads salient (not dimmed), no live claim", () => {

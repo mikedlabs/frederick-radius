@@ -26,6 +26,9 @@ function bounds(live: string[] = []): HorizonBounds {
 
 const ev = (slug: string, startMs: number, endMs: number) => ({
   slug,
+  source_url: "https://example.test/event",
+  confidence: "verified" as const,
+  last_verified_at: new Date(NOW).toISOString(),
   starts_at: new Date(startMs).toISOString(),
   ends_at: new Date(endMs).toISOString(),
 });
@@ -67,6 +70,20 @@ describe("isEventListingEnded — detail-page availability", () => {
 describe("horizonOf — live gate", () => {
   it("marks a genuinely in-progress event live", () => {
     expect(horizonOf(ev("now", NOW - HOUR, NOW + HOUR), bounds())).toBe("live");
+  });
+
+  it("keeps stale and untrusted rows under Today even with a live feed flag", () => {
+    const row = ev("show", NOW - HOUR, NOW + HOUR);
+    const board = bounds(["show"]);
+    for (const patch of [
+      { last_verified_at: null }, { last_verified_at: new Date(NOW - DAY - 1).toISOString() },
+      { last_verified_at: new Date(NOW + HOUR).toISOString() },
+      { confidence: "scraped" }, { source_url: "https://" }, { source_url: null },
+      { published_time: "start" }, { status: "postponed" }, { status: "cancelled" },
+      { source: "city-frederick" }, // legacy feed supplied a two-hour placeholder
+    ]) {
+      expect(horizonOf({ ...row, ...patch }, board)).toBe("today");
+    }
   });
 
   it("never marks a FAR-FUTURE event live, even if the live-set names it", () => {
@@ -185,6 +202,9 @@ describe("horizonOf — started but past the live cap", () => {
       horizonOf(
         {
           slug: "show",
+          source_url: "https://example.test/event",
+          confidence: "verified",
+          last_verified_at: new Date(NOW).toISOString(),
           starts_at: "2026-07-09T21:00:00-04:00",
           ends_at: "2026-07-09T23:00:00-04:00",
         },

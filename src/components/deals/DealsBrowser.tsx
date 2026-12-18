@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { proxyPhotoAtWidth } from "@/lib/format/img";
 import { townAccent } from "@/lib/townAccent";
+import { isCurrentOffer } from "@/lib/offer-confidence";
 import { todayDealAvailability, type DealAvailability } from "@/lib/today/dealAvailability";
 import {
   dealHoursForDay,
@@ -45,6 +46,7 @@ const STATUS_COLOR: Record<DealAvailability["state"], string> = {
   later: "var(--app-accent-press)",
   today: "var(--app-ink-2)",
   earlier: "var(--app-ink-3)",
+  unconfirmed: "var(--app-ink-3)",
 };
 
 /** 1 when any offer at the venue has a source check inside the window. */
@@ -108,7 +110,7 @@ function categoryLabel(category?: string): string {
 }
 
 function verifiedLabel(value: string | null): string {
-  if (!value) return "Source checked";
+  if (!value) return "Check with the venue";
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
@@ -315,7 +317,7 @@ function DealCard({
         headline: compactHeadline(row, offer),
         hours,
         availability: isActualToday
-          ? todayDealAvailability(hours, DAY_FULL[today], now)
+          ? todayDealAvailability(hours, DAY_FULL[today], now, row)
           : undefined,
       };
     })
@@ -433,7 +435,7 @@ function DealCard({
 }
 
 export default function DealsBrowser({
-  rows,
+  rows: sourceRows,
   today,
   nowIso,
 }: {
@@ -449,6 +451,10 @@ export default function DealsBrowser({
   const [clientReady, setClientReady] = useState(false);
   const previousToday = useRef(today);
   const currentToday = easternDayIndex(clock);
+  const rows = useMemo(() => sourceRows.map(row =>
+    row.verifiedCurrent && !isCurrentOffer(row, clock)
+      ? { ...row, verifiedCurrent: false, verified: null } : row,
+  ), [sourceRows, clock]);
 
   useEffect(() => {
     const tick = () => {
@@ -525,7 +531,7 @@ export default function DealsBrowser({
     if (day === "ongoing" || day !== currentToday) return 0;
     return matchingRows.filter((row) => {
       const hours = dealHoursForDay(row, day);
-      return todayDealAvailability(hours, DAY_FULL[currentToday], clock).state === "now";
+      return todayDealAvailability(hours, DAY_FULL[currentToday], clock, row).state === "now";
     }).length;
   }, [clock, currentToday, day, matchingRows]);
 
@@ -538,6 +544,7 @@ export default function DealsBrowser({
             hours,
             DAY_FULL[currentToday],
             clock,
+            row,
           ).state === "now";
         }
         return true;
@@ -555,6 +562,7 @@ export default function DealsBrowser({
             dealHoursForDay(row, day),
             DAY_FULL[currentToday],
             clock,
+            row,
           ).rank,
         ),
       );
@@ -581,6 +589,7 @@ export default function DealsBrowser({
                 dealHoursForDay(row, day),
                 DAY_FULL[currentToday],
                 clock,
+                row,
               ).state === "now",
           ),
         )?.venue.slug

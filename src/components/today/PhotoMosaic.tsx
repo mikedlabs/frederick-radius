@@ -96,7 +96,7 @@ export default function PhotoMosaic({
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-2 bottom-2 truncate text-[10px] font-semibold text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
+            className="pointer-events-none absolute inset-x-2 bottom-2 truncate text-caption font-semibold text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
             style={{ textShadow: "0 1px 2px rgba(0,0,0,0.6)" }}
           >
             {p.name}

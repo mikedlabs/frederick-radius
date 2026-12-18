@@ -17,7 +17,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The canonical focused-detail layer. It portals above persistent navigation, stays full-width on a phone, and becomes a centered instrument on larger screens.",
+          "Sheet uses the shared SheetPanel with a drag handle, an optional fixed footer and a scrollable body. It fills the phone width and centers on larger screens.",
       },
     },
   },
@@ -41,6 +41,8 @@ const meta = {
   play: async ({ canvasElement, userEvent }) => {
     const page = within(canvasElement.ownerDocument.body);
     const dialog = await page.findByRole("dialog", { name: "Weather details" });
+    await expect(dialog.querySelectorAll("[data-bottom-sheet-panel]")).toHaveLength(1);
+    await expect(dialog.querySelectorAll("[data-sheet-body]")).toHaveLength(1);
     const close = within(dialog).getByRole("button", { name: "Close Weather details" });
     // Wait for a painted, settled target on every opening, including reopen.
     // A dialog role exists while its spring entrance is still moving.

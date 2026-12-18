@@ -8,7 +8,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
   type RefObject,
   type ReactNode,
@@ -31,6 +30,9 @@ import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { useScrollLock } from "@/hooks/useScrollLock";
 import { useReversibleHistoryLayer } from "@/hooks/useReversibleHistoryLayer";
 import { markBrowseFocusDeparture } from "@/lib/browse-focus-return";
+import { SheetGrip, SheetPanel } from "./SheetPanel";
+
+const MotionPanel = motion.create(SheetPanel);
 
 /**
  * BottomSheet — the shared progressive-detail shell (app-like pass,
@@ -340,49 +342,6 @@ export default function BottomSheet({
     return () => window.removeEventListener("keydown", onKey);
   }, [dismiss, open]);
 
-  const onLinkCapture = (event: ReactMouseEvent<HTMLDivElement>) => {
-    if (
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    ) {
-      return;
-    }
-    const target = event.target;
-    if (!(target instanceof Element)) return;
-    const anchor = target.closest<HTMLAnchorElement>("a[href]");
-    if (
-      !anchor ||
-      (anchor.target && anchor.target !== "_self") ||
-      anchor.hasAttribute("download")
-    ) {
-      return;
-    }
-    const destination = new URL(anchor.href, window.location.href);
-    if (
-      destination.origin !== window.location.origin ||
-      !["http:", "https:"].includes(destination.protocol)
-    ) {
-      return;
-    }
-    const href = `${destination.pathname}${destination.search}${destination.hash}`;
-    const here = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-    if (href === here) return;
-
-    // Replace the temporary overlay entry with the destination. The map mirrors
-    // its camera into the address bar, so a client transition can otherwise be
-    // overwritten in the same frame and make a valid tap appear to do nothing.
-    // The shared history helper uses one atomic navigation and leaves one clean
-    // Back step to the exact page beneath the sheet.
-    event.preventDefault();
-    event.stopPropagation();
-    haptic("light");
-    markBrowseFocusDeparture(href, lastFocused.current);
-    historyLayer.leaveTo(href);
-  };
-
   // Motion takes a drag's starting point from `y`, which the entrance leaves
   // as the string "0%". Motion converts that to pixels only while it holds a
   // layout measurement, and it drops the measurement when the sheet renders
@@ -445,10 +404,12 @@ export default function BottomSheet({
           />
 
           {/* Sheet */}
-          <motion.div
-            data-bottom-sheet-panel
+          <MotionPanel
             ref={sheetRef}
-            onClickCapture={onLinkCapture}
+            leaveTo={(href) => {
+              markBrowseFocusDeparture(href, lastFocused.current);
+              historyLayer.leaveTo(href);
+            }}
             tabIndex={-1}
             initial={reduce ? false : { y: "100%" }}
             animate={{ y: 0 }}
@@ -462,12 +423,11 @@ export default function BottomSheet({
             dragTransition={reduce ? REDUCED_DRAG_RELEASE : undefined}
             onDragEnd={handleDragEnd}
             style={{ y, maxHeight }}
-            className="absolute inset-x-0 bottom-0 flex flex-col overflow-clip rounded-t-[var(--app-radius-lg)] border-t bg-[var(--app-bg-elevated-solid)] pb-[env(safe-area-inset-bottom,0px)] shadow-[var(--app-shadow-3)] sm:bottom-4 sm:left-1/2 sm:right-auto sm:w-[min(760px,calc(100vw-2rem))] sm:rounded-[var(--app-radius-lg)] sm:border sm:[translate:-50%_0]"
           >
             <SheetDragContext.Provider value={startDrag}>
               {children(dismiss)}
             </SheetDragContext.Provider>
-          </motion.div>
+          </MotionPanel>
         </div>
       )}
     </AnimatePresence>,
@@ -501,9 +461,9 @@ export function SheetHandle({ onClose, closeLabel }: { onClose: () => void; clos
     >
       <button
         type="button"
-        onClick={() => { haptic("light"); onClose(); }}
+        onClick={onClose}
         aria-label={closeLabel}
-        className="relative z-10 inline-flex h-11 shrink-0 items-center gap-1.5 rounded-[var(--app-radius-md)] px-3 text-[12px] font-semibold transition-colors hover:bg-[var(--app-bg-sunken)]"
+        className="relative z-10 inline-flex h-11 shrink-0 items-center gap-1.5 rounded-[var(--app-radius-md)] px-3 text-meta font-semibold transition-colors hover:bg-[var(--app-bg-sunken)]"
         style={{ color: "var(--app-ink)" }}
       >
         <X className="h-4 w-4" strokeWidth={2.25} aria-hidden />
@@ -513,12 +473,9 @@ export function SheetHandle({ onClose, closeLabel }: { onClose: () => void; clos
         aria-hidden
         className="grid h-11 w-16 cursor-grab place-items-center active:cursor-grabbing"
       >
-        <span
-          className="block h-1 w-10 rounded-full"
-          style={{ background: "var(--app-border)" }}
-        />
+        <SheetGrip />
       </span>
-      <span className="w-[64px]" aria-hidden />
+      <span className="w-16" aria-hidden />
     </div>
   );
 }

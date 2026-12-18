@@ -428,7 +428,7 @@ export default function RightNow({
         // Always-available cravings (lodging) count as open regardless of
         // verified hours — a hotel you can book any night must never be hidden
         // by the open-now gate just because its front-desk hours aren't posted.
-        const open = Boolean(craving?.alwaysOpen) || isOpenNow(p.open_status);
+        const open = isOpenNow(p.open_status);
         return { p, dist, open };
       });
   }, [
@@ -487,7 +487,7 @@ export default function RightNow({
       .map((place) => ({
         place,
         distance: haversineMeters(origin, place.geom),
-        open: Boolean(craving?.alwaysOpen) || isOpenNow(place.open_status),
+        open: isOpenNow(place.open_status),
       }))
       .sort((a, b) =>
         compareRightNowCandidates(

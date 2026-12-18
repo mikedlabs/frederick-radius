@@ -2,7 +2,6 @@
   container-type: inline-size;
   min-width: 0;
   padding-block: .875rem;
-  border-bottom: 1px solid var(--app-border);
   color: var(--app-ink);
 }
 

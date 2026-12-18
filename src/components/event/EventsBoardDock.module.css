@@ -33,7 +33,7 @@
   align-items: baseline;
   gap: 0 var(--spacing);
   color: var(--app-ink-2);
-  font-size: 12px;
+  font-size: var(--app-size-meta);
   font-weight: 500;
 }
 .query {
@@ -41,7 +41,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--app-ink-3);
-  font-size: 11px;
+  font-size: var(--app-size-caption);
 }
 
 /* Let the title use the full first row on a phone. A selected town needs
@@ -110,7 +110,7 @@
   min-width: 44px;
   width: auto;
   padding-inline: 7px;
-  font-size: 12px;
+  font-size: var(--app-size-meta);
   font-weight: 600;
 }
 @media (max-width: 640px) {
@@ -266,7 +266,7 @@
   .schedule:global(.eb-dock) :global(.eb-subbar) { flex-wrap: wrap; max-width: 135px; }
   .schedule:global(.eb-dock) :global(.eb-partial) { margin-inline: auto 0; }
   .schedule:global(.eb-dock) :global(.eb-filter-label),
-  .schedule .mapToggle { font-size: 13px; }
+  .schedule .mapToggle { font-size: var(--app-size-meta-lg); }
   .schedule:global(.eb-dock) :global(.eb-whenribbon) { gap: 9px; }
   .schedule:global(.eb-dock)[data-events-scoped] :global(.eb-head) {
     grid-template-areas: "title title" "dates dates" "filters display";
@@ -282,7 +282,7 @@
   .schedule .modeIcon { display: block; }
   .schedule:global(.eb-dock) :global(.eb-filter-trigger) { justify-content: center; min-width: 44px; }
   .schedule:global(.eb-dock) :global(.eb-whenribbon) { gap: 6px; }
-  .schedule:global(.eb-dock) :global(.eb-whenribbon) :global(.eb-chip) { font-size: 12px; }
+  .schedule:global(.eb-dock) :global(.eb-whenribbon) :global(.eb-chip) { font-size: var(--app-size-meta); }
   .schedule:global(.eb-dock) :global(.eb-filterbar),
   .schedule .mobileModes { gap: 0; }
 }

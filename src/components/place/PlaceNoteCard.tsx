@@ -72,24 +72,24 @@ export default function PlaceNoteCard({ slug }: { slug: string }) {
             rows={3}
             maxLength={600}
             placeholder="Best dish, who to ask for, where to park, what to come back for…"
-            className="w-full resize-y rounded-[var(--app-radius-md)] border bg-[var(--app-bg)] p-2.5 text-[15px] leading-snug"
+            className="w-full resize-y rounded-[var(--app-radius-md)] border bg-[var(--app-bg)] p-2.5 text-body leading-snug"
             style={{ borderColor: "var(--app-control-border)", color: "var(--app-ink)" }}
           />
           <div className="mt-2 flex items-center justify-end gap-2">
-            <button type="button" onClick={cancel} className="tap-44 inline-flex min-h-11 items-center gap-1 rounded-[var(--app-radius-md)] px-3 text-[15px] font-semibold" style={{ color: "var(--app-ink-2)" }}>
+            <button type="button" onClick={cancel} className="tap-44 inline-flex min-h-11 items-center gap-1 rounded-[var(--app-radius-md)] px-3 text-body font-semibold" style={{ color: "var(--app-ink-2)" }}>
               <X className="h-4 w-4" strokeWidth={2.25} aria-hidden /> Cancel
             </button>
-            <button type="button" onClick={save} className="tap-44 inline-flex min-h-11 items-center gap-1 rounded-[var(--app-radius-md)] px-4 text-[15px] font-semibold" style={{ background: "var(--app-ink)", color: "var(--app-bg)" }}>
+            <button type="button" onClick={save} className="tap-44 inline-flex min-h-11 items-center gap-1 rounded-[var(--app-radius-md)] px-4 text-body font-semibold" style={{ background: "var(--app-ink)", color: "var(--app-bg)" }}>
               <Check className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden /> Save note
             </button>
           </div>
         </div>
       ) : note ? (
         <>
-          <p className="mt-2 whitespace-pre-wrap text-[15px] leading-relaxed" style={{ color: "var(--app-ink)" }}>
+          <p className="mt-2 whitespace-pre-wrap text-body leading-relaxed" style={{ color: "var(--app-ink)" }}>
             {note.text}
           </p>
-          <p className="mt-2 text-[13px]" style={{ color: "var(--app-ink-3)" }}>
+          <p className="mt-2 text-meta-lg" style={{ color: "var(--app-ink-3)" }}>
             Saved on this device
           </p>
         </>
@@ -97,7 +97,7 @@ export default function PlaceNoteCard({ slug }: { slug: string }) {
         <button
           type="button"
           onClick={startEdit}
-          className="tap-44 mt-1 inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold underline-offset-2 hover:underline"
+          className="tap-44 mt-1 inline-flex min-h-11 items-center gap-2 text-body font-semibold underline-offset-2 hover:underline"
           style={{ color: "var(--app-link)" }}
         >
           <Pencil className="h-4 w-4" strokeWidth={2} aria-hidden />

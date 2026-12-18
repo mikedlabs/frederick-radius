@@ -5,6 +5,7 @@ import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from "re
 import { CalendarDays, ChevronDown, CornerUpRight, LoaderCircle } from "lucide-react";
 import { CATEGORY_BY_SLUG } from "@/data/categories";
 import { eventDisplayTitle } from "@/lib/events/display-title";
+import { EventCreditLine } from "@/components/event/EventEvidence";
 import { MUNICIPALITY_BY_SLUG } from "@/data/municipalities";
 import { formatDistance, haversineMeters, isValidCoord, type LngLat } from "@/lib/geo";
 import { withMapReturnTo } from "@/lib/map-return";
@@ -37,6 +38,8 @@ import styles from "./MapListPeek.module.css";
  * or requests paid Google imagery. Event time plates remain unchanged.
  */
 
+import HoursEvidence from "@/components/place/HoursEvidence";
+
 function placeStatus(place: MapPinPlace): { text: string; tone: string } | null {
   switch (place.open_status.state) {
     case "open":
@@ -56,11 +59,12 @@ const EVENT_CLOCK = new Intl.DateTimeFormat("en-US", {
   minute: "2-digit",
 });
 
-export function eventTimePlate(event: Pick<EventPin, "starts_at" | "is_all_day">): {
+export function eventTimePlate(event: Pick<EventPin, "starts_at" | "is_all_day" | "published_time">): {
   time: string;
   period: string;
 } {
   if (event.is_all_day) return { time: "All", period: "day" };
+  if (event.published_time === "date") return { time: "Time", period: "TBA" };
   const date = new Date(event.starts_at);
   if (!Number.isFinite(date.getTime())) return { time: "Time", period: "TBA" };
   const [time = "", period = ""] = EVENT_CLOCK.format(date).split(/\s+/);
@@ -174,6 +178,7 @@ function PlaceRow({
             {place.name}
           </span>
           {status && <span className={styles.placeStatus} style={{ color: status.tone }}>{status.text}</span>}
+          {status && <HoursEvidence place={place} />}
           <span className={styles.placeLocation}>
             {locationLine}
             {distance && (
@@ -274,7 +279,9 @@ function EventRow({
             </>
           )}
         </span>
-        <span className="mt-0.5 block text-[12px] leading-snug text-[var(--app-ink-2)]">{searchSubtitle ?? `Listing from ${event.source_label ?? "Frederick Radius"}.`}</span>
+        {searchSubtitle && <span className="mt-0.5 block text-xs leading-snug text-[var(--app-ink-2)]">{searchSubtitle}</span>}
+        <EventCreditLine sourceLabel={event.source_label ? `Listing from ${event.source_label}.` : undefined}
+          checkedAt={event.verified_at} startsAt={event.starts_at} />
         <span className="mt-0.5 block text-[12px] leading-snug text-[var(--app-ink-3)]">Confirm with the organizer before you go.</span>
       </span>
     </button>
@@ -284,7 +291,7 @@ function EventRow({
 function EventLinkRow({ result, mapReturnTo }: { result: SearchResult; mapReturnTo?: string | null }) {
   const facts = result.event;
   const date = facts && Number.isFinite(Date.parse(facts.starts_at))
-    ? new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", ...(facts.is_all_day ? {} : { hour: "numeric", minute: "2-digit" }) }).format(new Date(facts.starts_at)) : null;
+    ? new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", ...(facts.is_all_day || facts.published_time === "date" ? {} : { hour: "numeric", minute: "2-digit" }) }).format(new Date(facts.starts_at)) : null;
   return <Link
     href={withMapReturnTo(result.href, mapReturnTo)}
     data-map-list-event-link={result.id.replace(/^event:/, "")}
@@ -294,8 +301,9 @@ function EventLinkRow({ result, mapReturnTo }: { result: SearchResult; mapReturn
     <span className="min-w-0 flex-1">
       <span className="block text-[15px] font-semibold leading-snug text-[var(--app-ink)]">{result.title}</span>
       <span className="mt-0.5 block text-[13px] leading-snug text-[var(--app-ink-2)]">{result.subtitle}</span>
-      {date && <span className="mt-0.5 block text-[12px] leading-snug text-[var(--app-ink-2)]">{date}{facts?.is_all_day ? " · All day" : ""}</span>}
-      {facts?.source_label && <span className="mt-0.5 block text-[12px] leading-snug text-[var(--app-ink-2)]">Listing from {facts.source_label}.</span>}
+      {date && <span className="mt-0.5 block text-[12px] leading-snug text-[var(--app-ink-2)]">{date}{facts?.is_all_day ? " · All day" : facts?.published_time === "date" ? " · Time not listed" : ""}</span>}
+      <EventCreditLine sourceLabel={facts?.source_label ? `Listing from ${facts.source_label}.` : undefined}
+        checkedAt={facts?.verified_at} startsAt={facts?.starts_at} />
       <span className="mt-0.5 block text-[12px] leading-snug text-[var(--app-ink-3)]">Open event details. Confirm with the organizer before you go.</span>
     </span>
   </Link>;

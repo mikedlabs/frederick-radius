@@ -2,7 +2,6 @@
 
 import { Drawer } from "vaul";
 import {
-  type MouseEvent as ReactMouseEvent,
   type ReactNode,
   useCallback,
   useLayoutEffect,
@@ -14,6 +13,7 @@ import {
   useReversibleHistoryLayer,
 } from "@/hooks/useReversibleHistoryLayer";
 import { haptic } from "@/lib/haptics";
+import { SheetContent, SheetGrip, SheetPanel, type SheetAppearance } from "./SheetPanel";
 
 /**
  * BottomDrawer — brand-aligned wrapper around the Vaul drawer
@@ -69,11 +69,11 @@ export type BottomDrawerProps = {
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
   /** Opaque by default, so the page beneath never reads through the
    *  controls. "translucent" is an explicit opt-in for a light surface. */
-  surface?: "solid" | "translucent";
+  surface?: SheetAppearance["surface"];
   /** "standard" caps the drawer at 760px and centers it from the `sm`
    *  breakpoint, matching BottomSheet. "wide" keeps the full width for
    *  content that was laid out for it. */
-  width?: "standard" | "wide";
+  width?: SheetAppearance["width"];
   /** Give a controlled drawer the app's Back rule: opening pushes one
    *  same-URL history entry, Back closes the drawer in place, every other
    *  close removes that entry, and an in-app link inside it replaces the
@@ -183,45 +183,6 @@ export default function BottomDrawer({
     [onOpenChange, open, rememberCurrentFocus, restoreRememberedFocus],
   );
 
-  // Same rule as BottomSheet: an in-app link replaces the drawer's temporary
-  // entry with its destination, leaving one clean Back step to this page.
-  const onLinkCapture = (event: ReactMouseEvent<HTMLDivElement>) => {
-    if (
-      !ownsHistoryLayer
-      || event.button !== 0
-      || event.metaKey
-      || event.ctrlKey
-      || event.shiftKey
-      || event.altKey
-    ) {
-      return;
-    }
-    const target = event.target;
-    if (!(target instanceof Element)) return;
-    const anchor = target.closest<HTMLAnchorElement>("a[href]");
-    if (
-      !anchor
-      || (anchor.target && anchor.target !== "_self")
-      || anchor.hasAttribute("download")
-    ) {
-      return;
-    }
-    const destination = new URL(anchor.href, window.location.href);
-    if (
-      destination.origin !== window.location.origin
-      || !["http:", "https:"].includes(destination.protocol)
-    ) {
-      return;
-    }
-    const href = `${destination.pathname}${destination.search}${destination.hash}`;
-    const here = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-    if (href === here) return;
-    event.preventDefault();
-    event.stopPropagation();
-    haptic("light");
-    historyLayer.leaveTo(href);
-  };
-
   useLayoutEffect(() => {
     if (open === undefined) return;
 
@@ -297,7 +258,7 @@ export default function BottomDrawer({
         <Drawer.Overlay className="fixed inset-0 z-[var(--z-overlay)] bg-black/45" />
         <Drawer.Content
           onEscapeKeyDown={onEscapeKeyDown}
-          onClickCapture={onLinkCapture}
+          asChild
           onPointerDownOutside={(event) => {
             // Radix dispatches this on the pressed element. A toast sits
             // outside the drawer in the DOM but belongs to the same task.
@@ -319,77 +280,32 @@ export default function BottomDrawer({
               || restoreTimerRef.current !== null
             ) restoreRememberedFocus();
           }}
-          // bottom-0 stays at every width: an offset would leave a strip
-          // visible at the end of Vaul's exit transform.
-          className={`fixed bottom-0 left-0 right-0 z-[var(--z-overlay)] mt-24 flex max-h-[90dvh] flex-col rounded-t-[var(--app-radius-lg)] border-t outline-none${
-            width === "standard" ? " sm:mx-auto sm:max-w-[760px] sm:border-x" : ""
-          }`}
-          style={{
-            background: surface === "translucent" ? "var(--app-bg-elevated)" : "var(--app-bg-elevated-solid)",
-            borderColor: "var(--app-border)",
-            boxShadow: "var(--app-elev-3), var(--app-edge), var(--app-hi)",
-          }}
         >
-          {/* Drag handle — Vaul gives this for free at the top
-              of the content; we render an explicit visual handle
-              + an accessible title for screen readers. */}
-          <div
-            aria-hidden
-            className="mx-auto mt-2 h-1 w-10 rounded-full"
-            style={{ background: "var(--app-border)" }}
-          />
-          <Drawer.Close asChild aria-label={`Close ${title}`}>
-            <button
-              type="button"
-              onClick={() => haptic("light")}
-              aria-label={`Close ${title}`}
-              className="absolute top-2 z-10 grid h-11 w-11 place-items-center rounded-[var(--app-radius-md)] border border-[var(--app-control-border)] bg-[var(--app-bg-elevated-solid)] text-[var(--app-ink-2)] transition-colors hover:bg-[var(--app-bg-sunken)]"
-              style={{
-                right: "max(0.75rem, env(safe-area-inset-right, 0px))",
-              }}
-            >
-              <X className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden />
-            </button>
-          </Drawer.Close>
-          {bareHeader ? (
-            // Header kept for screen readers only — the content provides
-            // its own visual header (e.g. a photo cover).
-            <>
-              <Drawer.Title className="sr-only">{title}</Drawer.Title>
-              {subtitle ? (
-                <Drawer.Description className="sr-only">{subtitle}</Drawer.Description>
-              ) : null}
-            </>
-          ) : (
-            <div
-              className="border-b pb-3 pt-2"
-              style={{
-                borderColor: "var(--app-border)",
-                paddingLeft: "max(1rem, env(safe-area-inset-left, 0px))",
-                paddingRight: "max(3.5rem, calc(env(safe-area-inset-right, 0px) + 3.5rem))",
-              }}
-            >
-              <Drawer.Title
-                className="font-sans text-[18px] font-extrabold tracking-[-0.02em]"
-                style={{ color: "var(--app-ink)" }}
-              >
-                {title}
-              </Drawer.Title>
-              {subtitle ? (
-                <Drawer.Description
-                  className="mt-0.5 text-[12px]"
-                  style={{ color: "var(--app-ink-3)" }}
-                >
-                  {subtitle}
-                </Drawer.Description>
-              ) : null}
+          <SheetPanel docked surface={surface} width={width} leaveTo={ownsHistoryLayer ? historyLayer.leaveTo : undefined}>
+            <div aria-hidden className="mx-auto mt-2">
+              <SheetGrip />
             </div>
-          )}
-          {/* Scrollable body. Vaul's drag physics work with content
-              that's scrollable below the handle row. */}
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[max(env(safe-area-inset-bottom,0px)+24px,24px)]">
-            {children}
-          </div>
+            <Drawer.Close asChild aria-label={`Close ${title}`}>
+              <button
+                type="button"
+                aria-label={`Close ${title}`}
+                className="absolute top-2 z-10 grid h-11 w-11 place-items-center rounded-[var(--app-radius-md)] border border-[var(--app-control-border)] bg-[var(--app-bg-elevated-solid)] text-[var(--app-ink-2)] transition-colors hover:bg-[var(--app-bg-sunken)]"
+                style={{ right: "max(0.75rem, env(safe-area-inset-right, 0px))" }}
+              >
+                <X className="size-4.5" strokeWidth={2} aria-hidden />
+              </button>
+            </Drawer.Close>
+            <SheetContent
+              flush
+              title={title}
+              subtitle={subtitle}
+              bareHeader={bareHeader}
+              Title={Drawer.Title}
+              Description={Drawer.Description}
+            >
+              {children}
+            </SheetContent>
+          </SheetPanel>
         </Drawer.Content>
       </Drawer.Portal>
     </Drawer.Root>

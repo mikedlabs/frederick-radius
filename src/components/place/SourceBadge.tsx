@@ -1,17 +1,7 @@
 import { CheckCircle2, Users, Database, NotebookPen } from "lucide-react";
 import type { PlaceCardData } from "@/lib/loaders/places";
+import SourceChip from "@/components/ui/SourceChip";
 
-/**
- * SourceBadge — a small chip telling the user where this record
- * came from. Three audit reviewers asked for it: trust at the card
- * level. The badge says, in one glance, whether this is hand-curated
- * by Frederick Radius, came from a community feed (Downtown Frederick
- * Partnership scrape), or is a Google-verified business record.
- *
- * Compact (`size="sm"`) is a small tinted capsule for cards and the place
- * sheet. Full (`size="md"`) is a glyph and plain text for the place detail
- * header. Self-hides if there's no honest claim to make.
- */
 export type SourceBadgeTier = "reviewed" | "checked" | "community" | "official";
 
 export function sourceBadgeTier(place: Pick<PlaceCardData, "source" | "is_verified" | "google_verified">): SourceBadgeTier | null {
@@ -55,6 +45,7 @@ export function sourceBadgeMeta(
   return tier ? { tier, ...SOURCE_BADGE_META[tier] } : null;
 }
 
+/** A record source and its basis share one plain label at both sizes. */
 export default function SourceBadge({
   place,
   size = "sm",
@@ -65,37 +56,14 @@ export default function SourceBadge({
   const meta = sourceBadgeMeta(place);
   if (!meta) return null;
   const Icon = meta.icon;
-  // Detail header: a plain fact in the decision row beside the open state and
-  // price. The glyph carries the tier color and the words stay ink, so the
-  // row holds one colored action (Save) and not a second tinted capsule.
-  if (size === "md") {
-    return (
-      <span
-        className="inline-flex items-center gap-1 text-xs font-medium"
-        style={{ color: "var(--app-ink-2)" }}
-      >
-        <Icon
-          className="h-3.5 w-3.5 shrink-0"
-          strokeWidth={2.25}
-          style={{ color: meta.color }}
-          aria-hidden
-        />
-        {meta.label}
-        <span className="sr-only">. {meta.explanation}</span>
-      </span>
-    );
-  }
   return (
-    <span
-      className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em]"
-      style={{
-        background: `color-mix(in srgb, ${meta.color} 14%, transparent)`,
-        color: meta.color,
-      }}
-    >
-      <Icon className="h-2.5 w-2.5" strokeWidth={2.5} aria-hidden />
-      {meta.label}
-      <span className="sr-only">. {meta.explanation}</span>
-    </span>
+    <SourceChip label={meta.label} explanation={meta.explanation} tone="neutral">
+      <Icon
+        className={size === "md" ? "h-3.5 w-3.5 shrink-0" : "h-3 w-3 shrink-0"}
+        strokeWidth={2.25}
+        style={{ color: meta.color }}
+        aria-hidden
+      />
+    </SourceChip>
   );
 }

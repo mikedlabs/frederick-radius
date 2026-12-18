@@ -86,7 +86,7 @@ function blend(top: string, under: [number, number, number]): [number, number, n
   return [r, g, b];
 }
 
-/** The warning label stays AA in the dark appearance on its own tint. The
+/** The warning label stays AA in the dark appearance on the card. The
  *  pressed Ochre it used before measured about 2.1:1 here. */
 export const WarningDarkContrast: Story = {
   beforeEach: () => {
@@ -107,9 +107,12 @@ export const WarningDarkContrast: Story = {
     const ground = canvasElement.querySelector<HTMLElement>("[data-chip-ground]")!;
     const chip = ground.querySelector<HTMLElement>("span")!;
     const base = srgbChannels(getComputedStyle(ground).backgroundColor);
-    const tint = blend(getComputedStyle(chip).backgroundColor, base);
+    const blended = blend(getComputedStyle(chip).backgroundColor, base);
+    await expect(blended).toEqual(base);
+    await expect(chip).toHaveAttribute("data-chip");
+    await expect(getComputedStyle(chip).borderRadius).toBe("0px");
     const text = srgbChannels(getComputedStyle(chip).color);
-    const [hi, lo] = [luminance(text), luminance(tint)].sort((a, b) => b - a);
+    const [hi, lo] = [luminance(text), luminance(blended)].sort((a, b) => b - a);
     await expect((hi + 0.05) / (lo + 0.05)).toBeGreaterThanOrEqual(4.5);
   },
 };

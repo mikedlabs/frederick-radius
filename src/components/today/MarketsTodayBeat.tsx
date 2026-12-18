@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SourceChip from "@/components/ui/SourceChip";
 import { ArrowRight, ShoppingBasket } from "lucide-react";
 import { marketsOpenToday } from "@/lib/markets-today";
 import { marketTimingAt, marketWindowMinutes } from "@/lib/today/on-now";
@@ -32,7 +33,7 @@ export default async function MarketsTodayBeat({ now }: { now: Date }) {
   return (
     <div className="mt-3">
       <p
-        className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] leading-snug"
+        className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-meta-lg leading-snug"
         style={{ color: "var(--app-ink-2)" }}
       >
         <ShoppingBasket
@@ -47,8 +48,8 @@ export default async function MarketsTodayBeat({ now }: { now: Date }) {
         {shown.map(({ market, timing }, i) => (
           <span key={market.norm}>
             {market.name}
-            <span className="ml-1 font-semibold" style={{ color: timing === "now" ? "var(--app-positive)" : "var(--app-ink-3)" }}>
-              {timing === "now" ? "Open now" : timing === "later" ? "Later today" : "Today"}
+            <span className="ml-1 font-semibold" style={{ color: "var(--app-ink-3)" }}>
+              {timing === "later" ? "Scheduled later today" : "Scheduled today"}
             </span>
             <span style={{ color: "var(--app-ink-3)" }}> {market.hours}</span>
             {/* Maryland's own market registry says which markets take SNAP —
@@ -57,7 +58,7 @@ export default async function MarketsTodayBeat({ now }: { now: Date }) {
                 "SNAP" must mean SNAP. */}
             {/\bsnap\b/i.test(market.benefits ?? "") && (
               <span
-                className="ml-1 align-[1px] font-mono text-[9.5px] font-bold uppercase tracking-[0.08em]"
+                className="ml-1 align-[1px] font-mono text-caption font-bold uppercase tracking-[0.08em]"
                 style={{ color: "var(--app-forest-text)" }}
               >
                 SNAP
@@ -66,6 +67,7 @@ export default async function MarketsTodayBeat({ now }: { now: Date }) {
             {i < shown.length - 1 ? <span aria-hidden style={{ color: "var(--app-ink-3)" }}> ·</span> : null}
           </span>
         ))}
+        <SourceChip label="Maryland market schedule" />
         {extra > 0 && <span style={{ color: "var(--app-ink-3)" }}>+{extra} more</span>}
         <Link
           href="/category/market"

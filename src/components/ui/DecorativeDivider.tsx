@@ -89,7 +89,7 @@ export default function DecorativeDivider({
   // asterism
   return (
     <div
-      className={`flex items-center justify-center gap-3 py-2 font-serif text-[14px] ${className}`}
+      className={`flex items-center justify-center gap-3 py-2 font-serif text-small ${className}`}
       style={{ color, opacity: 0.55 }}
       aria-hidden
     >

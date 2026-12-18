@@ -97,10 +97,11 @@ describe("eventPinFromEvent", () => {
     expect(pin).not.toHaveProperty("verification_expires_at");
   });
 
-  it("rejects a verification timestamp beyond the allowed future skew", () => {
-    const pin = eventPinFromEvent(event({
-      last_verified_at: "2026-08-10T19:06:00.000Z",
-    }), NOW);
+  it.each([
+    "2026-08-10T19:00:00.001Z", "2026-08-10T19:06:00.000Z",
+    "2026-08-10", "2026-08-10T16:00:00", "2026-06-31T14:00:00Z",
+  ])("rejects a future or invalid source observation (%s)", (last_verified_at) => {
+    const pin = eventPinFromEvent(event({ last_verified_at }), NOW);
 
     expect(pin.source_verified).toBe(false);
     expect(pin).not.toHaveProperty("verified_at");

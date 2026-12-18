@@ -10,6 +10,7 @@ import { figureCount } from "@/lib/happyHourDeal";
 import { proxyPhotoAtWidth } from "@/lib/format/img";
 import { isPlacePhotoFailureSignal, placePhotoFailureSignalSrc } from "@/lib/place-card-photo";
 import type { Hours } from "@/data/places";
+import { isCurrentOffer, venueOpenForOffer } from "@/lib/offer-confidence";
 
 /**
  * HappyHourBrowser — the interactive, day-aware reveal for /happy-hour.
@@ -41,12 +42,23 @@ export type HHRow = {
   verifiedCurrent?: boolean;
   schedule: string;
   windows: HHWindowLite[];
-  /** Venue structured hours + verified flag, so the guide can suppress a live
-   *  "on now" pour when the venue is provably closed (DQ-019). Optional: a row
-   *  with no hours (or unverified hours) is never suppressed. */
   hours?: Hours;
   hoursVerified?: boolean;
+  hoursUpdatedAt?: string;
+  last_verified?: string;
+  confidence?: string;
 };
+
+export function happyHourConfirmed(row: HHRow, at: Date) {
+  return row.verifiedCurrent === true &&
+    isCurrentOffer({ source_url: row.sourceUrl, confidence: row.confidence, last_verified: row.last_verified }, at);
+}
+
+export function happyHourLive(row: HHRow, at: Date) {
+  return happyHourConfirmed(row, at) && venueOpenForOffer({
+    hours: row.hours, hours_verified: row.hoursVerified, hours_updated_at: row.hoursUpdatedAt,
+  }, at);
+}
 
 const DAY_LETTER = ["S", "M", "T", "W", "T", "F", "S"];
 const DAY_FULL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -151,7 +163,7 @@ function RowCard({ r, when, live, endsAt, accent, hideTown }: { r: HHRow; when: 
               <span aria-hidden className="live-dot h-1 w-1 rounded-full" style={{ background: "var(--app-on-brand)" }} />
               {endsAt && endsAt < 1440 ? `till ${fmtMin(endsAt)}` : "on now"}
             </span>
-          ) : r.verifiedCurrent ? (
+          ) : happyHourConfirmed(r, new Date()) ? (
             <BadgeCheck role="img" aria-label="verified at the source" className="h-3.5 w-3.5 shrink-0" strokeWidth={2.25} style={{ color: "var(--app-positive)" }} />
           ) : null}
         </div>
@@ -190,7 +202,7 @@ export default function HappyHourBrowser({ rows, today, nowMin }: { rows: HHRow[
       .map((r) => ({ r, ws: dayWindows(r, day) }))
       .filter((x) => x.ws.length > 0)
       .map((x) => {
-        const liveWin = isToday ? x.ws.find((w) => nowMin >= w.start && nowMin < w.end) : undefined;
+        const liveWin = isToday && happyHourLive(x.r, new Date()) ? x.ws.find((w) => nowMin >= w.start && nowMin < w.end) : undefined;
         return { r: x.r, ws: x.ws, live: Boolean(liveWin), endsAt: liveWin?.end };
       });
     // Group the day's spots into TOWN chapters.

@@ -26,6 +26,10 @@ vi.mock("next/navigation", () => ({
 }));
 // The shell's portal/focus/drag behavior is covered separately. Render the
 // actual event content here so contrast checks follow the roles it paints.
+// This contrast fixture exercises the hours label after the client has a clock.
+vi.mock("@/components/ui/useHoursClock", () => ({
+  useHoursClock: () => Date.parse("2026-12-18T21:00:00Z"),
+}));
 vi.mock("@/components/ui/BottomSheet", () => ({
   default: ({ children, present }: { children: (dismiss: () => void) => ReactNode; present: boolean }) => present ? children(() => {}) : null,
   SheetHandle: () => null,
@@ -411,6 +415,7 @@ describe("primary tab palette contrast", () => {
         const place = {
           slug: "contrast-stop", name: "Contrast stop", category: "restaurant", municipality: "frederick",
           geom: { lat: 39.4, lng: -77.4 }, open_status,
+          hours_verified: true, hours_updated_at: "2026-12-18T19:00:00Z",
         } as MapPinPlace;
         const markup = renderToStaticMarkup(createElement(MapPeek, {
           place, distanceOrigin: null, distanceOriginLabel: "from you", onClose: () => {}, onDetails: () => {},

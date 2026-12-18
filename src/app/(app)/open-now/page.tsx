@@ -181,13 +181,8 @@ export default async function OpenNowPage(props: {
       }
     }
     const fn = fieldNotesFor(p.slug);
-    const mark = fn?.happy_hour
-      ? "happy hour"
-      : fn?.deals?.length
-        ? "deal"
-        : fn?.insider?.length || fn?.parking
-          ? "field notes"
-          : null;
+    const mark = fn?.happy_hour || fn?.deals?.length || fn?.insider?.length || fn?.parking
+      ? "field notes" : null;
     return {
       slug: p.slug,
       name: p.name,

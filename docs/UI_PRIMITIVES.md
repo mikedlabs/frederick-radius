@@ -6,6 +6,23 @@
 > stylings. This is the standard and the checklist to finish adopting it
 > everywhere ("adopt once, then everywhere", from the UX audit).
 
+## Decision surfaces
+
+Today, event rows and place cards share the responsive type scale in
+`src/app/globals.css`. Use `text-caption`, `text-meta`, `text-meta-lg`,
+`text-small`, `text-body`, `text-body-lg`, `text-lead` and `text-title`.
+CSS modules use the corresponding `--app-size-*` properties. Keep new names
+in the merge configuration in `src/lib/utils.ts` too, or a foreground can
+replace a font size. The existing color check also checks type in these surfaces.
+
+Use Button for actions, Pill for selectable filters, Chip for a passive label
+and Surface from Row for unboxed content. SourceChip names the publisher.
+FreshnessChip dates precisely the fact being shown. A source or an age alone
+can never establish availability. SheetPanel and SheetContent supply the
+same panel, heading, scrolling content and footer. BottomSheet handles
+route-owned detail gestures. BottomDrawer retains the Vaul controls needed
+for delegated Escape, controlled close and in-place launchers.
+
 ## The shape these primitives follow (November 10, 2026)
 
 The owner approved the "Plain tool, with the coral plate" interface on

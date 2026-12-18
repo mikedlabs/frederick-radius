@@ -1,5 +1,6 @@
 import type { Event } from "@/data/events";
 import { formatEventTime } from "@/lib/format/eventTime";
+import { sourceTimeMs } from "@/lib/source-time";
 import { easternDayKey } from "@/lib/tz";
 import { eventAttendanceMode, isLikelyEventActionUrl } from "./attendance";
 import { communicationAccessLabels } from "./communication-access";
@@ -52,7 +53,8 @@ function productionKey(event: Performance): string | null {
       publishedEventTime(event) === "date" ||
       Date.parse(event.ends_at) - start.getTime() > SHORT_OVERNIGHT_MAX_MS) return null;
   return JSON.stringify([
-    event.source, page, event.title, event.presenter, event.category,
+    event.source, event.source === "venue-extract" ? event.organizer : null,
+    page, event.title, event.presenter, event.category,
     event.venue_place_slug, event.venue_name, event.address, event.municipality,
     eventAttendanceMode(event), event.audience.slice().sort(), communicationAccessLabels(event),
     easternDayKey(start),
@@ -78,7 +80,8 @@ function showtime(event: Performance): Showtime {
  * Preserve the first ranked slot, but display its times in chronological order. */
 export function groupShowtimes<T extends Performance>(
   events: readonly T[],
-): Array<T & { showtimes?: Showtime[] }> {
+  nowMs?: number,
+): Array<T & { showtimes?: Showtime[]; showtimeCheck?: string | null }> {
   const buckets = new Map<string, number[]>();
   const slugs = new Set<string>();
   const ambiguous = new Set<string>();
@@ -102,7 +105,7 @@ export function groupShowtimes<T extends Performance>(
     else buckets.set(key, [index]);
   });
 
-  const cards: Array<T & { showtimes?: Showtime[] }> = events.slice();
+  const cards: Array<T & { showtimes?: Showtime[]; showtimeCheck?: string | null }> = events.slice();
   const folded = new Set<number>();
   for (const indices of buckets.values()) {
     if (indices.length < 2 || indices.some(i => ambiguous.has(events[i].slug))) continue;
@@ -110,7 +113,13 @@ export function groupShowtimes<T extends Performance>(
     const showtimes = rows.map(showtime);
     // Repeated fall-back clocks and duplicate starts would be indistinguishable.
     if (new Set(showtimes.map(row => row.time)).size !== rows.length) continue;
-    cards[indices[0]] = { ...rows[0], showtimes };
+    // A single credit covers all showtimes. Use the oldest check and
+    // never lend the lead occurrence's date to an undated performance.
+    const checks = rows.map(row => sourceTimeMs(row.last_verified_at));
+    const complete = nowMs !== undefined && Number.isFinite(nowMs) &&
+      checks.every(check => check <= nowMs);
+    const showtimeCheck = complete ? new Date(Math.min(...checks)).toISOString() : null;
+    cards[indices[0]] = { ...rows[0], showtimes, showtimeCheck };
     for (const index of indices.slice(1)) folded.add(index);
   }
   return folded.size ? cards.filter((_, i) => !folded.has(i)) : cards;

@@ -56,17 +56,17 @@ export default function FreshnessGuard({ renderedAtIso }: { renderedAtIso: strin
       style={{ borderColor: "var(--app-border)" }}
     >
       <div className="min-w-0 flex-1 space-y-0.5">
-        <p className="text-[13px] font-semibold leading-snug" style={{ color: "var(--app-ink)" }}>
+        <p className="text-meta-lg font-semibold leading-snug" style={{ color: "var(--app-ink)" }}>
           This page is from {renderedDayLabel(renderedAtIso)}.
         </p>
-        <p className="text-[12px] leading-snug" style={{ color: "var(--app-ink-2)" }}>
+        <p className="text-meta leading-snug" style={{ color: "var(--app-ink-2)" }}>
           Anything marked “right now” or “open now” below may be out of date.
         </p>
       </div>
       <button
         type="button"
         onClick={() => window.location.reload()}
-        className="tap-44 inline-flex shrink-0 items-center gap-1.5 rounded-[var(--app-radius-md)] px-3 py-1.5 text-[13px] font-semibold"
+        className="tap-44 inline-flex shrink-0 items-center gap-1.5 rounded-[var(--app-radius-md)] px-3 py-1.5 text-meta-lg font-semibold"
         style={{ background: "var(--app-ink)", color: "var(--app-bg)" }}
       >
         <RefreshCw className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden />

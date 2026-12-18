@@ -7,6 +7,7 @@ import { ArrowRight, MapPin } from "lucide-react";
 import PlaceCardPhoto, { PlaceCardPhotoCredit } from "@/components/place/PlaceCardPhoto";
 import SaveButton from "@/components/saved/SaveButton";
 import { CATEGORY_BY_SLUG } from "@/data/categories";
+import HoursEvidence from "@/components/place/HoursEvidence";
 import type { DaypartPick } from "@/lib/loaders/daypartPicks";
 import { withBrowseReturnTo } from "@/lib/browse-return";
 import { getScope, parseScope, scopeToParam, subscribeScopeChange } from "@/lib/scope";
@@ -96,6 +97,7 @@ export default function TodayPlacePreview({ place, category, hydratePhoto = fals
         <h3 data-today-pick-name className={styles.name}>{place.name}</h3>
         <div data-today-pick-context className={styles.context}>
           <p data-today-pick-fact className={styles.fact}>{fact}</p>
+          <HoursEvidence place={place} />
           {location && <p data-today-pick-location className={styles.location}>{location}</p>}
         </div>
       </div>

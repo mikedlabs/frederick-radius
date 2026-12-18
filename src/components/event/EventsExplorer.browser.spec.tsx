@@ -919,10 +919,18 @@ describe("A chosen sort re-ranks the list directly", () => {
     const options = props([{ ...listedEvent("named-concert", "frederick", "Concert"), venue_name: "Community Hall" }], healthy);
     // The server markup is what a visitor sees before hydration.
     const markup = renderToString(<EventsExplorer {...options} />);
-    expect(markup).toContain('data-test-card-variant="schedule"');
+    const server = document.createElement("main");
+    server.innerHTML = markup;
+    const anchor = server.querySelector<HTMLAnchorElement>("a[data-events-preview-link]")!;
+    expect(anchor.getAttribute("href")).toBe("/events/named-concert");
+    expect(anchor.closest("[hidden],[inert],[aria-busy=true]")).toBeNull();
+    expect(server.querySelectorAll("[data-events-preview-count]")).toHaveLength(1);
+    expect(server.querySelector("[data-events-personalized-view], [data-test-dock]")).toBeNull();
+    expect(server.textContent).not.toMatch(/restoring|loading|checking/i);
     expect(markup).not.toMatch(/opacity:\s*0|translateY|scale\(/);
 
     await render(options);
+    expect(host.querySelector("[data-events-restore-preview], [data-events-preview-count]")).toBeNull();
     const lead = host.querySelector<HTMLAnchorElement>(
       '[data-test-card-variant="schedule"]',
     )!;

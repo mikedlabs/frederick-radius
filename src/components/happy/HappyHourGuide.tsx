@@ -4,9 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Search, X } from "lucide-react";
-import HappyHourBrowser, { usePlacePhotoFailure, type HHRow } from "./HappyHourBrowser";
+import HappyHourBrowser, { happyHourConfirmed, happyHourLive, usePlacePhotoFailure, type HHRow } from "./HappyHourBrowser";
 import { dealHook, splitDeal, figureCount, dealQuality } from "@/lib/happyHourDeal";
-import { isClosedNow } from "@/lib/hours";
 import DealLines from "@/components/happy/DealLines";
 
 /**
@@ -73,8 +72,9 @@ type Item = {
 };
 
 function classify(rows: HHRow[], day: number, nowMin: number) {
-  const parsed = rows.filter((r) => r.windows.length > 0);
-  const varies = rows.filter((r) => r.windows.length === 0);
+  const at = new Date();
+  const parsed = rows.filter((r) => r.windows.length > 0 && happyHourConfirmed(r, at));
+  const varies = rows.filter((r) => r.windows.length === 0 || !happyHourConfirmed(r, at));
 
   const live: Item[] = [];
   const later: Item[] = [];
@@ -84,11 +84,7 @@ function classify(rows: HHRow[], day: number, nowMin: number) {
     const hook = dealHook(r.deal);
     const todays = r.windows.filter((w) => w.days.includes(day)).sort((a, b) => a.start - b.start);
     const liveWin = todays.find((w) => nowMin >= w.start && nowMin < w.end);
-    // A live window only reads "on now" when the venue isn't provably closed
-    // (DQ-019): the White Rabbit case, an all-day pour on a day the kitchen is
-    // dark. Closed → fall through to the upcoming/other buckets, so the row
-    // still shows honestly as "opens later" rather than a "till close" lie.
-    if (liveWin && !isClosedNow(r.hours, r.hoursVerified ?? false)) {
+    if (liveWin && happyHourLive(r, new Date())) {
       live.push({ r, hook, kind: "live", endsAt: liveWin.end, lastCall: liveWin.end < 1440 && liveWin.end - nowMin <= 30 });
       continue;
     }
@@ -396,7 +392,10 @@ export default function HappyHourGuide({
   const liveCount = live.length;
   const townCount = useMemo(() => new Set(rows.map((r) => r.town).filter(Boolean)).size, [rows]);
   const { allCurrent: allChecksCurrent, age: checkAge } = useMemo(
-    () => happyHourCheckStrip(rows, checkWindowDays),
+    () => happyHourCheckStrip(rows.map(r => ({
+      verified: r.verifiedCurrent && !happyHourConfirmed(r, new Date()) ? null : r.verified,
+      verifiedCurrent: happyHourConfirmed(r, new Date()),
+    })), checkWindowDays),
     [rows, checkWindowDays],
   );
 
@@ -412,7 +411,7 @@ export default function HappyHourGuide({
         <p data-happy-check-strip className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] tabular-nums" style={{ color: "var(--app-ink-3)" }}>
           <span className="inline-flex items-center gap-1.5 font-bold" style={{ color: liveCount > 0 ? "var(--app-link)" : "var(--app-ink-2)" }}>
             <span aria-hidden className="live-dot h-1.5 w-1.5 rounded-full" style={{ background: liveCount > 0 ? "var(--app-brand)" : "var(--app-ink-3)" }} />
-            <span aria-live="polite">{liveCount > 0 ? `${liveCount} on now` : later.length > 0 ? `next ${fmtMin(later[0].startsAt!)}` : "none on now"}</span>
+            <span aria-live="polite">{liveCount > 0 ? `${liveCount} on now` : later.length > 0 ? `next ${fmtMin(later[0].startsAt!)}` : "none confirmed now"}</span>
           </span>
           <span aria-hidden>·</span>
           <span style={{ color: "var(--app-ink-2)" }}>{rows.length} {allChecksCurrent ? "verified" : "listed"}</span>

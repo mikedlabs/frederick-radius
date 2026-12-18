@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Trees, Waves } from "lucide-react";
+import Link from "next/link";
 import { expect, within } from "storybook/test";
 
-import { IconTile, Row, RowList } from "./Row";
+import { IconTile, Row, RowList, Surface } from "./Row";
 
 /**
  * Ruled directory rows on the page ground. Without a photograph, the
@@ -62,6 +63,36 @@ async function expectPlainRows(canvasElement: HTMLElement) {
   await expect(view.getComputedStyle(rows[0]).borderBottomWidth).toBe("1px");
   await expect(view.getComputedStyle(rows[rows.length - 1]).borderBottomWidth).toBe("0px");
 }
+
+export const ContentSurfaces: Story = {
+  globals: { viewport: { value: "radiusMobileNarrow", isRotated: false } },
+  render: () => (
+    <main className="mx-auto max-w-xl p-4" style={{ color: "var(--app-ink)", background: "var(--app-bg)" }}>
+      <Surface className="pb-3">
+        <h2 className="text-lg font-semibold">A walk downtown</h2>
+        <p className="text-sm">From Baker Park to Carroll Creek</p>
+      </Surface>
+      <Surface variant="linked">
+        <Link className="flex min-h-11 items-center font-semibold underline" href="/events" prefetch={false}>Browse the calendar</Link>
+      </Surface>
+      <ul>
+        <Surface as="li" variant="ruled" className="py-3">Baker Park</Surface>
+        <Surface as="li" variant="ruled" className="py-3">Carroll Creek Linear Park</Surface>
+      </ul>
+    </main>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const [plain, linked] = canvas.getAllByRole("article");
+    const view = canvasElement.ownerDocument.defaultView!;
+    await expect(view.getComputedStyle(plain).borderBottomWidth).toBe("0px");
+    await expect(view.getComputedStyle(linked).borderBottomWidth).toBe("1px");
+    const action = canvas.getByRole("link", { name: "Browse the calendar" });
+    await expect(action.parentElement === linked).toBe(true);
+    await expect(action.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(2);
+  },
+};
 
 export const PlainGlyphRows390: Story = {
   globals: { viewport: { value: "radiusMobile", isRotated: false } },

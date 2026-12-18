@@ -104,10 +104,11 @@ describe("EventsExplorer deferred browse reconciliation", () => {
     expect(source).toContain('aria-label={`Remove ${r.label} filter`}');
   });
 
-  it("keeps personalized event results hidden until browser scope and filters are restored", () => {
+  it("reserves personalized results for the enhanced board and keeps the shared HTML usable", () => {
     const source = readFileSync("src/components/event/EventsExplorer.tsx", "utf8");
 
-    expect(source).toContain("data-events-personalized-view hidden={!urlReady}");
+    expect(source).not.toContain("data-events-personalized-view hidden={!urlReady}");
+    expect(source).not.toContain("aria-busy={!urlReady");
     expect(source).toContain("<EventsRestorePreview events={events} nowISO={nowISO} degraded={sourceHealth.degraded} />");
   });
 

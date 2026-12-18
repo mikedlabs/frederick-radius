@@ -33,7 +33,7 @@ export default function PlaceMarginTools({ slug }: { slug: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="tap-44 inline-flex min-h-11 items-center gap-2 self-start text-[15px] font-semibold"
+        className="tap-44 inline-flex min-h-11 items-center gap-2 self-start text-body font-semibold"
         style={{ color: "var(--app-link)" }}
       >
         <NotebookPen className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden />

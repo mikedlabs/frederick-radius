@@ -31,7 +31,7 @@ export type SkyVariant =
  * without it the glyph falls back to the muted ink, which reads on the white
  * ground in light appearance and as a pale warm gray on the dark canvas. */
 const MOON_COLOR = "var(--sky-moon-color, var(--app-ink-3))";
-const MOON_ON_DARK_SKY = "#E9E3D2";
+const MOON_ON_DARK_SKY = "var(--app-moon-on-dark-sky)";
 
 export default function AnimatedSkyGlyph({
   variant,

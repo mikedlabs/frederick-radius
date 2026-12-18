@@ -44,7 +44,7 @@ export default function CourseInfoStrip({ slug }: { slug: string }) {
       <PlaceSectionLabel id="course-info-heading">The course</PlaceSectionLabel>
       <PlaceDotList items={chips} className="tabular-nums" />
       {c.designer && (
-        <p className="text-[14px]" style={{ color: "var(--app-ink-2)" }}>
+        <p className="text-small" style={{ color: "var(--app-ink-2)" }}>
           Designed by {c.designer}
         </p>
       )}

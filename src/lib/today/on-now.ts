@@ -1,4 +1,4 @@
-import { isEventLiveNow } from "@/lib/eventWhenLabel";
+import { isConfirmedLiveEvent, type LiveEventInput } from "@/lib/events/decision-verification";
 import { compareForLead, eventLeadTier } from "@/lib/events/lead-rank";
 
 /**
@@ -8,7 +8,7 @@ import { compareForLead, eventLeadTier } from "@/lib/events/lead-rank";
  * It replaces a copy-heavy seasonal band with at most three TAPPABLE chips, each
  * drawn from a signal the page already computes:
  *   1. an EVENT worth heading out for: a DRAW that is genuinely live this
- *      minute (the shared isEventLiveNow gate plus the same draw/utility/
+ *      minute (the shared isConfirmedLiveEvent gate plus the same draw/utility/
  *      routine tiers WhatsOn ranks by — a civic meeting or a standing library
  *      program never headlines the strip), or, when no draw is live, the next
  *      draw starting within the hour-and-a-half with an honest "Starts in
@@ -43,13 +43,10 @@ export type OnNowChip = {
 /** Minimal event shape — matches EventWithMeta without coupling to it.
  *  category + hero_image feed the shared lead tiers (draw vs routine vs
  *  utility), so the strip and the What's-On rail agree on what headlines. */
-export type OnNowEvent = {
+export type OnNowEvent = LiveEventInput & {
   slug: string;
   title: string;
   venue_name?: string | null;
-  starts_at: string;
-  ends_at?: string;
-  is_all_day?: boolean;
   category?: string;
   hero_image?: string | null;
 };
@@ -183,13 +180,13 @@ function fmtEasternMinutes(m: number): string {
 }
 
 /** The one live event to feature: the best DRAW that is live this minute.
- *  isEventLiveNow rejects future, ended, and all-day rows; the lead tier
+ *  isConfirmedLiveEvent rejects stale, future, ended, and all-day rows; the lead tier
  *  rejects civic/utility business and routine standing programs (the 11 AM
  *  audit render headlined a DCFS office-hours row as "LIVE NOW"), and
  *  compareForLead ranks what's left exactly the way the What's-On rail does. */
 export function pickLiveEvent(events: OnNowEvent[], now: Date): OnNowEvent | null {
   const live = events
-    .filter((e) => isEventLiveNow(e, now) && eventLeadTier(e) === 0)
+    .filter((e) => isConfirmedLiveEvent(e, now) && eventLeadTier(e) === 0)
     .sort(compareForLead);
   return live[0] ?? null;
 }

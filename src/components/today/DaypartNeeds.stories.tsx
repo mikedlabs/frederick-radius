@@ -7,7 +7,7 @@ const row: DaypartRow = {
   category: "coffee",
   label: "Coffee",
   href: "/places?category=coffee",
-  picks: [{ slug: "story-coffee", name: "Sample coffee place", rating: null, confidence: "confirmed", fact: "Open until 5pm.", where: "Frederick" }],
+  picks: [{ slug: "story-coffee", name: "Sample coffee place", rating: null, confidence: "confirmed", hours_verified: true, hours_updated_at: new Date(Date.now() - 60_000).toISOString(), hours_source: "first_party" as const, fact: "Open until 5pm.", where: "Frederick" }],
 };
 
 const meta = {
@@ -89,7 +89,7 @@ async function readableOpeningSoon(canvasElement: HTMLElement, name: string, fac
 export const OpeningSoon: Story = {
   play: async ({ canvasElement }) => readableOpeningSoon(canvasElement, "Sample coffee place", "Opens at 9am."),
   args: {
-    rows: [{ ...row, picks: [], openingSoon: { slug: "story-opening-soon", name: "Sample coffee place", rating: null, confidence: "confirmed", fact: "Opens at 9am.", where: "Frederick" } }],
+    rows: [{ ...row, picks: [], openingSoon: { slug: "story-opening-soon", name: "Sample coffee place", rating: null, confidence: "confirmed", hours_verified: true, hours_updated_at: new Date(Date.now() - 60_000).toISOString(), hours_source: "first_party" as const, fact: "Opens at 9am.", where: "Frederick" } }],
   },
 };
 

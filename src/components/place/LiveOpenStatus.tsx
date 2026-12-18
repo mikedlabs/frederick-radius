@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { Hours } from "@/data/places";
 import type { OpenStatus } from "@/lib/hours";
 import { getOpenStatus, isDisplayOnlyHours } from "@/lib/hours";
+import { mayAssertOpenState } from "@/lib/hours-freshness";
 import OpenClosedDot from "@/components/place/OpenClosedDot";
 import { formatCheckedDay } from "@/lib/trust";
 
@@ -38,8 +39,7 @@ function isClockDependent(status: OpenStatus): boolean {
  * were last checked (`hoursCheckedAt`), when one exists. The listing-level
  * check date never appears here; it belongs in the source line.
  *
- * Places without structured hours keep the server status untouched - there
- * is nothing fresher to compute from.
+ * Without structured hours an old cached verdict cannot be substantiated.
  */
 export default function LiveOpenStatus({
   hours,
@@ -57,16 +57,26 @@ export default function LiveOpenStatus({
   // get no status line, and the weekly table in HoursBlock still renders. A
   // display-only schedule never asserts a state, so it has nothing to wait for.
   const [status, setStatus] = useState<OpenStatus | null>(
-    () => (hours && !isDisplayOnlyHours(hours) && isClockDependent(initial) ? null : initial),
+    () => isClockDependent(initial)
+      ? hours && !isDisplayOnlyHours(hours) ? null : { state: "unknown" }
+      : initial,
   );
 
   useEffect(() => {
     if (!hours) return;
-    const tick = () => setStatus(getOpenStatus(hours, { verified }, new Date()));
+    const tick = () => {
+      const now = new Date();
+      const current = mayAssertOpenState(verified, hours._official?.observed_at ?? hoursCheckedAt, now);
+      setStatus(current ? getOpenStatus(hours, { verified: true }, now) : { state: "unknown" });
+    };
     tick();
     const id = window.setInterval(tick, 60_000);
-    return () => window.clearInterval(id);
-  }, [hours, verified]);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [hours, verified, hoursCheckedAt]);
 
   if (status === null) {
     // One text-xs line with no claim in it, so nothing below moves when the

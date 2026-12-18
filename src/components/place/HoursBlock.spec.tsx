@@ -63,17 +63,25 @@ describe("what the server HTML says about today", () => {
     expect(html).toContain("4pm–9pm");
   });
 
+  it.each([undefined, "2026-10-07T12:59:59Z"])("withholds the daily claim for an undated or expired provider check (%s)", async (hoursCheckedAt) => {
+    vi.useFakeTimers(); vi.setSystemTime(new Date("2026-10-14T13:00:00Z"));
+    const { doc } = await mounted(<HoursBlock hours={dinnerHours} verified hoursCheckedAt={hoursCheckedAt} />);
+    expect(doc.querySelector("summary")?.textContent).toContain("Hours today · Hours not confirmed");
+    expect(doc.querySelector("summary")?.textContent).not.toContain("4pm–9pm");
+  });
+
   it("hydrates a Tuesday-night prerender on Wednesday morning with Wednesday's hours and no mismatch", async () => {
     vi.useFakeTimers(); vi.setSystemTime(new Date("2026-10-14T01:50:00Z")); // Tue 9:50 PM ET
     const container = document.createElement("div");
     document.body.append(container);
-    container.innerHTML = renderToString(<HoursBlock hours={dinnerHours} verified />);
+    const disclosure = <HoursBlock hours={dinnerHours} verified hoursCheckedAt="2026-10-13T14:00:00Z" />;
+    container.innerHTML = renderToString(disclosure);
     vi.setSystemTime(new Date("2026-10-14T13:00:00Z")); // Wed 9:00 AM ET
     const recoverable: unknown[] = [];
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
     let root: ReturnType<typeof hydrateRoot> | undefined;
     await act(async () => {
-      root = hydrateRoot(container, <HoursBlock hours={dinnerHours} verified />, {
+      root = hydrateRoot(container, disclosure, {
         onRecoverableError: (error) => { recoverable.push(error); },
       });
     });

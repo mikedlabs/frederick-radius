@@ -55,6 +55,8 @@ describe("FieldNotesCard trust labels", () => {
 
     const stale = html.match(/<span>last checked [A-Z][a-z]{2} \d{4}<\/span>/g) ?? [];
     expect(stale).toHaveLength(5);
+    expect(html).toContain("Check with the venue.");
+    expect(html).toContain("data-source-chip");
     expect(html).not.toMatch(/verified (?:just now|today|\d)/);
     expect(html).not.toMatch(/\dmo ago/);
   });

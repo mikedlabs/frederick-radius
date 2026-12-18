@@ -64,13 +64,13 @@ export default function StaleStoredHours({
         <div className="min-w-0 space-y-0.5">
           <p
             data-stale-hours-notice
-            className="text-[13.5px] font-semibold leading-snug"
+            className="text-small font-semibold leading-snug"
             style={{ color: "var(--app-ink)" }}
           >
             Hours last checked {checkedLabel}, may have changed.
           </p>
           <p
-            className="text-[12.5px] leading-snug"
+            className="text-meta-lg leading-snug"
             style={{ color: "var(--app-ink-2)" }}
           >
             Shown for reference from stored Google Places data. Live open status uses recently verified hours only, so call or check their website before heading out.
@@ -80,7 +80,7 @@ export default function StaleStoredHours({
 
       <ul
         aria-label="Stored weekly hours"
-        className="divide-y divide-[var(--app-border)] border-t text-[15px]"
+        className="divide-y divide-[var(--app-border)] border-t text-body"
         style={{ borderColor: "var(--app-border)" }}
       >
         {weekdayLines.map((line) => {
@@ -102,7 +102,7 @@ export default function StaleStoredHours({
                 {day}
                 {isToday && (
                   <span
-                    className="ml-2 font-mono text-[10px] font-semibold uppercase tracking-[0.1em]"
+                    className="ml-2 font-mono text-caption font-semibold uppercase tracking-[0.1em]"
                     style={{ color: "var(--app-warning-text)" }}
                   >
                     Today
@@ -110,7 +110,7 @@ export default function StaleStoredHours({
                 )}
               </span>
               <span
-                className={`text-right font-mono text-[14px] tabular-nums${isToday ? " font-semibold" : ""}`}
+                className={`text-right font-mono text-small tabular-nums${isToday ? " font-semibold" : ""}`}
                 style={{ color: isToday ? "var(--app-ink)" : "var(--app-ink-2)" }}
               >
                 {hoursText}
@@ -126,7 +126,7 @@ export default function StaleStoredHours({
             <a
               href={`tel:${phone}`}
               data-decision-action="call"
-              className="tap-44 tactile-press inline-flex min-h-11 items-center gap-1.5 rounded-[var(--app-radius-md)] border px-3 text-[13px] font-semibold"
+              className="tap-44 tactile-press inline-flex min-h-11 items-center gap-1.5 rounded-[var(--app-radius-md)] border px-3 text-meta-lg font-semibold"
               style={{
                 borderColor: "var(--app-control-border)",
                 background: "var(--app-bg-elevated-solid)",
@@ -143,7 +143,7 @@ export default function StaleStoredHours({
               target="_blank"
               rel="noopener noreferrer"
               data-decision-action="website"
-              className="tap-44 tactile-press inline-flex min-h-11 items-center gap-1.5 rounded-[var(--app-radius-md)] border px-3 text-[13px] font-semibold"
+              className="tap-44 tactile-press inline-flex min-h-11 items-center gap-1.5 rounded-[var(--app-radius-md)] border px-3 text-meta-lg font-semibold"
               style={{
                 borderColor: "var(--app-control-border)",
                 background: "var(--app-bg-elevated-solid)",

@@ -118,10 +118,10 @@ describe("placeHoursVerificationLabel", () => {
     });
   });
 
-  it("falls back to Verified via [source] when verified without a valid observation date", () => {
+  it("rejects an undated source even when the stored flag is true", () => {
     expect(placeHoursVerificationLabel({ hours_source: "google_places" }, true, now)).toEqual({
-      verified: true,
-      label: "Verified via Google",
+      verified: false,
+      label: "Unverified, call ahead",
     });
   });
 

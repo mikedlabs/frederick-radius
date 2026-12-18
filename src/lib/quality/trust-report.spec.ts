@@ -51,7 +51,7 @@ describe("fresh-hours health", () => {
     });
   });
 
-  it("does not count historical schedules during an emergency freshness rollback", () => {
+  it("ignores the legacy rollback variable for historical schedules", () => {
     process.env.HOURS_FRESHNESS_ENFORCED = "0";
 
     const result = summarizeFreshHoursHealth(
@@ -67,6 +67,21 @@ describe("fresh-hours health", () => {
     expect(result.coverage_pct).toBe(0);
     expect(result.open_now_eligible).toBe(false);
     expect(result.below_gate).toBe(true);
+  });
+
+  it("excludes display-only, expired and mismatched evidence from the operational total", () => {
+    const evidence = {
+      slug: "fixture", observed_at: "2026-07-26T12:00:00-04:00", source_url: "https://example.com/",
+      expires_at: "2026-08-01T14:00:00Z", coverage_from: "2026-07-26", coverage_through: "2026-08-01",
+      exceptions: [], kind: "merchant" as const,
+    };
+    const qualification = { usage: "display_only", scope: "kitchen", label: "Dinner", note: "Kitchen only." } as const;
+    const excluded = [
+      place("fixture", { hours: { ...HOURS, _official: { ...evidence, qualification } } }),
+      place("fixture", { hours: { ...HOURS, _official: { ...evidence, expires_at: NOW.toISOString() } } }),
+      place("other", { hours: { ...HOURS, _official: evidence } }),
+    ];
+    expect(summarizeFreshHoursHealth(excluded, NOW).fresh_count).toBe(0);
   });
 
   it("requires at least one fresh schedule even with an empty catalog target", () => {

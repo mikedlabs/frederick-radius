@@ -3,6 +3,7 @@ import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import { EVENTS } from "../src/data/events";
+import { SCHEDULE_PREVIEW_SIZE } from "../src/components/event/scheduleOrder";
 import type { EventWithMeta } from "../src/lib/loaders/events";
 import { dismissReturnBridge, emptyReturnBridgeState, RETURN_BRIDGE_STORAGE_KEY } from "../src/lib/return-bridge";
 import { sentinelSafeEndISO } from "./sentinelSafeEventEnd";
@@ -260,14 +261,21 @@ for (const holdExplorer of [false, true]) {
       await page.goBack({ waitUntil: "commit" }); await started;
       const preview = page.locator("[data-events-restore-preview]");
       await expect(preview.getByRole("heading", { name: "County calendar preview", exact: true })).toBeVisible();
-      await expect(preview).toContainText("countywide listings may be outside your selected view");
       await expect(board).toHaveAttribute("data-events-interaction-ready", "false");
       await expect(page.locator("[data-events-personalized-view]")).toBeHidden();
       const links = preview.locator("a[data-events-preview-link]"); const count = await links.count();
-      // The preview budget is three event cards. Each independently
-      // addressable performance within a card keeps its own native link.
+      // Count grouped listings, with independent links for each showtime.
       const cards = preview.locator("ol > li");
-      expect(await cards.count()).toBeLessThanOrEqual(3);
+      const shown = await cards.count();
+      expect(shown).toBeLessThanOrEqual(SCHEDULE_PREVIEW_SIZE);
+      await expect(board).not.toHaveAttribute("aria-busy", "true");
+      await expect(preview).not.toContainText(/restoring your|while your view loads/i);
+      if (shown) {
+        await expect(preview).toContainText("Countywide, without filters");
+        await expect(preview.locator("[data-events-preview-count]")).toHaveAttribute("data-events-preview-count", String(shown));
+      } else {
+        await expect(preview.locator("[data-events-preview-count]")).toHaveCount(0);
+      }
       for (const card of await cards.all()) {
         const shows = await card.locator("[data-showtime]").count();
         expect(await card.locator("a[data-events-preview-link]").count()).toBe(shows || 1);
@@ -275,7 +283,9 @@ for (const holdExplorer of [false, true]) {
       if (count) {
         for (const link of await links.all()) {
           await expect(link).toHaveAttribute("href", /^\/events\/[^/?#]+$/); await raw44(link);
-          await expect(link.locator("time")).toHaveAttribute("datetime", /T/);
+          const start = link.locator("time:not([data-freshness-chip])");
+          if (await start.count()) await expect(start).toHaveAttribute("datetime", /T/);
+          else await expect(link.locator("[data-events-preview-time]")).toContainText("Running through");
           await expect(link.locator("[data-events-preview-time]")).not.toBeEmpty();
           await expect(link.locator("[data-events-preview-location]")).not.toBeEmpty();
         }

@@ -14,8 +14,11 @@ describe("Today entry into Tonight", () => {
   it("keeps explicit county over a previously saved Brunswick lens", () => {
     expect(tonightEntryHref("county", "town:brunswick"))
       .toBe("/today/tonight?intent=dinner&in=county");
-    expect(renderToStaticMarkup(<TodayPlanTonightLink />))
-      .toContain('href="/today/tonight?intent=dinner&amp;in=county"');
+    const link = renderToStaticMarkup(<TodayPlanTonightLink />);
+    expect(link).toContain('href="/today/tonight?intent=dinner&amp;in=county"');
+    expect(link).toContain('data-press-target="control"');
+    expect(link).toContain("text-body");
+    expect(link).toContain("min-h-11");
   });
 
   it("carries explicit towns and Near me instead of reviving another saved area", () => {

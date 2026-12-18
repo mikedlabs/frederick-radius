@@ -228,6 +228,13 @@ async function decoded(image: Locator, expected: string) {
 
 async function assertWidth(page: Page) {
   const widths = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth, body: document.body.scrollWidth }));
+  if (Math.max(widths.document, widths.body) > widths.viewport + 1) {
+    const edges = await page.evaluate(() => Array.from(document.querySelectorAll("body *"))
+      .filter(node => node.getBoundingClientRect().right > innerWidth + 1)
+      .map(node => [node.tagName, node.getAttribute("class")?.slice(0, 60), node.getBoundingClientRect().right, node.textContent?.trim().slice(0,24)])
+      .filter(row => Number(row[2]) <= document.body.scrollWidth + 2).sort((a,b) => Number(b[2]) - Number(a[2])).slice(0, 12));
+    throw new Error(`Horizontal overflow at ${widths.viewport}px. Check ${JSON.stringify(edges)}`);
+  }
   expect(widths.document).toBeLessThanOrEqual(widths.viewport + 1);
   expect(widths.body).toBeLessThanOrEqual(widths.viewport + 1);
   return widths;
@@ -293,6 +300,7 @@ async function todayTargets(page: Page, quick: Locator) {
   for (const control of [page.getByRole("link", { name: "Find a place, service, event, or answer", exact: true }),
     todayArea(page), page.locator("a[data-today-cover]"), transport, page.locator("#whats-on [data-today-section-heading] a"),
     ...await page.locator("[data-events-weekend-calendar] a").all(),
+    ...await page.getByRole("group", { name: "Start here", exact: true }).getByRole("link").all(),
     ...await quick.getByRole("link").all()]) targets.push(await target44(control));
   if (await summary.count()) {
     targets.push(await target44(summary));
@@ -403,7 +411,8 @@ test("Today shows a seasonal cover, weather strip and event choices before the g
   const quick = page.getByRole("group", { name: "Quick needs", exact: true });
   await expect(quick).toHaveCount(1);
   await expect(page.getByRole("region", { name: "Practical information", exact: true }).getByRole("group", { name: "Quick needs", exact: true })).toHaveCount(1);
-  await expect(quick.getByRole("link")).toHaveCount(4);
+  await expect(quick.getByRole("link")).toHaveCount(2);
+  await expect(page.getByRole("group", { name: "Start here", exact: true }).getByRole("link")).toHaveCount(3);
   const targets = await todayTargets(page, quick);
   await attach(info, "arrival-photo-and-controls", { geometry, targets, widths: await assertWidth(page), proofBoundary: evidence.proofBoundary });
   expect(evidence.errors).toEqual([]);
@@ -554,15 +563,18 @@ test("Today retains the photo and 44px controls within one native scroll at 320p
   const { evidence } = await prepare(context, page, baseURL);
   await todayReady(page);
   await dashboardPhoto(page);
-  const hours = page.getByRole("group", { name: "Quick needs", exact: true })
+  const hours = page.getByRole("group", { name: "Start here", exact: true })
     .getByRole("link", { name: "Open now", exact: true });
+  await expect(hours).toHaveAccessibleDescription("Places by their listed hours");
+  const outing = page.getByRole("group", { name: "Start here", exact: true })
+    .getByRole("link", { name: "Plan a few hours", exact: true });
   const textProbes = [
     { name: "Date", control: page.locator("[data-today-dateline]") },
     { name: "Area heading", control: todayArea(page).locator("h1 > span") },
     { name: "Cover title", control: page.locator("a[data-today-cover] strong") },
     { name: "Cover detail", control: page.locator("a[data-today-cover] small") },
     { name: "Quick action title", control: hours.getByText("Open now", { exact: true }) },
-    { name: "Quick action description", control: hours.getByText("Places by their listed hours", { exact: true }) },
+    { name: "Outing action title", control: outing.getByText("Plan a few hours", { exact: true }) },
   ];
   const text = async () => Promise.all(textProbes.map(async ({ name, control }) => ({
     name, px: await control.evaluate((node) => parseFloat(getComputedStyle(node).fontSize)),
@@ -596,8 +608,8 @@ test("Today retains the photo and 44px controls within one native scroll at 320p
     { name: "Area heading", px: 16 },
     { name: "Cover title", px: 30 },
     { name: "Cover detail", px: 14 },
-    { name: "Quick action title", px: 16 },
-    { name: "Quick action description", px: 13 },
+    { name: "Quick action title", px: 14 },
+    { name: "Outing action title", px: 14 },
   ]);
   await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
   await page.evaluate(() => document.fonts.ready);
@@ -694,7 +706,8 @@ test("Today retains the photo and 44px controls within one native scroll at 320p
   expect(current.visiblePhoto, "the actual photograph clears header and tabs after ordinary bounded scrolling").toBeGreaterThanOrEqual(120);
   await page.screenshot({ path: info.outputPath("today320-enlarged-native-scroll-fixture.png") });
   const quick = page.getByRole("group", { name: "Quick needs", exact: true });
-  await expect(quick.getByRole("link")).toHaveCount(4);
+  await expect(quick.getByRole("link")).toHaveCount(2);
+  await expect(page.getByRole("group", { name: "Start here", exact: true }).getByRole("link")).toHaveCount(3);
   receipt.targets = await todayTargets(page, quick);
   const guide = page.locator("[data-today-feature-photo] img");
   await guide.scrollIntoViewIfNeeded();

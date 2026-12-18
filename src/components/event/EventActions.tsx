@@ -7,15 +7,16 @@ import { downloadEventCalendar } from "@/lib/events/calendar-download";
 import type { CalendarEvent } from "@/lib/events/calendar";
 import { haptic } from "@/lib/haptics";
 import { track } from "@/lib/track";
+import { buttonClassName } from "@/components/ui/Button";
 
 /** Structural subset of EventWithMeta — callers pass the event directly. */
 type EventActionsEvent = EventShareInput & CalendarEvent;
 
-const ICON = "grid h-11 w-11 place-items-center rounded-[var(--app-radius-sm)] transition-colors hover:bg-[var(--app-bg-sunken)] active:scale-95";
-/** The labeled action shape. ItineraryButton's labeled Save shares it, so the
- * three buttons in the event sheet stay one set. */
-export const LABELED_EVENT_ACTION_CLASS =
-  "tap-44-y inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--app-radius-md)] border px-3 text-[12px] font-semibold transition-colors hover:bg-[var(--app-bg-sunken)] active:scale-[0.98]";
+const ICON = buttonClassName("quiet", "sm", "h-11 w-11 p-0");
+/** Labeled Save in the event sheet shares these styles with Calendar and Share. */
+export const LABELED_EVENT_ACTION_CLASS = buttonClassName(
+  "secondary", "sm", "tap-44-y gap-2 whitespace-normal bg-transparent",
+);
 
 export default function EventActions({
   event,
@@ -139,14 +140,14 @@ export default function EventActions({
       )}
       {copied && <span className="sr-only" role="status">Event details copied</span>}
       {manualUrl && (
-        <label className="flex min-w-0 w-[min(12rem,44vw)] flex-col gap-1 text-[13px] font-semibold">
+        <label className="flex min-w-0 w-[min(12rem,44vw)] flex-col gap-1 text-meta-lg font-semibold">
           <span role="status">Copy this link</span>
           <input
             readOnly
             value={manualUrl}
             onFocus={e => e.currentTarget.select()}
             onClick={e => e.currentTarget.select()}
-            className="min-h-11 min-w-0 rounded-[var(--app-radius-md)] border px-2 text-[16px] font-normal"
+            className="min-h-11 min-w-0 rounded-[var(--app-radius-md)] border px-2 text-body-lg font-normal"
             style={{ borderColor: "var(--app-control-border)", color: "var(--app-ink)" }}
           />
         </label>

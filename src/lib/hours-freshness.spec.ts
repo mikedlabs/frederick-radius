@@ -9,12 +9,13 @@ import {
 const NOW = new Date("2026-07-15T16:00:00.000Z");
 
 describe("hours freshness truth boundary", () => {
-  it("requires an explicit rollback to accept an old verified schedule", () => {
+  it("ignores an obsolete rollback flag for old and undated schedules", () => {
     const previous = process.env.HOURS_FRESHNESS_ENFORCED;
     process.env.HOURS_FRESHNESS_ENFORCED = "0";
     try {
-      expect(hoursFreshnessEnforced()).toBe(false);
-      expect(mayAssertOpenState(true, "2026-06-01T00:00:00.000Z", NOW)).toBe(true);
+      expect(hoursFreshnessEnforced()).toBe(true);
+      expect(mayAssertOpenState(true, "2026-06-01T00:00:00.000Z", NOW)).toBe(false);
+      expect(mayAssertOpenState(true, undefined, NOW)).toBe(false);
     } finally {
       if (previous === undefined) delete process.env.HOURS_FRESHNESS_ENFORCED;
       else process.env.HOURS_FRESHNESS_ENFORCED = previous;
@@ -53,8 +54,14 @@ describe("hours freshness truth boundary", () => {
     }
   });
 
-  it("rejects corrupt future dates while allowing minor clock skew", () => {
-    expect(isHoursFresh("2026-07-15T16:04:00.000Z", NOW)).toBe(true);
-    expect(isHoursFresh("2026-07-16T16:00:00.000Z", NOW)).toBe(false);
+  it("requires a real instant, a strict verification flag and at most seven days", () => {
+    expect(isHoursFresh("2026-07-15T16:00:00.001Z", NOW)).toBe(false);
+    expect(isHoursFresh("2026-07-15T12:00:00-04:00", NOW)).toBe(true);
+    expect(isHoursFresh("2026-07-15", NOW)).toBe(false);
+    expect(isHoursFresh("2026-07-15T12:00:00", NOW)).toBe(false);
+    expect(isHoursFresh("2026-02-30T00:00:00Z", new Date("2026-03-03T10:00:00Z"))).toBe(false);
+    expect(isHoursFresh("2026-07-08T16:00:00.000Z", NOW)).toBe(true);
+    expect(isHoursFresh("2026-07-08T15:59:59.999Z", NOW, 30)).toBe(false);
+    expect(mayAssertOpenState("true" as unknown as boolean, NOW.toISOString(), NOW)).toBe(false);
   });
 });

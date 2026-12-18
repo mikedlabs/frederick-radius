@@ -1,4 +1,5 @@
-name: Freshness check
+name: Legacy snapshot freshness (manual only)
+run-name: Check data-snapshots only · production uses reviewed sources
 
 # This verifies the legacy data-snapshots branch, which the deployed app does
 # not currently consume. Keep it manual until that branch becomes a production

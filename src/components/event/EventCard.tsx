@@ -3,6 +3,7 @@ import { hasShowtimes } from "@/lib/events/showtimes";
 import { SoldOutLabel } from "./SoldOutLabel";
 import { isSoldOut } from "@/lib/events/ticket-status";
 import Link from "next/link";
+import { Surface } from "@/components/ui/Row";
 import type { EventScheduleMark } from "@/lib/events/day-schedule";
 import CategoryIcon from "@/components/place/CategoryIcon";
 import type { EventWithMeta } from "@/lib/loaders/events";
@@ -14,7 +15,8 @@ import { eventDisplayTitle } from "@/lib/events/display-title";
 import { CATEGORY_BY_SLUG } from "@/data/categories";
 import ItineraryButton from "@/components/saved/ItineraryButton";
 import { eventReasons } from "@/lib/event-reasons";
-import { eventTrust } from "@/lib/trust";
+import { EventEvidence } from "./EventEvidence";
+import { eventCredit } from "@/lib/events/source-label";
 import { formatDistance } from "@/lib/geo";
 import { statusLabel } from "@/lib/event-status";
 import { eventDecisionLocation, eventDecisionTime } from "@/lib/events/decision-facts";
@@ -23,10 +25,7 @@ import { eventCardVisual, eventVenuePhotoSlug, type EventCardVisual } from "@/co
 import EventRowMedia from "@/components/event/EventRowMedia";
 import EventPosterCard from "@/components/event/EventPosterCard";
 import EventRow from "@/components/event/EventRow";
-import {
-  eventHasTrustworthyEnd,
-  isEventLiveNow,
-} from "@/lib/eventWhenLabel";
+import { isConfirmedLiveEvent } from "@/lib/events/decision-verification";
 
 // Event cards use the SHARED CategoryIcon seam (place/CategoryIcon): it resolves
 // the bespoke engraved woodcut glyph for a category first, then a Lucide vector,
@@ -131,14 +130,9 @@ export default function EventCard({
   const displayTitle = eventDisplayTitle(event);
   const status = event.status ?? "scheduled";
   const cardNow = nowISO ? new Date(nowISO) : null;
-  // Presentation-level guard: even if a stale caller passes `live`, a card
-  // cannot render Live/Now unless the event carries a usable end time.
-  const confirmedLive =
-    status === "scheduled" &&
-    live &&
-    (cardNow
-      ? isEventLiveNow(event, cardNow)
-      : !event.is_all_day && eventHasTrustworthyEnd(event));
+  // Neither a caller's live flag nor a calendar overlap proves a current listing.
+  const confirmedLive = live && cardNow !== null && isConfirmedLiveEvent(event, cardNow);
+  const evidence = <EventEvidence event={event} nowMs={cardNow?.getTime()} />;
 
   // A lead uses a source-approved image when available and a compact date-led
   // card otherwise. An unapproved image never bypasses the shared photo gate.
@@ -186,19 +180,13 @@ export default function EventCard({
     const media = illustrated ? eventCardVisual(event, { venuePhotos: variant === "discovery" ? "free-reviewed" : venuePhotos }) : null;
     return <ShowtimeCard title={displayTitle} venue={venueLabel} surface="events"
       accessLabel={communicationAccessLabels(event).join(" · ")}
-      showtimes={event.showtimes} visual={media} headingLevel={variant === "row" ? headingLevel : 3}
+      showtimes={event.showtimes} credit={eventCredit(event)} nowMs={cardNow?.getTime()} visual={media} headingLevel={variant === "row" ? headingLevel : 3}
       compact={variant === "compact" || variant === "utility"} save={variant === "row" || saveControl}
       fallbackVenueSlug={media?.presentation === "artwork" ? eventVenuePhotoSlug(event) : undefined}
       dateLabel={showDate && !hideDate ? `${date.weekday}, ${date.month} ${date.day}` : undefined} />;
   }
-  // Accent MUST be a hex literal — used in templates like `${accent}38`
-  // to compose color-with-alpha. A CSS var() fallback would produce
-  // invalid CSS. An unrecognized/blank category resolves to a NEUTRAL
-  // grey + the honest label "Event" — never the civic blue + "Civic",
-  // which mislabeled every uncategorized concert and market as civic
-  // business and made the feed read inconsistent (the "everything looks
-  // Civic" bug). A wrong label is worse than a neutral one.
-  const accent: string = cat?.color ?? "#7A7975";
+  // Unknown categories inherit a neutral tone in both appearances.
+  const accent = cat?.color ?? "var(--app-ink-3)";
   // AA-safe variant of the category hue for use as small TEXT (uppercase
   // eyebrows) on cream/card: mix the vivid color toward ink so it clears 4.5:1
   // while staying recognizably the category's hue. The raw `accent` stays for
@@ -240,12 +228,12 @@ export default function EventCard({
       calendarRow ? null : admission,
       accessLabel || null,
       event.distance_m !== undefined ? `${formatDistance(event.distance_m)} away` : null,
-      variant === "row" ? eventTrust(event).label : null,
     ].filter(Boolean) as string[];
     const recurrence = !calendarRow && event.is_recurring && event.recurrence_text ? event.recurrence_text : null;
     const notice = attendanceNotice(event.description, displayTitle);
     const row = {
       schedule,
+      evidence,
       slug: event.slug,
       title: displayTitle,
       weekday: date.weekday,
@@ -275,9 +263,9 @@ export default function EventCard({
       extra: notice || recurrence || facts.length > 0 ? (
         <>
           {notice && <p data-event-attendance-note className="mt-1 text-[.875rem] leading-snug">{notice}</p>}
-          {recurrence ? <p data-event-card-recurrence className="mt-1 text-[13px] leading-snug" style={{ color: "var(--app-ink-2)" }}>{recurrence}</p> : null}
+          {recurrence ? <p data-event-card-recurrence className="mt-1 text-meta-lg leading-snug" style={{ color: "var(--app-ink-2)" }}>{recurrence}</p> : null}
           {facts.length > 0 ? (
-            <p className="mt-1 text-[13px] leading-snug tabular-nums" style={{ color: "var(--app-ink-2)" }}>{facts.join(" · ")}</p>
+            <p className="mt-1 text-meta-lg leading-snug tabular-nums" style={{ color: "var(--app-ink-2)" }}>{facts.join(" · ")}</p>
           ) : null}
         </>
       ) : null,
@@ -296,10 +284,9 @@ export default function EventCard({
   // for. This is the "muted line" the tier brief asks for.
   if (variant === "utility") {
     return (
-      <article
+      <Surface variant="ruled"
         {...decisionAttributes}
-        className="group relative flex min-h-11 items-center gap-2.5 border-b px-1.5"
-        style={{ borderColor: "var(--app-border)" }}
+        className="group relative flex min-h-11 items-center gap-2.5 px-1.5"
       >
         <span
           aria-hidden
@@ -312,16 +299,18 @@ export default function EventCard({
           href={`/events/${event.slug}`}
           data-decision-action="open"
           prefetch={false}
-          className={`flex min-h-11 min-w-0 self-stretch flex-1 items-center truncate text-[13px] outline-none focus-visible:underline ${
+          className={`flex min-h-11 min-w-0 self-stretch flex-1 items-center truncate text-meta-lg outline-none focus-visible:underline ${
             isCancelled ? "line-through opacity-70" : ""
           }`}
           style={{ color: "var(--app-ink-2)" }}
         >
           <span className="absolute inset-0" aria-hidden />
-          {displayTitle}
-          {venueLabel && (
-            <span style={{ color: "var(--app-ink-3)" }}> · {venueLabel}</span>
-          )}
+          <span className="min-w-0 py-1">
+            <span className="block truncate">{displayTitle}{venueLabel && (
+              <span style={{ color: "var(--app-ink-3)" }}> · {venueLabel}</span>
+            )}</span>
+            {evidence}
+          </span>
         </Link>
         <span
           className="min-w-0 max-w-[42%] text-[.8125rem] tabular-nums [overflow-wrap:anywhere]"
@@ -335,7 +324,7 @@ export default function EventCard({
             ? timingText
             : `${date.weekday} ${date.month} ${date.day}${timingText ? ` · ${timingText}` : ""}`}
         </span>
-      </article>
+      </Surface>
     );
   }
 
@@ -351,29 +340,28 @@ export default function EventCard({
       ? { ...eventDateBlock({ ...event, starts_at: event.ends_at }), weekday: "Ends" }
       : date;
     return (
-      <article
+      <Surface variant="ruled"
         {...decisionAttributes}
-        className="group relative flex items-center gap-3 border-b py-2"
-        style={{ borderColor: "var(--app-border)" }}
+        className="group relative flex items-center gap-3 py-2"
       >
         {/* Date / time pill — anchors each row. Date numerals first
             so a scan-by-day pattern works. Smaller text for venue
             time below if we have it. */}
         <div className="flex shrink-0 flex-col items-center gap-0.5 leading-none">
           <span
-            className="text-[10px] font-bold uppercase tracking-[0.1em]"
+            className="text-caption font-bold uppercase tracking-[0.1em]"
             style={{ color: accentText }}
           >
             {pill.month}
           </span>
           <span
-            className="font-data text-[17px] font-semibold"
+            className="font-data text-lead font-semibold"
             style={{ color: "var(--app-ink)" }}
           >
             {pill.day}
           </span>
           <span
-            className="text-[9px] font-medium uppercase"
+            className="text-caption font-medium uppercase"
             style={{ color: "var(--app-ink-3)" }}
           >
             {pill.weekday}
@@ -411,7 +399,7 @@ export default function EventCard({
               {displayTitle}
             </span>
             <span
-              className="block text-[12px] font-normal leading-relaxed"
+              className="block text-meta font-normal leading-relaxed"
               style={{ color: "var(--app-ink-3)" }}
             >
               <span className="font-mono tabular-nums">{timingText}</span>
@@ -441,6 +429,7 @@ export default function EventCard({
                 </>
               )}
             </span>
+            {evidence}
           </Link>
         </div>
 
@@ -454,7 +443,7 @@ export default function EventCard({
             {formatDistance(event.distance_m)}
           </span>
         )}
-      </article>
+      </Surface>
     );
   }
 

@@ -84,13 +84,13 @@ export default function FieldPulseBar({
     >
       <div className="mb-2 flex items-center justify-between gap-2">
         <span
-          className="text-[11px] font-semibold uppercase tracking-[0.08em]"
+          className="text-caption font-semibold uppercase tracking-[0.08em]"
           style={{ color: "var(--app-ink-2)" }}
         >
           Live field pulse
         </span>
         <span
-          className="telemetry-mono text-[11px]"
+          className="telemetry-mono text-caption"
           style={{ color: "var(--app-ink-3)" }}
         >
           Auto-expires
@@ -106,7 +106,7 @@ export default function FieldPulseBar({
               type="button"
               disabled={submitting === option.type}
               onClick={() => void triggerPulse(option.type)}
-              className="tap-44 tactile-press inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--app-radius-md)] border px-2.5 py-1.5 text-[12px] font-semibold"
+              className="tap-44 tactile-press inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--app-radius-md)] border px-2.5 py-1.5 text-meta font-semibold"
               style={{
                 borderColor: active ? "var(--app-signal)" : "var(--app-border)",
                 background: active
@@ -118,7 +118,7 @@ export default function FieldPulseBar({
               <span>{option.label}</span>
               {count > 0 && (
                 <span
-                  className="telemetry-mono rounded-[var(--app-radius-sm)] px-1.5 py-0.5 text-[11px]"
+                  className="telemetry-mono rounded-[var(--app-radius-sm)] px-1.5 py-0.5 text-caption"
                   style={{
                     background: "var(--app-bg)",
                     color: "var(--app-live-text)",

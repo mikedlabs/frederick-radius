@@ -147,7 +147,7 @@ export default function SortDropdown<K extends string = string>({
         aria-controls={choicesId}
         aria-label={`${label}: ${current?.label ?? ""}`}
         title={label}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--app-radius-md)] border bg-[var(--app-bg)] px-3 py-1 text-[12px] font-semibold transition-colors hover:bg-[var(--app-bg-sunken)]"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--app-radius-md)] border bg-[var(--app-bg)] px-3 py-1 text-meta font-semibold transition-colors hover:bg-[var(--app-bg-sunken)]"
         style={{
           borderColor: "var(--app-control-border)",
           color: "var(--app-ink)",
@@ -196,7 +196,7 @@ export default function SortDropdown<K extends string = string>({
                   setOpen(false);
                   triggerRef.current?.focus();
                 }}
-                className={`flex min-h-[44px] w-full items-start gap-2 px-3 py-1.5 text-left text-[13px] transition-colors hover:bg-[var(--app-bg-sunken)] ${
+                className={`flex min-h-[44px] w-full items-start gap-2 px-3 py-1.5 text-left text-meta-lg transition-colors hover:bg-[var(--app-bg-sunken)] ${
                   active ? "bg-[var(--app-bg-sunken)]" : "bg-transparent"
                 }`}
                 style={{
@@ -220,7 +220,7 @@ export default function SortDropdown<K extends string = string>({
                   <span className="block leading-tight">{opt.label}</span>
                   {opt.hint && (
                     <span
-                      className="block text-[11px] leading-tight"
+                      className="block text-caption leading-tight"
                       style={{ color: "var(--app-ink-3)" }}
                     >
                       {opt.hint}

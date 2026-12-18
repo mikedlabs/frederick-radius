@@ -18,5 +18,5 @@ export function chronoKey(event: EventWithMeta, now: number): number {
 export function firstScheduleRows(events: readonly EventWithMeta[], now: number): EventWithMeta[] {
   const sorted = events.filter(event => !isUtilityEvent(event))
     .sort((a, b) => chronoKey(a, now) - chronoKey(b, now));
-  return groupShowtimes(sorted).slice(0, SCHEDULE_PREVIEW_SIZE);
+  return groupShowtimes(sorted, now).slice(0, SCHEDULE_PREVIEW_SIZE);
 }

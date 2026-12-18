@@ -146,6 +146,11 @@ describe("events browse payload", () => {
     expect(slim.source_url).toBe("https://example.com/source");
     expect(slim.source).toBe("seed");
     expect(slim.geo_confidence).toBe("venue_match");
+    expect(slim).toMatchObject({
+      confidence: "curated",
+      last_verified_at: NOW.toISOString(),
+      is_verified: true,
+    });
     expect(slim.municipality_name).toBe("Frederick");
     expect(slim.hero_image_attribution).toEqual(heroImageAttribution);
 

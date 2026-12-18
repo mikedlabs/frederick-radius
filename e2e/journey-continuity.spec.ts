@@ -18,6 +18,10 @@ async function openTodayWithConfirmedPlace(page: Page) {
           distance: null,
           fact: "Open now",
           confidence: "confirmed",
+          // This simulated /api/want response exercises navigation only.
+          hours_verified: true,
+          hours_updated_at: new Date(Date.now() - 60_000).toISOString(),
+          hours_source: "first_party",
         },
         also: [],
         soon: null,

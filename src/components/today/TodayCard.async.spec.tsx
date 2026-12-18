@@ -337,6 +337,36 @@ describe("TodayCard provider composition", () => {
   });
 
 
+  it("keeps the masthead useful on a total stall, with one weather route and no all-clear", async () => {
+    const stalled = new Promise(() => {});
+    providers.forecast.mockReturnValue(stalled);
+    providers.alerts.mockReturnValue(stalled);
+    providers.air.mockReturnValue(stalled);
+    const pending = TodayCard({ density: "masthead" });
+    await vi.advanceTimersByTimeAsync(TODAY_SAFETY_GLANCE_DEADLINE_MS);
+    const html = renderToStaticMarkup(await pending);
+    expect(html).toContain('data-weather-state="unavailable"');
+    expect(html).toContain("Weather-alert and air-quality checks are unavailable.");
+    expect(html).toContain('role="status"');
+    expect(html.match(/href="\/pulse\?open=weather"/g)).toHaveLength(1);
+    expect(html).toContain("Sunrise");
+    expect(html).toContain("Sunset");
+    expect(html).not.toMatch(/pending|Loading|Checking|°/);
+    expect(providers.capture).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("shows an unhealthy reading and a missing alert feed independently", async () => {
+    providers.alerts.mockResolvedValue({ alerts: [], available: false });
+    providers.air.mockResolvedValue([{ ...GOOD_AIR, aqi: 151, category: { ...GOOD_AIR.category, id: 4, name: "Unhealthy" } }]);
+    const html = renderToStaticMarkup(await TodayCard({ density: "masthead" }));
+    const outside = html.slice(html.indexOf("</details>"));
+    expect(outside).toContain("The air is unhealthy right now.");
+    expect(outside).toContain("The weather-alert feed is unavailable.");
+    expect(outside).toContain('aria-live="polite"');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it("prints a reading without inventing its observation time", () => {
     const html = renderToStaticMarkup(createElement(TodayWeatherView, {
       density: "masthead", headline: "Mostly sunny", condition: "Mostly sunny", temperatureF: 72,

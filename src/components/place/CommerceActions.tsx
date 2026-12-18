@@ -89,7 +89,7 @@ export default function CommerceActions({
       <h2 className={`flex flex-wrap items-baseline gap-x-2 ${PLACE_SECTION_LABEL_CLASS}`} style={{ color: "var(--app-ink-3)" }}>
         {title}
         {toastOrdering && (
-          <span className="text-[13px] font-medium normal-case tracking-normal" style={{ color: "var(--app-ink-2)" }}>
+          <span className="text-meta-lg font-medium normal-case tracking-normal" style={{ color: "var(--app-ink-2)" }}>
             Ordering via Toast
           </span>
         )}
@@ -110,7 +110,7 @@ export default function CommerceActions({
               target="_blank"
               rel="noopener noreferrer"
               data-decision-action={decisionActionForCommerce(l.type)}
-              className="text-[15px]"
+              className="text-body"
               iconLeft={<Icon className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden style={{ color: "var(--app-ink-2)" }} />}
               iconRight={<ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden style={{ color: "var(--app-ink-3)" }} />}
             >
@@ -123,10 +123,10 @@ export default function CommerceActions({
       <div className="flex flex-wrap items-center gap-x-2">
         {trustLine && (
           <>
-            <p className="text-[13px]" style={{ color: "var(--app-ink-3)" }}>
+            <p className="text-meta-lg" style={{ color: "var(--app-ink-3)" }}>
               {trustLine}
             </p>
-            <span aria-hidden className="text-[11px]" style={{ color: "var(--app-ink-3)" }}>
+            <span aria-hidden className="text-caption" style={{ color: "var(--app-ink-3)" }}>
               ·
             </span>
           </>

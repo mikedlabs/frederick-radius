@@ -119,7 +119,7 @@ export default function EventWeekRibbon({
         const cellInner = (
           <>
             <span
-              className="text-[10px] font-bold uppercase tracking-[0.1em]"
+              className="text-caption font-bold uppercase tracking-[0.1em]"
               style={{
                 color: highlighted
                   ? "var(--app-brand-text)"
@@ -131,7 +131,7 @@ export default function EventWeekRibbon({
               {d.letter}
             </span>
             <span
-              className="font-serif text-[17px] font-semibold leading-none tabular-nums"
+              className="font-serif text-lead font-semibold leading-none tabular-nums"
               style={{ color: highlighted ? "var(--app-brand-text)" : "var(--app-ink)" }}
             >
               {d.dom}
@@ -142,7 +142,7 @@ export default function EventWeekRibbon({
                 muted dot when it's honestly empty. Same slot, calm baseline. */}
             {d.count > 0 && d.key === todayKey ? (
               <span
-                className="inline-flex min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-bold tabular-nums leading-[16px]"
+                className="inline-flex min-w-[18px] items-center justify-center rounded-full px-1 text-caption font-bold tabular-nums leading-[16px]"
                 style={{ background: "var(--app-ink)", color: "var(--app-bg)" }}
               >
                 {d.count}

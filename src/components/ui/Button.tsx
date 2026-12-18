@@ -24,9 +24,9 @@ type Variant = "primary" | "secondary" | "quiet";
 type Size = "sm" | "md" | "lg";
 
 const SIZE: Record<Size, string> = {
-  sm: "h-11 gap-1.5 px-3 text-[12px]",
-  md: "h-11 gap-2 px-4 text-[13px]",
-  lg: "h-12 gap-2.5 px-6 text-[15px]",
+  sm: "min-h-11 gap-1.5 px-3 text-meta",
+  md: "min-h-11 gap-2 px-4 text-meta-lg",
+  lg: "min-h-12 gap-2.5 px-6 text-body",
 };
 
 /* Every variant's resting ground, border and text live in classes, never in
@@ -44,6 +44,11 @@ const BUTTON_VARIANT_CLASS: Record<Variant, string> = {
 
 const BASE =
   "inline-flex select-none items-center justify-center whitespace-nowrap rounded-[var(--app-radius-md)] font-semibold tracking-tight";
+
+/** Share the same appearance with native actions, e.g. download links. */
+export function buttonClassName(variant: Variant, size: Size, className = ""): string {
+  return cn(BASE, SIZE[size], BUTTON_VARIANT_CLASS[variant], className);
+}
 
 function Spinner() {
   return (
@@ -77,6 +82,7 @@ type ButtonAsButton = Common & {
 
 type ButtonAsLink = Common & {
   href: string;
+  prefetch?: boolean;
   target?: string;
   rel?: string;
   onClick?: MouseEventHandler<HTMLAnchorElement>;
@@ -92,12 +98,13 @@ export function Button(props: ButtonAsButton | ButtonAsLink) {
     iconRight,
     children,
   } = props;
-  const cls = cn(BASE, SIZE[size], BUTTON_VARIANT_CLASS[variant], className);
+  const cls = buttonClassName(variant, size, className);
 
   if (props.href !== undefined) {
     return (
       <Link
         href={props.href}
+        prefetch={props.prefetch}
         target={props.target}
         rel={props.rel}
         aria-label={props["aria-label"]}

@@ -122,13 +122,13 @@ export function GooglePlaceContextCard({
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex shrink-0 items-center gap-1 text-xs font-normal tracking-normal"
-            style={{ color: "#5e5e5e" }}
+            style={{ color: "var(--app-ink-3)" }}
           >
             <span translate="no" className="whitespace-nowrap">Google Maps</span>
             <ExternalLink className="h-3 w-3" aria-hidden />
           </a>
         ) : (
-          <span translate="no" className="shrink-0 whitespace-nowrap text-xs font-normal" style={{ color: "#5e5e5e" }}>
+          <span translate="no" className="shrink-0 whitespace-nowrap text-xs font-normal" style={{ color: "var(--app-ink-3)" }}>
             Google Maps
           </span>
         )}
@@ -136,10 +136,10 @@ export function GooglePlaceContextCard({
 
       {summary ? (
         <div className="mt-2.5">
-          <p className="text-[15px] leading-relaxed" style={{ color: "var(--app-ink-2)" }}>
+          <p className="text-body leading-relaxed" style={{ color: "var(--app-ink-2)" }}>
             {summary.text}
           </p>
-          <p className="mt-1 text-xs" style={{ color: "#5e5e5e" }}>
+          <p className="mt-1 text-xs" style={{ color: "var(--app-ink-3)" }}>
             {summary.disclosure}
           </p>
           <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
@@ -148,7 +148,7 @@ export function GooglePlaceContextCard({
               target="_blank"
               rel="noopener noreferrer"
               className="underline underline-offset-2"
-              style={{ color: "#5e5e5e" }}
+              style={{ color: "var(--app-ink-3)" }}
             >
               About this summary
             </a>
@@ -158,7 +158,7 @@ export function GooglePlaceContextCard({
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline underline-offset-2"
-                style={{ color: "#5e5e5e" }}
+                style={{ color: "var(--app-ink-3)" }}
               >
                 Report summary
               </a>
@@ -166,7 +166,7 @@ export function GooglePlaceContextCard({
           </div>
         </div>
       ) : editorial ? (
-        <p className="mt-2.5 text-[15px] leading-relaxed" style={{ color: "var(--app-ink-2)" }}>
+        <p className="mt-2.5 text-body leading-relaxed" style={{ color: "var(--app-ink-2)" }}>
           {editorial}
         </p>
       ) : null}
@@ -181,7 +181,7 @@ export function GooglePlaceContextCard({
 
       {review && (
         <details className="mt-3 border-t pt-3" style={{ borderColor: "var(--app-border)" }}>
-          <summary className="flex min-h-11 cursor-pointer items-center text-[14px] font-semibold" style={{ color: "var(--app-ink-2)" }}>
+          <summary className="flex min-h-11 cursor-pointer items-center text-small font-semibold" style={{ color: "var(--app-ink-2)" }}>
             Read one Google Maps review
           </summary>
           <figure className="mt-2">
@@ -231,7 +231,7 @@ export default function LiveGooglePlaceContext({
             })
             .catch(() => setStatus("error"));
         }}
-        className="tap-44-y inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold disabled:opacity-60"
+        className="tap-44-y inline-flex min-h-11 items-center gap-1.5 text-body font-semibold disabled:opacity-60"
         style={{ color: "var(--app-link)" }}
       >
         {status === "loading" ? "Checking current details…" : "Check current Google details"}

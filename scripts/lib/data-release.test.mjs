@@ -12,6 +12,7 @@ import {
   inspectArtifact,
   loadDataRelease,
   refreshDataReleaseStream,
+  sha256,
   repositoryRootFromModule,
   validateDataRelease,
 } from "./data-release.mjs";
@@ -52,8 +53,21 @@ function fixtureRoot() {
       );
     }
   }
+  const metadata = readFileSync(join(root, "public/data/md-imap/dnr-lands-metadata.xml"));
+  writeFileSync(join(root, "src/data/md-state-parks.geojson.json"), JSON.stringify({
+    type: "FeatureCollection",
+    metadata: { metadataSha256: sha256(metadata) },
+    features: [{ type: "Feature" }],
+  }));
   return root;
 }
+
+test("the state reference layer cannot be promoted with changed metadata", () => {
+  const root = fixtureRoot();
+  const manifest = fixtureManifest(root);
+  writeFileSync(join(root, "public/data/md-imap/dnr-lands-metadata.xml"), "<different/>");
+  assert.throws(() => refreshDataReleaseStream(manifest, "sources", root, FIXED_PROMOTION), /Maryland metadata/);
+});
 
 function fixtureManifest(root) {
   let manifest = { schema_version: 1, streams: {} };

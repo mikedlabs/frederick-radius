@@ -17,6 +17,9 @@ const bounds: HorizonBounds = {
 
 const ev = (slug: string, startsInMs: number, durMs = 2 * HOUR) => ({
   slug,
+  source_url: "https://example.test/event",
+  confidence: "verified" as const,
+  last_verified_at: new Date(now).toISOString(),
   starts_at: new Date(now + startsInMs).toISOString(),
   ends_at: new Date(now + startsInMs + durMs).toISOString(),
 });

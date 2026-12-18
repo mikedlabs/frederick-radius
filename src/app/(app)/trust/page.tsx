@@ -204,9 +204,20 @@ export default async function TrustPage() {
           </li>
           <li>
             <strong style={{ color: "var(--app-ink)" }}>Google Places.</strong>{" "}
-            Adds business status, posted hours, phone numbers, ratings, and
-            photos. A source match is labeled &ldquo;Checked at source&rdquo;; it is
-            not the same thing as owner verification.
+            A Google match can supply listing details. Each schedule has its own check date.
+          </li>
+          <li>
+            <strong style={{ color: "var(--app-ink)" }}>State park outlines.</strong>{" "}
+            The State of Maryland, MD iMAP and the Department of Natural Resources
+            supply the reference outlines for Gambrill and Cunningham Falls. They show
+            selected state-owned land in Frederick County. They do not establish public
+            access or legal boundaries. The <a className="underline" href="/data/md-imap/dnr-lands-metadata.xml">original metadata</a>{" "}
+            includes the terms for reuse and the State’s accuracy disclaimer.
+          </li>
+          <li>
+            <strong style={{ color: "var(--app-ink)" }}>Overture Maps Foundation.</strong>{" "}
+            We use <a className="underline" href="https://docs.overturemaps.org/attribution/">Overture Places</a>{" "}
+            to flag contact and location differences for review. A flag alone never closes a listing or changes hours.
           </li>
           <li>
             <strong style={{ color: "var(--app-ink)" }}>Owner-claimed listings.</strong>{" "}
@@ -448,6 +459,15 @@ export default async function TrustPage() {
           place&apos;s ordering and menu links. We review correction messages
           and update records by hand.
         </p>
+        <details className="mt-2">
+          <summary className="min-h-11 cursor-pointer py-3 font-semibold">Known limitations</summary>
+          <p className="text-body leading-relaxed" style={{ color: "var(--app-ink-2)" }}>
+            We show open or closed only for verified schedules checked within seven days.
+            A special can change sooner. Check the event source for last-minute changes.
+            If something looks wrong, send the place or event link, the date and what you saw to{" "}
+            <a className="underline" href="mailto:hello@frederickradius.app">hello@frederickradius.app</a>.
+          </p>
+        </details>
         <Suspense fallback={null}>
           <FixedReportLine />
         </Suspense>

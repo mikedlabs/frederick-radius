@@ -68,7 +68,15 @@ export const Dark390: Story = {
   play: usable,
 };
 export const AllUnknownHours: Story = { args: { places: [merchant, fixture("unreviewed-restaurant", "A saved neighborhood restaurant", "restaurant", "brunswick")] } };
-export const LoadingDetails: Story = { args: { places: [], state: "loading" } };
+export const LoadingDetails: Story = {
+  args: { places: [], state: "loading" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("status")).toHaveAttribute("aria-busy", "true");
+    await expect(canvas.getByRole("link", { name: "All saved" })).toHaveAttribute("href", "/my-radius");
+    await expect(canvasElement.querySelector(".shimmer")).toBeVisible();
+  },
+};
 export const DetailsFailure: Story = { args: { places: [], state: "error", onRetry: () => {} }, play: async ({ canvasElement }) => {
   const canvas = within(canvasElement);
   await expect(canvas.getByText("Your saved list is kept, but the place details could not load.")).toBeVisible();

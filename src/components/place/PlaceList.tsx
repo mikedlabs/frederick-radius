@@ -184,7 +184,7 @@ export default function PlaceList({
         </div>
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[11px]" style={{ color: "var(--app-ink-3)" }}>
+        <p className="text-caption" style={{ color: "var(--app-ink-3)" }}>
           {filteredPlaces.length} {filteredPlaces.length === 1 ? "place" : "places"}
           {activeFacets.size > 0 ? ` of ${places.length}` : ""}
         </p>
@@ -253,7 +253,7 @@ export default function PlaceList({
         // Honest empty state: facets narrowed the set to nothing. Without this
         // the grid/list below render blank under a "0 of N" count.
         <p
-          className="border-y py-6 text-center text-[15px]"
+          className="border-y py-6 text-center text-body"
           style={{ borderColor: "var(--app-border)", color: "var(--app-ink-2)" }}
         >
           No places match those filters. Tap a filter again to widen the list.
@@ -286,7 +286,7 @@ export default function PlaceList({
         <button
           type="button"
           onClick={() => setVisibleCount((count) => count + safePageSize)}
-          className="tap-44 flex min-h-11 w-full items-center justify-center rounded-[var(--app-radius-sm)] border px-4 text-[12px] font-semibold transition-colors hover:bg-[var(--app-bg-sunken)]"
+          className="tap-44 flex min-h-11 w-full items-center justify-center rounded-[var(--app-radius-sm)] border px-4 text-meta font-semibold transition-colors hover:bg-[var(--app-bg-sunken)]"
           style={{ borderColor: "var(--app-border)", color: "var(--app-link)" }}
         >
           Show {Math.min(safePageSize, filteredPlaces.length - visibleCount)} more

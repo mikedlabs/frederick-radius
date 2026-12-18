@@ -97,7 +97,7 @@
 .town,
 .hours {
   color: var(--app-ink-2);
-  font-size: 0.875rem;
+  font-size: var(--app-size-small);
   line-height: 1.4;
 }
 
@@ -110,7 +110,7 @@
   gap: 0 var(--app-space-5);
   padding: 0 0 0 calc(var(--saved-media-size) + var(--app-space-3));
   border-top: 0;
-  font-size: 0.875rem;
+  font-size: var(--app-size-small);
   line-height: 1.4;
 }
 
@@ -129,17 +129,25 @@
 .notice {
   margin: 0;
   color: var(--app-ink-2);
-  font-size: 0.875rem;
+  font-size: var(--app-size-small);
   line-height: 1.5;
 }
 
 .notice p { margin: 0; }
 .notice button {
   min-width: 44px;
-  min-height: 44px;
   color: var(--app-link);
-  font-weight: 650;
   text-decoration: underline;
+}
+
+.pending {
+  display: grid;
+  grid-template-columns: var(--saved-media-size) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--app-space-3);
+  max-width: 28rem;
+  border-top: 1px solid var(--app-border);
+  padding-top: var(--app-space-3);
 }
 
 @container (min-width: 36rem) {

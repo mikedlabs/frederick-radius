@@ -120,7 +120,10 @@ function officialSnapshot(hours?: Hours) {
       closed: item.closed ?? null, opens_at: item.opens_at ?? null, closes_at: item.closes_at ?? null })).sort((a, b) => a.date.localeCompare(b.date)) };
 }
 
-function hoursMaintenance(place: MaintenancePlace, input: MaintenanceInput): HoursMaintenance {
+export type ListingHoursInput = Pick<MaintenanceInput,
+  "asOf" | "places" | "officialHours" | "merchantHours" | "websiteHours" | "hoursInventory" | "hoursNotApplicable">;
+
+export function hoursMaintenance(place: MaintenancePlace, input: ListingHoursInput): HoursMaintenance {
   const now = input.asOf;
   let observed = place.hours_updated_at;
   let expiry = place.hours?._official?.expires_at;

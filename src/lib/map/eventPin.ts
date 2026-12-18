@@ -1,6 +1,7 @@
 import { CATEGORY_BY_SLUG } from "@/data/categories";
 import type { Event } from "@/data/events";
 import type { EventPin } from "@/components/map/types";
+import { publishedEventTime } from "@/lib/events/published-time";
 import { eventSourceLabel } from "@/lib/events/source-label";
 import type { EventWithMeta } from "@/lib/loaders/events";
 import { eventDecisionVerification } from "@/lib/events/decision-verification";
@@ -13,6 +14,8 @@ type MapEventInput = Pick<
   | "starts_at"
   | "ends_at"
   | "is_all_day"
+  | "published_time"
+  | "status"
   | "venue_name"
   | "venue_place_slug"
   | "geom"
@@ -50,6 +53,8 @@ export function eventPinFromEvent(
     starts_at: event.starts_at,
     ends_at: event.ends_at,
     is_all_day: event.is_all_day,
+    published_time: publishedEventTime(event),
+    status: event.status,
     venue_name: event.venue_name,
     venue_place_slug: event.venue_place_slug,
     lng: event.geom.lng,

@@ -1,11 +1,11 @@
 import { decoratePlace, publicPlaces } from "@/lib/loaders/places";
 import { PROVENANCE_FIELDS, type SourceConfidence } from "@/lib/provenance";
-import { hoursFreshnessEnforced, isHoursFresh } from "@/lib/hours-freshness";
 import {
+  getHoursAvailability,
+  hasReliableHours,
   OPEN_NOW_MINIMUM_COVERAGE,
   type HoursAvailabilityPlace,
 } from "@/lib/hours-availability";
-import { mayPublishVisitabilityHours } from "@/lib/hours-visitability";
 
 /**
  * Trust report (data brief, Section 8 gates, made measurable).
@@ -20,7 +20,6 @@ import { mayPublishVisitabilityHours } from "@/lib/hours-visitability";
  *     is visible.
  *   - stale or missing open assertions: rows that currently render an
  *     open or closed state whose hours verification is outside the
- *     freshness window. This is the brief's "0" gate and the exact set
  *     freshness window. The loader suppresses those states, so anything in
  *     this bucket is a policy regression.
  *
@@ -60,29 +59,13 @@ export type FreshHoursHealth = {
 
 const ASSERTING_STATES = new Set(["open", "closing-soon", "closed"]);
 
-/**
- * The strict nightly Open Now gate.
- *
- * This intentionally checks the verification timestamp directly instead of
- * using mayAssertOpenState(). The latter has an emergency rollback that can
- * temporarily let stored schedules render; an operational rollback must never
- * make stale inventory look like current coverage on the owner health board.
- */
+/** Use the same eligibility rules as the public Open now controls. */
 export function summarizeFreshHoursHealth(
   places: readonly HoursAvailabilityPlace[],
   now: Date = new Date(),
   targetCoverage: number = OPEN_NOW_MINIMUM_COVERAGE,
 ): FreshHoursHealth {
-  const total = places.length;
-  const fresh = places.filter(
-    (place) =>
-      Boolean(place.hours) &&
-      Object.keys(place.hours ?? {}).length > 0 &&
-      place.hours_verified === true &&
-      isHoursFresh(place.hours_updated_at, now) &&
-      mayPublishVisitabilityHours(place.slug, place.hours, now),
-  ).length;
-  const coverage = total > 0 ? fresh / total : 0;
+  const { total, reliable: fresh, coverage } = getHoursAvailability(places, { now, minimumCoverage: targetCoverage });
   const targetCount = Math.ceil(total * targetCoverage);
   const eligible = fresh > 0 && coverage >= targetCoverage;
 
@@ -115,8 +98,9 @@ export function computePlaceTrustReport(now: Date = new Date()): TrustReport {
   const decorated: HoursAvailabilityPlace[] = [];
 
   for (const raw of publicCatalog) {
-    const row = decoratePlace(raw, undefined, now) as unknown as Record<string, unknown>;
-    decorated.push(row as unknown as HoursAvailabilityPlace);
+    const place = decoratePlace(raw, undefined, now);
+    const row = place as unknown as Record<string, unknown>;
+    decorated.push(place);
 
     const complete = PROVENANCE_FIELDS.every((f) => f in row && row[f] !== undefined);
     if (complete) covered++;
@@ -128,9 +112,7 @@ export function computePlaceTrustReport(now: Date = new Date()): TrustReport {
     const state = (row.open_status as { state?: string } | undefined)?.state;
     if (state && ASSERTING_STATES.has(state)) {
       asserting++;
-      // The freshness gate keys off the hours verification date, the same
-      // field mayAssertOpenState reads, not the row's overall date.
-      if (!isHoursFresh(row.hours_updated_at as string | undefined, now)) {
+      if (!hasReliableHours(place, now)) {
         stale++;
         if (staleSample.length < 10) staleSample.push(raw.slug);
       }
@@ -152,10 +134,7 @@ export function computePlaceTrustReport(now: Date = new Date()): TrustReport {
       asserting,
       stale_or_missing: stale,
       stale_sample: staleSample,
-      // During staged rollout stale timestamps are visible as advisory debt,
-      // not a failed production promise. Once strict enforcement is enabled,
-      // any stale assertion is a true boundary regression.
-      below_gate: hoursFreshnessEnforced() && stale > 0,
+      below_gate: stale > 0,
     },
   };
 }

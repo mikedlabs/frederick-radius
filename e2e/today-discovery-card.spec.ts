@@ -249,7 +249,8 @@ test("Today keeps exact scenic discovery separate from a real merchant answer wi
     ownedSceneBeforeAreaAnswer: true, areaAnswerBeforeNews: true, eventsBeforeNews: true, newsBeforeQuickNeeds: true,
     quickNeedsInExplore: true, ownedSceneOutsideAreaAnswer: true, verticalOrder: true });
   await expect(quickNeeds).toHaveCount(1);
-  await expect(quickNeeds.getByRole("link")).toHaveCount(4);
+  await expect(quickNeeds.getByRole("link")).toHaveCount(2);
+  await expect(page.getByRole("group", { name: "Start here" }).getByRole("link")).toHaveCount(3);
   expect(uncreditedPhotoRequests).toBe(0);
   await testInfo.attach("separate-owned-place-and-uncredited-answer", { contentType: "application/json", body: JSON.stringify({ metadataRequests, uncreditedPhotoRequests, hierarchy, proof: "Real Today composition and independently accepted exact local landmark photography; unreviewed merchant appearance prevents metadata and image hydration while venue facts remain usable." }) });
   await page.screenshot({ path: testInfo.outputPath("today-county-no-attributable-photo.png"), fullPage: true });

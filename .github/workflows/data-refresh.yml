@@ -1,4 +1,5 @@
-name: Data refresh
+name: Legacy snapshot refresh (manual only)
+run-name: Refresh data-snapshots only · no production publication
 
 # This legacy snapshot pipeline is not consumed by the deployed application.
 # Keep it available for an intentional operator run while the live app reads

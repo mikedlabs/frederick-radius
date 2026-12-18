@@ -19,7 +19,7 @@ const TOP = "calc(env(safe-area-inset-top, 0px) + var(--app-topbar-h, 56px) + 12
 const buttonStyle: CSSProperties = {
   height: 32,
   padding: "0 12px",
-  fontSize: 13,
+  fontSize: "var(--app-size-meta-lg)",
   fontWeight: 600,
   borderRadius: "var(--app-radius-sm)",
   background: "var(--toast-button-surface, var(--app-bg-elevated-solid))",

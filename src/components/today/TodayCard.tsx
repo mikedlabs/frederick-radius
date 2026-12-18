@@ -88,10 +88,16 @@ export function compactWeatherRead({
     };
   }
 
+  // A serious air reading must keep its headline without implying that
+  // weather alerts were also checked.
+  if (!alertsAvailable) {
+    return { headline: verdict, safetyNote: "The weather-alert feed is unavailable.", safetyNoteRoutine: false };
+  }
+
   // An active alert owns the headline. It does not make a missing reading
   // disappear: the routine note still waits behind the forecast details, so
   // an alert day never reads as though the air was checked and found fine.
-  if (alertsAvailable && !airQualityAvailable && hasForecast) {
+  if (!airQualityAvailable && hasForecast) {
     return {
       headline: verdict,
       safetyNote: "The air-quality reading is unavailable.",
@@ -170,6 +176,7 @@ export default async function TodayCard({ density = "standard" }: { density?: To
         {...dayFacts}
         airQuality={airQualitySummary}
         airQualityUnavailable={!airQualityAvailable}
+        alertsUnavailable={!alertResult.available}
       />
     );
   }

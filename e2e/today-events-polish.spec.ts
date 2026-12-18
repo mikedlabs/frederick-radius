@@ -33,7 +33,7 @@ test("Today keeps the first open-place pick in view when photos fall back", asyn
           where: "Frederick",
           distance: null,
           fact: "Open now",
-          confidence: "confirmed",
+          confidence: "confirmed", hours_verified: true, hours_updated_at: new Date(Date.now() - 60_000).toISOString(), hours_source: "first_party",
         },
         also: [
           {
@@ -43,7 +43,7 @@ test("Today keeps the first open-place pick in view when photos fall back", asyn
             where: "Frederick",
             distance: null,
             fact: "Open now",
-            confidence: "confirmed",
+            confidence: "confirmed", hours_verified: true, hours_updated_at: new Date(Date.now() - 60_000).toISOString(), hours_source: "first_party",
           },
         ],
         browseHref: "/open-now",
@@ -55,14 +55,15 @@ test("Today keeps the first open-place pick in view when photos fall back", asyn
   });
 
   await page.goto("/today", { waitUntil: "domcontentloaded" });
-  await expect(
-    page.getByRole("button", { name: /Plan the rest/ }),
-  ).toHaveAttribute("aria-expanded", "false");
-  const firstPick = page.getByRole("link", {
-    name: /First local pick.*Open now/i,
-  });
-  await expect(firstPick).toBeVisible();
-  await expect(firstPick).not.toHaveAttribute("aria-label");
+  const actions = page.getByRole("group", { name: "Start here" });
+  await expect(actions.getByRole("link", { name: "Plan a few hours" })).toBeVisible();
+  const lead = page.locator('[data-shelf-lead="true"]').filter({ hasText: "First local pick" });
+  await expect(lead.getByRole("heading", { name: "First local pick" })).toBeVisible();
+  await expect(lead.locator("[data-today-pick-fact]")).toHaveText("Open now");
+  await expect(lead.locator("[data-today-pick-fact]")).toBeVisible();
+  await expect(lead.locator("time[data-freshness-chip]")).toBeVisible();
+  await expect(lead.getByRole("link", { name: "View place: First local pick" }))
+    .toHaveAttribute("href", /\/places\/first-local-pick/);
 
   const rail = page
     .getByRole("region", { name: "Places confirmed open right now" })

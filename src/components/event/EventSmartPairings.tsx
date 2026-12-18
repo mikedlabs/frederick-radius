@@ -84,18 +84,18 @@ export default async function EventSmartPairings({
       <PlaceSectionLabel as="p">Around the event</PlaceSectionLabel>
       <ul className="mt-1.5 space-y-1.5">
         {weather && (
-          <li className="flex items-start gap-2.5 text-[13px] leading-snug" style={{ color: "var(--app-ink)" }}>
+          <li className="flex items-start gap-2.5 text-meta-lg leading-snug" style={{ color: "var(--app-ink)" }}>
             <CloudSun
               className="mt-0.5 h-4 w-4 shrink-0"
               strokeWidth={2}
               style={{ color: "var(--app-ink-2)" }}
               aria-hidden
             />
-            <span>{weather}<span className="mt-1 block text-[12px]" style={{ color: "var(--app-ink-3)" }}>National Weather Service{forecast?.asOf ? ` · issued ${new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(forecast.asOf))}` : " · issue time unavailable"}</span></span>
+            <span>{weather}<span className="mt-1 block text-meta" style={{ color: "var(--app-ink-3)" }}>National Weather Service{forecast?.asOf ? ` · issued ${new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(forecast.asOf))}` : " · issue time unavailable"}</span></span>
           </li>
         )}
         {parking && (
-          <li className="flex items-start gap-2.5 text-[13px] leading-snug" style={{ color: "var(--app-ink)" }}>
+          <li className="flex items-start gap-2.5 text-meta-lg leading-snug" style={{ color: "var(--app-ink)" }}>
             <ParkingSquare
               className="mt-0.5 h-4 w-4 shrink-0"
               strokeWidth={2}
@@ -106,14 +106,14 @@ export default async function EventSmartPairings({
           </li>
         )}
         {eat && (
-          <li className="flex items-start gap-2.5 text-[13px] leading-snug" style={{ color: "var(--app-ink)" }}>
+          <li className="flex items-start gap-2.5 text-meta-lg leading-snug" style={{ color: "var(--app-ink)" }}>
             <Utensils
               className="mt-0.5 h-4 w-4 shrink-0"
               strokeWidth={2}
               style={{ color: "var(--app-ink-2)" }}
               aria-hidden
             />
-            <span>{eat}{nearbyFood[0] && <Link prefetch={false} href={`/places/${nearbyFood[0].slug}`} className="tap-44 flex w-fit items-center text-[12px] font-semibold underline" style={{ color: "var(--app-link)" }}>Check hours &amp; details</Link>}</span>
+            <span>{eat}{nearbyFood[0] && <Link prefetch={false} href={`/places/${nearbyFood[0].slug}`} className="tap-44 flex w-fit items-center text-meta font-semibold underline" style={{ color: "var(--app-link)" }}>Check hours &amp; details</Link>}</span>
           </li>
         )}
       </ul>

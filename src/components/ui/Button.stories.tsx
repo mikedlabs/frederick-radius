@@ -212,6 +212,21 @@ export const LongActionAt320: Story = {
   ),
 };
 
+export const QuietTonightLink: Story = {
+  render: () => (
+    <Button href="/today/tonight?intent=dinner&in=county" prefetch={false}
+      variant="quiet" className="px-0 text-body">
+      Plan tonight
+    </Button>
+  ),
+  play: async ({ canvasElement }) => {
+    const link = within(canvasElement).getByRole("link", { name: "Plan tonight" });
+    await expect(link).toHaveAttribute("href", "/today/tonight?intent=dinner&in=county");
+    await expect(link).toHaveClass("text-body");
+    await expect(link.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+  },
+};
+
 export const OppositeEdgeAction: Story = {
   render: () => (
     <div className="w-[296px]">

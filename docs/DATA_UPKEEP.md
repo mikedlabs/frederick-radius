@@ -5,6 +5,13 @@ source was actually observed, and stay within a finite spending boundary.
 A successful fetch, a reviewed main artifact and a verified public deployment
 are separate outcomes.
 
+## Data confidence and public reference layers
+
+Use the [review and release guide](DATA_CONFIDENCE.md) for schedule and event
+checks, private Overture review, and Maryland park references. The manual
+legacy refresh and freshness workflows support `data-snapshots` only.
+Their success cannot establish production freshness.
+
 ## Weekend discovery review
 
 Two read-only tools inspect authenticated originals outside the app. [Recurring events](ICAL_SERIES_REVIEW.md) compares Heritage Frederick dates against the existing import. [Conditional hours](OSM_HOURS_REVIEW.md) flags exceptions in scheduled OpenStreetMap evidence. Run them only on retained, authenticated input. Neither changes the collection schedule, consumes a publisher application, verifies a public listing, extends its expiry or grants a new source read.

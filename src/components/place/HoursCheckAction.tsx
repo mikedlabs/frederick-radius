@@ -74,7 +74,7 @@ export default function HoursCheckAction({
         <p
           data-hours-verification-label
           data-hours-verified={verified ? "true" : "false"}
-          className="font-mono text-[12px] font-medium leading-snug tabular-nums"
+          className="font-mono text-meta font-medium leading-snug tabular-nums"
           style={{ color: verified ? "var(--app-forest-text)" : "var(--app-ink-2)" }}
         >
           {verificationLabel}
@@ -84,7 +84,7 @@ export default function HoursCheckAction({
           <p
             role="status"
             data-hours-check-receipt
-            className="text-[12px] font-medium"
+            className="text-meta font-medium"
             style={{ color: "var(--app-forest-text)" }}
           >
             {state.reason === "still_right"
@@ -95,7 +95,7 @@ export default function HoursCheckAction({
           <div className="flex flex-wrap items-center gap-1.5">
             {hasDisplayedHours && (
               <>
-                <span className="text-[12px] font-medium" style={{ color: "var(--app-ink-3)" }}>
+                <span className="text-meta font-medium" style={{ color: "var(--app-ink-3)" }}>
                   Still right?
                 </span>
                 <button
@@ -103,7 +103,7 @@ export default function HoursCheckAction({
                   disabled={state.status === "submitting"}
                   onClick={() => void submit("still_right")}
                   aria-label={`Confirm hours are still right for ${placeName}`}
-                  className="tap-44 inline-flex min-h-11 items-center gap-1 rounded-[var(--app-radius-sm)] border px-2.5 text-[12px] font-semibold transition active:scale-[0.98] disabled:opacity-60"
+                  className="tap-44 inline-flex min-h-11 items-center gap-1 rounded-[var(--app-radius-sm)] border px-2.5 text-meta font-semibold transition active:scale-[0.98] disabled:opacity-60"
                   style={{
                     borderColor: "var(--app-control-border)",
                     background: "var(--app-bg-elevated-solid)",
@@ -121,7 +121,7 @@ export default function HoursCheckAction({
               aria-expanded={state.status === "flagging"}
               aria-label={`Flag changed hours for ${placeName}`}
               onClick={() => setState((prev) => (prev.status === "flagging" ? { status: "idle" } : { status: "flagging" }))}
-              className="tap-44 inline-flex min-h-11 items-center gap-1 rounded-[var(--app-radius-sm)] border px-2.5 text-[12px] font-semibold transition active:scale-[0.98] disabled:opacity-60"
+              className="tap-44 inline-flex min-h-11 items-center gap-1 rounded-[var(--app-radius-sm)] border px-2.5 text-meta font-semibold transition active:scale-[0.98] disabled:opacity-60"
               style={{
                 borderColor: state.status === "flagging" ? "var(--app-brand)" : "var(--app-control-border)",
                 background: "var(--app-bg-elevated-solid)",
@@ -151,7 +151,7 @@ export default function HoursCheckAction({
               value={note}
               onChange={(event) => setNote(event.target.value)}
               placeholder="What changed? (optional, e.g. Closes at 8pm)"
-              className="min-h-11 w-full rounded-[var(--app-radius-sm)] border px-3 text-[13px] outline-none focus:ring-2 focus:ring-[var(--app-focus)]"
+              className="min-h-11 w-full rounded-[var(--app-radius-sm)] border px-3 text-meta-lg outline-none focus:ring-2 focus:ring-[var(--app-focus)]"
               style={{
                 borderColor: "var(--app-control-border)",
                 background: "var(--app-bg-elevated-solid)",
@@ -161,7 +161,7 @@ export default function HoursCheckAction({
           </label>
           <button
             type="submit"
-            className="tap-44 inline-flex min-h-11 shrink-0 items-center rounded-[var(--app-radius-sm)] px-3 text-[12.5px] font-semibold transition active:scale-[0.98]"
+            className="tap-44 inline-flex min-h-11 shrink-0 items-center rounded-[var(--app-radius-sm)] px-3 text-meta-lg font-semibold transition active:scale-[0.98]"
             style={{
               background: "var(--app-brand)",
               color: "var(--app-on-brand)",
@@ -172,7 +172,7 @@ export default function HoursCheckAction({
           <button
             type="button"
             onClick={() => setState({ status: "idle" })}
-            className="tap-44 inline-flex min-h-11 shrink-0 items-center px-2 text-[12.5px] font-medium"
+            className="tap-44 inline-flex min-h-11 shrink-0 items-center px-2 text-meta-lg font-medium"
             style={{ color: "var(--app-ink-2)" }}
           >
             Cancel
@@ -183,7 +183,7 @@ export default function HoursCheckAction({
       {state.status === "error" && (
         <p
           role="alert"
-          className="mt-2 text-[12px] font-medium"
+          className="mt-2 text-meta font-medium"
           style={{ color: "var(--app-danger-text)" }}
         >
           Couldn&rsquo;t save that check right now. Try again in a moment.

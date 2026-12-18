@@ -13,6 +13,7 @@ import { eventGeoConfidence, type GeoConfidence } from "@/lib/events/geo-confide
 import { isKnownClosed } from "@/lib/integrations/closures";
 import { easternParts, easternDayKey, easternWallToUtcISO } from "@/lib/tz";
 import { isEventLiveNow } from "@/lib/eventWhenLabel";
+import { isConfirmedLiveEvent } from "@/lib/events/decision-verification";
 import { isUpcomingEvent } from "@/lib/events/visible";
 import {
   partitionEvents,
@@ -611,7 +612,9 @@ export function eventsLive(now: Date = new Date()): EventWithMeta[] {
   // The shared liveness gate (eventWhenLabel.isEventLiveNow): trusting the
   // stated end unconditionally kept a noon event with an end-of-day stamp
   // "Live now" at 11 PM (beta-reviewer catch, Jul 2026).
-  return EVENTS.filter((e) => isEventLiveNow(e, now)).map((e) => decorate(e));
+  return EVENTS.filter((e) => isEventLiveNow(e, now))
+    .map((e) => decorate(e))
+    .filter((e) => isConfirmedLiveEvent(e, now));
 }
 
 export function eventsNext24h(now: Date = new Date()): EventWithMeta[] {

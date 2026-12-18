@@ -190,7 +190,7 @@ export default function PhotoLightbox({
               <ChevronRight className="h-6 w-6" strokeWidth={2.25} aria-hidden />
             </button>
             <div
-              className="absolute top-[max(env(safe-area-inset-top,0px)+16px,16px)] left-1/2 z-10 -translate-x-1/2 rounded-full px-3 py-1 text-[12px] font-semibold tabular-nums"
+              className="absolute top-[max(env(safe-area-inset-top,0px)+16px,16px)] left-1/2 z-10 -translate-x-1/2 rounded-full px-3 py-1 text-meta font-semibold tabular-nums"
               style={chrome}
             >
               {i + 1} / {count}

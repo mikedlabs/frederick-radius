@@ -29,7 +29,7 @@ export default async function TonightPage({ searchParams }: { searchParams: Prom
   return (
     <PlaceSheetBoundary fetchMissing>
       <TonightExperience data={data}
-        weather={<Suspense fallback={<p className="min-h-11 py-3 text-[15px]" style={{ color: "var(--app-ink-3)" }}>Checking the NWS forecast…</p>}><TonightWeather startsAt={data.startsAt} returnTo={returnTo} /></Suspense>}
+        weather={<Suspense fallback={<p className="min-h-11 py-3 text-body" style={{ color: "var(--app-ink-3)" }}>Checking the NWS forecast…</p>}><TonightWeather startsAt={data.startsAt} returnTo={returnTo} /></Suspense>}
         alerts={<Suspense fallback={null}><CivicAlerts compact returnTo={returnTo} /></Suspense>}
       />
     </PlaceSheetBoundary>

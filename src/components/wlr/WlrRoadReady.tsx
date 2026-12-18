@@ -19,6 +19,7 @@ import {
   haversineMeters,
   type LngLat,
 } from "@/lib/geo";
+import { mayAssertOpenState } from "@/lib/hours-freshness";
 import { formatHoursLine, getOpenStatus } from "@/lib/hours";
 import { track } from "@/lib/track";
 
@@ -34,6 +35,7 @@ export type WlrConceptLocation = {
   geom: LngLat;
   hours?: Hours;
   hoursVerified: boolean;
+  hoursCheckedAt?: string;
   blurb: string;
 };
 
@@ -151,7 +153,7 @@ export default function WlrRoadReady({
         distanceM: haversineMeters(origin, location.geom),
         status: getOpenStatus(
           location.hours,
-          { verified: location.hoursVerified },
+          { verified: mayAssertOpenState(location.hoursVerified, location.hoursCheckedAt) },
         ),
       }))
       .sort((a, b) => a.distanceM - b.distanceM);

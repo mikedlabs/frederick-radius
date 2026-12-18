@@ -2,7 +2,7 @@ import { formatDistance, haversineMeters, type LngLat } from "@/lib/geo";
 import type { OpenStatus } from "@/lib/hours";
 import { formatTime } from "@/lib/hours";
 import type { ImpactConfidence } from "@/lib/impact-engine";
-import { isEventLiveNow } from "@/lib/eventWhenLabel";
+import { eventDecisionVerification, isConfirmedLiveEvent } from "@/lib/events/decision-verification";
 import type { NearbyUtility } from "./mapNearby";
 import type { EventPin, MapPinPlace } from "./types";
 
@@ -728,15 +728,25 @@ export function buildMapPeekDecisionSurface({
         freshUntil: hostedEvent.verification_expires_at,
       }
     : null;
+  // A cached pin can cross into the stricter near-term check window.
+  // Re-evaluate the observation against the current clock and the pin's deadline.
+  const occurrence = hostedEvent && {
+    ...hostedEvent,
+    last_verified_at: hostedEvent.verified_at,
+    confidence: hostedEvent.source_confidence,
+  };
   const hostedEventIsCurrent = Boolean(
-    hostedEventEvidence &&
-      hostedEvent?.source_verified === true &&
+    hostedEventEvidence && occurrence?.confidence &&
+      (occurrence.status ?? "scheduled") === "scheduled" &&
+      occurrence.source_verified === true &&
+      eventDecisionVerification({ ...occurrence, confidence: occurrence.confidence }, new Date(nowMs)).sourceVerified &&
       mapDecisionEvidenceState(hostedEventEvidence, now) === "current",
   );
   const hostedEventIsUnderway = Boolean(
-    hostedEvent && isEventLiveNow(hostedEvent, new Date(nowMs)),
+    occurrence && isConfirmedLiveEvent(occurrence, new Date(nowMs)),
   );
   const hostedEventIsUpcoming = Boolean(
+    !hostedEvent?.is_all_day && hostedEvent?.published_time !== "date" &&
     eventStart !== null &&
       eventStart >= nowMs &&
       eventStart - nowMs <= 24 * 60 * 60_000,

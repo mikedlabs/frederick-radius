@@ -40,7 +40,7 @@ export default function EventCalendarButton({
       className={
         inBar
           ? barCellClass(primary)
-          : "tap-44 flex min-h-12 items-center justify-start gap-2 px-1 text-[15px] font-semibold hover:underline"
+          : "tap-44 flex min-h-12 items-center justify-start gap-2 px-1 text-body font-semibold hover:underline"
       }
       style={inBar ? barCellStyle(primary) : { color: "var(--app-ink)" }}
     >

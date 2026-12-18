@@ -48,8 +48,9 @@ async function flush(): Promise<void> {
   await act(async () => { await vi.advanceTimersByTimeAsync(0); });
 }
 async function mountBrowse(dealSlugsToday: string[] = []): Promise<void> {
+  const specialsToday = dealSlugsToday.map(slug => ({ slug, admittedAt: Date.now(), expiresAt: Date.now() + 60_000 }));
   await act(async () => root.render(createElement(BrowseMapClient, {
-    dealSlugsToday, countyBoundary: { type: "FeatureCollection", features: [] }, marcStations: [],
+    specialsToday, countyBoundary: { type: "FeatureCollection", features: [] }, marcStations: [],
   })));
   await flush();
 }
@@ -134,6 +135,20 @@ describe("Map refresh through its real callers", () => {
     const overlay = edge.mapProps.children as { props: { places: unknown; linkedPlaces: unknown } };
     expect(overlay.props.linkedPlaces).toBe(pins);
     expect(overlay.props.places).toEqual(places);
+  });
+
+  it("removes expired specials from the pins and list on the existing map clock", async () => {
+    const place = { slug: "fixture", name: "Fixture", category: "bakery", municipality: "frederick",
+      subcategories: [], geom: { lat: 39.41, lng: -77.41 }, open_status: { state: "unknown" } };
+    edge.params = new URLSearchParams("deals=today");
+    edge.places.mockResolvedValue({ generatedAt: new Date().toISOString(), places: [place] });
+    await mountBrowse([place.slug]);
+    expect(edge.mapProps.places).toHaveLength(1);
+    await act(async () => vi.advanceTimersByTimeAsync(60_101));
+    expect(edge.mapProps.places).toEqual([]);
+    const overlay = edge.mapProps.children as { props: { linkedPlaces: unknown } };
+    expect(overlay.props.linkedPlaces).toBe(edge.mapProps.places);
+    expect(edge.places).toHaveBeenCalledTimes(1);
   });
 
   it("refreshes visible places without clearing pins or carrying old hours through an outage", async () => {

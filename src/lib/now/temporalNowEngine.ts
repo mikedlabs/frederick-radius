@@ -1,5 +1,6 @@
 import type { Hours } from "@/data/places";
-import { getOpenStatus, isOpenNow } from "@/lib/hours";
+import { isOpenNow, type OpenStatus } from "@/lib/hours";
+import { currentPlaceHours } from "@/lib/hours-availability";
 import { easternParts } from "@/lib/tz";
 
 type TemporalWindowKey = "morning" | "midday" | "evening";
@@ -29,6 +30,7 @@ interface TemporalPlaceCandidate {
   municipality: string;
   hours?: Hours;
   hours_verified?: boolean;
+  hours_updated_at?: string;
   openStatusState?: "open" | "closing-soon" | "closed" | "unknown" | "unverified";
   is_verified?: boolean;
   feature_score?: number;
@@ -148,9 +150,7 @@ const EASTERN_MINUTE_FMT = new Intl.DateTimeFormat("en-US", {
   minute: "numeric",
 });
 
-function computeClosesInMinutes(hours: Hours | undefined, now: Date): number | null {
-  if (!hours) return null;
-  const status = getOpenStatus(hours, { verified: true }, now);
+function computeClosesInMinutes(status: OpenStatus, now: Date): number | null {
   if (status.state !== "open" && status.state !== "closing-soon") return null;
   if (!("closesAt" in status) || !status.closesAt) return null;
 
@@ -186,9 +186,8 @@ export function sequencePlacesForNow(
   const ranked: RankedTemporalPlace[] = [];
 
   for (const place of places) {
-    const openRightNow = place.hours
-      ? isOpenNow(getOpenStatus(place.hours, { verified: place.hours_verified ?? true }, now))
-      : place.openStatusState === "open" || place.openStatusState === "closing-soon";
+    const schedule = currentPlaceHours(place, now);
+    const openRightNow = isOpenNow(schedule.open_status);
     if (options.openRightNowOnly && !openRightNow) continue;
 
     const catLower = `${place.category} ${place.subcategory ?? ""} ${(place.subcategories ?? []).join(" ")}`.toLowerCase();
@@ -214,7 +213,7 @@ export function sequencePlacesForNow(
       score += Math.max(0, 0.25 * (1 - place.distanceMeters / 16_000));
     }
 
-    const closesInMinutes = openRightNow ? computeClosesInMinutes(place.hours, now) : null;
+    const closesInMinutes = openRightNow ? computeClosesInMinutes(schedule.open_status, now) : null;
     const closingBadge =
       closesInMinutes !== null && closesInMinutes <= 120
         ? `Closes in ${closesInMinutes}m`
@@ -222,6 +221,9 @@ export function sequencePlacesForNow(
 
     ranked.push({
       ...place,
+      hours: schedule.hours,
+      hours_verified: schedule.hours_verified,
+      openStatusState: schedule.open_status.state,
       openRightNow,
       closesInMinutes,
       closingBadge,

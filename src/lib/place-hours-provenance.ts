@@ -1,4 +1,5 @@
 import type { Place } from "@/data/places";
+import { mayAssertOpenState } from "@/lib/hours-freshness";
 import { isScheduleEvidenceCurrent } from "@/lib/hours";
 import { FCPL_CLOSURES_URL, isFcplBranchSourceUrl } from "@/lib/official-hours";
 
@@ -62,7 +63,6 @@ export type HoursVerificationStamp = {
 /**
  * Field-guide verification stamp for a place's hours:
  * - "Verified [date] via [source]" when hours are verified with a known source and date
- * - "Verified via [source]" when verified without a valid observation date
  * - "Unverified, call ahead" whenever hours are unchecked or expired
  */
 export function placeHoursVerificationLabel(
@@ -81,8 +81,8 @@ export function placeHoursVerificationLabel(
     return { verified: false, label: "Unverified, call ahead" };
   }
   const timestamp = observationTime(resolved.iso, nowMs);
-  if (timestamp === undefined) {
-    return { verified: true, label: `Verified via ${resolved.source}` };
+  if (timestamp === undefined || !mayAssertOpenState(verified, resolved.iso, new Date(nowMs))) {
+    return { verified: false, label: "Unverified, call ahead" };
   }
   return {
     verified: true,

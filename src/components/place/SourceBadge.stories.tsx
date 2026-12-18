@@ -6,7 +6,7 @@ import SourceBadge, { SOURCE_BADGE_META, type SourceBadgeTier } from "./SourceBa
 
 /**
  * Where a place record came from, in the two sizes the app uses: a compact
- * tinted capsule on cards and in the place sheet, and a glyph with plain text
+ * label on cards and in the place sheet, and a glyph with plain text
  * in the place detail header. Every tier has to stay readable in both
  * appearances, and "Radius reviewed" must not look verified or generated.
  */
@@ -70,15 +70,10 @@ async function expectReadableTiers(canvasElement: HTMLElement, size: "sm" | "md"
     await expect(within(row).getByText(SOURCE_BADGE_META[tier].label, { exact: false })).toBeVisible();
     await expect(badge.querySelector(".sr-only")?.textContent, context).toContain(SOURCE_BADGE_META[tier].explanation);
 
-    // The capsule tint sits on the card surface; the detail size has none.
     const ground = paint(style.backgroundColor, surface);
-    if (size === "md") {
-      await expect(ground, context).toEqual(surface);
-      await expect(parseFloat(style.borderTopLeftRadius), context).toBe(0);
-    } else {
-      await expect(ground, context).not.toEqual(surface);
-      await expect(parseFloat(style.borderTopLeftRadius), context).toBeGreaterThan(8);
-    }
+    await expect(ground, context).toEqual(surface);
+    await expect(parseFloat(style.borderTopLeftRadius), context).toBe(0);
+    await expect(badge, context).toHaveAttribute("data-source-chip");
     await expect(contrastRatio(paint(style.color, ground), ground), context).toBeGreaterThanOrEqual(4.5);
     const glyph = badge.querySelector("svg")!;
     await expect(contrastRatio(paint(getComputedStyle(glyph).color, ground), ground), context).toBeGreaterThanOrEqual(3);
@@ -111,7 +106,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const CardCapsuleLight = tiers("sm", "light");
-export const CardCapsuleDark = tiers("sm", "dark");
+export const CardLabelLight = tiers("sm", "light");
+export const CardLabelDark = tiers("sm", "dark");
 export const DetailHeaderLight = tiers("md", "light");
 export const DetailHeaderDark = tiers("md", "dark");

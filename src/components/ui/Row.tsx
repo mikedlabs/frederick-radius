@@ -1,6 +1,31 @@
 import Link from "next/link";
 import { ChevronRight, ExternalLink } from "lucide-react";
-import type { CSSProperties, ReactNode } from "react";
+import type { ComponentPropsWithRef, CSSProperties, ReactNode } from "react";
+
+type SurfaceProps = (
+  | ({ as?: "article" } & ComponentPropsWithRef<"article">)
+  | ({ as: "li" } & ComponentPropsWithRef<"li">)
+) & { variant?: "plain" | "ruled" | "linked" };
+
+/** One semantic root for a content row. The link and any adjacent Save
+ * control remain independent. Only a direct child link outlines a linked row.
+ * React 19 passes the native ref through with the other element props. */
+export function Surface({ variant = "plain", ...props }: SurfaceProps) {
+  const rule = variant === "plain" ? {} : {
+    className: [
+      props.className,
+      "border-b",
+      variant === "linked" && "has-[>a:focus-visible]:outline-2 has-[>a:focus-visible]:outline-offset-2 has-[>a:focus-visible]:outline-[var(--app-focus)]",
+    ].filter(Boolean).join(" "),
+    style: { borderColor: "var(--app-border)", ...props.style },
+  };
+  if (props.as === "li") {
+    const { as: Tag, ...attrs } = props;
+    return <Tag {...attrs} {...rule} />;
+  }
+  const { as: Tag = "article", ...attrs } = props;
+  return <Tag {...attrs} {...rule} />;
+}
 
 /**
  * Row and RowList: the canonical dense directory row.
@@ -71,19 +96,19 @@ function RowInner({ title, subtitle, meta, leading, trailing, href, external }: 
       {leading && <span className="shrink-0">{leading}</span>}
       <span className="min-w-0 flex-1">
         <span
-          className="block truncate text-[17px] font-semibold leading-snug tracking-[-0.01em]"
+          className="block truncate text-lead font-semibold leading-snug tracking-[-0.01em]"
           style={{ color: "var(--app-ink)" }}
         >
           {title}
         </span>
         {subtitle && (
-          <span className="mt-0.5 block truncate text-[14px]" style={{ color: "var(--app-ink-2)" }}>
+          <span className="mt-0.5 block truncate text-small" style={{ color: "var(--app-ink-2)" }}>
             {subtitle}
           </span>
         )}
       </span>
       {meta && (
-        <span className="shrink-0 text-[13px] tabular-nums" style={{ color: "var(--app-ink-2)" }}>
+        <span className="shrink-0 text-meta-lg tabular-nums" style={{ color: "var(--app-ink-2)" }}>
           {meta}
         </span>
       )}
@@ -107,7 +132,7 @@ export function Row(props: RowProps) {
 
   if (href) {
     return (
-      <li>
+      <Surface as="li">
         {external ? (
           <a href={href} target="_blank" rel="noopener noreferrer" className={cls} style={merged}>
             <RowInner {...props} />
@@ -117,13 +142,13 @@ export function Row(props: RowProps) {
             <RowInner {...props} />
           </Link>
         )}
-      </li>
+      </Surface>
     );
   }
   return (
-    <li className={cls} style={merged}>
+    <Surface as="li" className={cls} style={merged}>
       <RowInner {...props} />
-    </li>
+    </Surface>
   );
 }
 

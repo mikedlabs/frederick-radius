@@ -62,7 +62,7 @@ export default function VenueMiniMap({
               backgroundSize: "28px 28px",
             }}
           />
-          <span className="absolute left-3 top-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[color:var(--app-ink-2)]">
+          <span className="absolute left-3 top-3 text-caption font-semibold uppercase tracking-[0.12em] text-[color:var(--app-ink-2)]">
             Radius locator
           </span>
           <span

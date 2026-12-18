@@ -1,7 +1,8 @@
 import type { PlaceCardData } from "@/lib/loaders/places";
 import type { EventWithMeta } from "@/lib/loaders/events";
 import type { EventsBySlugsResolution } from "@/lib/loaders/eventsBySlugs";
-import { getOpenStatus } from "@/lib/hours";
+import { currentPlaceHours } from "@/lib/hours-availability";
+import { clientPlaceOperationalState } from "@/lib/place-operational-policy";
 export const SAVED_HYDRATION_CACHE_TTL_MS = 180_000;
 
 type SavedCacheState = {
@@ -33,10 +34,13 @@ function isFresh(at: number, nowMs: number): boolean {
 
 /** Recompute clock-dependent open status so cached cards stay accurate to the minute. */
 function withLiveOpenStatus(place: PlaceCardData, now: Date): PlaceCardData {
-  if (!place.hours) return place;
+  const operational = clientPlaceOperationalState(place, now);
+  const schedule = currentPlaceHours(place, now, operational.mayAssertHours);
   return {
     ...place,
-    open_status: getOpenStatus(place.hours, { verified: place.hours_verified ?? false }, now),
+    is_operational: operational.status,
+    ...schedule,
+    google_hours: schedule.hours_verified ? place.google_hours : undefined,
   };
 }
 

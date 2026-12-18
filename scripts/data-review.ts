@@ -9,6 +9,7 @@
  * set that is safe enough to format as a proposed override. It mutates
  * nothing and is re-runnable. Every proposed fold still requires review.
  */
+import { showOvertureReview } from "./overture/packet";
 import { PLACES } from "@/data/places";
 import { decoratePlace, publicPlaces } from "@/lib/loaders/places";
 import { isSamePlace } from "@/lib/dedupe";
@@ -20,6 +21,13 @@ import {
   hasCategoryDisposition,
   type CategoryDispositionPatch,
 } from "./lib/category-disposition";
+
+// Optional offline intake. It never applies proposals or contacts a provider.
+if (process.argv.includes("--overture")) {
+  const dir = process.argv[process.argv.indexOf("--overture") + 1];
+  if (!dir) throw new Error("Supply the private Overture capture directory.");
+  showOvertureReview(dir);
+}
 
 const enr = ENRICH as Record<
   string,

@@ -15,8 +15,8 @@ import { easternDayKey, easternParts, easternWallToUtcISO } from "@/lib/tz";
 import {
   effectiveTimedEventEndMs,
   isEventEnded,
-  isEventLiveNow,
 } from "@/lib/eventWhenLabel";
+import { isConfirmedLiveEvent } from "@/lib/events/decision-verification";
 
 export type Horizon = "live" | "today" | "weekend" | "week" | "later";
 
@@ -143,7 +143,7 @@ export function horizonOf<E extends EventLike>(
     // a bounded period, but their cards disclose "end time unavailable"
     // instead of making an unsupported live claim.
     const liveUntil = effectiveTimedEventEndMs(e);
-    if (isEventLiveNow(e, new Date(b.now))) return "live";
+    if (isConfirmedLiveEvent(e, new Date(b.now))) return "live";
     if (liveUntil < b.now) return null; // over, and not live → not upcoming
     if (start <= b.now) {
       // An event that started today but has no trustworthy end stays under

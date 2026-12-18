@@ -5,7 +5,8 @@ import { formatDistance } from "@/lib/geo";
 import { easternParts } from "@/lib/tz";
 import { hasPhysicalAttendance } from "@/lib/events/attendance";
 import { eventHasPreciseLocation } from "@/lib/events/geo-confidence";
-import { isDateOnlyEventAnchor, isEventLiveNow } from "@/lib/eventWhenLabel";
+import { isDateOnlyEventAnchor } from "@/lib/eventWhenLabel";
+import { isConfirmedLiveEvent } from "@/lib/events/decision-verification";
 
 /**
  * Derive the small "why this is shown" chips for an event, from data
@@ -55,7 +56,7 @@ export function eventReasons(
   // gate (all-day and end-of-day/range end stamps must not read "Live now"
   // at 11 PM — beta-reviewer catch, Jul 2026).
   const timed = (e.status ?? "scheduled") === "scheduled" && !e.is_all_day && !isDateOnlyEventAnchor(e);
-  if (timed && isEventLiveNow(e, now)) {
+  if (timed && isConfirmedLiveEvent(e, now)) {
     out.push({ kind: "live_now", label: "Live now", tone: "open" });
   } else if (timed && startsMs > nowMs) {
     const minsAway = (startsMs - nowMs) / 60_000;

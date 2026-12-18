@@ -6,7 +6,8 @@ import {
   fetchUsgsFrederickGauges,
   getMunicipalRadarNotices,
 } from "@/lib/civic/municipalRadar";
-import { getOpenStatus, isOpenNow } from "@/lib/hours";
+import { isOpenNow } from "@/lib/hours";
+import { placeOpenStatus } from "@/lib/hours-availability";
 import { resolveTemporalWindow } from "@/lib/now/temporalNowEngine";
 import {
   checkSlidingWindowRateLimit,
@@ -22,11 +23,11 @@ export async function GET(request: NextRequest) {
   });
   if (!limitDecision.allowed) return rateLimitExceededResponse(limitDecision);
 
-  const now = new Date();
   const [nws, gauges] = await Promise.all([
     fetchNwsFrederickAlerts(),
     fetchUsgsFrederickGauges(),
   ]);
+  const now = new Date();
   const goldenHour = computeFrederickGoldenHour(now);
   const temporal = resolveTemporalWindow(now, {
     hasRainOrSnowAlert: nws.hasRainOrSnowAlert,
@@ -35,11 +36,12 @@ export async function GET(request: NextRequest) {
   });
 
   const openByTown: Record<string, number> = {};
+  const knownByTown: Record<string, number> = {};
   for (const place of clientPlaces(now)) {
-    if (
-      place.hours &&
-      isOpenNow(getOpenStatus(place.hours, { verified: place.hours_verified ?? false }, now))
-    ) {
+    const status = placeOpenStatus(place, now);
+    if (status.state === "unknown" || status.state === "unverified") continue;
+    knownByTown[place.municipality] = (knownByTown[place.municipality] ?? 0) + 1;
+    if (isOpenNow(status)) {
       openByTown[place.municipality] = (openByTown[place.municipality] ?? 0) + 1;
     }
   }
@@ -50,6 +52,7 @@ export async function GET(request: NextRequest) {
     type: town.type,
     centroid: town.centroid,
     openVenuesRightNow: openByTown[town.slug] ?? 0,
+    venuesWithConfirmedStatus: knownByTown[town.slug] ?? 0,
   }));
 
   return NextResponse.json(
@@ -58,6 +61,7 @@ export async function GET(request: NextRequest) {
       service: "Frederick Radius",
       version: "2.0",
       generatedAt: now.toISOString(),
+      countBasis: "Only venues with current verified hours are counted. Zero confirmed openings does not imply every venue is closed.",
       temporalWindow: temporal.key,
       goldenHour,
       weatherAlerts: nws,
@@ -68,7 +72,7 @@ export async function GET(request: NextRequest) {
     {
       headers: {
         "Access-Control-Allow-Origin": "*",
-        "Cache-Control": "public, s-maxage=180, stale-while-revalidate=600",
+        "Cache-Control": "no-store",
         "X-RateLimit-Remaining": String(limitDecision.remaining),
       },
     },

@@ -168,6 +168,8 @@ export type EventPin = {
   lat: number;
   category: string;
   category_color?: string;
+  published_time?: "date" | "start" | "range";
+  status?: "scheduled" | "cancelled" | "postponed";
   /** Compact provenance for the selected-place "what is on here" cue.
    * Omitted on older/embedded pin callers; the map then makes no trust claim. */
   source_label?: string;
@@ -299,7 +301,7 @@ export type Selected = SelectedOsm | SelectedPlace | null;
  * If AppMap starts reading a new place field, add it HERE and to slimPlace in
  * map/page.tsx — TypeScript will catch the read, the payload check won't.
  */
-export type MapPinPlace = Pick<
+export type MapPinPlace = { hoursExpires?: string } & Pick<
   PlaceCardData,
   | "slug"
   | "name"
@@ -307,6 +309,9 @@ export type MapPinPlace = Pick<
   | "subcategories"
   | "geom"
   | "open_status"
+  | "hours_verified"
+  | "hours_source"
+  | "hours_updated_at"
   | "is_verified"
   | "field_notes"
   | "source"

@@ -11,6 +11,8 @@ const falls = catalog.find((place) => place.slug === "cunningham-falls-state-par
 const venue = catalog.find((place) => place.slug === "mcfadden-park-new-market")!;
 const places: MapPinPlace[] = [baker, creek, falls].map((place) => ({
   ...place,
+  hours_source: undefined,
+  hours_verified: false,
   source: "seed",
   open_status: { state: "unknown" },
 }));

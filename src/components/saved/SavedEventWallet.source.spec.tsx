@@ -8,7 +8,7 @@ import SavedEventWallet from "./SavedEventWallet";
 
 const NOW = new Date("2026-07-08T20:00:00Z");
 
-function event(overrides: Partial<Event> = {}): Event {
+function event(overrides: Partial<Event> = {}): Event & { confidence: "verified" } {
   return {
     slug: "weinberg-show",
     title: "Sample Show",
@@ -25,6 +25,7 @@ function event(overrides: Partial<Event> = {}): Event {
     is_free: false,
     price_text: "$28",
     source: "weinberg",
+    confidence: "verified",
     source_url: "https://weinbergcenter.org/events/sample-show",
     is_verified: false,
     last_verified_at: "2026-07-08T18:00:00Z",

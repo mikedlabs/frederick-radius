@@ -68,6 +68,7 @@ type Props = {
   discoveryDeckLength: number;
   showDiscoveryAt: (index: number) => void;
   selectedEvent: EventPin | null;
+  nowMs?: number;
   selected: Selected;
   rawSelectionContext: string | null;
   civicTown: CivicTownSelection | null;
@@ -107,6 +108,7 @@ export default function AppMapSelectionSurfaces({
   discoveryDeckLength,
   showDiscoveryAt,
   selectedEvent,
+  nowMs,
   selected,
   rawSelectionContext,
   civicTown,
@@ -151,7 +153,7 @@ export default function AppMapSelectionSurfaces({
       )}
 
       {dock && compactMapViewport && selectedEvent && (
-        <MapEventPeek event={selectedEvent} onClose={clearMapSelection} parking={parking} />
+        <MapEventPeek event={selectedEvent} nowMs={nowMs} onClose={clearMapSelection} parking={parking} />
       )}
 
       {dock && compactMapViewport && selected && (

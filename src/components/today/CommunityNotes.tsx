@@ -60,7 +60,7 @@ export default function CommunityNotes() {
   };
 
   return (
-    <p className="flex flex-wrap items-center gap-x-1.5 text-[12.5px]" style={{ color: "var(--app-ink-2)" }}>
+    <p className="flex flex-wrap items-center gap-x-1.5 text-meta-lg" style={{ color: "var(--app-ink-2)" }}>
       {note.icon === "pride-flag" ? (
         <PrideFlag />
       ) : (

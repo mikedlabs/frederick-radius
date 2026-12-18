@@ -26,7 +26,7 @@ export default function EventNotFound() {
         <h1 className="display-1" style={{ color: "var(--app-ink)" }}>
           That event isn&apos;t here.
         </h1>
-        <p className="text-[14px] text-pretty" style={{ color: "var(--app-ink-2)" }}>
+        <p className="text-small text-pretty" style={{ color: "var(--app-ink-2)" }}>
           It may have passed, been removed by its organizer, or the link is
           old. Everything coming up is one tap away.
         </p>
@@ -41,7 +41,7 @@ export default function EventNotFound() {
       </div>
       <Link
         href="/submit/event"
-        className="text-[12px] font-semibold"
+        className="text-meta font-semibold"
         style={{ color: "var(--app-ink-3)" }}
       >
         Hosting something? Add your event

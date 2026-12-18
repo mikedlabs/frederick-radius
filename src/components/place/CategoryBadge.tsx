@@ -116,7 +116,7 @@ export function CategoryBadge({
     <span
       data-category-badge={family.id}
       className={`inline-flex items-center gap-1.5 rounded-full border font-semibold ${
-        size === "md" ? "px-2.5 py-1 text-[12px]" : "px-2 py-0.5 text-[11px]"
+        size === "md" ? "px-2.5 py-1 text-meta" : "px-2 py-0.5 text-caption"
       } ${className}`.trim()}
       style={{
         background: family.tintVar,

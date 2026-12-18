@@ -30,8 +30,12 @@ function row(overrides: Partial<HHRow> = {}): HHRow {
     photo: PROXY,
     deal: "$5 drafts, $1 oysters, half off wings",
     // The loader's shape: a label plus the flag that says the check is current.
-    verified: "verified 3d ago",
-    verifiedCurrent: true,
+    verified: "verified today",
+    verifiedCurrent: true, last_verified: new Date().toISOString(),
+    sourceUrl: "https://example.com/menu", confidence: "high",
+    hoursVerified: true, hoursUpdatedAt: new Date().toISOString(),
+    hours: Object.fromEntries(["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
+      .map(day => [day, [{ open: "00:00", close: "24:00" }]])),
     schedule: "Daily, all day",
     windows: [{ days: [0, 1, 2, 3, 4, 5, 6], start: 0, end: 1440 }],
     ...overrides,
@@ -44,7 +48,7 @@ describe("HappyHourGuide lead cover", () => {
   beforeEach(() => { host = document.createElement("div"); document.body.append(host); root = createRoot(host); });
   afterEach(() => { act(() => root.unmount()); host.remove(); });
 
-  const render = (rows: HHRow[]) => act(async () => root.render(<HappyHourGuide rows={rows} today={2} nowMin={17 * 60} checkWindowDays={60} />));
+  const render = (rows: HHRow[]) => act(async () => root.render(<HappyHourGuide rows={rows} today={2} nowMin={17 * 60} checkWindowDays={7} />));
   const cover = () => host.querySelector<HTMLAnchorElement>("[data-happy-cover]")!;
   const load = async (width: number, height: number) => {
     const image = cover().querySelector("img")!;
@@ -138,7 +142,7 @@ describe("HappyHourGuide check strip", () => {
   const current = (slug: string) => row({ slug, name: `Bar ${slug}`, verified: "verified 3d ago", verifiedCurrent: true });
   const stale = (slug: string, month = "Jun 2026") => row({ slug, name: `Bar ${slug}`, verified: `last checked ${month}`, verifiedCurrent: false });
   const undated = (slug: string) => row({ slug, name: `Bar ${slug}`, verified: null, verifiedCurrent: false });
-  const strip = async (rows: HHRow[], checkWindowDays = 60) => {
+  const strip = async (rows: HHRow[], checkWindowDays = 7) => {
     await act(async () => root.render(<HappyHourGuide rows={rows} today={2} nowMin={17 * 60} checkWindowDays={checkWindowDays} />));
     return host.querySelector<HTMLElement>("[data-happy-check-strip]")!.textContent!;
   };
@@ -161,14 +165,14 @@ describe("HappyHourGuide check strip", () => {
     // (a) The state the page reaches as soon as one venue is re-checked.
     let text = await strip([current("a"), stale("b")]);
     expect(text).toContain("2 listed");
-    expect(text).toContain("1 of 2 checked in the last 60 days");
+    expect(text).toContain("1 of 2 checked in the last 7 days");
     expect(text).not.toMatch(/verified|at source|last checked/);
     // (b) Stale checks from different months.
     text = await strip([current("a"), stale("b"), stale("c", "May 2026")]);
-    expect(text).toContain("1 of 3 checked in the last 60 days");
+    expect(text).toContain("1 of 3 checked in the last 7 days");
     // (c) An undated row beside a current one is not called old.
     text = await strip([undated("a"), current("b")]);
-    expect(text).toContain("1 of 2 checked in the last 60 days");
+    expect(text).toContain("1 of 2 checked in the last 7 days");
     expect(text).not.toContain("older");
   });
 
@@ -179,11 +183,11 @@ describe("HappyHourGuide check strip", () => {
     expect(text).not.toMatch(/older|last checked|verified/);
     // A June row beside an undated row: the June label would cover both.
     text = await strip([stale("a"), undated("b")]);
-    expect(text).toContain("none checked in the last 60 days");
+    expect(text).toContain("none checked in the last 7 days");
     expect(text).not.toContain("last checked Jun 2026");
     // Older rows from different months share no one label.
     text = await strip([stale("a"), stale("b", "May 2026")]);
-    expect(text).toContain("none checked in the last 60 days");
+    expect(text).toContain("none checked in the last 7 days");
   });
 
   it("follows the check window it is given", async () => {

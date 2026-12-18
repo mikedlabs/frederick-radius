@@ -1499,7 +1499,13 @@ describe("askFrederick structured answers", () => {
     // Derived from the committed hours stamps, not a literal date: a literal
     // drifts out of the 7-day freshness window (or reads newer stamps as
     // corrupt-future) every time the hours data refreshes — issue #1529.
-    vi.setSystemTime(freshHoursInstant(3, 21)); // a Wednesday, 5pm Eastern
+    const at = freshHoursInstant(3, 21);
+    vi.setSystemTime(at);
+    const notes = await import("@/lib/loaders/fieldNotes");
+    const entries = notes.placesWithFieldHappyHour();
+    const offers = vi.spyOn(notes, "placesWithFieldHappyHour").mockReturnValue(entries.map(entry => ({
+      ...entry, happy_hour: { ...entry.happy_hour, last_verified: at.toISOString() },
+    })));
     try {
       const result = await askFrederick(
         "Where is happy hour near me right now?",
@@ -1515,18 +1521,16 @@ describe("askFrederick structured answers", () => {
       ).toBe(true);
       expect(result.sources.some((source) => source.name === "Orioles Nest 331")).toBe(false);
       expect(result.answer).toContain("confirmed happy hour");
-      // "Verified" only while the row's own source check is inside the Field
-      // Notes window; an older check is listed without the claim.
-      const { fieldNoteCheck, placesWithFieldHappyHour } = await import("@/lib/loaders/fieldNotes");
-      const checks = new Map(placesWithFieldHappyHour().map(({ slug, happy_hour }) => [
-        slug, fieldNoteCheck(happy_hour.last_verified, Date.now())?.current === true,
-      ]));
-      for (const source of result.sources) {
-        expect(source.eyebrow).toBe(
-          checks.get(source.slug) ? "Verified happy hour · On now" : "Happy hour · On now",
-        );
-      }
+      expect(result.sources.every(source => source.eyebrow === "Verified happy hour · On now")).toBe(true);
+      offers.mockReturnValue(entries.map(entry => ({
+        ...entry, happy_hour: { ...entry.happy_hour, last_verified: "2018-01-01" },
+      })));
+      const stale = await askFrederick("Which happy hours are running right now?",
+        { ...downtown, canShowDistance: true });
+      expect(stale.sources).toEqual([]);
+      expect(stale.answer).not.toMatch(/confirmed happy hour|running now until/);
     } finally {
+      offers.mockRestore();
       vi.useRealTimers();
     }
   });

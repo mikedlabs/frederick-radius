@@ -56,7 +56,7 @@ export default function PlaceAmenityIcons({
       </PlaceSectionLabel>
       <ul className="grid grid-cols-2 gap-x-6 gap-y-1.5 max-[359px]:grid-cols-1">
         {amenities.map((slug) => (
-          <li key={slug} className="flex min-w-0 items-start gap-2 text-[15px] leading-snug" style={{ color: "var(--app-ink)" }}>
+          <li key={slug} className="flex min-w-0 items-start gap-2 text-body leading-snug" style={{ color: "var(--app-ink)" }}>
             <Check
               aria-hidden
               className="mt-[3px] h-4 w-4 shrink-0"

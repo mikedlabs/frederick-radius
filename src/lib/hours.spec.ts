@@ -1,6 +1,21 @@
 import { describe, it, expect } from "vitest";
-import { formatTime, formatWindows, isAllDayWindow, getOpenStatus, formatHoursLine, isClosedNow, hoursForDate } from "./hours";
+import { formatTime, formatWindows, isAllDayWindow, getOpenStatus, hoursStatusExpiresAt, formatHoursLine, isClosedNow, hoursForDate } from "./hours";
 import type { Hours } from "@/data/places";
+
+describe("compact hours claims", () => {
+  const at = new Date("2026-12-18T17:00:43Z");
+  const open = { state: "open", closesAt: "13:00", closingSoon: false } as const;
+  it("retires openings, closings and overnight verdicts by the Eastern transition", () => {
+    expect(hoursStatusExpiresAt(open, at, at.toISOString())).toBe("2026-12-18T18:00:00.000Z");
+    expect(hoursStatusExpiresAt({ ...open, closesAt: "01:00" }, at, at.toISOString())).toBe("2026-12-19T05:00:00.000Z");
+    expect(hoursStatusExpiresAt({ state: "closed", opensToday: true, opensAt: "12:15" }, at, at.toISOString())).toBe("2026-12-18T17:15:00.000Z");
+  });
+  it("cuts off even earlier for first-party exceptions and seven-day expiry", () => {
+    expect(hoursStatusExpiresAt(open, at, at.toISOString(), "2026-12-18T17:00:58Z")).toBe("2026-12-18T17:00:58.000Z");
+    expect(hoursStatusExpiresAt(open, at, "2026-12-11T17:00:43Z")).toBe("2026-12-18T17:00:43.001Z");
+    expect(hoursStatusExpiresAt(open, at, at.toISOString(), "invalid")).toBe(at.toISOString());
+  });
+});
 
 describe("formatTime", () => {
   it("renders 24:00 as midnight (12am), not 12pm", () => {

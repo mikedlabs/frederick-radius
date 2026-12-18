@@ -16,7 +16,6 @@ const WEBSITE_HOURS_INDEX = indexWebsiteHoursArtifact(WEBSITE_HOURS_RAW);
 import OSM_HOURS_RAW from "@/data/places-osm-hours.json" with { type: "json" };
 import { indexOsmHoursArtifact, osmHoursForPlace } from "@/lib/osm-hours";
 const OSM_HOURS_INDEX = indexOsmHoursArtifact(OSM_HOURS_RAW);
-import { isDisplayOnlyHours, isScheduleEvidenceCurrent } from "@/lib/hours";
 import { PLACES, type Place, type OperationalStatus } from "@/data/places";
 import { CATEGORY_BY_SLUG, CATEGORIES } from "@/data/categories";
 import { MUNICIPALITY_BY_SLUG } from "@/data/municipalities";
@@ -30,13 +29,12 @@ import {
   isRecommendable,
   SUPPRESSED_JUNK_SLUGS,
 } from "@/lib/relevance";
-import { getOpenStatus, isOpenNow, type OpenStatus } from "@/lib/hours";
+import { isOpenNow, type OpenStatus } from "@/lib/hours";
 import {
   isGooglePlaceId,
   stampPlaceProvenance,
   type Provenance,
 } from "@/lib/provenance";
-import { mayAssertOpenState } from "@/lib/hours-freshness";
 import { mayPublishVisitabilityHours } from "@/lib/hours-visitability";
 import {
   activeManualPlaceStatusOverride,
@@ -83,7 +81,7 @@ import {
   placementRejectionReason,
   type PlacementRejectionReason,
 } from "@/lib/placement-trust";
-import { getHoursAvailability } from "@/lib/hours-availability";
+import { currentPlaceHours, getHoursAvailability } from "@/lib/hours-availability";
 import { mayUseLikelyOpenFallback } from "@/lib/likely-open";
 import { chooseCanonicalGooglePlaceId } from "@/lib/quality/enrichmentBinding";
 import { publishablePlaceWebsite } from "@/lib/place-website-policy";
@@ -977,8 +975,8 @@ function applyEnrichment(p: Place): Place & PlaceEnriched {
     website:
       publishablePlaceWebsite(p.website, p.name) ??
       publishablePlaceWebsite(e.website, p.name),
-    // If Google gave us hours, we consider hours verified.
-    hours_verified: e.has_hours ? true : p.hours_verified,
+    // A provider flag can verify only the table selected from that provider.
+    hours_verified: p.hours ? p.hours_verified : e.has_hours === true,
     is_verified: e.business_status === "OPERATIONAL" ? true : p.is_verified,
     // Google photo bytes are never selected from the old permanent Blob
     // mirror. The same-origin proxy protects the API key while its no-store
@@ -1115,21 +1113,12 @@ export function decoratePlace(p: Place, origin?: LngLat, now: Date = new Date())
   // Hours provenance precedence: first-party official/merchant/website >
   // human override in places-overrides.json > OpenStreetMap > Google refresh > static enrichment.
   const e = acceptedEnrichmentIdentity(p).enrichment;
+  // Keep the chosen table inseparable from its observation. A newer
+  // enrichment must never redate a retained editorial schedule.
   const hours_source: Place["hours_source"] = hasHoursPatch
     ? "manual_override"
-    : e?.has_hours
-      ? "google_places"
-      : enriched.hours && enriched.hours_verified
-        ? "manual_override"
-        : undefined;
-  const hours_updated_at =
-    hasHoursPatch
-      ? p.hours_updated_at
-      : hours_source === "google_places"
-      ? e?.enriched_at
-      : hours_source === "manual_override"
-        ? p.hours_updated_at
-        : undefined;
+    : p.hours ? p.hours_source ?? "manual_override" : e?.has_hours ? "google_places" : undefined;
+  const hours_updated_at = p.hours || hasHoursPatch ? p.hours_updated_at : e?.has_hours ? e.enriched_at : undefined;
   // Rolling refresh override (4.3): a refreshed row carries newer Google
   // hours and status than the static enrichment, so it wins both the
   // schedule and the verification date — EXCEPT when a human hours patch
@@ -1155,10 +1144,6 @@ export function decoratePlace(p: Place, origin?: LngLat, now: Date = new Date())
   const hours = official.enrolled ? official.hours : osm ? osm.hours : refreshedHours ?? enriched.hours;
   const hoursVerified = official.enrolled ? Boolean(official.hours) : osm ? true : refreshedHours ? true : (enriched.hours_verified ?? false);
   const hoursVerifiedAt = official.enrolled ? official.observedAt : osm ? osm.observedAt : refreshedHours ? refresh?.refreshed_at : hours_updated_at;
-  const mayAssertHours =
-    mayAssertOpenState(hoursVerified, hoursVerifiedAt, now) &&
-    ((official.enrolled && isDisplayOnlyHours(hours)) || mayPublishVisitabilityHours(p.slug, hours, now)) &&
-    (!hours || isScheduleEvidenceCurrent(hours, now));
   const manualStatus = activeManualPlaceStatusOverride(p.slug, now);
   const refreshedStatus = refreshedBusinessStatus(
     p.slug,
@@ -1169,6 +1154,11 @@ export function decoratePlace(p: Place, origin?: LngLat, now: Date = new Date())
   } else if (refreshedStatus) {
     enriched.is_operational = refreshedStatus.status;
   }
+  const source = official.enrolled ? "first_party" : osm ? "osm" : refreshedHours ? "google_places" : hours_source;
+  const schedule = currentPlaceHours({
+    slug: p.slug, hours, hours_verified: hoursVerified, hours_updated_at: hoursVerifiedAt,
+    hours_source: source, is_operational: enriched.is_operational,
+  }, now);
   return {
     ...enriched,
     // Category-derived tags (outdoor/indoor/kids) UNION the place's own tags
@@ -1180,25 +1170,17 @@ export function decoratePlace(p: Place, origin?: LngLat, now: Date = new Date())
     // Stale schedules are not merely marked unverified: hide them from every
     // downstream consumer so no direct hours renderer can accidentally turn an
     // old schedule into a current promise.
-    hours: mayAssertHours ? hours : undefined,
-    hours_verified: mayAssertHours,
+    ...schedule,
     // The detail page historically fell back to Google's display strings when
     // structured hours were suppressed. Clear both representations at this
     // canonical boundary so an unreviewed 24/7 or stale schedule cannot leak
     // back onto a place page as seven raw "Open 24 hours" rows.
     google_hours:
-      mayAssertHours && !official.enrolled && !osm && !hoursPatchOutranksRefresh
-        ? enriched.google_hours
+      schedule.hours_verified && source === "google_places"
+        ? (refreshedHours ? refresh?.weekday_hours : !p.hours ? enriched.google_hours : undefined)
         : undefined,
-    hours_source: official.enrolled ? "first_party" : osm ? ("osm" as const) : refreshedHours ? ("google_places" as const) : hours_source,
+    hours_source: source,
     hours_updated_at: hoursVerifiedAt,
-    // The one decision point of the hours policy: open and closed states render
-    // only from recently verified hours.
-    open_status: getOpenStatus(
-      mayAssertHours ? hours : undefined,
-      { verified: mayAssertHours },
-      now,
-    ),
     distance_m: origin ? haversineMeters(origin, enriched.geom) : undefined,
     field_notes: hasFieldNotes(p.slug),
     // Standing happy-hour figure only (e.g. "25% OFF") — never a day-specific

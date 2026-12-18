@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { Surface } from "@/components/ui/Row";
 import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEventVisualLifecycle } from "@/components/event/useEventVisualLifecycle";
@@ -50,7 +51,7 @@ export default function TodayHeadlineCard({
   if (layout === "row") {
     const thumbSrc = visibleVisual ? placePhotoFailureSignalSrc(proxyPhotoAtWidth(visibleVisual.src, 132)) : null;
     return (
-      <article data-decision-impression="true" data-decision-surface="today" data-decision-entity="event" data-decision-id={eventSlug} data-decision-position="result" data-today-event-row="row" className="min-w-0 border-b has-[>a:focus-visible]:outline-2 has-[>a:focus-visible]:outline-offset-2 has-[>a:focus-visible]:outline-[var(--app-focus)]" style={{ borderColor: "var(--app-border)" }}>
+      <Surface variant="linked" data-decision-impression="true" data-decision-surface="today" data-decision-entity="event" data-decision-id={eventSlug} data-decision-position="result" data-today-event-row="row" className="min-w-0">
         <Link
           href={`/events/${eventSlug}`}
           prefetch={false}
@@ -83,12 +84,12 @@ export default function TodayHeadlineCard({
         </Link>
         {save}
         {visibleVisual && <EventVisualCredit visual={visibleVisual} className="-mt-2 pb-3" />}
-      </article>
+      </Surface>
     );
   }
 
   return (
-    <article data-decision-impression="true" data-decision-surface="today" data-decision-entity="event" data-decision-id={eventSlug} data-decision-position="result" data-today-event-row className="min-w-0 border-b has-[>a:focus-visible]:outline-2 has-[>a:focus-visible]:outline-offset-2 has-[>a:focus-visible]:outline-[var(--app-focus)]" style={{ borderColor: "var(--app-border)" }}>
+    <Surface variant="linked" data-decision-impression="true" data-decision-surface="today" data-decision-entity="event" data-decision-id={eventSlug} data-decision-position="result" data-today-event-row className="min-w-0">
       <Link
         href={`/events/${eventSlug}`}
         prefetch={false}
@@ -124,6 +125,6 @@ export default function TodayHeadlineCard({
       </Link>
       {save}
       {visibleVisual && <EventVisualCredit visual={visibleVisual} className="pb-3" />}
-    </article>
+    </Surface>
   );
 }

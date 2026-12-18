@@ -351,14 +351,14 @@ export default async function CivicAlerts({ includeWeather = true, compact = fal
       <section aria-label="Heads up" className="space-y-1 border-b pb-2" style={{ borderColor: "var(--app-border)" }}>
         {top && s && (
           <details className="group border-b border-[var(--app-border)]">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 py-1.5 text-[13px] font-semibold leading-snug [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 py-1.5 text-meta-lg font-semibold leading-snug [&::-webkit-details-marker]:hidden">
               <Icon className="h-4 w-4 shrink-0" style={{ color: s.ink }} aria-hidden />
               <span className="min-w-0 flex-1">
                 <strong style={{ color: s.ink }}>{s.label}</strong><span aria-hidden> · </span><span>{top.title}</span>
               </span>
               <ChevronDown className="h-4 w-4 shrink-0 group-open:rotate-180" aria-hidden />
             </summary>
-            <div className="pb-2 pl-6 text-[13px] leading-normal">
+            <div className="pb-2 pl-6 text-meta-lg leading-normal">
               <p>{top.tail} · {top.source}{top.scope ? ` · ${top.scope}` : ""}</p>
               <a href={withBrowseReturnTo(top.url ?? "/pulse", returnTo)}
                 target={top.external ? "_blank" : undefined} rel={top.external ? "noopener noreferrer" : undefined}
@@ -369,18 +369,18 @@ export default async function CivicAlerts({ includeWeather = true, compact = fal
           </details>
         )}
         {notices.map((notice) => (
-          <a key={notice.slug} href={withBrowseReturnTo(`/events/${notice.slug}`, returnTo)} className="flex min-h-11 items-center gap-2 px-3 text-[13px] font-semibold" style={{ color: "var(--app-link)" }}>
+          <a key={notice.slug} href={withBrowseReturnTo(`/events/${notice.slug}`, returnTo)} className="flex min-h-11 items-center gap-2 px-3 text-meta-lg font-semibold" style={{ color: "var(--app-link)" }}>
             <CalendarX className="h-4 w-4 shrink-0" aria-hidden />{notice.headline}<ArrowRight className="ml-auto h-4 w-4 shrink-0" aria-hidden />
           </a>
         ))}
-        {more > 0 && <a href={withBrowseReturnTo("/pulse?open=alerts", returnTo)} className="flex min-h-11 items-center px-3 text-[12px] font-semibold" style={{ color: "var(--app-ink-2)" }}>{more} more active {more === 1 ? "alert" : "alerts"}</a>}
+        {more > 0 && <a href={withBrowseReturnTo("/pulse?open=alerts", returnTo)} className="flex min-h-11 items-center px-3 text-meta font-semibold" style={{ color: "var(--app-ink-2)" }}>{more} more active {more === 1 ? "alert" : "alerts"}</a>}
       </section>
     );
   }
 
   return (
     <section className="space-y-1.5" aria-label="Heads up">
-      <p className="text-[11px] font-bold uppercase tracking-[0.12em]" style={{ color: "var(--app-ink-3)" }}>
+      <p className="text-caption font-bold uppercase tracking-[0.12em]" style={{ color: "var(--app-ink-3)" }}>
         Heads up
       </p>
       {top && s && (
@@ -393,16 +393,16 @@ export default async function CivicAlerts({ includeWeather = true, compact = fal
       >
         <div className="flex items-start gap-2">
           <Icon className="h-4 w-4 shrink-0" strokeWidth={2.25} aria-hidden />
-          <p className="min-w-0 flex-1 text-[13px] font-semibold leading-snug tracking-tight">{top.title}</p>
-          <span className="shrink-0 rounded-full bg-black/25 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider backdrop-blur">
+          <p className="min-w-0 flex-1 text-meta-lg font-semibold leading-snug tracking-tight">{top.title}</p>
+          <span className="shrink-0 rounded-full bg-black/25 px-1.5 py-0.5 text-caption font-bold uppercase tracking-wider backdrop-blur">
             {top.source}
           </span>
         </div>
-        <div className="mt-1 flex items-start gap-2 text-[11px] leading-snug opacity-90">
+        <div className="mt-1 flex items-start gap-2 text-caption leading-snug opacity-90">
           {TailIcon && <TailIcon className="h-3 w-3 shrink-0" strokeWidth={2.25} aria-hidden />}
           <span className="min-w-0 flex-1">{top.tail}</span>
           {top.scope && (
-            <span className="shrink-0 rounded-full bg-black/25 px-1.5 py-0.5 text-[10px] font-semibold tracking-tight backdrop-blur">
+            <span className="shrink-0 rounded-full bg-black/25 px-1.5 py-0.5 text-caption font-semibold tracking-tight backdrop-blur">
               {top.scope}
             </span>
           )}
@@ -421,18 +421,18 @@ export default async function CivicAlerts({ includeWeather = true, compact = fal
         >
           <div className="flex items-start gap-2">
             <CalendarX className="h-4 w-4 shrink-0" strokeWidth={2.25} aria-hidden />
-            <p className="min-w-0 flex-1 text-[13px] font-semibold leading-snug tracking-tight">{n.headline}</p>
-            <span className="shrink-0 rounded-full bg-black/25 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider backdrop-blur">
+            <p className="min-w-0 flex-1 text-meta-lg font-semibold leading-snug tracking-tight">{n.headline}</p>
+            <span className="shrink-0 rounded-full bg-black/25 px-1.5 py-0.5 text-caption font-bold uppercase tracking-wider backdrop-blur">
               {n.status === "cancelled" ? "Cancelled" : n.status === "postponed" ? "Postponed" : "Update"}
             </span>
           </div>
           {n.note && (
-            <p className="mt-1 text-[11px] leading-snug opacity-90">{n.note}</p>
+            <p className="mt-1 text-caption leading-snug opacity-90">{n.note}</p>
           )}
         </a>
       ))}
       {more > 0 && (
-        <Link href="/pulse" prefetch={false} className="flex min-h-11 items-center px-1 text-[11px] font-semibold" style={{ color: "var(--app-ink-3)" }}>
+        <Link href="/pulse" prefetch={false} className="flex min-h-11 items-center px-1 text-caption font-semibold" style={{ color: "var(--app-ink-3)" }}>
           +{more} more active {more === 1 ? "alert" : "alerts"} <ArrowRight aria-hidden className="ml-1 inline h-3.5 w-3.5 -translate-y-px" strokeWidth={2.25} />
         </Link>
       )}

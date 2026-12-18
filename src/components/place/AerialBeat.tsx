@@ -59,13 +59,13 @@ export default function AerialBeat({
         <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3.5">
           <div className="min-w-0">
             <p
-              className="text-[10px] font-bold uppercase tracking-[0.14em]"
+              className="text-caption font-bold uppercase tracking-[0.14em]"
               style={{ color: "rgba(255,255,255,0.8)", textShadow: "0 1px 2px rgba(0,0,0,0.6)" }}
             >
               From above
             </p>
             <p
-              className="text-[17px] font-semibold leading-tight text-white"
+              className="text-lead font-semibold leading-tight text-white"
               style={{ textShadow: "0 1px 3px rgba(0,0,0,0.55)" }}
             >
               {label} from the air
@@ -73,7 +73,7 @@ export default function AerialBeat({
           </div>
           {meta && (
             <span
-              className="shrink-0 rounded-[var(--app-radius-sm)] px-2 py-0.5 text-[11px] font-semibold backdrop-blur"
+              className="shrink-0 rounded-[var(--app-radius-sm)] px-2 py-0.5 text-caption font-semibold backdrop-blur"
               style={{
                 background: "rgba(255,255,255,0.16)",
                 color: "white",

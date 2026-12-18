@@ -100,6 +100,10 @@ export function slimEventForBrowse(e: EventWithMeta): EventWithMeta {
     ...(e.ticket_status ? { ticket_status: e.ticket_status } : {}),
     source_url: e.source_url,
     source: e.source,
+    ...(e.source === "venue-extract" && e.organizer ? { organizer: e.organizer } : {}),
+    confidence: e.confidence,
+    last_verified_at: e.last_verified_at,
+    is_verified: e.is_verified,
     hero_image: e.hero_image,
     ...(e.published_time ? { published_time: e.published_time } : {}),
     ...(e.hero_image_record ? { hero_image_record: e.hero_image_record } : {}),
@@ -235,7 +239,7 @@ export function initialEventsForBrowse(
   // represented by their next occurrence here. The complete occurrence corpus
   // remains behind /api/events/browse for Calendar, day filters, alternate
   // sorts, and maps.
-  const cards = groupShowtimes(events);
+  const cards = groupShowtimes(events, bounds.now);
   const displayEvents = collapseLaterSeries(cards, bounds);
   const crowd = displayEvents.filter((event) => !isUtilityEvent(event));
   const utility = displayEvents.filter(isUtilityEvent).slice(0, INITIAL_UTILITY_EVENTS);
@@ -293,7 +297,7 @@ export function summarizeEventsForBrowse(
     week: 0,
     later: 0,
   };
-  for (const group of groupByHorizon(groupShowtimes(crowd), bounds)) {
+  for (const group of groupByHorizon(groupShowtimes(crowd, bounds.now), bounds)) {
     horizonCounts[group.key] = group.events.length;
   }
 

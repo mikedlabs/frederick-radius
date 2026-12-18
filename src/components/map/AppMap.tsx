@@ -358,6 +358,7 @@ import { ArrowRight, ChevronRight, Landmark, Shrink, Truck, X } from "lucide-rea
 import { withinScrubWindow } from "@/lib/map/scrubTime";
 import { easternDayKey } from "@/lib/tz";
 import { getOpenStatus, shouldDimForHours } from "@/lib/hours";
+import { mayAssertOpenState } from "@/lib/hours-freshness";
 import { groupMapEvents, type MapEventGroup } from "./mapContent";
 import { resolveMapLocationSeed } from "./mapLocationSeed";
 import type { LiveIncidentSignal } from "@/lib/live/incidentSnapshot";
@@ -3053,7 +3054,7 @@ export default function AppMap({
   // (the deliberately-slimmed browse payload carries no hours), then reused.
   // Reapplied whenever the source data changes (Mapbox clears feature-state on
   // setData) or the hour moves; cleared when the scrubber turns off.
-  const clientHoursRef = useRef<globalThis.Map<string, { hours: PlaceCardData["hours"]; verified: boolean }> | null>(null);
+  const clientHoursRef = useRef<globalThis.Map<string, { hours: PlaceCardData["hours"]; verified: boolean; checkedAt?: string }> | null>(null);
   const scrubDimStateRef = useRef(new globalThis.Map<string, boolean>());
   const scrubSourceRef = useRef<typeof curatedGeoJson | null>(null);
   useEffect(() => {
@@ -3073,7 +3074,7 @@ export default function AppMap({
         clientHoursRef.current = new globalThis.Map(
           mod.clientPlaceHours().map((p) => [
             p.slug,
-            { hours: p.hours, verified: p.hours_verified },
+            { hours: p.hours, verified: p.hours_verified, checkedAt: p.hours_updated_at },
           ] as const),
         );
       }
@@ -3087,6 +3088,7 @@ export default function AppMap({
         scrubSourceRef.current = curatedGeoJson;
       }
       const at = scrubInstant(scrubHour);
+      const observedNow = new Date();
       for (const p of resultScopedPlaces) {
         const h = hoursBySlug.get(p.slug);
         // Dim means PROVABLY closed at the scrubbed hour. A place without a
@@ -3095,7 +3097,9 @@ export default function AppMap({
         // stale (7-day window) every place lands in this fallback and the
         // loop dims nothing; TimeScrubber detects that zero-coverage state
         // and says so in the control rather than letting it read as a no-op.
-        const dim = h?.hours ? shouldDimForHours(getOpenStatus(h.hours, { verified: h.verified }, at)) : false;
+        const dim = h?.hours && mayAssertOpenState(h.verified, h.checkedAt, observedNow)
+          && mayAssertOpenState(h.verified, h.checkedAt, at)
+          ? shouldDimForHours(getOpenStatus(h.hours, { verified: true }, at)) : false;
         if (scrubDimStateRef.current.get(p.slug) === dim) continue;
         m.setFeatureState({ source: "curated-places", id: p.slug }, { dim });
         scrubDimStateRef.current.set(p.slug, dim);
@@ -7743,6 +7747,7 @@ export default function AppMap({
           discoveryDeckLength={discoveryDeck.length}
           showDiscoveryAt={showDiscoveryAt}
           selectedEvent={selectedEvent}
+          nowMs={discoveryClockMs}
           selected={selected}
           rawSelectionContext={rawSelectionContext}
           civicTown={civicTown}

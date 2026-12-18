@@ -173,6 +173,45 @@ sources:
       County layer may be transformed or republished. Each exact service needs
       its own rights review and ledger entry.
 
+  - id: md_dnr_owned_state_parks
+    name: Maryland state park reference outlines
+    owner: Maryland Department of Natural Resources
+    url: https://mdgeodata.md.gov/imap/rest/services/Environment/MD_ProtectedLands/FeatureServer/0
+    endpoint_type: arcgis_rest
+    format: geojson
+    refresh_cadence: yearly
+    license: State of Maryland, keep original metadata and acknowledge the State on derivatives
+    contact: https://dnr.maryland.gov
+    status: active
+    collection: pipeline
+    last_validated: 2026-12-18
+    last_success: "2026-12-18T16:05:14Z"
+    rows_required: true
+    schema_file: null
+    transform_file: src/lib/integrations/mdStateParks.ts
+    notes: |
+      Reviewed MD iMAP public land interests at Cunningham Falls and Gambrill.
+      General reference only. Original metadata in public/data/md-imap/dnr-lands-metadata.xml.
+      The reference excludes rights of way, easements, and other designations.
+
+  - id: overture_places_review
+    name: Overture Places review
+    owner: Overture Maps Foundation
+    url: https://docs.overturemaps.org/guides/places/
+    endpoint_type: file
+    format: parquet
+    refresh_cadence: on_demand
+    license: CDLA Permissive 2.0 and Apache 2.0 by source
+    contact: https://overturemaps.org
+    status: pending_review
+    last_validated: 2026-12-18
+    last_success: "2026-12-18T16:01:59.120Z"
+    schema_file: null
+    transform_file: src/lib/overture/review.ts
+    notes: |
+      Private review only. Successful extraction records the data read, not a
+      decision on any contact, location, operating status or new listing.
+
   - id: md_imap_arcgis
     name: Maryland iMAP Services
     owner: Maryland Department of Information Technology

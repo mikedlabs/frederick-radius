@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useId, useRef, useState, useMemo, type MouseEvent } from "react";
+import HoursEvidence, { type HoursEvidenceFields } from "@/components/place/HoursEvidence";
+import SourceChip from "@/components/ui/SourceChip";
+import FreshnessChip from "@/components/ui/FreshnessChip";
+import { useHoursClock } from "@/components/ui/useHoursClock";
+import { mayAssertOpenState } from "@/lib/hours-freshness";
 import Link from "next/link";
 import type { MapDistanceOriginLabel } from "./distanceOrigin";
 import Image from "next/image";
@@ -48,7 +53,8 @@ import { curatedPhotoUrl } from "@/lib/integrations/wikimedia";
 import styles from "./MapPeek.module.css";
 import CategoryIcon from "@/components/place/CategoryIcon";
 
-type MapCardDetails = {
+type MapCardDetails = HoursEvidenceFields & {
+  hoursExpires?: string;
   slug: string;
   address?: string;
   city?: string;
@@ -206,10 +212,11 @@ function DecisionCueSource({ cue }: { cue: MapPeekDecisionCue }) {
             ? { target: "_blank", rel: "noreferrer" }
             : {})}
         >
-          {cue.sourceLabel}
+          <SourceChip label={cue.sourceLabel} />
         </a>
-      ) : cue.sourceLabel}
-      {sourceDate ? ` · checked ${sourceDate}` : ""}
+      ) : <SourceChip label={cue.sourceLabel} />}
+      {sourceDate && cue.observedAt && <> · <FreshnessChip compact iso={cue.observedAt}
+        subject={cue.kind === "event" ? "Event" : "Feed"} /></>}
     </p>
   );
 }
@@ -284,7 +291,12 @@ export default function MapPeek({
   const [decisionClock] = useState(() => new Date().toISOString());
   const activeDetails = details?.slug === place.slug ? details : null;
   const town = MUNICIPALITY_BY_SLUG[place.municipality]?.name;
-  const status = activeDetails?.open_status ?? place.open_status;
+  const evidence = activeDetails?.open_status ? activeDetails : place;
+  const timedRows = useMemo(() => [evidence], [evidence]);
+  const nowMs = useHoursClock(timedRows);
+  const current = nowMs !== null && mayAssertOpenState(evidence.hours_verified, evidence.hours_updated_at, new Date(nowMs))
+    && (evidence.hoursExpires === undefined || Date.parse(evidence.hoursExpires) > nowMs);
+  const status: OpenStatus = current ? activeDetails?.open_status ?? place.open_status : { state: "unknown" };
   const hoursLine = formatHoursLine(status);
   const dist =
     distanceOrigin && place.geom
@@ -469,6 +481,7 @@ export default function MapPeek({
           </div>
           <span className="map-peek-meta">
             <span className={styles.status} data-map-place-status={status.state} style={{ color: statusTone(status) }}>{hoursLine}</span>
+            {current && <HoursEvidence place={evidence} />}
             {dist && (
               <>
                 <span aria-hidden className="map-peek-dot">·</span>

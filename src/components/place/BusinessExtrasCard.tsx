@@ -1,3 +1,4 @@
+import SourceChip from "@/components/ui/SourceChip";
 import { ExternalLink } from "lucide-react";
 import type { BusinessInfo } from "@/lib/loaders/businessInfo";
 import { freshnessLabel } from "@/lib/loaders/businessInfo";
@@ -56,15 +57,18 @@ export default function BusinessExtrasCard({ info }: { info: BusinessInfo | null
         {specials.length > 0 && <Row label="Specials" value={specials.join(" · ")} />}
         {notable && <Row label="Notable" value={notable} />}
       </dl>
+      {(happy || specials.length > 0) && (
+        <p className="text-sm">The venue listed these offers previously. Check before you go.</p>
+      )}
 
       <a
         href={source.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="tap-44-y inline-flex items-center gap-1 text-[13px] underline-offset-2 hover:underline"
+        className="tap-44-y inline-flex items-center gap-1 text-meta-lg underline-offset-2 hover:underline"
         style={{ color: "var(--app-ink-2)" }}
       >
-        via {host}
+        <SourceChip label={host} />
         {fresh ? ` · ${fresh}` : ""}
         <ExternalLink className="h-3 w-3" strokeWidth={2} aria-hidden />
       </a>
@@ -78,7 +82,7 @@ function Row({ label, value }: { label: string; value: string }) {
       <dt className={PLACE_SECTION_LABEL_CLASS} style={{ color: "var(--app-ink-3)" }}>
         {label}
       </dt>
-      <dd className="mt-0.5 text-[15px] leading-snug" style={{ color: "var(--app-ink)" }}>
+      <dd className="mt-0.5 text-body leading-snug" style={{ color: "var(--app-ink)" }}>
         {value}
       </dd>
     </div>

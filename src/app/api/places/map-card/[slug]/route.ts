@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { hoursStatusExpiresAt } from "@/lib/hours";
 import { clientPlaceBySlug } from "@/lib/loaders/places-client";
 import { selectedPlacePhoto } from "@/lib/loaders/selectedPlacePhoto";
 import { loadLivePlaceEvidence } from "@/lib/loaders/livePlaceEvidence";
@@ -19,7 +20,8 @@ export async function GET(
   { params }: { params: Promise<{ slug: string }> },
 ) {
   const { slug } = await params;
-  const snapshotPlace = clientPlaceBySlug(slug);
+  const now = new Date();
+  const snapshotPlace = clientPlaceBySlug(slug, now);
   if (!snapshotPlace) {
     return NextResponse.json(
       { place: null },
@@ -30,6 +32,7 @@ export async function GET(
   const place = applyLivePlaceEvidence(
     snapshotPlace,
     evidence.get(snapshotPlace.slug),
+    now,
   );
   const photo = selectedPlacePhoto(slug, place);
 
@@ -50,6 +53,9 @@ export async function GET(
           place.google_maps_uri ?? photo?.attribution.google_maps_uri,
         open_status: place.open_status,
         hours_updated_at: place.hours_updated_at,
+        hours_verified: place.hours_verified,
+        hours_source: place.hours_source,
+        hoursExpires: hoursStatusExpiresAt(place.open_status, now, place.hours_updated_at, place.hours?._official?.expires_at),
       },
     },
     {

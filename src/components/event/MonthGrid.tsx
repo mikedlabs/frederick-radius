@@ -17,7 +17,7 @@ function muniColor(m: string): string {
   if (s.includes("frederick county")) return "var(--app-cool)";
   if (s.includes("frederick")) return "var(--app-brand)";
   if (s.includes("thurmont")) return "var(--app-positive)";
-  if (s.includes("mount airy")) return "#7E2C6F";
+  if (s.includes("mount airy")) return "var(--app-accent)";
   if (s.includes("walkersville")) return "var(--app-accent)";
   return "var(--app-ink-3)";
 }
@@ -106,7 +106,7 @@ export default function MonthGrid({
           <h2 className="font-serif text-lg font-semibold tracking-tight" style={{ color: "var(--app-ink)" }}>
             {monthLabel(month)}
           </h2>
-          <p className="text-[11px]" style={{ color: "var(--app-ink-3)" }}>
+          <p className="text-caption" style={{ color: "var(--app-ink-3)" }}>
             {total.toLocaleString()} {degraded ? "listings available" : "events"}
           </p>
         </div>
@@ -133,7 +133,7 @@ export default function MonthGrid({
             return (
               <div
                 key={i}
-                className="py-1.5 text-center text-[10px] font-semibold uppercase tracking-wider"
+                className="py-1.5 text-center text-caption font-semibold uppercase tracking-wider"
                 style={{
                   color: isWeekend ? "var(--app-ink-2)" : "var(--app-ink-3)",
                   background: isWeekend ? "var(--app-bg-sunken)" : "transparent",
@@ -206,7 +206,7 @@ export default function MonthGrid({
                 {/* Today keeps only the thin coral rule above; its numeral is
                  *  bold coral text, not a filled coral disc. */}
                 <span
-                  className={`inline-flex h-5 w-5 items-center justify-center text-[11px] tabular-nums ${isToday ? "font-bold" : "font-semibold"}`}
+                  className={`inline-flex h-5 w-5 items-center justify-center text-caption tabular-nums ${isToday ? "font-bold" : "font-semibold"}`}
                   style={{ color: isToday ? "var(--app-brand-text)" : "var(--app-ink)" }}
                 >
                   {dayNum}
@@ -268,7 +268,7 @@ export default function MonthGrid({
                     <div className="min-w-0 flex-1">
                       {e.soldOut && <SoldOutLabel />}
                       <p className="truncate text-sm font-semibold" style={{ color: "var(--app-ink)" }}>{e.title}</p>
-                      <p className="truncate text-[11px]" style={{ color: "var(--app-ink-3)" }}>
+                      <p className="truncate text-caption" style={{ color: "var(--app-ink-3)" }}>
                         {e.municipality}{e.category ? ` · ${e.category}` : ""}
                       </p>
                     </div>

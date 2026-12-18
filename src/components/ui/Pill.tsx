@@ -58,6 +58,9 @@ type PillProps = {
    *  (e.g. the map time strip): inactive chips are transparent with no
    *  per-chip elevation, so they read as one connected control. */
   bare?: boolean;
+  /** A map/event dock supplies its own selection skin and gesture feedback. */
+  dock?: boolean;
+  [attribute: `data-${string}`]: string | boolean | undefined;
   href?: string;
   onClick?: () => void;
   "aria-label"?: string;
@@ -70,7 +73,7 @@ function CountBadge({ count, active, tone }: { count: number; active: boolean; t
   const onInk = active && ACTIVE_BG[tone] === "var(--app-ink)";
   return (
     <span
-      className="ml-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold tabular-nums"
+      className="ml-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-caption font-bold tabular-nums"
       style={{
         background: active
           ? `color-mix(in srgb, ${onInk ? "var(--app-bg)" : "var(--app-on-brand)"} 22%, transparent)`
@@ -135,13 +138,14 @@ export default function Pill({
   count,
   size = "md",
   bare = false,
+  dock = false,
   href,
   onClick,
   className = "",
   style,
   ...rest
 }: PillProps) {
-  const pad = size === "sm" ? "px-3 py-1.5 text-[12px]" : "px-3.5 py-2 text-[13px]";
+  const pad = size === "sm" ? "px-3 py-1.5 text-meta" : "px-3.5 py-2 text-meta-lg";
   // A real 44px box survives clipped scrolling rails. An invisible extender
   // can be cut off by their overflow boundary even when its CSS claims 44px.
   // Keep compact label sizes and movement on the owned inner face.
@@ -150,7 +154,9 @@ export default function Pill({
   // Plain tool: an unselected chip is a hairline outline on the page ground;
   // the capsule shape alone marks it as a compact filter.
   const inactiveCls = active || bare ? "border border-transparent" : "border border-[var(--app-control-border)]";
-  const cls = `${base} ${inactiveCls} ${className}`.trim();
+  const cls = dock
+    ? `inline-flex min-h-11 min-w-11 items-center ${className}`.trim()
+    : `${base} ${inactiveCls} ${className}`.trim();
   const fillStyle: CSSProperties = active
     ? {
         background: ACTIVE_BG[tone],
@@ -163,7 +169,7 @@ export default function Pill({
         transitionTimingFunction: "var(--app-ease-spring)",
       };
   const merged = {
-    ...fillStyle,
+    ...(dock ? { minHeight: 44 } : fillStyle),
     "--press-ack-color": active ? ACTIVE_FG[tone] : "var(--app-focus)",
     "--press-focus-color": active ? ACTIVE_FG[tone] : "var(--app-focus)",
     "--press-focus-offset": "-3px",
@@ -179,11 +185,10 @@ export default function Pill({
         className={cls}
         style={merged}
         onClick={() => {
-          haptic("light");
+          if (!dock) haptic("light");
           onClick?.();
         }}
-        aria-label={rest["aria-label"]}
-        title={rest.title}
+        {...rest}
       >
         <LinkBody icon={icon} count={count} active={active} tone={tone}>
           {children}
@@ -196,15 +201,14 @@ export default function Pill({
     <button
       type="button"
       onClick={() => {
-        haptic("light");
+        if (!dock) haptic("light");
         onClick?.();
       }}
       aria-pressed={active}
       data-press-target="control"
       className={cls}
       style={merged}
-      aria-label={rest["aria-label"]}
-      title={rest.title}
+      {...rest}
     >
       <span data-press-face className="inline-flex min-w-0 items-center [gap:inherit]">
         <Body icon={icon} count={count} active={active} tone={tone}>

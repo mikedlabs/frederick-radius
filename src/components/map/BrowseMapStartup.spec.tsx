@@ -72,7 +72,7 @@ describe("browse map startup", () => {
   async function mount() {
     window.history.replaceState(null, "", "/map" + (edge.params.size ? "?" + edge.params : ""));
     await act(async () => root.render(
-      <BrowseMapClient dealSlugsToday={[]} countyBoundary={{ type: "FeatureCollection", features: [] }}
+      <BrowseMapClient specialsToday={[]} countyBoundary={{ type: "FeatureCollection", features: [] }}
         marcStations={[]} />,
     ));
   }

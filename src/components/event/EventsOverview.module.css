@@ -6,7 +6,7 @@
   width: 100%;
   max-width: 65rem;
   min-width: 0;
-  gap: 1.125rem;
+  gap: .75rem;
 }
 .window, .agenda, .lead, .supporting { min-width: 0; }
 .window {
@@ -57,7 +57,7 @@
   grid-template-columns: fit-content(6.5rem) minmax(0,1fr);
   column-gap: .875rem;
 }
-.lead [data-event-banner] { grid-column: 1 / -1; grid-row: 1; margin: 0 0 .875rem; }
+.lead [data-event-banner] { grid-column: 1 / -1; grid-row: 1; margin: 0 0 .625rem; }
 .lead [data-event-poster-photo],
 .lead [data-event-artwork-frame] {
   aspect-ratio: 2.06;
@@ -159,7 +159,7 @@
     margin-bottom: .5rem;
   }
   .lead article:has([data-event-time-rail]) [data-event-poster-photo] {
-    aspect-ratio: 2.85;
+    aspect-ratio: 3;
   }
 }
 

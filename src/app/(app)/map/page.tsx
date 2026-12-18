@@ -6,7 +6,8 @@ import BrowseMapClient from "@/components/map/BrowseMapClient";
 import MapModeGate from "@/components/map/MapModeGate";
 import MapWarmup from "@/components/map/MapWarmup";
 import MapLoadingScene from "@/components/map/MapLoadingScene";
-import { todaysDeals } from "@/lib/loaders/todaysDeals";
+import { EASTERN_WEEKDAY, todaysDeals } from "@/lib/loaders/todaysDeals";
+import { mapSpecialsToday } from "@/lib/today/dealAvailability";
 import { scheduledMarcStationPins } from "@/lib/integrations/marcTrains";
 
 export const metadata: Metadata = {
@@ -143,13 +144,12 @@ async function BrowseMapArea() {
 
   // The county canvas uses MARC stations. Bus stops belong to the transit view.
   const marcStations = scheduledMarcStationPins(now);
+  const specialsToday = mapSpecialsToday(todaysDeals(now, Number.MAX_SAFE_INTEGER), EASTERN_WEEKDAY(now), now);
 
   return (
     <div className="relative" style={{ height: BROWSE_MAP_HEIGHT }}>
       <BrowseMapClient
-        dealSlugsToday={[
-          ...new Set(todaysDeals(now, 999).map((deal) => deal.slug)),
-        ]}
+        specialsToday={specialsToday}
         countyBoundary={countyBoundary}
         marcStations={marcStations}
       />
