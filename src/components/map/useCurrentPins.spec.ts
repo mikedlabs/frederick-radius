@@ -18,6 +18,16 @@ describe("pin confidence", () => {
     expect(pins[0].open_status.state).toBe("open");
   });
 
+  it("keeps location-only markers available with unknown hours even when a check date is supplied", () => {
+    const location = { ...row };
+    Reflect.deleteProperty(location, "open_status");
+    for (const clock of [null, new Date("2026-12-17T12:00:00Z")]) {
+      expect(currentPins([location], clock)[0]).toMatchObject({
+        slug: row.slug, hours_verified: false, open_status: { state: "unknown" },
+      });
+    }
+  });
+
   it("recomputes Saved and radius schedules without trusting a precomputed status", () => {
     const full = { ...row, hours_updated_at: "2026-12-16T16:00:00Z", hoursExpires: undefined,
       hours: { thu: [{ open: "08:00", close: "11:00" }] } };

@@ -121,6 +121,9 @@ export function subscribeToEvidenceClock(notify: () => void) {
   };
 }
 
+// An undated row has no age boundary. It should not start the shared timer.
+const subscribeUndated = () => () => {};
+
 export default function FreshnessChip({
   iso,
   subject = "Listing",
@@ -148,7 +151,7 @@ export default function FreshnessChip({
   const read = (now: number) => displayAge(iso, now, subject,
     subject === "Event" && eventStartsAt ? eventCheckMaxAge(eventStartsAt, now) : maxAgeMs);
   const age = useSyncExternalStore(
-    subscribeToEvidenceClock,
+    iso && Number.isFinite(Date.parse(iso)) ? subscribeToEvidenceClock : subscribeUndated,
     () => read(Date.now()),
     () => nowMs !== undefined ? read(nowMs) : "dated" as const,
   );

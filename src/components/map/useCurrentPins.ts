@@ -24,8 +24,10 @@ export function currentPins(pins: SuppliedPin[], now: Date | null): MapPinPlace[
         continue;
       }
     }
-    if (pin.open_status.state === "unknown" || pin.open_status.state === "unverified") continue;
-    if (now && !pin.hours && mayAssertCompactHours(pin, now) && clientPlaceOperationalState(pin, now).mayAssertHours) continue;
+    // A location-only marker can arrive without any precomputed verdict.
+    const status = pin.open_status?.state;
+    if (status === "unknown" || status === "unverified") continue;
+    if (status && now && !pin.hours && mayAssertCompactHours(pin, now) && clientPlaceOperationalState(pin, now).mayAssertHours) continue;
     next ??= pins.slice();
     next[index] = { ...pin, hours_verified: false, open_status: { state: "unknown" } };
   }
