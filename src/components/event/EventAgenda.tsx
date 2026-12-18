@@ -1,3 +1,5 @@
+import { EventEvidence } from "./EventEvidence";
+import { eventCredit } from "@/lib/events/source-label";
 import { ShowtimeCard } from "./ShowtimeCard";
 import { hasShowtimes } from "@/lib/events/showtimes";
 import { eventDisplayTitle } from "@/lib/events/display-title";
@@ -172,7 +174,7 @@ export default function EventAgenda({
               if (hasShowtimes(e)) return (
                 <li key={e.slug} className="px-3">
                   <ShowtimeCard title={eventDisplayTitle(e)} venue={eventDecisionLocation(e)}
-                    surface="events" showtimes={e.showtimes} />
+                    surface="events" showtimes={e.showtimes} credit={eventCredit(e)} nowMs={nowMs} />
                 </li>
               );
               const cat = CATEGORY_BY_SLUG[e.category];
@@ -208,6 +210,7 @@ export default function EventAgenda({
                         <span className="block text-meta" style={{ color: "var(--app-ink-3)" }}>
                           {isSoldOut(e) && <SoldOutLabel className="mr-1" />}{eventDecisionLocation(e)}
                         </span>
+                        <EventEvidence event={e} nowMs={nowMs} />
                         {d.ongoing ? (
                           <span className="block text-meta" style={{ color: "var(--app-ink-3)" }}>
                             {formatEventWhen(e)}

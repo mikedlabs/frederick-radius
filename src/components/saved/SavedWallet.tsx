@@ -227,12 +227,8 @@ function Card({
           </span>
         </div>
 
-        {place.field_note_tip && (
-          <div className="sw-facebody">
-            <p className="sw-tip">{place.field_note_tip}</p>
-            <p className="sw-tipsrc">Field note</p>
-          </div>
-        )}
+        {/* Saved receives only tip text. Leave advice on the place detail
+            page where the selected note carries its own source and date. */}
       </div>
 
       {/* THE STUB — cream specimen label, perforated off the card foot.

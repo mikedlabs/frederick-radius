@@ -79,6 +79,17 @@ describe("LiveOpenStatus", () => {
     expect(container.querySelector("[data-place-status-line]")).toBeNull();
   });
 
+  it("drops a current verdict immediately when the same mounted place loses its hours", async () => {
+    vi.setSystemTime(new Date("2026-10-14T18:00:00Z"));
+    root = createRoot(container);
+    const props = { verified: true, initial: bakedAtNight, hoursCheckedAt: "2026-10-13T12:00:00Z" };
+    await act(async () => root!.render(<LiveOpenStatus hours={hours} {...props} />));
+    expect(container.textContent).toContain("Open until");
+    await act(async () => root!.render(<LiveOpenStatus {...props} />));
+    expect(container.textContent).toContain("Hours not recently confirmed");
+    expect(container.textContent).not.toContain("Open until");
+  });
+
   it("keeps the state current on the minute tick", async () => {
     vi.setSystemTime(new Date("2026-10-14T15:29:30Z"));
     await act(async () => {

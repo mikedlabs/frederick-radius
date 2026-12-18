@@ -29,12 +29,18 @@ import { mapPopupSource } from "./mapPopupSource";
 import MapResultSurface from "./MapResultSurface";
 import { withMapReturnTo } from "@/lib/map-return";
 import { eventDisplayTitle } from "@/lib/events/display-title";
+import { formatEventWhen } from "@/lib/events/format";
 import { EventCreditLine } from "@/components/event/EventEvidence";
 
 function eventWhen(event: EventPin): string {
   const date = new Date(event.starts_at);
   if (!Number.isFinite(date.getTime())) return "Time unavailable";
-  const label = event.is_all_day ? "All day" : event.published_time === "date" ? "Time not listed" : null;
+  if (event.is_all_day) {
+    return formatEventWhen({
+      is_all_day: true, starts_at: event.starts_at, ends_at: event.ends_at ?? event.starts_at,
+    });
+  }
+  const label = event.published_time === "date" ? "Time not listed" : null;
   const when = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/New_York",
     weekday: "short",

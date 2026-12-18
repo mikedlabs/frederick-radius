@@ -155,8 +155,18 @@
 /* A timed venue photograph shares a phone's first screen with the event
    facts, the full-width schedule and the start of the next window. */
 @container (min-width: 20.01rem) and (max-width: 30rem) {
+  /* Keep the venue, source and second window together when the timeline
+     also needs a row. Allow longer names to wrap naturally. */
+  .lead article:has([data-event-time-rail]) [data-event-card-heading] h3 {
+    font-size: var(--app-size-title);
+    line-height: 1.15;
+    letter-spacing: -.025em;
+  }
+  .lead article:has([data-event-time-rail]) {
+    column-gap: .5rem;
+  }
   .lead article:has([data-event-time-rail]) [data-event-banner]:has([data-event-poster-photo]) {
-    margin-bottom: .5rem;
+    margin-bottom: .375rem;
   }
   .lead article:has([data-event-time-rail]) [data-event-poster-photo] {
     aspect-ratio: 3;

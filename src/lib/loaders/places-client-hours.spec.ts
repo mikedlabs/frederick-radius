@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import HOURS_RAW from "@/data/places-client-hours.json" with { type: "json" };
 import PLACES_RAW from "@/data/places-client.json" with { type: "json" };
 import type { Hours } from "@/data/places";
+import { clientPlaceHours } from "./places-client-hours";
+import { projectClientHours } from "./project-client-hours";
 
 type HoursRow = {
   slug: string;
@@ -17,7 +19,7 @@ type ClientPlaceRow = {
   hours?: Hours;
   hours_verified?: boolean;
   hours_updated_at?: string;
-  hours_policy_strict?: boolean;
+  hours_policy_strict: boolean;
 };
 
 describe("map time-scrubber hours payload", () => {
@@ -37,8 +39,10 @@ describe("map time-scrubber hours payload", () => {
           "hours_policy_strict",
           "hours_updated_at",
           "hours_verified",
+          "is_operational",
+          "operational_correction",
           "slug",
-        ].filter((key) => key !== "hours_updated_at" || row.hours_updated_at !== undefined),
+        ].filter(key => key in row),
       );
     }
   });
@@ -52,6 +56,7 @@ describe("map time-scrubber hours payload", () => {
     );
 
     expect(hoursRows).toHaveLength(publishableSchedules.length);
+    expect(JSON.stringify(places.flatMap(projectClientHours))).toBe(JSON.stringify(hoursRows));
 
     for (const row of hoursRows) {
       const place = placeBySlug.get(row.slug);
@@ -64,6 +69,18 @@ describe("map time-scrubber hours payload", () => {
     const serialized = JSON.stringify(hoursRows);
     expect(serialized).not.toContain("google_photo_url");
     expect(serialized.length).toBeLessThan(JSON.stringify(places).length / 2);
+  });
+
+  it("preserves closures and expired operational corrections from the full record", () => {
+    const place = { slug: "fixture", hours: { fri: [{ open: "08:00", close: "18:00" }] },
+      hours_verified: true, hours_updated_at: "2026-12-18T12:00:00Z", hours_policy_strict: true };
+    const rows = [
+      ...projectClientHours(place),
+      ...projectClientHours({ ...place, slug: "closed", is_operational: "closed_temporarily" }),
+      ...projectClientHours({ ...place, slug: "lapsed", is_operational: "operational",
+        operational_correction: { fallback_status: "closed_permanently", review_after: "2026-12-17" } }),
+    ];
+    expect(clientPlaceHours(new Date("2026-12-18T16:00:00Z"), rows).map(p => p.slug)).toEqual(["fixture"]);
   });
 
   it("keeps AppMap off the photo-rich client catalog", () => {

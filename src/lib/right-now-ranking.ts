@@ -187,8 +187,9 @@ export function compareRightNowCandidates(
     // intents keep the familiar open-first tier, but only after the caller has
     // verified sufficient hours coverage.
     if (a.open !== b.open) return a.open ? -1 : 1;
-  } else {
-    // A known closure is actionable evidence and belongs after usable choices.
+  } else if (availabilityMode !== "not-applicable") {
+    // A hotel desk can be closed while the hotel remains bookable. Only
+    // demote closed places when the task depends on opening hours.
     // Unknown hours are not a closure and must stay eligible.
     const aClosed = !a.open && a.p.open_status?.state === "closed";
     const bClosed = !b.open && b.p.open_status?.state === "closed";

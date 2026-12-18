@@ -226,7 +226,7 @@ export default function HappyHourWallet({ now, entries }: { now: Date; entries: 
           ends," so the "now" section reads as the priority. */}
       <div className="flex items-end justify-between gap-3 px-0.5">
         <div className="min-w-0">
-          <h3 id="hh-wallet-eyebrow" className="font-sans text-lead font-semibold leading-none tracking-tight" style={{ color: "var(--app-ink)" }}>
+          <h3 id="hh-wallet-eyebrow" className="font-sans text-row-title font-semibold tracking-tight" style={{ color: "var(--app-ink)" }}>
             Happy hour
           </h3>
           <OfferUntil expiresAt={countExpiresAt}>

@@ -217,10 +217,10 @@ export default function SortDropdown<K extends string = string>({
                   }}
                 />
                 <span className="min-w-0 flex-1">
-                  <span className="block leading-tight">{opt.label}</span>
+                  <span className="block">{opt.label}</span>
                   {opt.hint && (
                     <span
-                      className="block text-caption leading-tight"
+                      className="block text-caption"
                       style={{ color: "var(--app-ink-3)" }}
                     >
                       {opt.hint}

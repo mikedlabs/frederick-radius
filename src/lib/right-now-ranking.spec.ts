@@ -138,6 +138,15 @@ describe("right-now no-origin ranking", () => {
     expect(ranked[0]?.p.name).toBe("Around the corner");
   });
 
+  it("keeps lodging bookable in nearest order without inventing an open desk", () => {
+    const near = place("Hotel nearby", { open_status: { state: "closed" } });
+    const far = place("Other hotel", { open_status: { state: "unknown" } });
+    const a = { p: near, dist: 10, open: false };
+    const b = { p: far, dist: 400, open: false };
+    expect(compareRightNowCandidates(a, b, "nearest", true, {}, "not-applicable")).toBeLessThan(0);
+    expect(a.p.open_status.state).toBe("closed");
+  });
+
   it("still places a confirmed closure after a nearby unknown-hours option", () => {
     const unknown = place("Hours unknown", {
       open_status: { state: "unknown" },

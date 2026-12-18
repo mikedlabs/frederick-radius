@@ -22,7 +22,9 @@ describe("server-rendered calendar selection", () => {
     expect(html).toContain("Friday, February 1");
     expect(html).toContain("No listings are available for this day.");
     expect(html).not.toContain("No events are scheduled");
-    expect(mocks.getMonthEvents).toHaveBeenCalledExactlyOnceWith(new Date("2030-02-01T12:00:00Z"));
+    expect(mocks.getMonthEvents).toHaveBeenCalledExactlyOnceWith(
+      new Date("2030-02-01T12:00:00Z"), new Date("2026-11-02T15:00:00Z"),
+    );
   });
 
   it.each([

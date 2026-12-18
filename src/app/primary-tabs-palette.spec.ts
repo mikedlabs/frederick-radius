@@ -330,7 +330,8 @@ describe("primary tab palette contrast", () => {
         template.innerHTML = renderToStaticMarkup(element);
         const action = template.content.querySelector<HTMLAnchorElement>("a");
         expect(action).not.toBeNull();
-        expect.soft(expressionContrast(values, action!.style.color, "var(--app-bg)"), action!.textContent).toBeGreaterThanOrEqual(4.5);
+        const color = action!.classList.contains("text-app-link") ? "var(--app-link)" : action!.style.color;
+        expect.soft(expressionContrast(values, color, "var(--app-bg)"), action!.textContent).toBeGreaterThanOrEqual(4.5);
       }
     });
     it(`${mode} rendered County status text clears AA in selected and reported states`, async () => {
@@ -415,7 +416,7 @@ describe("primary tab palette contrast", () => {
         const place = {
           slug: "contrast-stop", name: "Contrast stop", category: "restaurant", municipality: "frederick",
           geom: { lat: 39.4, lng: -77.4 }, open_status,
-          hours_verified: true, hours_updated_at: "2026-12-18T19:00:00Z",
+          hours_verified: true, hours_updated_at: "2026-12-18T19:00:00Z", hoursExpires: "2026-12-19T01:00:00Z",
         } as MapPinPlace;
         const markup = renderToStaticMarkup(createElement(MapPeek, {
           place, distanceOrigin: null, distanceOriginLabel: "from you", onClose: () => {}, onDetails: () => {},

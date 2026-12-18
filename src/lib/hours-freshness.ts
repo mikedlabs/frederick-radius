@@ -24,6 +24,17 @@ export function isHoursFresh(
   return age >= 0 && age <= Math.min(maxAgeDays, HOURS_MAX_AGE_DAYS) * DAY_MS;
 }
 
+/** A projected status without a weekly table also needs a deadline from
+ * its producer. Source age alone cannot prove it is still before closing. */
+export function mayAssertCompactHours(evidence: {
+  hours_verified?: boolean;
+  hours_updated_at?: string;
+  hoursExpires?: string;
+}, now: Date): boolean {
+  return sourceTimeMs(evidence.hoursExpires) > now.getTime()
+    && mayAssertOpenState(evidence.hours_verified, evidence.hours_updated_at, now);
+}
+
 /**
  * The single decision every read path asks: may this row assert an open or
  * closed state? Both explicit verification and a fresh timestamp are required.

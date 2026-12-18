@@ -63,6 +63,7 @@
   --app-size-body: 0.9375rem;
   --app-size-body-lg: 1rem;
   --app-size-title-sm: 1rem;
+  --app-size-row-title: 1.0625rem;
   --app-size-lead: 1.125rem;
   --app-size-title: 1.25rem;
   --app-size-heading: 1.5rem;
@@ -764,6 +765,8 @@ html:has([data-spatial-viewport-lock="true"]) body {
   --text-body-lg--line-height: 1.6;
   --text-title-sm: var(--app-size-title-sm);
   --text-title-sm--line-height: 1.25;
+  --text-row-title: var(--app-size-row-title);
+  --text-row-title--line-height: 1.25;
   --text-lead: var(--app-size-lead);
   --text-lead--line-height: 1.55;
   --text-title: var(--app-size-title);

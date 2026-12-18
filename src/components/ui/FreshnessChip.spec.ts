@@ -59,6 +59,14 @@ describe("freshnessLabel", () => {
       iso: new Date(NOW - 86_400_001).toISOString() })?.tier).toBe("stale");
   });
 
+  it("applies an explicit annual reference cadence without extending hours", () => {
+    const maxAgeMs = 365 * 86_400_000;
+    const args = { now: NOW, iso: new Date(NOW - maxAgeMs).toISOString(), maxAgeMs };
+    expect(freshnessLabel({ ...args, subject: "Feed" })?.tier).toBe("recent");
+    expect(freshnessLabel({ ...args, subject: "Hours" })?.tier).toBe("stale");
+    expect(freshnessLabel({ ...args, subject: "Feed", now: NOW + 1 })?.tier).toBe("stale");
+  });
+
   it("rejects invalid and future timestamps", () => {
     expect(
       freshnessLabel({ iso: "not-a-date", now: NOW, subject: "Event" }),

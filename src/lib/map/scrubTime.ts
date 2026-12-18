@@ -8,6 +8,18 @@
  * wall time; the caller extracts them from timestamps via @/lib/tz.
  */
 
+import { getOpenStatus, shouldDimForHours } from "@/lib/hours";
+import { mayAssertOpenState } from "@/lib/hours-freshness";
+import type { ClientPlaceHours } from "@/lib/loaders/places-client-hours";
+
+/** Inspect a scheduled hour, without turning a later check into evidence of
+ * real-world attendance. A future visit must still fit the source horizon. */
+export function isClosedAtScrubHour(place: ClientPlaceHours, observedNow: Date, at: Date) {
+  if (!mayAssertOpenState(place.hours_verified, place.hours_updated_at, observedNow)) return false;
+  if (at > observedNow && !mayAssertOpenState(place.hours_verified, place.hours_updated_at, at)) return false;
+  return shouldDimForHours(getOpenStatus(place.hours, { verified: true, scrubObservedNow: observedNow }, at));
+}
+
 /** 0-24 float hour-of-day from an Eastern {hour, minute}. */
 export function easternHourFloat(parts: { hour: number; minute: number }): number {
   return parts.hour + parts.minute / 60;

@@ -137,6 +137,9 @@
 }
 
 .masthead .temperature { font-size: var(--app-size-title); }
+@media (min-width: 640px) {
+  .masthead .temperature { font-size: var(--app-size-heading); }
+}
 .masthead .headline { margin: var(--app-space-2) 0 0; font-size: var(--app-size-body); }
 
 .forecastDetails { min-width: 0; }

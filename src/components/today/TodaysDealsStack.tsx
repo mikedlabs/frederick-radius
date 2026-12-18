@@ -49,7 +49,7 @@ export default function TodaysDealsStack({
         <div>
           <h3
             id="today-specials-heading"
-            className={`${embedded ? "text-lead font-sans font-semibold" : "text-title font-sans"} leading-tight tracking-[-0.01em]`}
+            className={`${embedded ? "text-row-title font-sans font-semibold" : "text-title font-sans"} leading-tight tracking-[-0.01em]`}
             style={{ color: "var(--app-ink)" }}
           >
             Specials
@@ -93,7 +93,7 @@ export default function TodaysDealsStack({
                     {/* text-wrap pretty: multi-line deal headlines ("… by the
                         bottle / only") otherwise orphan their last word. */}
                     <span
-                      className="block font-sans text-lead font-semibold leading-[1.22] tracking-[-0.01em] [text-wrap:pretty]"
+                      className="block font-sans text-row-title font-semibold tracking-[-0.01em] [text-wrap:pretty]"
                       style={{ color: "var(--app-ink)" }}
                     >
                       {deal.headline}

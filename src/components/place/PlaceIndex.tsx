@@ -265,7 +265,7 @@ function PlaceCell({
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline gap-2">
           <span
-            className="min-w-0 truncate text-lead font-semibold leading-[1.3] tracking-tight"
+            className="min-w-0 truncate text-row-title font-semibold tracking-tight"
             style={{ color: "var(--app-ink)" }}
           >
             {row.name}

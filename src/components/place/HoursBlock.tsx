@@ -82,7 +82,7 @@ export default function HoursBlock({
           {/* The SCHEDULE fact, not open/closed: the header's LiveOpenStatus
               is the page's one status voice, and this summary used to
               restate it (the duplicate the July 2026 review flagged). */}
-          <span className="text-lead font-semibold" style={{ color: "var(--app-ink)" }}>
+          <span className="text-row-title font-semibold" style={{ color: "var(--app-ink)" }}>
             {todayFacts
               ? `${label} today · ${!todayFacts.needsNewCheck && todayFacts.today ? formatWindows(todayFacts.today) : "Hours not confirmed"}`
               : label}

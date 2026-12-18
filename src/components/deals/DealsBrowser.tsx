@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
+import { useOfferClock } from "@/components/today/OfferSchedule";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -447,43 +448,20 @@ export default function DealsBrowser({
   const [query, setQuery] = useState("");
   const [town, setTown] = useState("all");
   const [onlyNow, setOnlyNow] = useState(false);
-  const [clock, setClock] = useState(() => new Date(nowIso));
-  const [clientReady, setClientReady] = useState(false);
-  const previousToday = useRef(today);
+  const tick = useOfferClock(sourceRows);
+  const clientReady = tick !== null;
+  const clock = useMemo(() => new Date(tick ?? nowIso), [tick, nowIso]);
+  const [previousToday, setPreviousToday] = useState(today);
   const currentToday = easternDayIndex(clock);
+  if (currentToday !== previousToday) {
+    setDay(selectionAfterDayRollover(day, previousToday, currentToday));
+    setOnlyNow(false);
+    setPreviousToday(currentToday);
+  }
   const rows = useMemo(() => sourceRows.map(row =>
     row.verifiedCurrent && !isCurrentOffer(row, clock)
       ? { ...row, verifiedCurrent: false, verified: null } : row,
   ), [sourceRows, clock]);
-
-  useEffect(() => {
-    const tick = () => {
-      if (document.hidden) return;
-      const nextClock = new Date();
-      const previous = previousToday.current;
-      const nextToday = easternDayIndex(nextClock);
-      setClock(nextClock);
-      if (nextToday !== previous) {
-        setDay((selection) =>
-          synchronizeDealDay(selection, previous, nextClock).selection,
-        );
-        setOnlyNow(false);
-        previousToday.current = nextToday;
-      }
-    };
-    // Synchronize away any ISR-cached timestamp before enabling controls. The
-    // updates batch into one commit, so a fast first tap cannot land between a
-    // stale day and the browser's real Frederick time.
-    tick();
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setClientReady(true);
-    const interval = window.setInterval(tick, 60_000);
-    document.addEventListener("visibilitychange", tick);
-    return () => {
-      window.clearInterval(interval);
-      document.removeEventListener("visibilitychange", tick);
-    };
-  }, []);
 
   const counts = useMemo(() => {
     const perDay = [0, 0, 0, 0, 0, 0, 0];

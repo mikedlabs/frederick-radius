@@ -1,6 +1,8 @@
-import { createElement } from "react";
+// @vitest-environment jsdom
+import { act, createElement } from "react";
+import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import DealsBrowser, {
   dealMatchesQuery,
   easternDayIndex,
@@ -28,6 +30,30 @@ function deal(overrides: Partial<DealRow> = {}): DealRow {
     ...overrides,
   };
 }
+
+describe("DealsBrowser venue cutoffs", () => {
+  it("retains the live label after a clock tick and drops it at the exact venue deadline", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const nowIso = "2026-07-28T21:00:00Z";
+    vi.setSystemTime(new Date(nowIso));
+    const host = document.createElement("div");
+    const root = createRoot(host);
+    const row = deal({ venueOpenAt: nowIso, venueOpenUntil: Date.parse(nowIso) + 60_010 });
+    try {
+      await act(async () => root.render(createElement(DealsBrowser, { rows: [row], today: 2, nowIso })));
+      await act(async () => { vi.advanceTimersByTime(60_000); });
+      expect(host.textContent).toContain("Available now");
+      await act(async () => { vi.advanceTimersByTime(10); });
+      expect(host.textContent).toContain("Check venue hours");
+      expect(host.textContent).not.toContain("Available now");
+    } finally {
+      await act(async () => root.unmount());
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    }
+  });
+});
 
 describe("groupDealsByVenue", () => {
   it("keeps every offer and its hours under one venue", () => {

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useCurrentPins } from "@/components/map/useCurrentPins";
+import { useCurrentPins, useTimedPins } from "@/components/map/useCurrentPins";
 import type { EventPin, MapPinPlace } from "@/components/map/types";
 import { FREDERICK_COUNTY_BOUNDS } from "@/components/map/constants";
 import FloatingStatusCapsule from "@/components/shell/FloatingStatusCapsule";
@@ -167,7 +167,7 @@ export default function SpatialInstrumentOverlay({
   }) => void;
 }) {
   const places = useCurrentPins(allPins);
-  const linkedPlaces = useCurrentPins(linkedPins ?? places);
+  const { places: linkedPlaces, stamp: mapClock } = useTimedPins(linkedPins ?? places);
   const sp = useSearchParams();
   const appearance = useSyncExternalStore<Appearance>(
     subscribeAppearance,
@@ -506,26 +506,16 @@ export default function SpatialInstrumentOverlay({
       is_verified: p.is_verified,
       feature_score: p.feature_score,
       hasCuratedPhoto: Boolean(getLandmarkPhoto(p.slug)),
-      openStatusState: p.open_status?.state,
+      open_status: p.open_status,
+      hoursExpires: p.hoursExpires,
       hours_verified: p.hours_verified,
       hours_updated_at: p.hours_updated_at,
     }));
 
-    // Honor precomputed open_status on MapPinPlace alongside active category family
-    const filteredByOpen = openNowOnly
-      ? candidates.filter((c) => {
-          const raw = placeBySlug.get(c.slug);
-          return (
-            raw?.open_status?.state === "open" ||
-            raw?.open_status?.state === "closing-soon"
-          );
-        })
-      : candidates;
-
     const filteredByCat =
       catFilter === "all"
-        ? filteredByOpen
-        : filteredByOpen.filter((c) =>
+        ? candidates
+        : candidates.filter((c) =>
             matchesSpatialVisualCategory(catFilter, c.category),
           );
 
@@ -552,24 +542,20 @@ export default function SpatialInstrumentOverlay({
           });
 
     const sequenced = sequencePlacesForNow(filteredCandidates, {
+      now: mapClock === null ? undefined : new Date(mapClock),
       weather: telemetry.nws.status === "current" ? {
         hasRainOrSnowAlert: telemetry.nws.hasRainOrSnowAlert,
         hasWindAdvisory: telemetry.nws.hasWindAdvisory,
         conditionSummary: telemetry.nws.headline ?? undefined,
       } : undefined,
-      openRightNowOnly: false, // already filtered above using MapPinPlace.open_status
+      openRightNowOnly: openNowOnly,
       limit: 200,
     });
 
     const decorated = sequenced.items.map((item) => {
       const raw = placeBySlug.get(item.slug);
-      const isPlaceOpen =
-        raw?.open_status?.state === "open" ||
-        raw?.open_status?.state === "closing-soon" ||
-        item.openRightNow;
       return {
         ...item,
-        openRightNow: isPlaceOpen,
         geom: raw?.geom ?? null,
       };
     });
@@ -601,7 +587,7 @@ export default function SpatialInstrumentOverlay({
     });
 
     return { elasticEnvelope: elastic };
-  }, [catFilter, openNowOnly, placeBySlug, linkedPlaces, searchQuery, selectedTownSlug, telemetry.nws]);
+  }, [catFilter, openNowOnly, placeBySlug, linkedPlaces, mapClock, searchQuery, selectedTownSlug, telemetry.nws]);
 
   // Compute active multi-stop Radius Loop
   const activeLoop = useMemo(() => {

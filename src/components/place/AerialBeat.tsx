@@ -65,7 +65,7 @@ export default function AerialBeat({
               From above
             </p>
             <p
-              className="text-lead font-semibold leading-tight text-white"
+              className="text-row-title font-semibold text-white"
               style={{ textShadow: "0 1px 3px rgba(0,0,0,0.55)" }}
             >
               {label} from the air

@@ -93,6 +93,8 @@ combination with OpenStreetMap separately.
 
 The State of Maryland, MD iMAP and Department of Natural Resources supply
 [protected land records](https://mdgeodata.md.gov/imap/rest/services/Environment/MD_ProtectedLands/FeatureServer/0).
+The ledger records the exact GeoJSON query for manual review. The source
+registry workflow validates the bundled snapshot. No periodic download runs.
 The existing Gambrill and Cunningham Falls details show selected state-owned
 tracts in Frederick County. The outlines cannot establish entrances, access,
 services, surveying or legal boundaries.

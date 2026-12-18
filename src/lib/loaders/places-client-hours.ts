@@ -1,7 +1,7 @@
 import { hasDisplayableHours } from "@/lib/hours-availability";
 import CLIENT_HOURS_RAW from "@/data/places-client-hours.json" with { type: "json" };
-import type { Hours } from "@/data/places";
-import { clientPlaceOperationalState } from "@/lib/place-operational-policy";
+import type { Hours, OperationalStatus } from "@/data/places";
+import { clientPlaceOperationalState, type CompactOperationalCorrection } from "@/lib/place-operational-policy";
 
 export type ClientPlaceHours = {
   slug: string;
@@ -9,6 +9,8 @@ export type ClientPlaceHours = {
   hours_verified: true;
   hours_updated_at?: string;
   hours_policy_strict: boolean;
+  is_operational?: OperationalStatus;
+  operational_correction?: CompactOperationalCorrection;
 };
 
 const CLIENT_HOURS = CLIENT_HOURS_RAW as ClientPlaceHours[];
@@ -23,8 +25,9 @@ const CLIENT_HOURS = CLIENT_HOURS_RAW as ClientPlaceHours[];
  */
 export function clientPlaceHours(
   now: Date = new Date(),
+  rows: readonly ClientPlaceHours[] = CLIENT_HOURS,
 ): ClientPlaceHours[] {
-  return CLIENT_HOURS.filter(place =>
+  return rows.filter(place =>
     hasDisplayableHours(place, now) && clientPlaceOperationalState(place, now).mayAssertHours,
   );
 }

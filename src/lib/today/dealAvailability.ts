@@ -1,4 +1,5 @@
 import { isCurrentOffer, offerExpiresAt, type OfferEvidence } from "@/lib/offer-confidence";
+import { sourceTimeMs } from "@/lib/source-time";
 import { happyHourStatus, parseHappyHour } from "@/lib/happyHour";
 import { HOURS_MAX_AGE_DAYS } from "@/lib/hours-freshness";
 import { easternParts, easternWallToUtcISO } from "@/lib/tz";
@@ -62,7 +63,11 @@ export function todayDealAvailability(
 
   const status = happyHourStatus(`${weekday} ${hours}`, now);
   if (status.state === "now") {
-    if (evidence.venueOpenAt !== now.toISOString()) {
+    // A current venue verdict covers only its serialized half-open interval.
+    // Never extend a missing deadline or admit a clock before the snapshot.
+    const from = sourceTimeMs(evidence.venueOpenAt);
+    const until = evidence.venueOpenUntil;
+    if (!(from <= now.getTime() && typeof until === "number" && Number.isFinite(until) && now.getTime() < until)) {
       return { state: "today", label: "Check venue hours", when: hours, rank: 2 };
     }
     return { state: "now", label: "Available now", when: hours, rank: 0 };

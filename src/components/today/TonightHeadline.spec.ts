@@ -32,6 +32,18 @@ function event(overrides: Partial<EventWithMeta> = {}): EventWithMeta {
 const now = new Date("2026-07-26T16:00:00.000Z");
 
 describe("TonightHeadline", () => {
+  it("keeps the publisher and check beside a Keys ticket action", () => {
+    const game = event({
+      title: "Frederick Keys vs. Brooklyn Cyclones", source: "frederick-keys",
+      venue_name: "Nymeo Field at Harry Grove Stadium", last_verified_at: "2026-07-26T14:00:00Z",
+    });
+    const html = renderToStaticMarkup(createElement(TonightHeadline, { event: game, now, embedded: true }));
+    expect(html).toContain("Get tickets");
+    expect(html).toContain("data-event-credit");
+    expect(html).toContain(">Frederick Keys</span>");
+    expect(html).toContain("Event checked 2h ago");
+  });
+
   it("keeps a publisher-supplied presenter visible with the unchanged production title", () => {
     const row = event({ title: "Live Theatre Production", presenter: "Other Voices Theatre" });
     const html = renderToStaticMarkup(createElement(TonightHeadline, { event: row, now, embedded: true }));

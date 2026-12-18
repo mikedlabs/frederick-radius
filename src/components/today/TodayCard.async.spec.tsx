@@ -181,7 +181,7 @@ describe("TodayCard provider composition", () => {
   });
 
   it("keeps a missing reading behind the forecast details while an alert leads", async () => {
-    providers.alerts.mockResolvedValue({ alerts: [WARNING], available: true });
+    providers.alerts.mockResolvedValue({ alerts: [WARNING], available: true, checkedAt: NOW.toISOString() });
     providers.air.mockResolvedValue(null);
     const html = renderToStaticMarkup(await TodayCard({ density: "masthead" }));
     const details = html.slice(html.indexOf("</summary>"), html.indexOf("</details>"));
@@ -277,12 +277,31 @@ describe("TodayCard provider composition", () => {
     expect(html).not.toContain("It is clear and comfortable.");
   });
 
+  it.each([undefined, "2026-10-08T13:44:59Z"])("reports missing or stale alert checks without a forecast (%s)", async checkedAt => {
+    providers.forecast.mockResolvedValue(null);
+    providers.alerts.mockResolvedValue({ alerts: [], available: true, checkedAt });
+    const html = renderToStaticMarkup(await TodayCard({ density: "masthead" }));
+    expect(html).toContain("The weather-alert feed is unavailable.");
+    expect(html).not.toContain("It is clear and comfortable.");
+  });
+
+  it("does not let a stale, successful alert feed reassure a visitor", async () => {
+    providers.alerts.mockResolvedValue({
+      alerts: [{ ...WARNING, ends_at: NOW.toISOString() }], available: true, checkedAt: "2026-10-08T13:44:59Z",
+    });
+    const html = await renderCard();
+    expect(html).toContain("The weather-alert feed is unavailable.");
+    expect(html).not.toContain("Flash Flood Warning is active.");
+    expect(html).not.toContain("It is clear and comfortable.");
+  });
+
   it("retains an active warning when the ordinary forecast fails", async () => {
     providers.forecast.mockResolvedValue(null);
     providers.alerts.mockResolvedValue({ alerts: [WARNING], available: true });
     const html = await renderCard();
     expect(html).toContain("Flash Flood Warning is active.");
     expect(html).toContain("The NWS forecast is briefly unavailable.");
+    expect(html).toContain("The weather-alert feed is unavailable.");
     expect(html).not.toContain("70°");
     expect(html).not.toContain("High");
     expect(html).not.toContain("data-live-daylight");

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "data_version": "sha256:900bc13ff84af736d06584ad16c5a7737df494201f5851da50f2f932244444eb",
+  "data_version": "sha256:36376a5a69e77a890955e9ef9f1eea0a7af979a62ff7c70ce3eac61e19d1b1ce",
   "streams": {
     "basemap": {
       "promoted_at": "2026-12-03T21:08:32.561Z",
@@ -655,13 +655,13 @@
       ]
     },
     "sources": {
-      "promoted_at": "2026-12-18T16:08:15.297Z",
+      "promoted_at": "2026-12-18T16:41:37.254Z",
       "artifacts": [
         {
           "path": "src/data/source-registry.generated.json",
-          "sha256": "4bb468d4827f0a486bb1420017640796325ed9a3354ff193e47ea1d6ddc25710",
+          "sha256": "570a8baacc077b6641d9c0f979b19cac9cbefaab46d6e7fc0205fa48a6bc68f9",
           "records": 175,
-          "bytes": 118485
+          "bytes": 118874
         },
         {
           "path": "src/data/md-state-parks.geojson.json",

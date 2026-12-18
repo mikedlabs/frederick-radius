@@ -42,6 +42,23 @@ function render(events: EventWithMeta[]): string {
 }
 
 describe("EventAgenda date and time truth", () => {
+  it("keeps the group check distinct from its lead performance on the agenda", () => {
+    const row = {
+      ...event({ source: "weinberg", last_verified_at: "2026-09-20T13:00:00Z" }),
+      showtimeCheck: "2026-09-20T10:00:00Z",
+      showtimes: [
+        { slug: "early", time: "4:00 PM", starts_at: "2026-09-20T20:00:00Z" },
+        { slug: "late", time: "7:30 PM", starts_at: "2026-09-20T23:30:00Z" },
+      ],
+    };
+    const html = render([row]);
+    expect(html).toContain("data-showtime-card");
+    expect(html).toContain("Weinberg Center for the Arts");
+    expect(html).toContain("Event checked 4h ago");
+    expect(html).not.toContain("Source unavailable");
+    expect(html).not.toContain("Event checked 1h ago");
+  });
+
   it("puts continuing ranges after scheduled dates instead of under their past opening day", () => {
     const ongoing = event({
       slug: "ongoing-exhibit",

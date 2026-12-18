@@ -96,7 +96,7 @@ function RowInner({ title, subtitle, meta, leading, trailing, href, external }: 
       {leading && <span className="shrink-0">{leading}</span>}
       <span className="min-w-0 flex-1">
         <span
-          className="block truncate text-lead font-semibold leading-snug tracking-[-0.01em]"
+          className="block truncate text-row-title font-semibold tracking-[-0.01em]"
           style={{ color: "var(--app-ink)" }}
         >
           {title}

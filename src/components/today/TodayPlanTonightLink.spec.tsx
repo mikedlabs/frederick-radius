@@ -18,6 +18,9 @@ describe("Today entry into Tonight", () => {
     expect(link).toContain('href="/today/tonight?intent=dinner&amp;in=county"');
     expect(link).toContain('data-press-target="control"');
     expect(link).toContain("text-body");
+    expect(link).toContain("text-app-link");
+    expect(link).toContain("hover:text-[var(--app-ink)]");
+    expect(link).not.toContain('style="color:');
     expect(link).toContain("min-h-11");
   });
 

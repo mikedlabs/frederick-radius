@@ -939,7 +939,7 @@ function ClosureBanner({
     >
       <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden style={{ color: accent }} />
       <div className="min-w-0 flex-1">
-        <p className="text-lead font-semibold leading-snug" style={{ color: "var(--app-ink)" }}>{title}</p>
+        <p className="text-row-title font-semibold" style={{ color: "var(--app-ink)" }}>{title}</p>
         <p className="mt-1 text-body leading-relaxed" style={{ color: "var(--app-ink-2)" }}>{body}</p>
         <a
           href={`mailto:hello@frederickradius.app?subject=Closure status for ${placeName}`}

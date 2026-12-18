@@ -1,6 +1,7 @@
 import type { Hours } from "@/data/places";
 import { isOpenNow, type OpenStatus } from "@/lib/hours";
 import { currentPlaceHours } from "@/lib/hours-availability";
+import { mayAssertCompactHours } from "@/lib/hours-freshness";
 import { easternParts } from "@/lib/tz";
 
 type TemporalWindowKey = "morning" | "midday" | "evening";
@@ -31,6 +32,8 @@ interface TemporalPlaceCandidate {
   hours?: Hours;
   hours_verified?: boolean;
   hours_updated_at?: string;
+  hoursExpires?: string;
+  open_status?: OpenStatus;
   openStatusState?: "open" | "closing-soon" | "closed" | "unknown" | "unverified";
   is_verified?: boolean;
   feature_score?: number;
@@ -152,6 +155,7 @@ const EASTERN_MINUTE_FMT = new Intl.DateTimeFormat("en-US", {
 
 function computeClosesInMinutes(status: OpenStatus, now: Date): number | null {
   if (status.state !== "open" && status.state !== "closing-soon") return null;
+  if (status.state === "open" && status.allDay) return null;
   if (!("closesAt" in status) || !status.closesAt) return null;
 
   const closesMins = parseClockToMinutes(status.closesAt);
@@ -186,7 +190,11 @@ export function sequencePlacesForNow(
   const ranked: RankedTemporalPlace[] = [];
 
   for (const place of places) {
-    const schedule = currentPlaceHours(place, now);
+    // A state string alone cannot restore a cached opening. Compact pins
+    // carry the actual closing time and the producer's earlier cutoff.
+    const schedule = !place.hours && place.open_status && mayAssertCompactHours(place, now)
+      ? { hours: undefined, hours_verified: true, open_status: place.open_status }
+      : currentPlaceHours(place, now);
     const openRightNow = isOpenNow(schedule.open_status);
     if (options.openRightNowOnly && !openRightNow) continue;
 
@@ -223,6 +231,7 @@ export function sequencePlacesForNow(
       ...place,
       hours: schedule.hours,
       hours_verified: schedule.hours_verified,
+      open_status: schedule.open_status,
       openStatusState: schedule.open_status.state,
       openRightNow,
       closesInMinutes,

@@ -93,7 +93,7 @@ export default function EventsRestorePreview({ events, nowISO, degraded }: {
                     </>
                   )}
                 </p>
-                <h2 className={`text-lead font-semibold leading-snug ${event.status === "cancelled" ? "line-through" : ""}`}>
+                <h2 className={`text-row-title font-semibold ${event.status === "cancelled" ? "line-through" : ""}`}>
                   {eventDisplayTitle(event)}
                 </h2>
                 <p data-events-preview-location className="text-sm leading-snug" style={{ color: "var(--app-ink-2)" }}>

@@ -72,7 +72,7 @@ export default function PlaceNoteCard({ slug }: { slug: string }) {
             rows={3}
             maxLength={600}
             placeholder="Best dish, who to ask for, where to park, what to come back for…"
-            className="w-full resize-y rounded-[var(--app-radius-md)] border bg-[var(--app-bg)] p-2.5 text-body leading-snug"
+            className="w-full resize-y rounded-[var(--app-radius-md)] border bg-[var(--app-bg)] p-2.5 text-body"
             style={{ borderColor: "var(--app-control-border)", color: "var(--app-ink)" }}
           />
           <div className="mt-2 flex items-center justify-end gap-2">
@@ -86,7 +86,7 @@ export default function PlaceNoteCard({ slug }: { slug: string }) {
         </div>
       ) : note ? (
         <>
-          <p className="mt-2 whitespace-pre-wrap text-body leading-relaxed" style={{ color: "var(--app-ink)" }}>
+          <p className="mt-2 whitespace-pre-wrap text-body" style={{ color: "var(--app-ink)" }}>
             {note.text}
           </p>
           <p className="mt-2 text-meta-lg" style={{ color: "var(--app-ink-3)" }}>

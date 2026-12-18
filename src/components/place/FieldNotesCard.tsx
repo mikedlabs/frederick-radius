@@ -1,3 +1,5 @@
+import { OfferSchedule } from "@/components/today/OfferSchedule";
+import { HOURS_MAX_AGE_DAYS } from "@/lib/hours-freshness";
 import FreshnessChip from "@/components/ui/FreshnessChip";
 import SourceChip from "@/components/ui/SourceChip";
 import { isCurrentOffer, offerSource } from "@/lib/offer-confidence";
@@ -37,10 +39,14 @@ function Row({
   evidence: FNSourced;
   children: React.ReactNode;
 }) {
-  const verified = verifiedLabel(evidence.last_verified);
+  const now = new Date();
+  const verified = verifiedLabel(evidence.last_verified, now.getTime());
   const host = offerSource(evidence.source_url);
   const subject = lead === "Happy hour" ? "Happy hour" : lead === "Special" ? "Special" : null;
-  const current = subject && isCurrentOffer(evidence, new Date());
+  const current = subject && isCurrentOffer(evidence, now);
+  // The gate includes the exact seventh day. Retire the claim on the first
+  // millisecond outside it, including when the browser restores a parked tab.
+  const expires = Date.parse(evidence.last_verified ?? "") + HOURS_MAX_AGE_DAYS * 86_400_000 + 1;
   return (
     <li className="flex gap-3">
       {/* PLAIN TOOL: the glyph sits bare beside the line, no tinted disc. */}
@@ -52,7 +58,14 @@ function Row({
         </span>
         <span className="mt-1 flex flex-wrap items-center gap-x-1 text-meta-lg" style={{ color: "var(--app-ink-3)" }}>
           {subject && current ? (
-            <FreshnessChip iso={evidence.last_verified} subject={subject} compact />
+            <OfferSchedule checkedAt={now.getTime()} deadlines={[expires]} fallback={
+              <>
+                <span>Check with the venue.</span>
+                <FreshnessChip iso={evidence.last_verified} subject={subject} compact />
+              </>
+            }>
+              <FreshnessChip iso={evidence.last_verified} subject={subject} compact nowMs={now.getTime()} />
+            </OfferSchedule>
           ) : (
             <>
               {subject && <span>Check with the venue.</span>}

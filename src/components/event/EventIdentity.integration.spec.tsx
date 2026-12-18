@@ -1,15 +1,16 @@
 // @vitest-environment jsdom
 
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { createRoot, hydrateRoot } from "react-dom/client";
+import { renderToStaticMarkup, renderToString } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
 import type { EventWithMeta } from "@/lib/loaders/events";
 import { buildHorizonBounds } from "@/lib/eventHorizon";
 import { prepareEventsForBrowse } from "@/lib/events/browsePayload";
 import { eventPinFromEvent } from "@/lib/map/eventPin";
 import { MapEventPeek } from "@/components/map/MapEntityPeek";
 import EventCard from "./EventCard";
+import { EventCreditLine } from "./EventEvidence";
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -66,6 +67,37 @@ function cardRoot(event: EventWithMeta, variant: typeof CARD_VARIANTS[number]) {
 }
 
 describe("event identity across source, browse payload and map pin boundaries", () => {
+  it("keeps an unclocked organizer fallback on hydration when the check is in the future", async () => {
+    const view = createElement(EventCreditLine, {
+      sourceLabel: "City of Frederick", checkedAt: new Date(Date.now() + 86_400_000).toISOString(),
+    });
+    const container = document.createElement("div");
+    container.innerHTML = renderToString(view);
+    expect(container.textContent).toContain("Check time with organizer");
+    const onRecoverableError = vi.fn();
+    let root: ReturnType<typeof hydrateRoot> | undefined;
+    try {
+      await act(async () => { root = hydrateRoot(container, view, { onRecoverableError }); });
+      expect(onRecoverableError).not.toHaveBeenCalled();
+      expect(container.textContent).toContain("Check time with organizer");
+      expect(container.querySelector("[data-freshness-chip]")).toBeNull();
+    } finally {
+      await act(async () => root?.unmount());
+    }
+  });
+
+  it.each([
+    ["2026-11-01T04:00:00Z", "Sat, Oct 31 · All day"],
+    ["2026-11-03T05:00:00Z", "Sat, Oct 31 – Mon, Nov 2"],
+  ])("shows the included Eastern dates on all-day map pins ending %s", (ends_at, label) => {
+    const event = eventPinFromEvent(sourceEvent({
+      starts_at: "2026-10-31T04:00:00Z", ends_at, is_all_day: true,
+    }), NOW);
+    const container = document.createElement("div");
+    container.innerHTML = renderToStaticMarkup(createElement(MapEventPeek, { event, onClose: () => {}, nowMs: NOW.getTime() }));
+    expect(container.querySelector(".map-peek-cat")?.textContent).toBe(label);
+  });
+
   it("names the row's Save after the presenter's display title once mounted", async () => {
     // The static HTML holds an inert placeholder; the name arrives with the
     // device store read.

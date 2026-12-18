@@ -195,13 +195,20 @@ export function hoursForDate(hours: Hours, at: Date = new Date()): HoursWindow[]
 
 export function getOpenStatus(
   hours: Hours | undefined,
-  options: { verified?: boolean } = {},
+  options: { verified?: boolean; scrubObservedNow?: Date } = {},
   now: Date = new Date(),
 ): OpenStatus {
   if (!hours) return { state: "unknown" };
   if (isDisplayOnlyHours(hours)) return { state: "unknown" };
   if (options.verified !== true) return { state: "unverified" };
-  if (!Number.isFinite(now.getTime()) || !isScheduleEvidenceCurrent(hours, now)) return { state: "unknown" };
+  if (!Number.isFinite(now.getTime())) return { state: "unknown" };
+  // Earlier today is a view of today's published schedule. Its source can
+  // have been checked after that hour. Never extend another day or a future
+  // visit beyond the accepted evidence.
+  const observed = options.scrubObservedNow;
+  const checkAt = observed && now < observed && nowInFrederick(now).date === nowInFrederick(observed).date
+    ? observed : now;
+  if (!isScheduleEvidenceCurrent(hours, checkAt)) return { state: "unknown" };
   const { date, minutes } = nowInFrederick(now);
   if (needsThanksgivingConfirmation(hours, date)) return { state: "unknown" };
   // November's ordinary schedules need the same date-aware next-opening and

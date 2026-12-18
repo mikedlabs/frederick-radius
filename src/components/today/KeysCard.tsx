@@ -7,6 +7,7 @@ import { keysOpponent, keysTicketUrl } from "@/lib/today/keysEvent";
 import { statusLabel } from "@/lib/event-status";
 import { SoldOutLabel } from "@/components/event/SoldOutLabel";
 import { isSoldOut } from "@/lib/events/ticket-status";
+import { EventEvidence } from "@/components/event/EventEvidence";
 import LiveCountdown from "@/components/ui/LiveCountdown";
 
 /**
@@ -50,9 +51,11 @@ function Baseball({ className, style }: { className?: string; style?: CSSPropert
 
 export default function KeysCard({
   event,
+  nowMs,
   variant = "feature",
 }: {
   event: EventWithMeta;
+  nowMs: number;
   /** `feature` = the full-width lead; `tile` = the 280px rail card. */
   variant?: "feature" | "tile";
 }) {
@@ -76,8 +79,10 @@ export default function KeysCard({
       style={{
         background: `linear-gradient(152deg, ${PLATE} 0%, ${PLATE_DEEP} 100%)`,
         color: INK,
+        // The Keys plate stays light even in night mode.
+        "--app-ink-2": INK,
         boxShadow: "var(--app-elev-1), inset 0 0 0 1px rgba(223,70,1,0.22)",
-      }}
+      } as CSSProperties}
     >
       {/* Orange pennant rule along the top edge — the team-color signature. */}
       <span aria-hidden className="absolute inset-x-0 top-0 h-[3px]" style={{ background: `linear-gradient(90deg, ${KEYS_ORANGE} 0%, ${KEYS_ORANGE_DEEP} 100%)` }} />
@@ -145,6 +150,8 @@ export default function KeysCard({
         <p className="mt-1 truncate text-[12px] leading-snug" style={{ color: "rgba(26,21,14,0.7)" }}>
           {venue}
         </p>
+
+        <EventEvidence event={event} nowMs={nowMs} />
 
         {/* Tickets — the per-game Ticketmaster link when the feed has one,
             else the official box office. Sits ABOVE the stretched card link

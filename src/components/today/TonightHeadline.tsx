@@ -114,7 +114,7 @@ export function TonightHeadlineContent({
         {label}
       </p>
       {isKeysEvent(event) ? (
-        <KeysCard event={event} variant="feature" />
+        <KeysCard event={event} nowMs={now.getTime()} variant="feature" />
       ) : (
         <TodayHeadlineCard eventSlug={event.slug} titleId={titleId} detailId={detailId}
           visual={approvedVisual} accent={accent} priority={!embedded}>

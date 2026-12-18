@@ -55,8 +55,8 @@ function primaryName(props: Record<string, unknown>): string | undefined {
 }
 
 function primaryCategory(props: Record<string, unknown>): string | undefined {
-  const cats = props.taxonomy ?? props.categories;
-  if (cats && typeof cats === "object") {
+  for (const cats of [props.taxonomy, props.categories]) {
+    if (!cats || typeof cats !== "object") continue;
     const p = (cats as Record<string, unknown>).primary;
     if (typeof p === "string" && p.trim()) return p.trim();
   }

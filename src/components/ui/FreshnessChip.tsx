@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { CheckCircle2, Clock, AlertCircle } from "lucide-react";
 import { HOURS_MAX_AGE_DAYS } from "@/lib/hours-freshness";
 import { eventCheckMaxAge } from "@/lib/events/decision-verification";
@@ -32,8 +32,12 @@ function displayAge(iso: string | undefined, now: number, subject: FreshnessSubj
   const timestamp = subject === "Event" || subject === "Hours" ? sourceTimeMs(iso) : iso ? Date.parse(iso) : NaN;
   if (!Number.isFinite(timestamp) || !Number.isFinite(now) || timestamp > now) return null;
   const ms = now - timestamp;
-  const windowMs = subject === "Listing" ? 90 * 86_400_000 : HOURS_MAX_AGE_DAYS * 86_400_000;
+  const windowMs = subject === "Listing" ? 90 * 86_400_000
+    : subject === "Feed" && maxAgeMs !== undefined && Number.isFinite(maxAgeMs) ? maxAgeMs
+    : HOURS_MAX_AGE_DAYS * 86_400_000;
   if (ms > Math.min(maxAgeMs ?? windowMs, windowMs)) return "stale";
+  // Reference layers carry their own cadence and use absolute capture dates.
+  if (subject === "Feed" && windowMs > HOURS_MAX_AGE_DAYS * 86_400_000) return "recent";
   const days = ms / 86_400_000;
   if (days < 1) {
     if (ms < 60_000) return "just now";
@@ -124,6 +128,7 @@ export default function FreshnessChip({
   nowMs,
   maxAgeMs,
   eventStartsAt,
+  fallback,
   issuedLabel,
   className = "",
 }: {
@@ -133,6 +138,7 @@ export default function FreshnessChip({
   nowMs?: number;
   maxAgeMs?: number;
   eventStartsAt?: string;
+  fallback?: ReactNode;
   /** A forecast carries its original issue time, never a listing check date. */
   issuedLabel?: string;
   className?: string;
@@ -146,8 +152,8 @@ export default function FreshnessChip({
     () => read(Date.now()),
     () => nowMs !== undefined ? read(nowMs) : "dated" as const,
   );
-  if (!iso || !Number.isFinite(Date.parse(iso)) || age === null) return null;
-  if (age === "dated" && subject === "Event" && compact) return <span>Check time with organizer</span>;
+  if (!iso || !Number.isFinite(Date.parse(iso)) || age === null) return fallback ?? null;
+  if (age === "dated" && subject === "Event" && compact) return fallback ?? <span>Check time with organizer</span>;
   if (subject === "Forecast" && issuedLabel) {
     return <>Issued <time data-freshness-chip dateTime={iso}>{issuedLabel}</time></>;
   }

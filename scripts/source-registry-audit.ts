@@ -37,7 +37,7 @@ const MONITORED_CADENCE =
 export const REQUIRED_ACTIVE: Record<string, Collection> = {
   // Business/place spine.
   business_info_extraction: "workflow",
-  md_dnr_owned_state_parks: "pipeline",
+  md_dnr_owned_state_parks: "workflow",
   osm_overpass: "runtime",
   // Event spine and high-value direct ingests.
   dfp_events: "runtime",

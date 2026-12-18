@@ -2,19 +2,24 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import MonthGrid from "./MonthGrid";
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-11-02T15:00:00Z")); });
-afterEach(() => vi.useRealTimers());
+const NOW = Date.parse("2026-11-02T15:00:00Z");
 describe("calendar coverage copy", () => {
+  it("does not guess a selected day when the server clock is unavailable", () => {
+    const html = renderToStaticMarkup(<MonthGrid month="2026-11" nowMs={Number.NaN} byDay={{}} total={0} />);
+    expect(html).not.toContain('aria-current="date"');
+    expect(html).not.toContain("No events are scheduled for this day.");
+  });
+
   it("states no events are scheduled when the calendar read is healthy and empty", () => {
-    const html = renderToStaticMarkup(<MonthGrid month="2026-11" byDay={{}} total={0} />);
+    const html = renderToStaticMarkup(<MonthGrid month="2026-11" nowMs={NOW} byDay={{}} total={0} />);
     expect(html).toContain("No events are scheduled for this day.");
     expect(html).not.toContain("listings available");
   });
   it("describes unavailable listings when an empty calendar read is degraded", () => {
-    const html = renderToStaticMarkup(<MonthGrid month="2026-11" byDay={{}} total={0} degraded />);
+    const html = renderToStaticMarkup(<MonthGrid month="2026-11" nowMs={NOW} byDay={{}} total={0} degraded />);
     expect(html).toContain("No listings are available for this day.");
     expect(html).toContain("listings available");
     expect(html).not.toContain("No events are scheduled");
@@ -39,7 +44,8 @@ describe("calendar coverage copy", () => {
     const day = "2026-11-02";
     const startUtc = "2026-11-02T19:00:00Z";
     host.innerHTML = renderToStaticMarkup(
-      <MonthGrid month="2026-11" initialDay={day} total={1} byDay={{ [day]: [{
+      <MonthGrid month="2026-11" initialDay={day} total={1} nowMs={NOW} byDay={{ [day]: [{
+        sourceLabel: "Official venue page", checkedAt: "2026-11-02T10:00:00.000Z",
         id: "winter-matinee", title, venue: "New Spire Arts · Frederick", startUtc, allDay: false,
         municipality: "Frederick", category: "Theater", href: "/events/winter-matinee", source: "archive",
         showtimes: [
@@ -52,6 +58,8 @@ describe("calendar coverage copy", () => {
     expect(host.querySelectorAll("section > ul > li")).toHaveLength(1);
     const card = host.querySelector("[data-showtime-card]");
     expect(card?.querySelector("header h3")?.textContent).toBe(title);
+    expect(card?.querySelector("[data-source-chip]")?.textContent).toBe("Official venue page");
+    expect(card?.querySelector("[data-freshness-chip]")?.textContent).toBe("Event checked 5h ago");
     expect(card?.querySelector("header")?.textContent).toContain("New Spire Arts · Frederick");
     const links = Array.from(host.querySelectorAll("section a"));
     expect(links.map(link => [link.getAttribute("href"), link.querySelector("time")?.textContent])).toEqual([

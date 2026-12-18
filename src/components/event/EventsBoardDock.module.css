@@ -317,12 +317,12 @@
   }
   .schedule:global(.eb-dock) :global(.eb-whenribbon) :global(.eb-chip),
   .schedule:global(.eb-dock) :global(.eb-filter-label) {
-    font-size: max(14px, .5rem);
+    font-size: var(--app-size-small);
   }
   .schedule:global(.eb-dock) :global(.eb-filter-reset),
   .schedule:global(.eb-dock) .context,
   .schedule:global(.eb-dock) .query {
-    font-size: max(14px, .45rem);
+    font-size: var(--app-size-small);
   }
 }
 

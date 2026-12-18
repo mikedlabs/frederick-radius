@@ -257,6 +257,23 @@ describe("merchant source publication evidence", () => {
     expect(evidence.find((row) => row.outcome === "failure")?.publishedAt).toBeUndefined();
     expect(merchantSourceArtifactEvidence({ ...artifact, places: [{ ...artifact.places[0], source_url: "https://unapproved.example/" }] })).toEqual([]);
   });
+  it("withholds park success when reviewed geometry changes without losing other evidence", async () => {
+    const original = (await import("@/data/md-state-parks.geojson.json")).default;
+    const changed = structuredClone(original);
+    changed.features[0].geometry.coordinates = changed.features[1].geometry.coordinates;
+    vi.resetModules();
+    vi.doMock("@/data/md-state-parks.geojson.json", () => ({ default: changed }));
+    try {
+      const evidenceModule = await import("./source-artifact-evidence");
+      const ids = evidenceModule.bundledSourceArtifactEvidence().map(row => row.sourceKey);
+      expect(ids).not.toContain("md_dnr_owned_state_parks");
+      expect(ids).toContain("fcpl_branch_hours");
+    } finally {
+      vi.doUnmock("@/data/md-state-parks.geojson.json");
+      vi.resetModules();
+    }
+  });
+
   it("monitors a bundled held source as old publication plus failed verification without blocking the other source evidence", async () => {
     const artifact = merchantFixture();
     const held = artifact.places[0];

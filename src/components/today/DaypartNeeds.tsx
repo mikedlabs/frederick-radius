@@ -1047,19 +1047,20 @@ function DaypartNeedsShelf({
                         data-decision-id={place.slug}
                         data-decision-position="brief-more"
                         data-decision-action="open"
-                        className="tap-44 flex min-h-11 items-center justify-between gap-3 py-2 text-small transition hover:opacity-85"
+                        className="tap-44 flex min-h-11 min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-2 text-small transition [overflow-wrap:anywhere] hover:opacity-85"
                       >
-                        <span className="min-w-0 truncate font-semibold" style={{ color: "var(--app-ink)" }}>
+                        <span className="min-w-0 max-w-full font-semibold" style={{ color: "var(--app-ink)" }}>
                           {place.name}
                         </span>
                         {detail ? (
                           <span
-                            className="shrink-0 truncate text-meta tabular-nums"
+                            className="min-w-0 max-w-full text-meta tabular-nums"
                             style={{ color: "var(--app-ink-2)" }}
                           >
                             {detail}
                           </span>
                         ) : null}
+                        <span className="basis-full min-w-0"><HoursEvidence place={place} /></span>
                       </Link>
                     </li>
                   );

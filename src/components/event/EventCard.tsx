@@ -355,7 +355,7 @@ export default function EventCard({
             {pill.month}
           </span>
           <span
-            className="font-data text-lead font-semibold"
+            className="font-data text-row-title font-semibold"
             style={{ color: "var(--app-ink)" }}
           >
             {pill.day}

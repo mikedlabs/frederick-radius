@@ -19,7 +19,8 @@ import {
   haversineMeters,
   type LngLat,
 } from "@/lib/geo";
-import { mayAssertOpenState } from "@/lib/hours-freshness";
+import { useHoursClock } from "@/components/ui/useHoursClock";
+import { HOURS_MAX_AGE_DAYS, mayAssertOpenState } from "@/lib/hours-freshness";
 import { formatHoursLine, getOpenStatus } from "@/lib/hours";
 import { track } from "@/lib/track";
 
@@ -144,20 +145,27 @@ export default function WlrRoadReady({
   const [locationError, setLocationError] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
 
+  const deadlines = useMemo(() => locations.map(location => {
+    const ageLimit = Date.parse(location.hoursCheckedAt ?? "") + HOURS_MAX_AGE_DAYS * 86_400_000 + 1;
+    const official = location.hours?._official;
+    const until = official ? Math.min(Date.parse(official.expires_at), ageLimit) : ageLimit;
+    return { hoursExpires: Number.isFinite(until) ? new Date(until).toISOString() : undefined };
+  }), [locations]);
+  const clock = useHoursClock(deadlines);
   const matches = useMemo(() => {
+    const now = clock === null ? null : new Date(clock);
     const origin = position ?? FREDERICK_CENTER;
     return locations
       .filter((location) => location.service === service)
       .map((location) => ({
         ...location,
         distanceM: haversineMeters(origin, location.geom),
-        status: getOpenStatus(
-          location.hours,
-          { verified: mayAssertOpenState(location.hoursVerified, location.hoursCheckedAt) },
-        ),
+        status: now && mayAssertOpenState(location.hoursVerified, location.hoursCheckedAt, now)
+          ? getOpenStatus(location.hours, { verified: true }, now)
+          : { state: "unknown" as const },
       }))
       .sort((a, b) => a.distanceM - b.distanceM);
-  }, [locations, position, service]);
+  }, [locations, position, service, clock]);
 
   const lead = matches[0];
   const serviceMeta =

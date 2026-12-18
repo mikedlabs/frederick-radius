@@ -1,3 +1,6 @@
+import FreshnessChip from "@/components/ui/FreshnessChip";
+import { offerSource } from "@/lib/offer-confidence";
+import { sourceTimeMs } from "@/lib/source-time";
 import SourceChip from "@/components/ui/SourceChip";
 import { ExternalLink } from "lucide-react";
 import type { BusinessInfo } from "@/lib/loaders/businessInfo";
@@ -12,7 +15,7 @@ import PlaceSectionLabel, { PLACE_SECTION_LABEL_CLASS } from "./PlaceSectionLabe
  * hour, recurring specials, and one notable detail. Complements
  * KnownForCard (which is review-derived "what people say"). This is
  * "straight from the source," so it carries an explicit attribution and
- * freshness line ("via theirsite.com · updated 2w ago").
+ * a separate check date on each offer.
  *
  * It is a ruled section on the page ground, not a box: a 13px label over
  * each fact, with the page drawing the one hairline between sections.
@@ -34,14 +37,11 @@ export default function BusinessExtrasCard({ info }: { info: BusinessInfo | null
   if (!info.source) return null;
   const source = info.source;
 
-  const host = (() => {
-    try {
-      return new URL(source.url).hostname.replace(/^www\./, "");
-    } catch {
-      return "their site";
-    }
-  })();
-  const fresh = freshnessLabel(source.fetchedAt);
+  const host = offerSource(source.url);
+  if (!host) return null;
+  const fresh = !happy && !specials.length ? freshnessLabel(source.fetchedAt) : null;
+  const nowMs = new Date().getTime();
+  const checked = sourceTimeMs(source.fetchedAt) <= nowMs ? source.fetchedAt : undefined;
 
   return (
     <section aria-labelledby="extras-heading" className="space-y-3">
@@ -53,8 +53,12 @@ export default function BusinessExtrasCard({ info }: { info: BusinessInfo | null
         {/* What they're known for, straight from their own site, is the most
             on-point answer to "what do they offer?" It leads the section. */}
         {knownFor && <Row label="Known for" value={knownFor} />}
-        {happy && <Row label="Happy hour" value={happy} />}
-        {specials.length > 0 && <Row label="Specials" value={specials.join(" · ")} />}
+        {happy && <Row label="Happy hour" value={happy}>
+          <FreshnessChip iso={checked} subject="Happy hour" compact nowMs={nowMs} fallback="Check date unavailable" />
+        </Row>}
+        {specials.length > 0 && <Row label="Specials" value={specials.join(" · ")}>
+          <FreshnessChip iso={checked} subject="Special" compact nowMs={nowMs} fallback="Check date unavailable" />
+        </Row>}
         {notable && <Row label="Notable" value={notable} />}
       </dl>
       {(happy || specials.length > 0) && (
@@ -76,7 +80,7 @@ export default function BusinessExtrasCard({ info }: { info: BusinessInfo | null
   );
 }
 
-function Row({ label, value }: { label: string; value: string }) {
+function Row({ label, value, children }: { label: string; value: string; children?: React.ReactNode }) {
   return (
     <div className="min-w-0">
       <dt className={PLACE_SECTION_LABEL_CLASS} style={{ color: "var(--app-ink-3)" }}>
@@ -84,6 +88,7 @@ function Row({ label, value }: { label: string; value: string }) {
       </dt>
       <dd className="mt-0.5 text-body leading-snug" style={{ color: "var(--app-ink)" }}>
         {value}
+        {children && <span className="mt-1 block text-xs" style={{ color: "var(--app-ink-2)" }}>{children}</span>}
       </dd>
     </div>
   );

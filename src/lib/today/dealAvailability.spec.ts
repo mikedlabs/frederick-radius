@@ -6,7 +6,7 @@ const tue6pm = new Date("2026-07-14T18:00:00-04:00");
 
 const proof = {
   source_url: "https://example.com/menu", confidence: "high", last_verified: "2026-07-14",
-  verifiedCurrent: true, venueOpenAt: tue6pm.toISOString(),
+  verifiedCurrent: true, venueOpenAt: tue6pm.toISOString(), venueOpenUntil: tue6pm.getTime() + 60_000,
 };
 
 describe("mapSpecialsToday", () => {
@@ -66,6 +66,15 @@ describe("todayDealAvailability", () => {
     expect(venueOpenForOffer({ ...venue, hours_verified: false }, tue6pm)).toBe(false);
     expect(venueOpenForOffer({ ...venue, hours_updated_at: "2026-07-01" }, tue6pm)).toBe(false);
     expect(venueOpenForOffer(venue, new Date("2026-07-14T23:00:00-04:00"))).toBe(false);
+  });
+
+  it("keeps the live label through a tick, ending exactly at the venue cutoff", () => {
+    const read = (ms: number, until: number | undefined) =>
+      todayDealAvailability("5–9 PM", "Tuesday", new Date(tue6pm.getTime() + ms), { ...proof, venueOpenUntil: until });
+    expect(read(-1, proof.venueOpenUntil).label).toBe("Check venue hours");
+    expect(read(59_999, proof.venueOpenUntil).state).toBe("now");
+    expect(read(60_000, proof.venueOpenUntil).label).toBe("Check venue hours");
+    for (const missing of [undefined, NaN, Infinity]) expect(read(0, missing).state).not.toBe("now");
   });
 
   it("labels a currently active range", () => {

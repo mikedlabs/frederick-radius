@@ -21,6 +21,7 @@ import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { publicPlaces, decoratePlace, clientOperationalCorrectionForPlace, type PlaceCardData } from "@/lib/loaders/places";
 import { businessInfoCommerceLinks } from "@/lib/loaders/businessInfo";
+import { projectClientHours } from "@/lib/loaders/project-client-hours";
 import { hoursFreshnessEnforced } from "@/lib/hours-freshness";
 import { findGooglePlaceIdCollisions } from "@/lib/quality/enrichmentBinding";
 import { mergeClientCommerceLinks } from "./lib/client-commerce-links";
@@ -175,17 +176,7 @@ console.log(
 // Rows without a publishable verified schedule are intentionally omitted:
 // the scrubber already treats a missing schedule as unknown and leaves that
 // pin visible.
-const hoursSlim = slim.flatMap((place) =>
-  place.hours && place.hours_verified
-    ? [{
-        slug: place.slug,
-        hours: place.hours,
-        hours_verified: true as const,
-        hours_updated_at: place.hours_updated_at,
-        hours_policy_strict: place.hours_policy_strict,
-      }]
-    : [],
-);
+const hoursSlim = slim.flatMap(projectClientHours);
 const hoursJson = JSON.stringify(hoursSlim);
 writeFileSync(HOURS_OUT, hoursJson);
 const hoursBytes = Buffer.byteLength(hoursJson);

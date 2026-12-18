@@ -115,7 +115,7 @@ function saturatedRgbLiterals(line) {
 // inline styles and CSS modules. Tests may assert the absence of old classes.
 const CORE_UI = /^src\/(?:components\/(?:today|event|place|ui)|app\/\(app\)\/(?:today|events|places))\//;
 const FIXTURE = /\.(?:stories|test|spec)\./;
-const PIXEL_TYPE = /\btext-\[\d*\.?\d+px\]|\bfont-size:\s*\d*\.?\d+px\b|\bfontSize:\s*(?:["']\d*\.?\d+px["']|\d+(?:\.\d+)?\s*[,}])/;
+const PIXEL_TYPE = /\btext-\[\d*\.?\d+px\]|\bfont-size\s*:[^;{}]*?\d*\.?\d+px\b|\bfontSize:\s*(?:["']\d*\.?\d+px["']|\d+(?:\.\d+)?\s*[,}])/;
 const UI_HEX = /(?<![\w-])#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})\b/i;
 
 // Actual illustration colors are content. Only exempt the graphic itself.
@@ -131,7 +131,8 @@ for (const file of files) {
   const lines = readFileSync(file, "utf8").split("\n");
   lines.forEach((line, i) => {
     if (CORE_UI.test(file) && !FIXTURE.test(file) && !/^\s*(\/\/|\/\*|\*)/.test(line)) {
-      const drift = line.match(PIXEL_TYPE) || (!illustration(file, line) && line.match(UI_HEX));
+      const withoutFallbacks = line.replace(/var\(\s*--app-[\w-]+\s*,\s*#[\da-f]{3,8}\s*\)/gi, "");
+      const drift = line.match(PIXEL_TYPE) || (!illustration(file, line) && withoutFallbacks.match(UI_HEX));
       if (drift) hits.push(`${file}:${i + 1}  ${drift[0]}  Use the app type or color scale.`);
     }
     const m = line.match(BARE_HEX_UTILITY);

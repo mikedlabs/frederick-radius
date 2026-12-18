@@ -1,4 +1,7 @@
-import { createElement } from "react";
+// @vitest-environment jsdom
+import { act, createElement } from "react";
+import { createRoot } from "react-dom/client";
+import * as notes from "@/lib/loaders/fieldNotes";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import FieldNotesCard from "./FieldNotesCard";
@@ -6,6 +9,29 @@ import FieldNotesCard from "./FieldNotesCard";
 describe("FieldNotesCard trust labels", () => {
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it("adds the hedge when the selected offer expires while the place page is open", async () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-17T17:00:00Z"));
+    const lookup = vi.spyOn(notes, "fieldNotesFor").mockReturnValue({
+      happy_hour: { schedule: "Weekdays 4–6 PM", source_url: "https://example.com/menu",
+        confidence: "high", last_verified: "2026-12-10T17:00:01Z" },
+    });
+    const host = document.createElement("div");
+    const root = createRoot(host);
+    try {
+      await act(async () => root.render(createElement(FieldNotesCard, { slug: "fixture" })));
+      expect(host.textContent).not.toContain("Check with the venue.");
+      await act(async () => { vi.advanceTimersByTime(1001); });
+      expect(host.textContent).toContain("Check with the venue.");
+      expect(host.textContent).toContain("Happy hour last checked");
+    } finally {
+      await act(async () => root.unmount());
+      lookup.mockRestore();
+      vi.unstubAllGlobals();
+    }
   });
 
   it("labels each undated row on the row itself, with no card-level summary", () => {

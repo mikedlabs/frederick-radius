@@ -37,6 +37,7 @@ export type DealRow = {
   verifiedCurrent: boolean;
   last_verified?: string;
   venueOpenAt?: string;
+  venueOpenUntil?: number;
   confidence: string;
 };
 

@@ -131,7 +131,7 @@ export default function EventWeekRibbon({
               {d.letter}
             </span>
             <span
-              className="font-serif text-lead font-semibold leading-none tabular-nums"
+              className="font-serif text-row-title font-semibold tabular-nums"
               style={{ color: highlighted ? "var(--app-brand-text)" : "var(--app-ink)" }}
             >
               {d.dom}

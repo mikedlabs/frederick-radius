@@ -1,8 +1,9 @@
 "use client";
 
+import { EventCreditLine } from "./EventEvidence";
 import { ShowtimeCard } from "./ShowtimeCard";
 import { SoldOutLabel } from "./SoldOutLabel";
-import { useMemo } from "react";
+import { easternDayKey } from "@/lib/tz";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
 import { haptic } from "@/lib/haptics";
@@ -50,26 +51,20 @@ function shiftMonth(ym: string, delta: number): string {
 export default function MonthGrid({
   month,
   initialDay,
+  nowMs,
   byDay,
   total,
   degraded = false,
 }: {
   month: string; // "YYYY-MM"
   initialDay?: string | null;
+  nowMs?: number;
   byDay: Record<string, CalEvent[]>;
   total: number;
   degraded?: boolean;
 }) {
   const [y, m] = month.split("-").map(Number);
-  const todayKey = useMemo(() => {
-    const p = new Intl.DateTimeFormat("en-CA", {
-      timeZone: "America/New_York",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    }).format(new Date());
-    return p;
-  }, []);
+  const todayKey = nowMs !== undefined && Number.isFinite(nowMs) ? easternDayKey(new Date(nowMs)) : "";
 
   const firstDow = new Date(y, m - 1, 1).getDay();
   const daysInMonth = new Date(y, m, 0).getDate();
@@ -253,7 +248,7 @@ export default function MonthGrid({
               {selectedEvents.map((e) => {
                 if (e.showtimes) return <li key={e.id}>
                   <ShowtimeCard title={e.title} venue={e.venue ?? e.municipality}
-                    surface="events" showtimes={e.showtimes} />
+                    surface="events" showtimes={e.showtimes} credit={e} nowMs={nowMs} />
                 </li>;
                 const time = e.allDay ? "All day" : formatEventTime(e.startUtc);
                 const Inner = (
@@ -271,6 +266,7 @@ export default function MonthGrid({
                       <p className="truncate text-caption" style={{ color: "var(--app-ink-3)" }}>
                         {e.municipality}{e.category ? ` · ${e.category}` : ""}
                       </p>
+                      <EventCreditLine sourceLabel={e.sourceLabel} checkedAt={e.checkedAt} startsAt={e.startUtc} nowMs={nowMs} />
                     </div>
                     {e.href !== "#" && <ExternalLink className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} style={{ color: "var(--app-ink-3)" }} aria-hidden />}
                   </div>

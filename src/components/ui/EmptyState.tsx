@@ -73,7 +73,7 @@ export default function EmptyState({
       style={{ borderColor: "var(--app-border)" }}
     >
       <h3
-        className="flex items-start gap-2 font-sans text-lead font-semibold leading-snug tracking-[-0.01em] text-pretty"
+        className="flex items-start gap-2 font-sans text-row-title font-semibold tracking-[-0.01em] text-pretty"
         style={{ color: "var(--app-ink)" }}
       >
         <Icon aria-hidden className="mt-[3px] h-[18px] w-[18px] shrink-0" strokeWidth={1.75} style={{ color: t.color }} />
@@ -81,7 +81,7 @@ export default function EmptyState({
       </h3>
       {body && (
         <p
-          className="mt-1.5 max-w-prose pl-[26px] text-small leading-relaxed text-pretty"
+          className="mt-1.5 max-w-prose pl-[26px] text-small text-pretty"
           style={{ color: "var(--app-ink-2)" }}
         >
           {body}

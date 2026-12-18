@@ -22,8 +22,7 @@ export default function TodayPlanTonightLink() {
       variant="quiet"
       href={tonightEntryHref(params.get("in"), storedScope)}
       prefetch={false}
-      className="mt-1 gap-1.5 px-0 text-body"
-      style={{ color: "var(--app-link)" }}
+      className="mt-1 gap-1.5 px-0 text-body text-app-link"
       iconRight={<ChevronRight aria-hidden className="h-4 w-4" />}
     >
       Plan tonight

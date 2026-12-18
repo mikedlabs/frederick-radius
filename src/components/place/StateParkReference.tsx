@@ -3,7 +3,7 @@ import "server-only";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import FreshnessChip from "@/components/ui/FreshnessChip";
 import SourceChip from "@/components/ui/SourceChip";
-import { stateParkReference } from "@/lib/integrations/mdStateParks";
+import { stateParkReference, MAX_REFERENCE_AGE } from "@/lib/integrations/mdStateParks";
 
 export default function StateParkReference({ place, asOf }: {
   place: { slug: string; name: string };
@@ -58,7 +58,7 @@ export default function StateParkReference({ place, asOf }: {
         <a href={land.source} className="inline-flex min-h-11 items-center underline underline-offset-2">
           <SourceChip label={land.credit} />
         </a>
-        <FreshnessChip subject="Feed" compact iso={land.observedAt} />
+        <FreshnessChip subject="Feed" compact nowMs={asOf.getTime()} maxAgeMs={MAX_REFERENCE_AGE} iso={land.observedAt} />
         <a className="inline-flex min-h-11 items-center underline underline-offset-2" href={land.metadataUrl}>Layer metadata</a>
       </div>
     </details>

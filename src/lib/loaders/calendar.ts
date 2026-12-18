@@ -1,13 +1,14 @@
 /** The calendar uses the same bounded canonical archive as the Events list. */
 import { loadEventArchiveSnapshot, type EventArchiveSourceHealth } from "./todayEventSnapshot";
 import { groupShowtimes, type Showtime } from "@/lib/events/showtimes";
+import { eventCredit, type EventCredit } from "@/lib/events/source-label";
 import { eventDisplayTitle } from "@/lib/events/display-title";
 import { eventDecisionLocation } from "@/lib/events/decision-facts";
 import { isSoldOut } from "@/lib/events/ticket-status";
 import { easternParts, easternWallToUtcISO } from "@/lib/tz";
 import { classifyEvent, isPublicEvent } from "@/lib/events/classify";
 
-export type CalEvent = {
+export type CalEvent = EventCredit & {
   id: string;
   title: string;
   soldOut?: boolean;
@@ -65,6 +66,7 @@ export async function getMonthEvents(
   for (const event of cards) {
     const row: CalEvent = {
       id: event.slug,
+      ...eventCredit(event),
       title: eventDisplayTitle(event),
       ...(event.showtimes
         ? { showtimes: event.showtimes, venue: eventDecisionLocation(event) }

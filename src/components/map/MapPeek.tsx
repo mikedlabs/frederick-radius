@@ -5,7 +5,7 @@ import HoursEvidence, { type HoursEvidenceFields } from "@/components/place/Hour
 import SourceChip from "@/components/ui/SourceChip";
 import FreshnessChip from "@/components/ui/FreshnessChip";
 import { useHoursClock } from "@/components/ui/useHoursClock";
-import { mayAssertOpenState } from "@/lib/hours-freshness";
+import { mayAssertCompactHours } from "@/lib/hours-freshness";
 import Link from "next/link";
 import type { MapDistanceOriginLabel } from "./distanceOrigin";
 import Image from "next/image";
@@ -294,8 +294,7 @@ export default function MapPeek({
   const evidence = activeDetails?.open_status ? activeDetails : place;
   const timedRows = useMemo(() => [evidence], [evidence]);
   const nowMs = useHoursClock(timedRows);
-  const current = nowMs !== null && mayAssertOpenState(evidence.hours_verified, evidence.hours_updated_at, new Date(nowMs))
-    && (evidence.hoursExpires === undefined || Date.parse(evidence.hoursExpires) > nowMs);
+  const current = nowMs !== null && mayAssertCompactHours(evidence, new Date(nowMs));
   const status: OpenStatus = current ? activeDetails?.open_status ?? place.open_status : { state: "unknown" };
   const hoursLine = formatHoursLine(status);
   const dist =

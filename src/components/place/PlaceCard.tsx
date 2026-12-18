@@ -752,7 +752,7 @@ export default function PlaceCard({
         <div className="pointer-events-none relative z-10 flex min-w-0 flex-1 flex-col justify-center">
           <div className="flex items-start gap-2">
             <h3
-              className={`line-clamp-2 min-w-0 flex-1 font-semibold leading-[1.3] tracking-tight ${compact ? "text-body" : "text-lead"}`}
+              className={`line-clamp-2 min-w-0 flex-1 font-semibold tracking-tight ${compact ? "text-body" : "text-row-title"}`}
               style={{ color: "var(--app-ink)" }}
             >
               {place.name}

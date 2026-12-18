@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
+import { useHoursClock } from "@/components/ui/useHoursClock";
 import type { Hours } from "@/data/places";
 import type { OpenStatus } from "@/lib/hours";
 import { getOpenStatus, isDisplayOnlyHours } from "@/lib/hours";
-import { mayAssertOpenState } from "@/lib/hours-freshness";
+import { HOURS_MAX_AGE_DAYS, mayAssertOpenState } from "@/lib/hours-freshness";
 import OpenClosedDot from "@/components/place/OpenClosedDot";
 import { formatCheckedDay } from "@/lib/trust";
 
@@ -56,27 +57,21 @@ export default function LiveOpenStatus({
   // Null means "not computed in this browser yet". Readers without scripts
   // get no status line, and the weekly table in HoursBlock still renders. A
   // display-only schedule never asserts a state, so it has nothing to wait for.
-  const [status, setStatus] = useState<OpenStatus | null>(
-    () => isClockDependent(initial)
-      ? hours && !isDisplayOnlyHours(hours) ? null : { state: "unknown" }
-      : initial,
-  );
-
-  useEffect(() => {
-    if (!hours) return;
-    const tick = () => {
-      const now = new Date();
-      const current = mayAssertOpenState(verified, hours._official?.observed_at ?? hoursCheckedAt, now);
-      setStatus(current ? getOpenStatus(hours, { verified: true }, now) : { state: "unknown" });
-    };
-    tick();
-    const id = window.setInterval(tick, 60_000);
-    document.addEventListener("visibilitychange", tick);
-    return () => {
-      window.clearInterval(id);
-      document.removeEventListener("visibilitychange", tick);
-    };
-  }, [hours, verified, hoursCheckedAt]);
+  // Keep time in the store and derive the verdict from this render's
+  // evidence. A removed or replaced schedule must never inherit a verdict.
+  const observation = hours?._official?.observed_at ?? hoursCheckedAt;
+  const deadlines = useMemo(() => [{ hoursExpires: hours?._official?.expires_at }], [hours]);
+  const snapshot = useHoursClock(deadlines, observation
+    ? Date.parse(observation) + HOURS_MAX_AGE_DAYS * 86_400_000 + 1 : undefined);
+  const now = snapshot === null ? null : new Date(snapshot);
+  let status: OpenStatus | null = isClockDependent(initial)
+    ? hours && !isDisplayOnlyHours(hours) ? null : { state: "unknown" }
+    : initial;
+  if (now && hours) {
+    status = mayAssertOpenState(verified, observation, now)
+      ? getOpenStatus(hours, { verified: true }, now)
+      : { state: "unknown" };
+  }
 
   if (status === null) {
     // One text-xs line with no claim in it, so nothing below moves when the
