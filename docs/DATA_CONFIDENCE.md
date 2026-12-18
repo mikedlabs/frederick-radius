@@ -97,14 +97,22 @@ The ledger defines the next manual comparison for IDs 156, 162, 441, 486 and
 496 with ownership code `OWN`. The original broader extract also contained
 right of way 155, which remains excluded. Preserve that original separately
 from new comparisons. Recheck identities and ownership even when IDs match.
-The registry validates the bundled snapshot. No periodic download runs.
+No periodic download runs. Use `npm run audit:sources` to check the ledger
+entry and ownership. Use `npm run data:release:check` to verify the shipped
+files against the release manifest, including the original metadata digest.
+The [park validator](../src/lib/integrations/mdStateParkCapture.ts) checks
+the reviewed feature identities, ownership and geometry digest for the place
+pages and [publication report](../src/lib/quality/source-artifact-evidence.ts).
+Run `npx vitest run src/lib/integrations/mdStateParks.spec.ts src/lib/quality/source-artifact-evidence.spec.ts`
+to test those checks offline.
+
 The existing Gambrill and Cunningham Falls details show selected state-owned
 tracts in Frederick County. The outlines cannot establish entrances, access,
 services, surveying or legal boundaries.
 
 Retain the [original metadata](../public/data/md-imap/dnr-lands-metadata.xml)
 unchanged and acknowledge the State with every display. Check its digest,
-the exact property IDs, ownership, manager and the capture clock when
-refreshing the source registry. Suppress the outlines beyond 365 days.
+the exact property IDs, ownership, manager and the capture clock before
+accepting a replacement. Suppress the outlines beyond 365 days.
 City GIS redistribution, inspection records and additional market feeds
 remain outside this release.
