@@ -79,6 +79,10 @@ describe("GET /api/search map fast path", () => {
     ["global", null, "not-a-scope", "county"],
     ["map", null, "nearme", "county"],
   ] as const)("keeps the right next-weekend area for %s, query %s, cookie %s", async (origin, area, cookie, expected) => {
+    // Sunday evening in Frederick, already Monday in UTC. The following
+    // weekend crosses both the month boundary and the autumn clock change.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-10-26T02:30:00Z"));
     const req = request("free events next weekend", origin);
     if (origin === "global") {
       req.nextUrl.searchParams.delete("lat");
@@ -91,7 +95,7 @@ describe("GET /api/search map fast path", () => {
     const action = body.results.find((row: { id: string }) => row.id === "action:events");
     const url = new URL(action.href, req.url);
     expect(url.searchParams.get("in")).toBe(expected);
-    expect(url.searchParams.get("lens")).toMatch(/^weekend-\d{4}-\d{2}-\d{2}$/);
+    expect(url.searchParams.get("lens")).toBe("weekend-2026-10-30");
     expect(url.searchParams.get("free")).toBe("1");
     expect(url.searchParams.has("lat")).toBe(false);
     expect(url.searchParams.has("lng")).toBe(false);
