@@ -105,6 +105,8 @@ const contentSecurityPolicy = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // Only the local test server needs the lower-left rail clear for real clicks.
+  ...(!isProduction && process.env.RADIUS_PLAYWRIGHT_DEV === "1" ? { devIndicators: false as const } : {}),
   staticPageGenerationTimeout: 300,
   productionBrowserSourceMaps: false,
   // Browser QA commonly opens the local app through 127.0.0.1 while Next

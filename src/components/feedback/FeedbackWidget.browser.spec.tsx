@@ -102,6 +102,158 @@ describe("FeedbackWidget public reporting", () => {
       container.querySelector('button[aria-label="Send feedback"]'),
     ).not.toBeNull();
   });
+
+  describe("drafts and pending sends", () => {
+    const post = vi.fn<() => Promise<Response>>();
+    let respond: (response: Response) => void;
+    const note = "The stop moved.";
+    const address = "visitor@example.com";
+    const message = () => document.querySelector<HTMLTextAreaElement>('[role="dialog"] textarea')!;
+    const email = () => document.querySelector<HTMLInputElement>('[role="dialog"] input[type="email"]')!;
+    const action = () => document.querySelector<HTMLButtonElement>('[role="dialog"] footer button')!;
+
+    beforeEach(() => {
+      post.mockReset().mockReturnValue(new Promise<Response>(resolve => { respond = resolve; }));
+      vi.stubGlobal("fetch", post);
+    });
+
+    async function finish(status = 200) {
+      const body = status === 200 ? { ok: true } : { ok: false, error: "feedback-storage-unavailable" };
+      await act(async () => { respond(Response.json(body, { status })); });
+    }
+
+    async function open(via: "menu" | "floating" = "menu") {
+      await act(async () => {
+        if (via === "menu") window.dispatchEvent(new CustomEvent(OPEN_FEEDBACK_EVENT));
+        else container.querySelector<HTMLButtonElement>("[data-feedback-trigger]")!.click();
+      });
+    }
+
+    const waitForClose = () => vi.waitFor(() => {
+      expect(document.querySelector('[role="dialog"]')).toBeNull();
+      expect(container.querySelector("[data-feedback-trigger]")).not.toBeNull();
+    }, { timeout: 4000 });
+
+    async function dismiss() {
+      await act(async () => {
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      });
+      await waitForClose();
+    }
+
+    function fill(field: HTMLTextAreaElement | HTMLInputElement, value: string) {
+      const prototype = field instanceof HTMLInputElement ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype;
+      Object.getOwnPropertyDescriptor(prototype, "value")!.set!.call(field, value);
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
+    async function draft(send = true) {
+      await open();
+      await act(async () => { fill(message(), note); fill(email(), address); });
+      if (!send) return;
+      await act(async () => action().click());
+      expect(post).toHaveBeenCalledTimes(1);
+    }
+
+    function expectFresh() {
+      expect(message().value).toBe("");
+      expect(email().value).toBe("");
+      expect(message().readOnly).toBe(false);
+      expect(action().disabled).toBe(true);
+    }
+
+    it.each(["menu", "floating"] as const)("reopens a locked pending note from the %s without resending", async via => {
+      await draft();
+      await dismiss();
+      await open(via);
+      expect(message().value).toBe(note);
+      expect(email().value).toBe(address);
+      expect(message().readOnly).toBe(true);
+      expect(email().readOnly).toBe(true);
+      expect(action().disabled).toBe(true);
+      expect(action().textContent).toContain("Sending");
+      await act(async () => action().click());
+      await finish();
+      expect(post).toHaveBeenCalledTimes(1);
+      expect(action().textContent).toBe("Done");
+    });
+
+    it("restores an editable note and retry after a failure while closed", async () => {
+      await draft();
+      await dismiss();
+      await finish(503);
+      await open();
+      expect(message().value).toBe(note);
+      expect(email().value).toBe(address);
+      expect(message().readOnly).toBe(false);
+      expect(email().readOnly).toBe(false);
+      expect(document.querySelector('[role="dialog"] [role="status"]')?.textContent).toContain("couldn't save");
+      expect(action().disabled).toBe(false);
+      post.mockResolvedValueOnce(Response.json({ ok: true }));
+      await act(async () => action().click());
+      expect(post).toHaveBeenCalledTimes(2);
+      expect(action().textContent).toBe("Done");
+    });
+
+    it("keeps the draft when an OK HTTP response contains no storage receipt", async () => {
+      await draft();
+      await act(async () => respond(new Response("not a receipt", { status: 200 })));
+      expect(message().value).toBe(note);
+      expect(email().value).toBe(address);
+      expect(message().readOnly).toBe(false);
+      expect(action().disabled).toBe(false);
+      expect(document.querySelector('[role="dialog"] [role="status"]')?.textContent).toContain("confirm delivery");
+    });
+
+    it("returns the draft to the visitor after a network timeout without resending", async () => {
+      post.mockRejectedValueOnce(new DOMException("Timed out", "TimeoutError"));
+      await draft();
+      expect(message().value).toBe(note);
+      expect(email().value).toBe(address);
+      expect(action().disabled).toBe(false);
+      expect(post).toHaveBeenCalledTimes(1);
+      expect(document.querySelector('[role="dialog"] [role="status"]')?.textContent).toContain("confirm delivery");
+    });
+
+    it("shows a success received while closed once, then clears after Done", async () => {
+      await draft();
+      await dismiss();
+      await finish();
+      await open("floating");
+      expect(document.querySelector('[role="dialog"]')?.textContent).toContain("Thanks. We have your note.");
+      expect(action().textContent).toBe("Done");
+      await act(async () => action().click());
+      await waitForClose();
+      await open();
+      expectFresh();
+      expect(post).toHaveBeenCalledTimes(1);
+    });
+
+    it("clears an unsent note even when immediately reopened from the floating button", async () => {
+      await draft(false);
+      await dismiss();
+      await open("floating");
+      expectFresh();
+      expect(post).not.toHaveBeenCalled();
+    });
+
+    it.each([[200, "New page, new note."], [503, ""]] as const)("ignores a late %i response after navigating to another page", async (status, next) => {
+      await draft();
+      window.history.replaceState(window.history.state, "", "/events");
+      await act(async () => root.render(createElement(FeedbackWidget)));
+      await waitForClose();
+      await open();
+      expectFresh();
+      if (next) await act(async () => fill(message(), next));
+      await finish(status);
+      expect(message().value).toBe(next);
+      expect(email().value).toBe("");
+      expect(message().readOnly).toBe(false);
+      expect(action().disabled).toBe(!next);
+      expect(document.querySelector('[role="dialog"] [role="status"]')).toBeNull();
+      expect(post).toHaveBeenCalledTimes(1);
+    });
+  });
 });
 
 /**
