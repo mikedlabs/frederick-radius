@@ -51,6 +51,7 @@ import { checkPlanBeforeVisit } from "./visit-check-action";
 import type { PlanVisitCheck } from "@/lib/plan/visit-check";
 import styles from "./PlanBuilder.module.css";
 import { decodeSpec } from "@/lib/plan/plan-token";
+import { outingCardUrl } from "@/lib/seo/outing-card";
 import SaveOutingButton from "@/components/saved/SaveOutingButton";
 import { updatedPlanHref } from "@/lib/plan-journey";
 import { isDestinationCategory, isRecommendable } from "@/lib/relevance";
@@ -427,6 +428,7 @@ export default function PlanBuilder({
   };
 
   const inPlan = new Set([...(plan?.stops ?? []).flatMap((stop) => stop.place ? [stop.place.slug] : []), ...(plan?.unscheduled ?? []).map((option) => option.place.slug)]);
+  const cardUrl = plan && outingCardUrl(plan.stops);
   const planReturnTo = plan
     ? updatedPlanHref(new URL(`/plan?${searchParams}`, "https://frederick-radius.invalid"), plan.share)
     : undefined;
@@ -685,6 +687,11 @@ export default function PlanBuilder({
                   <Share2 className="h-4 w-4" aria-hidden />
                 </button>
               </div>
+              {cardUrl && controlsReady && !pending && <a
+                className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+                style={{ color: "var(--app-link)" }}
+                href={cardUrl} download="Frederick-Radius-outing.png" referrerPolicy="no-referrer"
+              >Download outing card</a>}
           </article>
           </div>
           )}

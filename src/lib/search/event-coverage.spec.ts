@@ -41,11 +41,12 @@ describe("Search event coverage", () => {
     expect(searchEventRecoveryHref(null, { label: "This afternoon", date: "2026-11-02", freeOnly: false })).toBe("/events?in=county&d=2026-11-02&tod=midday");
   });
 
-  it("explicitly broadens next-weekend recovery without substituting this weekend or a single date", () => {
-    const window = { label: "Next weekend", date: "2026-11-14", freeOnly: true };
-    expect(searchEventRecoveryHref(null, window)).toBe("/events?in=county&free=1");
-    expect(searchEventRecoveryHref("brunswick", window)).toBe("/events?in=brunswick&free=1");
-    expect(searchEventRecoveryLabel(window)).toBe("Choose dates in Events");
+  it("preserves next weekend, free admission and the requested area for recovery", () => {
+    const window = { label: "Next weekend", date: "2026-11-14", weekendLens: "weekend-2026-11-13", freeOnly: true } as const;
+    expect(searchEventRecoveryHref(null, window)).toBe("/events?in=county&lens=weekend-2026-11-13&free=1");
+    expect(searchEventRecoveryHref("brunswick", window)).toBe("/events?in=brunswick&lens=weekend-2026-11-13&free=1");
+    expect(searchEventRecoveryHref("nearme", { ...window, weekendLens: undefined })).toBe("/events?in=nearme&lens=next-weekend&free=1");
+    expect(searchEventRecoveryLabel(window)).toBe("See next weekend’s events");
     expect(searchEventRecoveryLabel({ label: "This weekend", date: null, freeOnly: false })).toBe("See all events");
   });
 });

@@ -12,7 +12,7 @@ describe("hybridSearch & 100m spatio-semantic deduplication", () => {
     expect(computeSemanticConceptScore(["rainy", "indoor"], "historic museum and gallery")).toBeGreaterThan(0.5);
   });
 
-  it("executes hybrid spatial + semantic search within radius in <30ms", async () => {
+  it("executes hybrid spatial + semantic search within the 150ms cold budget", async () => {
     const started = performance.now();
     const hits = await searchRadiusHybrid({
       query: "coffee",
@@ -26,6 +26,24 @@ describe("hybridSearch & 100m spatio-semantic deduplication", () => {
     expect(elapsedMs).toBeLessThan(150); // cold load + <5ms rank
     expect(hits[0]?.distanceMeters).toBeLessThanOrEqual(8_000);
     expect(hits[0]?.hybridScore).toBeGreaterThan(0);
+  });
+
+  it("uses the catalog's open state and shares the same concepts across results", async () => {
+    const now = new Date("2026-12-18T14:05:00Z");
+    const { clientPlaces } = await import("@/lib/loaders/places-client");
+    const { isOpenNow } = await import("@/lib/hours");
+    const places = new Map(clientPlaces(now).map(place => [place.slug, place]));
+    const options = { query: "quiet patio", limit: 50, now };
+    const hits = await searchRadiusHybrid(options);
+    expect(hits.length).toBeGreaterThan(0);
+    for (const hit of hits) {
+      const place = places.get(hit.slug)!;
+      expect(hit.openRightNow).toBe(isOpenNow(place.open_status));
+      const text = [place.name, place.category, ...(place.subcategories ?? []), place.municipality, place.short_blurb ?? "", ...(place.tags ?? [])].join(" ");
+      expect(hit.semanticScore).toBe(computeSemanticConceptScore(["quiet", "patio"], text));
+    }
+    const open = await searchRadiusHybrid({ ...options, openNowOnly: true });
+    expect(open.every(hit => isOpenNow(places.get(hit.slug)!.open_status))).toBe(true);
   });
 
   it("merges duplicate events within 100m and 90 minutes while preserving higher-confidence records", () => {

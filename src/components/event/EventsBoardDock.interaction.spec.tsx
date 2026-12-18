@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { replaceHistoryLayerUrl } from "@/hooks/useReversibleHistoryLayer";
 import EventsBoardDock, { type EventsBoardDockProps } from "./EventsBoardDock";
 
-vi.mock("next/link", () => ({ default: "a" }));
+vi.mock("next/link", () => ({ default: ({ href, children }: { href: string; children: React.ReactNode }) =>
+  <a href={href}>{children}</a> }));
 vi.mock("@/lib/haptics", () => ({ haptic: vi.fn() }));
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -59,6 +60,24 @@ async function open() {
 }
 
 describe("Event filter ownership", () => {
+  it("stages and applies the following Friday instead of reselecting this weekend", async () => {
+    const applyFilters = vi.fn();
+    await act(async () => root.render(fixture({ applyFilters })));
+    await open();
+    await act(async () => container.querySelector<HTMLButtonElement>("#eb-tab-when")!.click());
+    const jump = container.querySelector<HTMLButtonElement>(".eb-jumpwk")!;
+    await act(async () => jump.click());
+    expect(jump.getAttribute("aria-pressed")).toBe("true");
+    expect(jump.textContent).toContain("Oct 16–18");
+    expect(applyFilters).not.toHaveBeenCalled();
+    await act(async () => {
+      const popped = new Promise(resolve => window.addEventListener("popstate", resolve, { once: true }));
+      container.querySelector<HTMLSpanElement>('button [aria-live="polite"]')!.click();
+      await popped;
+    });
+    // The history owner commits the draft on the next task after popstate.
+    await vi.waitFor(() => expect(applyFilters).toHaveBeenCalledWith({ ...props.filters, lens: "weekend-2026-10-16" }, false));
+  });
   it("native Back closes Filters first, retains externally applied URL/context and restores the trigger", async () => {
     await open();
     const edited = `${initialUrl}&free=true`;

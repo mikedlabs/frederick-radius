@@ -187,6 +187,15 @@ focused content beneath it. Short phone screens and enlarged text must retain
 usable actions and a separate reachable Close control. Source observations,
 photo identity and required attribution are unchanged by layout changes.
 
+## Weekend events
+
+Find, Search and the Events date picker use the same Frederick weekend.
+“This weekend” runs from Friday at 5 PM until Monday at midnight Eastern.
+“Next weekend” selects the following Friday through Sunday. Events records
+that Friday in `?lens=weekend-YYYY-MM-DD` so a shared link, Map or Back
+keeps the exact dates even after the week changes. A specific day takes
+precedence. Admission and area filters apply to both the list and its map.
+
 ## Map
 
 The map is an answer surface, not a layer manager.

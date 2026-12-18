@@ -416,6 +416,10 @@ export default function SearchOverlay({
     () => (open ? readCachedPosition() : null),
   );
   const searchedArea: Scope | null = area ?? (coords ? "nearme" : null);
+  const eventRecovery = searchEventRecoveryHref(
+    searchMeta?.scopeMunicipality ?? (searchedArea === "nearme" ? "nearme" : null),
+    searchMeta?.eventWindow,
+  );
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const focusResultRef = useRef(returnPlaceHref);
@@ -993,12 +997,12 @@ export default function SearchOverlay({
           {query.trim() && status === "done" && eventCoverageMessage && (
             <p data-search-event-coverage={eventCoverage} className="px-4 py-2 text-xs leading-relaxed" style={{ color: "var(--app-ink-2)" }}>
               {eventCoverageMessage}{" "}
-              <a href={searchEventRecoveryHref(searchMeta?.scopeMunicipality, searchMeta?.eventWindow)}
+              <a href={eventRecovery}
                 onClick={(event) => {
                   if (!isPlainNavigationClick(event)) return;
                   event.preventDefault();
                   if (query.trim()) pushRecent(query.trim());
-                  navigateFromSearch(searchEventRecoveryHref(searchMeta?.scopeMunicipality, searchMeta?.eventWindow));
+                  navigateFromSearch(eventRecovery);
                 }}
                 className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2" style={{ color: "var(--app-link)" }}>{searchEventRecoveryLabel(searchMeta?.eventWindow)}</a>
             </p>

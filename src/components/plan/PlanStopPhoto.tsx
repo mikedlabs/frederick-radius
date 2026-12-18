@@ -6,7 +6,7 @@ import type { PlanStop } from "@/lib/integrations/planner";
 import type { GooglePhotoAttribution } from "@/lib/integrations/google-places";
 import { googlePhotoNameFromProxyUrl, isPaidGooglePhotoUrl, publishableGooglePhotoAttribution } from "@/lib/google-photo-policy";
 import { proxyPhotoAtWidth } from "@/lib/format/img";
-import { PAPER_CREAM_BLUR } from "@/lib/blur-placeholder";
+import { venuePreview } from "@/lib/venue-preview";
 import EventImageAttribution from "@/components/event/EventImageAttribution";
 import { GooglePhotoAttributionLine } from "@/components/place/GoogleAttribution";
 import styles from "./PlanBuilder.module.css";
@@ -62,7 +62,7 @@ export default function PlanStopPhoto({ stop }: { stop: PlanStop }) {
   return <>
     <div className={styles.photo} data-plan-stop-photo>
       <Image src={src} alt="" fill sizes="(min-width: 800px) 500px, calc(100vw - 72px)"
-        unoptimized={isProxy} placeholder="blur" blurDataURL={PAPER_CREAM_BLUR}
+        unoptimized={isProxy} placeholder="blur" blurDataURL={venuePreview(raw)}
         onLoad={(event) => { if (event.currentTarget.naturalWidth <= 1 || event.currentTarget.naturalHeight <= 1) setFailedSrc(raw); }}
         onError={() => setFailedSrc(raw)} />
     </div>

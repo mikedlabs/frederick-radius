@@ -296,6 +296,8 @@ export default async function SearchPage({
   const hits = query ? result.hits : [];
   const town = result.meta.scopeMunicipality ?? context.filterMunicipality;
   const eventCoverageMessage = searchEventCoverageMessage(eventCoverage);
+  const eventScope = scope === "nearme" ? "nearme" : "county";
+  const eventsHref = searchEventRecoveryHref(town ?? eventScope, result.meta.eventWindow);
   const resultParams = new URLSearchParams();
   if (query) resultParams.set("q", query);
   resultParams.set("in", town ?? scopeParam ?? "county");
@@ -348,7 +350,7 @@ export default async function SearchPage({
   const matchedCategories = new Set(hits.filter((hit) => hit.type === "place").map((hit) => hit.place.category));
   const contextualHits = hits.filter((hit) => kind !== "all" || hit.type !== "category" || !matchedCategories.has(hit.category.slug)).map((hit) => {
     if (hit.type !== "page") return hit;
-    const linked = contextualSearchResult({ type: "action", id: hit.page.href, href: hit.page.href, title: hit.page.title, subtitle: hit.page.blurb }, { ...result.meta, scopeMunicipality: town }, query, "county");
+    const linked = contextualSearchResult({ type: "action", id: hit.page.href, href: hit.page.href, title: hit.page.title, subtitle: hit.page.blurb }, { ...result.meta, scopeMunicipality: town }, query, eventScope);
     return { ...hit, page: { ...hit.page, href: linked.href, title: linked.title, blurb: linked.subtitle } };
   });
   const rankedHits = suppressLocalHits ? [] : contextualHits.filter((hit) => !kind || kind === "all" || hit.type === kind || (kind === "page" && (hit.type === "category" || hit.type === "municipality")));
@@ -541,7 +543,14 @@ export default async function SearchPage({
           })}
         </nav>
       )}
-      {eventCoverageMessage && <p role="status" data-search-event-coverage={eventCoverage} className="border-l-2 pl-3 text-[14px] leading-relaxed" style={{ borderColor: "var(--app-amber)", color: "var(--app-ink-2)" }}>{eventCoverageMessage} <Link href={searchEventRecoveryHref(town, result.meta.eventWindow)} className="inline-flex min-h-11 items-center underline underline-offset-2">{searchEventRecoveryLabel(result.meta.eventWindow)}</Link></p>}
+      {eventCoverageMessage && <p role="status" data-search-event-coverage={eventCoverage} className="border-l-2 pl-3 text-[14px] leading-relaxed" style={{ borderColor: "var(--app-amber)", color: "var(--app-ink-2)" }}>{eventCoverageMessage} <Link href={eventsHref} className="inline-flex min-h-11 items-center underline underline-offset-2">{searchEventRecoveryLabel(result.meta.eventWindow)}</Link></p>}
+      {!eventCoverageMessage && result.meta.eventWindow?.label === "Next weekend" &&
+        (kind === "event" || (kind === "all" && !suppressLocalHits)) &&
+        !rankedHits.some(hit => hit.type === "page" && hit.page.href === eventsHref) && (
+        <Link href={eventsHref} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2" style={{ color: "var(--app-link)" }}>
+          {searchEventRecoveryLabel(result.meta.eventWindow)}
+        </Link>
+      )}
       {rankedHits.length > 0 && (
         <section className="space-y-2" aria-label={`${rankedHits.length} results for ${query}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">

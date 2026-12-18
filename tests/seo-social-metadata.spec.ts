@@ -5,12 +5,13 @@ import { JOJOS_WINE_SPECIAL } from "@/data/jojos-wine-special";
 import { allUpcoming } from "@/lib/loaders/events";
 import { publicPlaces } from "@/lib/loaders/places";
 import { socialMetadata } from "@/lib/seo/social-metadata";
+import { encodeSpec } from "@/lib/plan/plan-token";
 import { metadata as weekendMeta } from "@/app/(app)/today/weekend/page";
 import { metadata as eventsMeta } from "@/app/(app)/events/(list)/page";
 import { metadata as calendarMeta } from "@/app/(app)/events/(list)/calendar/page";
 import { metadata as mapMeta } from "@/app/(app)/map/page";
 import { metadata as askMeta } from "@/app/(app)/ask/page";
-import { metadata as planMeta } from "@/app/(app)/plan/page";
+import { generateMetadata as planMeta } from "@/app/(app)/plan/page";
 import { metadata as openNowMeta } from "@/app/(app)/open-now/page";
 import { metadata as placesMeta } from "@/app/(app)/places/page";
 import { metadata as parkingMeta } from "@/app/(app)/parking/page";
@@ -104,13 +105,27 @@ describe("synchronized OpenGraph and Twitter Card metadata", () => {
     expect(fileConvention.twitter?.images).toBeUndefined();
   });
 
+  it("uses public stops, never the plan token or preferences, in outing images", async () => {
+    const token = encodeSpec({
+      v: 1, i: { audience: "date", duration_hours: 4, vibe: "outdoors", parking_priority: true },
+      s: [{ p: "baker-park-frederick" }, { p: "carroll-creek-linear-park-frederick" }],
+    });
+    const meta = await planMeta({ searchParams: Promise.resolve({ p: token }) });
+    const image = "/api/og?type=outing&stop=p.baker-park-frederick&stop=p.carroll-creek-linear-park-frederick";
+    expect(firstImageUrl(meta.openGraph?.images)).toBe(image);
+    expect(firstImageUrl(meta.twitter?.images)).toBe(image);
+    expect(JSON.stringify(meta)).not.toContain(token);
+    const unknown = await planMeta({ searchParams: Promise.resolve({ p: "bad-token" }) });
+    expect(firstImageUrl(unknown.openGraph?.images)).toBe("/api/og");
+  });
+
   const STATIC_ROUTES = [
     ["/today/weekend", weekendMeta, true],
     ["/events", eventsMeta, true],
     ["/events/calendar", calendarMeta, true],
     ["/map", mapMeta, false],
     ["/ask", askMeta, true],
-    ["/plan", planMeta, true],
+    ["/plan", planMeta({ searchParams: Promise.resolve({}) }), true],
     ["/open-now", openNowMeta, true],
     ["/places", placesMeta, true],
     ["/parking", parkingMeta, true],
@@ -128,7 +143,8 @@ describe("synchronized OpenGraph and Twitter Card metadata", () => {
     ["/terms", termsMeta, true],
   ] as const;
 
-  it.each(STATIC_ROUTES)("synchronizes full OpenGraph and Twitter metadata for %s", (route, meta, expectsExplicitImage) => {
+  it.each(STATIC_ROUTES)("synchronizes full OpenGraph and Twitter metadata for %s", async (route, candidate, expectsExplicitImage) => {
+    const meta = await candidate;
     expect(meta.alternates?.canonical).toBe(route);
     expect(meta.openGraph).toMatchObject({
       url: route,

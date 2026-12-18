@@ -1,4 +1,7 @@
 import { ImageResponse } from "next/og";
+import { isResolvableEventSlug } from "@/lib/events/resolvable-event-slug";
+import { eventCardData, outingCardData, visitorPhoto, type VisitorCard } from "@/lib/seo/visitor-card";
+import { visitorArtwork } from "./visitor-artwork";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { PLACE_BY_SLUG } from "@/data/places";
@@ -46,7 +49,16 @@ const BRAND_FONTS = Promise.all([
 // so this fixes the deploy error with zero loss of functionality.
 export const runtime = "nodejs";
 
+async function publicEvent(slug: string) {
+  if (!isResolvableEventSlug(slug)) return undefined;
+  if (EVENT_BY_SLUG[slug]) return EVENT_BY_SLUG[slug];
+  // Never trigger a publisher fetch for a crawler. Use the saved public event.
+  const archived = await archivedEventBySlugForRender(slug, { timeoutMs: 2_000 }).catch(() => null);
+  return archived?.event;
+}
+
 export async function GET(request: Request) {
+  let card: VisitorCard | null = null;
   const [caslon400, public400, public600, public700] = await BRAND_FONTS;
   const url = new URL(request.url);
   const type = url.searchParams.get("type") ?? "site";
@@ -87,27 +99,11 @@ export async function GET(request: Request) {
       accent = CATEGORY_BY_SLUG[p.category]?.color ?? accent;
     }
   } else if (type === "event") {
-    // Seed first (free), then the durable archive. EVENT_BY_SLUG holds only
-    // the ~30 hand-authored seed rows, and ingested/live slugs are namespaced
-    // so they can NEVER appear in it — which meant every share of a real feed
-    // event rendered the generic site card: default title, no venue, no date.
-    // The archive is the right second source for a crawler: an event page was
-    // VIEWED before it was shared, and viewing persists the snapshot, so the
-    // row is nearly always there; the bounded read keeps a cold crawler fetch
-    // from hanging, and a miss falls through to the honest generic card
-    // rather than an invented one.
-    const seed = EVENT_BY_SLUG[slug];
-    const archived = seed
-      ? null
-      : await archivedEventBySlugForRender(slug, { timeoutMs: 2_000 }).catch(
-          () => null,
-        );
-    const e = seed ?? archived?.event;
-    if (e) {
-      title = e.title;
-      kicker = `${e.venue_name} · ${new Date(e.starts_at).toLocaleDateString("en-US", { timeZone: "America/New_York", weekday: "long", month: "long", day: "numeric" })}`;
-      accent = CATEGORY_BY_SLUG[e.category]?.color ?? accent;
-    }
+    const event = await publicEvent(slug);
+    if (event) card = eventCardData(event);
+  } else if (type === "outing") {
+    card = await outingCardData(url.searchParams, publicEvent);
+    title = "Plan an outing in Frederick County";
   } else if (type === "municipality") {
     const m = MUNICIPALITY_BY_SLUG[slug];
     if (m) {
@@ -260,8 +256,35 @@ export async function GET(request: Request) {
   const BLURB = story ? 40 : 32;
   const FOOT = story ? 26 : 22;
 
+  // Keep the mark and embedded fonts identical across every social format.
+  const lockup = (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: story ? 20 : 15,
+        color: brandFrame ? PAPER : BRICK,
+        position: "relative",
+      }}
+    >
+      <svg viewBox="0 0 100 100" width={story ? 58 : 44} height={story ? 58 : 44}>
+        <g transform={`translate(0 ${RIPPLE_GEOMETRY.compact.opticalOffsetY})`}>
+          <g fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth={5}>
+            {RIPPLE_GEOMETRY.compact.paths.map((path, index) => (
+              <path key={path} d={path} strokeOpacity={RIPPLE_GEOMETRY.compact.opacities[index]} />
+            ))}
+          </g>
+          <circle cx="50" cy={RIPPLE_GEOMETRY.compact.baseline} r={RIPPLE_GEOMETRY.compact.dotRadius} fill="currentColor" />
+        </g>
+      </svg>
+      <div style={{ fontFamily: SERIF, fontSize: story ? 42 : 32, fontWeight: 400, letterSpacing: -0.5 }}>
+        Frederick Radius
+      </div>
+    </div>
+  );
+
   return new ImageResponse(
-    (
+    card ? visitorArtwork(card, await visitorPhoto(card.photo, story), story, lockup) : (
       <div
         style={{
           width: "100%",
@@ -295,30 +318,7 @@ export async function GET(request: Request) {
           </g>
         </svg>
 
-        {/* Canonical horizontal lockup — two-arc mark + Caslon wordmark. */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: story ? 20 : 15,
-            color: brandFrame ? PAPER : BRICK,
-            position: "relative",
-          }}
-        >
-          <svg viewBox="0 0 100 100" width={story ? 58 : 44} height={story ? 58 : 44}>
-            <g transform={`translate(0 ${RIPPLE_GEOMETRY.compact.opticalOffsetY})`}>
-              <g fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth={5}>
-                {RIPPLE_GEOMETRY.compact.paths.map((path, index) => (
-                  <path key={path} d={path} strokeOpacity={RIPPLE_GEOMETRY.compact.opacities[index]} />
-                ))}
-              </g>
-              <circle cx="50" cy={RIPPLE_GEOMETRY.compact.baseline} r={RIPPLE_GEOMETRY.compact.dotRadius} fill="currentColor" />
-            </g>
-          </svg>
-          <div style={{ fontFamily: SERIF, fontSize: story ? 42 : 32, fontWeight: 400, letterSpacing: -0.5 }}>
-            Frederick Radius
-          </div>
-        </div>
+        {lockup}
         <div style={{ display: "flex", flexDirection: "column", gap: 24, position: "relative" }}>
           {/* Kicker — mono-ish editorial eyebrow, widely tracked
               and uppercased. The Brand Book uses Public Sans / mono
@@ -462,7 +462,9 @@ export async function GET(request: Request) {
       // edge for a day and serve stale while revalidating for a week.
       headers: {
         "Cache-Control":
-          "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
+          type === "event" || type === "outing"
+            ? "public, max-age=60, s-maxage=300"
+            : "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
       },
     },
   );

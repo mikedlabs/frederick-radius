@@ -103,6 +103,8 @@ export async function GET(request: NextRequest) {
 
   const searchContext = {
     origin: context.origin,
+    ...(("source" in context && context.source === "device") || explicitScope === "nearme"
+      ? { eventScope: "nearme" as const } : {}),
     municipality: context.filterMunicipality,
     contextLabel: context.label,
     fallbackReason: context.fallbackReason,

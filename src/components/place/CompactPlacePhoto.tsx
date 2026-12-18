@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { PAPER_CREAM_BLUR } from "@/lib/blur-placeholder";
+import { venuePreview } from "@/lib/venue-preview";
 import { isPlacePhotoFailureSignal, type PlaceCardPhotoResult } from "@/lib/place-card-photo";
 
 /** One display lifecycle per exact source. The parent owns its source plan and
@@ -51,7 +51,7 @@ function SourceImage({ src, size, objectPosition, onResult }: {
   if (result === "failed") return null;
   return <Image ref={imageRef} src={src} alt="" fill loading="lazy"
     sizes={`${size}px`} unoptimized={src.startsWith("/api/place-photo")}
-    placeholder="blur" blurDataURL={PAPER_CREAM_BLUR} className="object-cover"
+    placeholder="blur" blurDataURL={venuePreview(src)} className="object-cover"
     style={objectPosition ? { objectPosition } : undefined}
     data-compact-place-photo={result ?? "pending"}
     onLoad={(event) => report(isPlacePhotoFailureSignal(event.currentTarget) ? "failed" : "loaded")}

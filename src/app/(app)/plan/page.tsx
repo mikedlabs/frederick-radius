@@ -4,7 +4,8 @@ import { socialMetadata } from "@/lib/seo/social-metadata";
 import PlanBuilder from "@/components/plan/PlanBuilder";
 import { decodeSpec, reconstructPlan } from "@/lib/integrations/planner";
 import { PRODUCT_NAMES } from "@/lib/product-names";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
+import { outingCardUrl } from "@/lib/seo/outing-card";
 import MapReturnLink from "@/components/place/MapReturnLink";
 import { clientPlaceBySlug } from "@/lib/loaders/places-client";
 import { parseScope, scopeTownSlug } from "@/lib/scope";
@@ -13,16 +14,29 @@ import type { PlanInputs } from "@/lib/integrations/planner";
 import { normalizeBrowseReturnTo } from "@/lib/browse-return";
 import { planAroundEvent, resolveSharedPlan } from "@/lib/plan/resolve-shared-plan";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/plan" },
-  title: PRODUCT_NAMES.outingPlanner.pageTitle,
-  description: PRODUCT_NAMES.outingPlanner.description,
-  ...socialMetadata({
-    title: "Plan an outing in Frederick County",
-    description: "Build a route from real Frederick County places.",
-    url: "/plan",
-  }),
-};
+// A single request shares the exact resolved stops between preview and page.
+const sharedPlan = cache(async (token: string) => {
+  const spec = decodeSpec(token);
+  return spec ? resolveSharedPlan(spec) : null;
+});
+
+export async function generateMetadata({ searchParams }: {
+  searchParams: Promise<{ p?: string | string[] }>;
+}): Promise<Metadata> {
+  const { p } = await searchParams;
+  const plan = typeof p === "string" && p ? await sharedPlan(p) : null;
+  const image = plan && outingCardUrl(plan.stops);
+  return {
+    alternates: { canonical: "/plan" },
+    title: PRODUCT_NAMES.outingPlanner.pageTitle,
+    description: PRODUCT_NAMES.outingPlanner.description,
+    ...socialMetadata({
+      title: "Plan an outing in Frederick County",
+      description: "Build a route from real Frederick County places.",
+      ...(image ? { image, imageAlt: "A Frederick County outing and its public stops" } : { url: "/plan" }),
+    }),
+  };
+}
 
 /** Shared links land on the itinerary. Everyone else gets the compact,
  * constraint-first builder. */
@@ -36,8 +50,8 @@ export default async function PlanPage({
   // crawlable. An invalid or stale token falls back to the normal
   // builder.
   const { p, place: placeSlug, event: eventSlug, in: scopeParam, returnTo } = await searchParams;
-  const spec = p ? decodeSpec(p) : null;
-  const shared = spec ? await resolveSharedPlan(spec) : null;
+  const spec = typeof p === "string" && p ? decodeSpec(p) : null;
+  const shared = spec && p ? await sharedPlan(p) : null;
   const eventSeed = !p && isResolvableEventSlug(eventSlug)
     ? await planAroundEvent(eventSlug) : null;
   const eventInputs = eventSeed ? decodeSpec(eventSeed.share)?.i : undefined;

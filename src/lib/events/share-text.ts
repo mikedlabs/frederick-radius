@@ -19,7 +19,7 @@ const day = new Intl.DateTimeFormat("en-US", {
   timeZone: EVENT_TZ, weekday: "short", month: "short", day: "numeric", year: "numeric",
 });
 
-function shareWhen(event: EventShareInput): string {
+export function shareWhen(event: EventShareInput): string {
   // A bare civil date must not shift to the previous evening in Frederick.
   const bareDate = /^\d{4}-\d\d-\d\d$/.test(event.starts_at);
   if (!bareDate && !/T.*(?:Z|[+-]\d\d:?\d\d)$/i.test(event.starts_at)) return "";

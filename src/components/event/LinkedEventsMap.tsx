@@ -4,6 +4,7 @@ import { SoldOutLabel } from "./SoldOutLabel";
 import { isSoldOut } from "@/lib/events/ticket-status";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import Image from "next/image";
+import { venuePreview } from "@/lib/venue-preview";
 import Link from "next/link";
 import { ArrowUpRight, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
 import CategoryIcon from "@/components/place/CategoryIcon";
@@ -61,6 +62,7 @@ function AgendaVenue({ visual }: { visual: EventCardVisual }) {
     <div className={styles.preview} data-agenda-venue>
       <span className={styles.thumb}>
         <Image key={identity} src={visibleVisual.src} alt="" fill sizes="72px"
+          placeholder="blur" blurDataURL={venuePreview(visibleVisual.src)}
           style={{ objectFit: "cover", objectPosition: visibleVisual.objectPosition }}
           onLoad={event => inspectLoadedImage(event.currentTarget)} onError={failImage} />
       </span>
@@ -166,6 +168,7 @@ export function LinkedEventsMap({ events, nowISO, selectedId, onSelect, returnTo
               {visibleVisual && (
                 <span className={styles.picture} data-event-map-image={visibleVisual.presentation}>
                   <Image key={identity} src={visibleVisual.src} alt="" fill loading="eager"
+                    placeholder="blur" blurDataURL={venuePreview(visibleVisual.src)}
                     sizes="(min-width: 1200px) 480px, (min-width: 720px) 44vw, 100vw"
                     style={{ objectFit: visibleVisual.presentation === "photo" ? "cover" : "contain",
                       objectPosition: visibleVisual.objectPosition }}

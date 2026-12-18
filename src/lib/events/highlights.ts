@@ -1,7 +1,7 @@
 import { eventCardVisual } from "@/components/event/eventVisuals";
 import { groupShowtimes } from "./showtimes";
 import { isUtilityEvent } from "@/lib/event-kind";
-import { isRangeListing, RANGE_LISTING_MS, type HorizonBounds } from "@/lib/eventHorizon";
+import { isRangeListing, RANGE_LISTING_MS } from "@/lib/eventHorizon";
 import {
   eventHasTrustworthyEnd, isDateOnlyEventAnchor, isEventEnded, isEventLiveNow,
 } from "@/lib/eventWhenLabel";
@@ -11,6 +11,8 @@ import { hasRecommendationAttendance } from "./attendance";
 import { isPublicEvent } from "./classify";
 import { rankRecommendations } from "./lead-rank";
 import { hasUsableTonightOccurrence, type TonightEvent } from "./tonight-occurrence";
+import { eventMatchesHighlightWeekend, nextWeekend, type WindowBounds } from "./weekend";
+export { eventMatchesHighlightWeekend } from "./weekend";
 
 export type EventHighlights = {
   tonight: EventWithMeta[];
@@ -24,14 +26,6 @@ export type EventHighlights = {
    *  forward to the following weekend. */
   weekendWindow: "this" | "next";
 };
-
-type WindowBounds = Pick<HorizonBounds, "now" | "weekendStart" | "weekendEnd">;
-
-function shiftEasternWallMs(ms: number, days: number, hour: number, minute = 0): number {
-  const et = easternParts(new Date(ms));
-  const shifted = easternParts(new Date(Date.UTC(et.year, et.month - 1, et.day + days, 12)));
-  return Date.parse(easternWallToUtcISO(shifted.year, shifted.month, shifted.day, hour, minute));
-}
 
 function eventMatchesUpcomingFallback(event: TonightEvent, now: Date): boolean {
   const start = Date.parse(event.starts_at);
@@ -61,30 +55,6 @@ export function eventMatchesTonight(event: TonightEvent, now: Date, from = board
   if (!eventHasTrustworthyEnd(event)) return start >= from && start > now.getTime();
   return hasUsableTonightOccurrence(event) && Date.parse(event.ends_at) > Math.max(now.getTime(), from) &&
     (start > now.getTime() || isEventLiveNow(event, now));
-}
-
-/** Use the board's Friday 5 PM–Monday midnight Eastern interval. A dated
- * Saturday/Sunday listing can be useful without a clock. A Friday date alone
- * cannot establish that it runs Friday evening. */
-export function eventMatchesHighlightWeekend(event: TonightEvent, bounds: WindowBounds): boolean {
-  const start = Date.parse(event.starts_at);
-  const now = new Date(bounds.now);
-  if (!Number.isFinite(start) || start >= bounds.weekendEnd || isRangeListing(event) || isEventEnded(event, now)) return false;
-  if (event.is_all_day || isDateOnlyEventAnchor(event)) {
-    const end = Date.parse(event.ends_at);
-    if (end - start > RANGE_LISTING_MS && end > bounds.weekendEnd) return false;
-    const startDay = new Date(start);
-    const { year, month, day, weekday } = easternParts(startDay);
-    if (weekday !== 5) return start >= bounds.weekendStart;
-    // A Friday-only date supplies no evening hours. A published all-day span
-    // continuing beyond Saturday midnight does establish a weekend date.
-    return Boolean(event.is_all_day) && easternDayKey(startDay) === easternDayKey(new Date(bounds.weekendStart)) &&
-      end > Date.parse(easternWallToUtcISO(year, month, day + 1, 0, 0));
-  }
-  if (!eventHasTrustworthyEnd(event)) return start >= bounds.weekendStart && start > bounds.now;
-  if (start < bounds.weekendStart && !hasUsableTonightOccurrence(event)) return false;
-  return Date.parse(event.ends_at) > Math.max(bounds.now, bounds.weekendStart) &&
-    (start > bounds.now || isEventLiveNow(event, now));
 }
 
 /** Use the same free-to-display artwork and exact venue photographs as the
@@ -155,11 +125,7 @@ export function selectEventHighlights(
   // roll the weekend shelf forward to next weekend rather than showing an
   // empty "This weekend" panel over hundreds of upcoming listings.
   if (weekend.length === 0 && !weekendIncludesTonight && bounds.now >= bounds.weekendStart) {
-    const nextWeekendBounds: WindowBounds = {
-      now: bounds.now,
-      weekendStart: shiftEasternWallMs(bounds.weekendStart, 7, 17, 0),
-      weekendEnd: shiftEasternWallMs(bounds.weekendEnd, 7, 0, 0),
-    };
+    const nextWeekendBounds = nextWeekend(now);
     const nextWeekendCandidates = eligible.filter(
       (event) => event !== tonight[0] && members.get(event)!.some(row => eventMatchesHighlightWeekend(row, nextWeekendBounds)),
     );

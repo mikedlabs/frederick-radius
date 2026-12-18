@@ -431,6 +431,16 @@ describe("dated result handoffs", () => {
     expect(results.find((result) => result.id === "action:events")?.href).toBe("/events?in=brunswick&d=2026-09-06&tod=evening");
   });
 
+  it.each([
+    ["next weekend", "/events?in=county&lens=weekend-2026-09-11"],
+    ["free events in Brunswick next weekend", "/events?in=brunswick&lens=weekend-2026-09-11&free=1"],
+    ["map free events next weekend in Brunswick", "/events?in=brunswick&lens=weekend-2026-09-11&free=1#events-map"],
+  ])("opens a pinned weekend from %s", (query, href) => {
+    const { results } = qualifiedSearchIndex(query, 8, [], { now: new Date("2026-09-06T22:00:00Z") });
+    expect(results.find(result => result.id === "action:events")?.href).toBe(href);
+    expect(results.some(result => result.href === "/map?t=weekend")).toBe(false);
+  });
+
   it("never passes next weekend into this weekend's map control", () => {
     const results = qualifiedSearchIndex("events next weekend", 8, []).results;
     expect(results.some((result) => result.type === "place")).toBe(false);

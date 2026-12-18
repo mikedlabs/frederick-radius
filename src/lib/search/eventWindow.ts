@@ -3,13 +3,15 @@ import { eventFitsAskIntent } from "@/lib/ask/event-filter";
 import { parseAskIntent } from "@/lib/ask/intent";
 import { parseAskDateTime } from "@/lib/ask/time";
 import { buildHorizonBounds, isRangeListing } from "@/lib/eventHorizon";
+import { eventMatchesHighlightWeekend, nextWeekend, type WeekendLens } from "@/lib/events/weekend";
 import { isUpcomingEvent } from "@/lib/events/visible";
-import { easternDayKey, easternParts } from "@/lib/tz";
+import { easternDayKey } from "@/lib/tz";
 
 export type SearchEventWindow = {
   label: string | null;
   date: string | null;
   freeOnly: boolean;
+  weekendLens?: WeekendLens;
 };
 
 /** Search and Ask use the same occurrence checks. A date is a constraint,
@@ -17,23 +19,19 @@ export type SearchEventWindow = {
 export function searchEventWindow(query: string, now = new Date()) {
   const intent = parseAskIntent(query, now);
   const parsed = parseAskDateTime(query, now);
-  const nextWeekend = /\bnext\s+weekend\b/i.test(query);
   const weekend = intent.timeNeed === "weekend";
-  const clock = easternParts(now);
-  const weekendBounds = weekend
-    ? buildHorizonBounds(nextWeekend
-      ? new Date(Date.UTC(clock.year, clock.month - 1, clock.day + 7, 12))
-      : now)
-    : null;
+  const next = weekend && /\bnext\s+weekend\b/i.test(query) ? nextWeekend(now) : null;
+  const weekendBounds = weekend ? next ?? buildHorizonBounds(now) : null;
   const labels = {
     now: "Happening now", today: "Today", tonight: "Tonight", tomorrow: "Tomorrow",
-    weekend: nextWeekend ? "Next weekend" : "This weekend",
+    weekend: next ? "Next weekend" : "This weekend",
     morning: "This morning", afternoon: "This afternoon",
   } as const;
   const meta: SearchEventWindow = {
     label: intent.timeNeed ? labels[intent.timeNeed] : parsed.dateLabel,
     date: intent.requestedDate,
     freeOnly: intent.budget === "free",
+    ...(next && { weekendLens: next.lens }),
   };
 
   return {
@@ -41,14 +39,7 @@ export function searchEventWindow(query: string, now = new Date()) {
     matches(event: Event): boolean {
       if (!isUpcomingEvent(event, now) || parsed.invalidLocalTime) return false;
       if (intent.budget === "free" && event.is_free !== true) return false;
-      if (weekendBounds) {
-        const start = Date.parse(event.starts_at);
-        const end = Date.parse(event.ends_at);
-        // A broad season/series is not proof of a weekend occurrence.
-        if (isRangeListing(event)) return false;
-        return start < weekendBounds.weekendEnd &&
-          end > Math.max(now.getTime(), weekendBounds.weekendStart);
-      }
+      if (weekendBounds) return eventMatchesHighlightWeekend(event, weekendBounds);
       // A calendar day can be implicit in a clock request. Reuse Ask's
       // bounded time checks rather than interpreting 7 PM in server time.
       if (intent.requestedDate || intent.timeNeed) {

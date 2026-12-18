@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { PAPER_CREAM_BLUR } from "@/lib/blur-placeholder";
+import { venuePreview } from "@/lib/venue-preview";
 import { proxyPhotoAtWidth } from "@/lib/format/img";
 import { placePhotoFailureSignalSrc } from "@/lib/place-card-photo";
 import EventRow, { type EventRowProps } from "./EventRow";
@@ -41,7 +41,7 @@ export default function EventRowMedia({ visual, fallbackVenueSlug, compactCredit
             loading="lazy"
             sizes="64px"
             placeholder="blur"
-            blurDataURL={PAPER_CREAM_BLUR}
+            blurDataURL={venuePreview(visibleVisual.src)}
             className={fit}
             style={visibleVisual.objectPosition ? { objectPosition: visibleVisual.objectPosition } : undefined}
             onLoad={(event) => inspectLoadedImage(event.currentTarget)}

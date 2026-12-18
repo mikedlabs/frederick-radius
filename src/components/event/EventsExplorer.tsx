@@ -19,6 +19,8 @@ import { linkedEventReturnTo, readLinkedEventMap } from "./linkedEventLocation";
 import EventsBoardDock, { type ViewKey, type EventSortKey, type EventBoardFilters } from "@/components/event/EventsBoardDock";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { easternDayKey } from "@/lib/tz";
+import { isWeekendLens, nextWeekend, pinnedWeekend, weekendDates, type WeekendLens } from "@/lib/events/weekend";
+import type { TimeKey } from "./boardCaption";
 import CollapsibleSection from "@/components/ui/CollapsibleSection";
 import { isUtilityEvent } from "@/lib/event-kind";
 import { buildHorizonBounds, groupByHorizon, isRangeListing, RANGE_LISTING_STALE_AFTER_MS } from "@/lib/eventHorizon";
@@ -87,7 +89,7 @@ const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffec
 // The matching public destination still works in a fresh tab without this value.
 let pendingMapReturn: { href: string; q: string } | null = null;
 
-export type TimeKey = "all" | "today" | "weekend" | "week";
+export type { TimeKey } from "./boardCaption";
 
 /** A device-relative ranking must see the complete event population before it
  * can honestly say "near you." Town and category filters already trigger the
@@ -397,7 +399,7 @@ export function eventsBrowseRequest(forceRefresh = false): {
 // ViewState shape has no free-text field. "all" and the forward-compat
 // "upcoming" both mean "no time constraint" here.
 const timeToWhen = (t: TimeKey): When | undefined =>
-  t === "all" ? undefined : t;
+  t === "all" || isWeekendLens(t) ? undefined : t;
 const whenToTime = (w?: When): TimeKey =>
   w === "today" || w === "weekend" || w === "week" ? w : "all";
 
@@ -414,7 +416,7 @@ function dayKeyEastern(iso: string): string {
  */
 export function eventMatchesTimeWindow(
   event: Pick<EventWithMeta, "starts_at" | "ends_at" | "is_all_day">,
-  time: TimeKey,
+  time: Exclude<TimeKey, WeekendLens>,
   bounds: {
     now: number;
     next24: number;
@@ -469,6 +471,9 @@ function filterBoardEvents(pool: EventWithMeta[], filters: EventBoardFilters, bo
   const term = q.trim().toLowerCase();
   const clock = new Date(bounds.now);
   const tonight = !day && lens === "today" && tod === "evening" ? boardEveningStart(clock) : null;
+  // Resolve the pinned Friday once per filter change, never once per row.
+  const time = day ? "all" : lens;
+  const window = isWeekendLens(time) ? pinnedWeekend(time, bounds.now) : time;
   return pool.filter((e) => {
     // FINISHED events never render, on ANY path. The horizon grouping
     // already dropped them, but the flat paths — the week ribbon's ?d= day
@@ -476,8 +481,10 @@ function filterBoardEvents(pool: EventWithMeta[], filters: EventBoardFilters, bo
     // only, so tapping "today" at 11 PM listed the whole day's ended
     // events as if they were still worth your time. One gate here covers
     // every mode. (All-day events run to the end of their Eastern day.)
-    if (!eventMatchesTimeWindow(e, day ? "all" : lens, bounds) &&
-        !(lens === "weekend" && !day && eventMatchesHighlightWeekend(e, bounds))) return false;
+    if (typeof window !== "string") {
+      if (!eventMatchesHighlightWeekend(e, window)) return false;
+    } else if (!eventMatchesTimeWindow(e, window, bounds) &&
+        !(window === "weekend" && eventMatchesHighlightWeekend(e, bounds))) return false;
     // Day filter wins over time-window filters when both are set.
     if (day && dayKeyEastern(e.starts_at) !== day) return false;
     if (town && e.municipality !== town) return false;
@@ -638,9 +645,9 @@ export default function EventsExplorer({
 
     setCat(parsed.cats?.[0] ?? null);
     setTime(
-      lens === "all" || lens === "today" || lens === "weekend" || lens === "week"
+      lens === "all" || lens === "today" || lens === "weekend" || lens === "week" || isWeekendLens(lens)
         ? lens
-        : whenToTime(parsed.when),
+        : lens === "next-weekend" ? nextWeekend(new Date(clock())).lens : whenToTime(parsed.when),
     );
     // Canonical ?in= wins, then legacy ?m= (upgraded on the next URL write),
     // then the shared scope. A remembered Events-only town is the final
@@ -676,7 +683,7 @@ export default function EventsExplorer({
         ? sortParam
         : null,
     );
-  }, []);
+  }, [clock]);
 
   const applyBrowsePayload = useCallback((payload: BrowseResponse) => {
     const generatedAt = Date.parse(payload.generatedAt);
@@ -1127,7 +1134,7 @@ export default function EventsExplorer({
   // event-derived towns list — a town with zero matching events would
   // otherwise render as its raw slug ("burkittsville") in the zero state.
   if (town) relaxations.push({ key: "town", label: towns.find((t) => t.slug === town)?.name ?? MUNICIPALITY_BY_SLUG[town]?.name ?? town, drop: () => chooseTown(null) });
-  if (time !== "all") relaxations.push({ key: "time", label: time === "today" ? "Today" : time === "weekend" ? "This weekend" : "This week", drop: () => setTime("all") });
+  if (time !== "all") relaxations.push({ key: "time", label: isWeekendLens(time) ? weekendDates(time) : time === "today" ? "Today" : time === "weekend" ? "This weekend" : "This week", drop: () => setTime("all") });
   if (day) relaxations.push({ key: "day", label: "That day", drop: () => setDay(null) });
 
   const emptyState = eventsEmptyState({
@@ -1350,10 +1357,11 @@ export default function EventsExplorer({
           nowISO={nowISO}
           coverage={completeHighlights ? "complete" : loadingAll ? "loading" : "partial"}
           onSelectWindow={(window) => {
-            setTime(window === "tonight" ? "today" : "weekend");
+            const pinned = window === "weekend" && highlights.weekendWindow === "next";
+            setTime(window === "tonight" ? "today" : pinned ? nextWeekend(new Date(now)).lens : "weekend");
             setTod(window === "tonight" && highlights.tonightWindow === "tonight" ? "evening" : null);
             setDay(null);
-            document.querySelector<HTMLButtonElement>(`button[data-events-preset="${window}"]`)?.focus({ preventScroll: true });
+            document.querySelector<HTMLButtonElement>(pinned ? ".eb-filter-trigger" : `button[data-events-preset="${window}"]`)?.focus({ preventScroll: true });
           }}
         />
       )}

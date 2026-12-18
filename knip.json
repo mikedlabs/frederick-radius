@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  "entry": [
+    "scripts/*.{ts,tsx,mts,js,mjs,cjs}",
+    "scripts/**/cli.{ts,mjs}",
+    "tests/fixtures/transit-map-geometry-maplib.ts",
+    "src/{proxy,instrumentation,instrumentation-client}.ts!",
+    "src/app/**/{icon,apple-icon,opengraph-image,twitter-image,sitemap,robots,manifest}.{ts,tsx}!"
+  ],
+  "ignoreDependencies": ["@fontsource-variable/public-sans", "@fontsource/libre-caslon-display", "tailwindcss"],
+  "project": ["src/**/*.{ts,tsx}!", "scripts/**/*.{ts,tsx,mts,mjs,js,cjs}", "tests/**/*.{ts,tsx,mjs}", "e2e/**/*.ts", ".storybook/**/*.{ts,tsx}"]
+}

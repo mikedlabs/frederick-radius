@@ -35,11 +35,11 @@ function WindowHeading({ window, tonightWindow, weekendWindow, onSelectWindow }:
   const heading = tonight
     ? tonightWindow === "upcoming" ? "Coming up next" : tonightWindow === "today" ? "Today" : "Tonight"
     : weekendWindow === "next" ? "Next weekend" : "This weekend";
-  const canFilterWindow = Boolean(onSelectWindow) && (tonight ? tonightWindow !== "upcoming" : weekendWindow === "this");
+  const canFilterWindow = !tonight || tonightWindow !== "upcoming";
   return <div className={styles.headingRow}>
     <h2 id={`events-overview-${window}`}>{heading}</h2>
     {canFilterWindow && onSelectWindow && <button type="button" className={styles.windowLink} data-events-window-link={window}
-      aria-label={tonight ? `See all events ${tonightWindow}` : "See all events this weekend"} onClick={() => onSelectWindow(window)}>
+      aria-label={tonight ? `See all events ${tonightWindow}` : `See all events ${weekendWindow} weekend`} onClick={() => onSelectWindow(window)}>
       See all <ArrowRight size={15} strokeWidth={1.9} aria-hidden="true" />
     </button>}
   </div>;

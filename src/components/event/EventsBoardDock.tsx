@@ -16,6 +16,7 @@ import {
   CalendarDays,
   Map as MapIcon,
   CalendarRange,
+  Check,
   ChevronDown,
   Search,
   SlidersHorizontal,
@@ -54,6 +55,7 @@ import {
   type IntentId,
 } from "@/lib/events/intents";
 import type { Daypart } from "@/lib/daypart";
+import { nextWeekend, weekendDates } from "@/lib/events/weekend";
 import {
   WHEN_PRESETS,
   activeWhenPreset,
@@ -594,9 +596,11 @@ export default function EventsBoardDock(props: EventsBoardDockProps) {
     applyFilters({ ...filters, lens: selected ? "all" : preset.lens, tod: selected ? null : preset.tod, day: null }, false);
   };
   const pickDay = (key: string | null) => edit(key ? { day: key, lens: "all", tod: null } : { day: null });
+  const nextLens = useMemo(() => pane === "when" ? nextWeekend(new Date(nowISO)).lens : null, [nowISO, pane]);
   const jumpNextWeekend = () => {
+    if (!nextLens) return;
     haptic("light");
-    edit({ lens: "weekend", tod: null, day: null });
+    edit({ lens: draft.lens === nextLens ? "all" : nextLens, day: null });
   };
   const closeMobileDisplay = () => closeDisplay(mobileDisplayRef.current);
   const viewLabel = VIEW_ITEMS.find((item) => item.key === view)?.label ?? "List";
@@ -995,10 +999,10 @@ export default function EventsBoardDock(props: EventsBoardDockProps) {
                 onPickDay={pickDay}
               />
 
-              <button type="button" className="eb-jumpwk tap-44" onClick={jumpNextWeekend}>
-                <CalendarRange className="h-[15px] w-[15px]" strokeWidth={2.1} aria-hidden />
-                Jump to next weekend
-              </button>
+              {nextLens && <button type="button" className="eb-jumpwk tap-44" aria-pressed={draft.lens === nextLens} onClick={jumpNextWeekend}>
+                {draft.lens === nextLens ? <Check size={15} aria-hidden /> : <CalendarRange size={15} aria-hidden />}
+                Next weekend · {weekendDates(nextLens)}
+              </button>}
 
               {/* Any date, any distance — the week ribbon only reaches seven
                   days, and "get me to December" took a scroll marathon (beta
