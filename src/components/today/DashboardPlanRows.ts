@@ -5,12 +5,13 @@ import { readCachedSavedEvents } from "@/lib/saved/hydration-cache";
 import { withBrowseReturnTo } from "@/lib/browse-return";
 import { savedOutingDetails, savedOutingHref, type SavedOuting } from "@/lib/saved-outings";
 import { localDiscoveryPlace } from "@/lib/today/discovery-places";
+import { arrivalTiming, departureLabel, matchesArrival, type ArrivalPlan } from "@/lib/plan/arrival";
 import { easternDayKey } from "@/lib/tz";
 import { availableEvents, type DashboardEvent, type DashboardPick, type SavedTime } from "./DashboardPicksTime";
 
 type PlanRow = {
   key: string; title: string; detail: string; href: string;
-  pick?: DashboardPick; time?: string; startsAt?: string;
+  pick?: DashboardPick; time?: string; startsAt?: string; departure?: string;
 };
 const clock = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" });
 
@@ -18,8 +19,9 @@ const clock = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", h
  * appointments for each place. Only the draft start and the actual published
  * event start may carry a clock. Private names stay off the URL. */
 export function dashboardPlanRows({
-  outings, saved, places, events, savedTimes = [], now, selected, returnTo,
+  outings, saved, places, events, arrival = null, savedTimes = [], now, selected, returnTo,
 }: {
+  arrival?: ArrivalPlan | null;
   outings: readonly SavedOuting[]; saved: SavedRef[]; places: Set<string>;
   events: DashboardEvent[]; savedTimes?: readonly SavedTime[]; now: Date; selected: Date; returnTo: string;
 }) {
@@ -51,9 +53,19 @@ export function dashboardPlanRows({
   const savedEvents = new Set(ids.map(id => bindings.get(id)?.slug ?? id));
   // A warm alias can identify a save, but only this snapshot supplies the
   // occurrence, ticket status and clock. A deleted event stays missing.
-  const matches = events.filter(event => savedEvents.has(event.slug));
-  for (const [slug, title, venue, municipality, start, end, verifiedUntil, status] of savedTimes) {
-    if (!savedEvents.has(slug)) continue;
+  // A midnight show might require leaving the evening before. Offer a listing
+  // check that evening without pretending tomorrow's show is in today's feed.
+  const plannedToday = arrival && arrival.start > now.getTime() &&
+    [arrival.start, arrivalTiming(arrival.start, arrival).leave].some(at => easternDayKey(new Date(at)) === day)
+    ? arrival : null;
+  function include(slug: string, iso: string, until?: number, venueKey?: string | null) {
+    if (plannedToday?.slug !== slug) return savedEvents.has(slug);
+    // Never let a bookmarked reschedule stand in for the selected showtime.
+    return until !== undefined && until > now.getTime() && matchesArrival(plannedToday, slug, Date.parse(iso), venueKey);
+  }
+  const matches = events.filter(event => include(event.slug, event.starts_at, event.verifiedUntil, event.arrivalVenueKey));
+  for (const [slug, title, venue, municipality, start, end, verifiedUntil, status, venueKey] of savedTimes) {
+    if (!include(slug, start, verifiedUntil, venueKey)) continue;
     matches.push({
       slug, title, venue, municipality, starts_at: start, ends_at: end, verifiedUntil,
       time: formatEventTime(start), visual: null, ticket_status: status ?? undefined,
@@ -67,8 +79,11 @@ export function dashboardPlanRows({
   for (const event of availableEvents(matches, now, now)) {
     const town = event.venue === "Online" ? undefined : MUNICIPALITY_BY_SLUG[event.municipality]?.name;
     const detail = town && town !== event.venue ? `${event.venue} · ${town}` : event.venue;
+    const departure = plannedToday?.slug === event.slug
+      ? departureLabel(plannedToday.start, plannedToday, now.getTime()) ?? undefined : undefined;
     scheduled.push({
-      key: `event:${event.slug}`, href: withBrowseReturnTo(`/events/${event.slug}`, returnTo),
+      key: `event:${event.slug}`, href: withBrowseReturnTo(`/events/${event.slug}`, returnTo) + (departure ? "#arrival" : ""),
+      departure,
       title: event.title, detail, startsAt: event.starts_at, time: event.time,
       pick: { type: "event", slug: event.slug, title: event.title, subtitle: event.venue, event },
     });
@@ -85,9 +100,12 @@ export function dashboardPlanRows({
   }
   const at = Math.max(now.getTime(), selected.getTime());
   scheduled.sort((a, b) => Date.parse(a.startsAt!) - Date.parse(b.startsAt!));
-  const upNext = scheduled.findIndex(row => Date.parse(row.startsAt!) >= at);
+  const chosen = scheduled.findIndex(row => row.departure);
+  const recheck = plannedToday && chosen < 0
+    ? withBrowseReturnTo(`/events/${plannedToday.slug}`, returnTo) : null;
+  const upNext = chosen >= 0 ? chosen : scheduled.findIndex(row => Date.parse(row.startsAt!) >= at);
   const start = upNext < 0 ? Math.max(0, scheduled.length - 3) : Math.max(0, upNext - 1);
   const rows = [...scheduled.slice(start), ...drafts, ...untimed].slice(0, 3);
   const hasOtherEvents = [...savedEvents].some(slug => !rows.some(row => row.key === `event:${slug}`));
-  return { rows, nextKey: scheduled[upNext]?.key, hasOtherEvents, lapse };
+  return { rows, nextKey: scheduled[upNext]?.key, hasOtherEvents, lapse, recheck };
 }

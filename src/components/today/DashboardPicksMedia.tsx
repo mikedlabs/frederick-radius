@@ -27,8 +27,7 @@ export function useDashboardOrigin(initialScope: Scope, section: string) {
 
 /** A selection owns both its pixels and its credit. Keep the latter outside
  * all destination links, including the smaller itinerary rows. */
-export function useDashboardPhoto(pick: DashboardPick | undefined) {
-  const sizes = "54px";
+export function useDashboardPhoto(pick: DashboardPick | undefined, sizes = "54px") {
   const [state, setState] = useState<PlaceCardPhotoState | null>(null);
   const plan = pick && "photoPlan" in pick ? pick.photoPlan : null;
   const source = plan ? selectedPlaceCardPhoto(plan, state) : null;

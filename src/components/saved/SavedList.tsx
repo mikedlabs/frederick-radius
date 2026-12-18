@@ -1,5 +1,7 @@
 "use client";
 
+import SavedArrival from "./SavedArrival";
+import { useArrivalPlan } from "@/hooks/useArrivalPlan";
 import ParkedGarage from "@/components/parking/ParkedGarage";
 import { useParkedGarage } from "@/hooks/useParkedGarage";
 import { eventDecisionVerification } from "@/lib/events/decision-verification";
@@ -458,6 +460,9 @@ export default function SavedList({
   const mounted = useMounted();
   const items = useSavedList();
   const parked = useParkedGarage();
+  const { plan: arrival, status: arrivalStatus } = useArrivalPlan();
+  const arrivalRow = arrival ? <SavedArrival plan={arrival} /> : arrivalStatus === "unavailable"
+    ? <p role="status">Can’t read arrival plans on this device.</p> : null;
   const savedOutings = useSavedOutings();
   const { stores, stops: savedTransitStops, buses: savedTransitBuses, pending: ridesPending, unavailable: ridesUnavailable } = useSavedRides();
   const SavedTransitSection = stores?.Section;
@@ -1099,6 +1104,7 @@ export default function SavedList({
       <div aria-busy="true" className="space-y-4">
         <Masthead stand="Loading saved places" />
         <ParkedGarage />
+        {arrivalRow}
         {savedOutings.status !== "loading" && <SavedOutings snapshot={savedOutings} />}
         <div className="space-y-3">
           <Skeleton.Block height={46} round="var(--app-radius-sm)" />
@@ -1127,8 +1133,10 @@ export default function SavedList({
   ) {
     return (
       <div className="space-y-4">
-        <Masthead stand={parked ? "Parking saved on this device" : "Nothing saved yet"} />
-        {parked ? <ParkedGarage /> : <><EmptyState /><KeepRadiusCard variant="row" /></>}
+        <Masthead stand={arrival ? "On this device" : parked ? "Parking saved on this device" : "Nothing saved yet"} />
+        {parked && <ParkedGarage />}
+        {arrivalRow}
+        {!parked && !arrival && <><EmptyState /><KeepRadiusCard variant="row" /></>}
       </div>
     );
   }
@@ -1361,6 +1369,7 @@ export default function SavedList({
       />
 
       <ParkedGarage venue={venue} />
+      {arrivalRow}
 
       <SavedOutings snapshot={savedOutings} />
 

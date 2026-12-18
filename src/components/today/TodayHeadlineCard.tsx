@@ -44,6 +44,7 @@ export default function TodayHeadlineCard({
 }) {
   const { identity, visibleVisual, failImage: unavailable, inspectLoadedImage } = useEventVisualLifecycle(visual);
 
+  const thumbnailSizes = saveName && !priority ? "auto, (max-width: 360px) calc(100vw - 76px), 128px" : undefined;
   const save = saveName && <ItineraryButton eventId={eventSlug} eventName={saveName} appearance="plain" />;
 
   if (layout === "row") {
@@ -97,7 +98,7 @@ export default function TodayHeadlineCard({
         className="focus-ring-inset group block min-w-0 supports-[selector(:has(*))]:outline-none!"
       >
         {visibleVisual?.presentation === "artwork" ? (
-          <EventArtwork visual={visibleVisual} priority={priority} credit={false} frame="poster"
+          <EventArtwork visual={visibleVisual} priority={priority} sizes={thumbnailSizes} credit={false} frame="poster"
             className="mt-4" onUnavailable={unavailable} />
         ) : visibleVisual ? (
           <figure
@@ -105,7 +106,7 @@ export default function TodayHeadlineCard({
           >
             <Image key={identity} src={placePhotoFailureSignalSrc(visibleVisual.src)} alt="" fill priority={priority}
               unoptimized={visibleVisual.src.startsWith("/api/place-photo")}
-              sizes={saveName ? "(max-width: 360px) 100vw, (max-width: 600px) 48vw, 240px" : "(max-width: 640px) 100vw, 720px"}
+              sizes={thumbnailSizes ?? (saveName ? "(max-width: 360px) 100vw, (max-width: 600px) 48vw, 240px" : "(max-width: 640px) 100vw, 720px")}
               placeholder="blur" blurDataURL={PAPER_CREAM_BLUR}
               className={saveName ? "object-cover" : "ken-burns object-cover"}
               style={{ objectPosition: visibleVisual.objectPosition }}

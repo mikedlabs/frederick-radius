@@ -21,17 +21,13 @@ import type {
   SwappableOutingCatalog,
   SwappableOutingPreset,
 } from "@/lib/today/swappable-outings";
+import { outingSelection, readOutingSelection, resolveOutingSelection, type OutingSelection } from "@/lib/today/outing-selection";
 import { haptic } from "@/lib/haptics";
 import styles from "./TodayLayout.module.css";
 
 const CUSTOM_OUTING_KEY = "fr:today-outing-custom:v1";
 const SAVED_OUTING_META_KEY = "fr:saved-outing-meta:v1";
 const SAVED_OUTING_META_EVENT = "fr:saved-outing-meta";
-
-type SavedCustomState = {
-  outingId: string;
-  stops: OutingStopOption[];
-};
 
 /**
  * Interactive swappable Today outing hero.
@@ -58,8 +54,7 @@ export default function SwappableTodayOuting({
       : undefined) ??
     catalog.outings[0];
 
-  const [selectedOutingId, setSelectedOutingId] = useState<string | null>(null);
-  const [customStops, setCustomStops] = useState<OutingStopOption[] | null>(null);
+  const [selection, setSelection] = useState<OutingSelection | null>(null);
   const [panel, setPanel] = useState<"closed" | "pick-outing" | "edit-stops">("closed");
   const [swappingIndex, setSwappingIndex] = useState<number | null>(null);
   const [savedNotice, setSavedNotice] = useState(false);
@@ -68,40 +63,28 @@ export default function SwappableTodayOuting({
   // Hydrate saved customization once on mount
   useEffect(() => {
     try {
-      const raw = window.localStorage.getItem(CUSTOM_OUTING_KEY);
-      if (!raw) return;
-      const parsed = JSON.parse(raw) as SavedCustomState;
-      if (
-        typeof parsed.outingId === "string" &&
-        catalog.outings.some((o) => o.id === parsed.outingId) &&
-        Array.isArray(parsed.stops) &&
-        parsed.stops.length > 0
-      ) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- post-mount hydration of local outing customization
-        setSelectedOutingId(parsed.outingId);
-        setCustomStops(parsed.stops);
-      }
+      const saved = readOutingSelection(window.localStorage.getItem(CUSTOM_OUTING_KEY));
+      if (!saved) return;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- post-mount hydration of local outing customization
+      setSelection(saved);
     } catch {
       // Ignore storage errors
     }
-  }, [catalog.outings]);
+  }, []);
 
-  const activeOuting =
-    (selectedOutingId
-      ? catalog.outings.find((o) => o.id === selectedOutingId)
-      : undefined) ?? defaultOuting;
+  const current = resolveOutingSelection(selection, catalog);
+  const activeOuting = current?.outing ?? defaultOuting;
+  const customStops = current?.stops ?? null;
   const stops = customStops ?? activeOuting.stops;
   const isDefaultDowntown =
     activeOuting.id === "downtown-frederick-2h" && customStops === null;
-  const isCustomized =
-    selectedOutingId !== null || customStops !== null;
+  const isCustomized = selection !== null;
 
   const persistCustomization = (outingId: string, nextStops: OutingStopOption[]) => {
+    const next = outingSelection(outingId, nextStops);
+    setSelection(next);
     try {
-      window.localStorage.setItem(
-        CUSTOM_OUTING_KEY,
-        JSON.stringify({ outingId, stops: nextStops } satisfies SavedCustomState),
-      );
+      window.localStorage.setItem(CUSTOM_OUTING_KEY, JSON.stringify(next));
     } catch {
       // Ignore storage quota errors
     }
@@ -109,8 +92,6 @@ export default function SwappableTodayOuting({
 
   const selectOuting = (preset: SwappableOutingPreset) => {
     haptic("light");
-    setSelectedOutingId(preset.id);
-    setCustomStops(null);
     setSwappingIndex(null);
     setSavedNotice(false);
     persistCustomization(preset.id, preset.stops);
@@ -125,7 +106,6 @@ export default function SwappableTodayOuting({
   const swapStop = (index: number, replacement: OutingStopOption) => {
     haptic("light");
     const nextStops = stops.map((item, i) => (i === index ? replacement : item));
-    setCustomStops(nextStops);
     setSwappingIndex(null);
     setSavedNotice(false);
     persistCustomization(activeOuting.id, nextStops);
@@ -133,8 +113,7 @@ export default function SwappableTodayOuting({
 
   const resetOuting = () => {
     haptic("light");
-    setSelectedOutingId(null);
-    setCustomStops(null);
+    setSelection(null);
     setSwappingIndex(null);
     setSavedNotice(false);
     try {
@@ -201,6 +180,9 @@ export default function SwappableTodayOuting({
 
   return (
     <div data-swappable-today-outing={activeOuting.id} className="min-w-0 max-w-full space-y-[6px]">
+      {selection && !current && <p className="text-sm text-[var(--app-ink-2)]" role="status">
+        A stop in your saved route needs checking. Showing the suggested route.
+      </p>}
       <Link
         href={cardHref}
         prefetch={false}
@@ -240,7 +222,7 @@ export default function SwappableTodayOuting({
           ) : (
             <span className={styles.outingReason}>
               {customStops
-                ? stops.map((s) => s.name).join(" -> ")
+                ? stops.map((s) => s.name).join(" · ")
                 : activeOuting.subtitle}
             </span>
           )}
@@ -430,15 +412,11 @@ export default function SwappableTodayOuting({
                         <Link
                           href={`/places/${stop.slug}`}
                           prefetch={false}
-                          className="block truncate text-[14px] font-semibold underline-offset-2 hover:underline"
-                          style={{ color: "var(--app-ink)" }}
+                          className="flex min-h-11 flex-col justify-center [overflow-wrap:anywhere] underline-offset-2 hover:underline"
                         >
-                          {stop.name}
+                          <span className="text-[.9375rem] font-semibold text-[var(--app-ink)]">{stop.name}</span>
+                          <span className="text-[.8125rem] text-[var(--app-ink-2)]">{stop.categoryLabel} · {stop.townName}</span>
                         </Link>
-                        <p className="truncate text-[12px]" style={{ color: "var(--app-ink-3)" }}>
-                          {stop.categoryLabel} · {stop.townName}
-                          {stop.openNow ? " · Open now" : ""}
-                        </p>
                       </div>
                     </div>
                     <button
@@ -479,13 +457,8 @@ export default function SwappableTodayOuting({
                             >
                               <CategoryShapeGlyph familyId={alt.family} size="sm" />
                               <span className="min-w-0 flex-1">
-                                <span className="block truncate text-[13px] font-semibold" style={{ color: "var(--app-ink)" }}>
-                                  {alt.name}
-                                </span>
-                                <span className="block truncate text-[11.5px]" style={{ color: "var(--app-ink-3)" }}>
-                                  {alt.townName}
-                                  {alt.openNow ? " · Open now" : ""}
-                                </span>
+                                <span className="block text-sm font-semibold text-[var(--app-ink)] [overflow-wrap:anywhere]">{alt.name}</span>
+                                <span className="block text-[.8125rem] text-[var(--app-ink-2)] [overflow-wrap:anywhere]">{alt.townName}</span>
                               </span>
                             </button>
                           ))}

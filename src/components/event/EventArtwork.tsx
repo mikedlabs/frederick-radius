@@ -18,11 +18,13 @@ export default function EventArtwork({
   className,
   onUnavailable,
   frame = "standard",
+  sizes = "(max-width: 720px) 100vw, 720px",
 }: {
   visual: EventCardVisual;
   priority?: boolean;
   /** Cards render credit outside their stretched event link. */
   credit?: boolean;
+  sizes?: string;
   className?: string;
   onUnavailable?: () => void;
   /** Leads (Today and Events) give intact publisher artwork a wider, unpadded
@@ -47,7 +49,7 @@ export default function EventArtwork({
           alt=""
           fill
           priority={priority}
-          sizes="(max-width: 720px) 100vw, 720px"
+          sizes={sizes}
           className={frame === "poster" ? "object-contain object-left" : "object-contain p-3"}
           onLoad={(event) => {
             const image = event.currentTarget;

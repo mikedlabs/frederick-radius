@@ -55,6 +55,9 @@ import EventVenuePhoto from "@/components/event/EventVenuePhoto";
 import EventArtwork from "@/components/event/EventArtwork";
 import EventSourceLink from "@/components/event/EventSourceLink";
 import { eventCardVisual } from "@/components/event/eventVisuals";
+import ArrivalPlanner from "@/components/event/ArrivalPlanner";
+import { eventArrivalDeadline } from "@/lib/events/decision-verification";
+import { isResolvableEventSlug } from "@/lib/events/resolvable-event-slug";
 import GettingThere from "@/components/event/GettingThere";
 import VenueMiniMap from "@/components/event/VenueMiniMap";
 import { eventSaveCount } from "@/lib/loaders/eventSaves";
@@ -86,7 +89,7 @@ import { eventTravel } from "@/lib/events/event-travel";
 import { eventDecisionLocation, eventTimeCaution } from "@/lib/events/decision-facts";
 import { isDateOnlyEventAnchor } from "@/lib/eventWhenLabel";
 import { eventBeforeShowLink, eventDetailDestinations, eventPlanLink } from "@/lib/events/detail-destinations";
-import { beforeShowEventEligibility } from "@/lib/plan/before-show";
+import { arrivalVenueIdentity, beforeShowEventEligibility, canOfferBeforeShowDinner } from "@/lib/plan/before-show";
 import { eventPlanEligibility } from "@/lib/plan/event-plan-eligibility";
 import { withBrowseReturnTo } from "@/lib/browse-return";
 import { googleMapsDirections, googleMapsDirectionsToAddress } from "@/lib/integrations/deeplinks";
@@ -532,6 +535,11 @@ export default async function EventPage({
   const moreUpcoming = related.moreUpcoming;
   const nearbyFood = nearby.food;
   const nearbyParking = nearby.parking;
+  const offerDinner = beforeShow.eligible && canOfferBeforeShowDinner(Date.parse(event.starts_at), nowMs);
+  const arrivalVenue = beforeShow.eligible && !multipleSites && !event.is_all_day &&
+    !isDateOnlyEventAnchor(event) && isResolvableEventSlug(event.slug)
+    ? arrivalVenueIdentity(event, venuePlace ?? null) : null;
+  const arrivalDeadline = arrivalVenue ? eventArrivalDeadline(event, new Date(nowMs)) : null;
   const travel = eventTravel(event, venuePlace, new Date(nowMs));
   const firstLineupDates = lineup.slice(0, 4);
   const moreLineupDates = lineup.slice(4, 30);
@@ -764,6 +772,10 @@ export default async function EventPage({
             )}
           </dl>
           {eventVisual?.presentation === "artwork" && <EventArtwork visual={eventVisual} />}
+          {arrivalVenue && arrivalDeadline !== null && <ArrivalPlanner key={`${event.slug}:${event.starts_at}:${arrivalVenue.key}`}
+            venue={arrivalVenue}
+            slug={event.slug} title={eventDisplayTitle(event)} start={Date.parse(event.starts_at)}
+            deadline={arrivalDeadline} soldOut={soldOut} />}
           {travel && <GettingThere key={event.slug} travel={travel} />}
           {desc && (
             <div className="max-w-[68ch] text-[15px] leading-relaxed" style={{ color: "var(--app-ink-2)" }}>
@@ -944,13 +956,13 @@ export default async function EventPage({
         );
       })()}
 
-      {(eventPlan.eligible || beforeShow.eligible) && !multipleSites && (
+      {(eventPlan.eligible || offerDinner) && !multipleSites && (
         <section
           aria-label="Plan this visit"
           className="border-y py-4"
           style={{ borderColor: "var(--app-border)" }}
         >
-          {beforeShow.eligible && (
+          {offerDinner && (
             <Link href={eventBeforeShowLink(event.slug, returnTo)} prefetch={false}
               className="tap-44 inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4"
               style={{ color: "var(--app-link)" }}>

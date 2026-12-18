@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import type { ArrivalPlan } from "@/lib/plan/arrival";
 import type { SavedRef } from "@/hooks/useSaved";
 import { Suspense } from "react";
 import DashboardPlan from "./DashboardPlan";
@@ -10,7 +11,8 @@ import { CoverLink } from "./TodayCover";
 import { readLinkedEventMap } from "@/components/event/linkedEventLocation";
 
 vi.mock("./DayScenes", () => ({ DayPhoto: () => null }));
-const device = vi.hoisted(() => ({ saved: [] as SavedRef[], waiting: false }));
+const device = vi.hoisted(() => ({ saved: [] as SavedRef[], waiting: false, plan: null as ArrivalPlan | null }));
+vi.mock("@/hooks/useArrivalPlan", () => ({ useArrivalPlan: () => ({ plan: device.plan, status: "ready" }) }));
 vi.mock("@/hooks/useSaved", () => ({ useSavedList: () => device.saved }));
 vi.mock("@/hooks/useSavedOutings", () => ({ useSavedOutings: () => ({ status: "ready", outings: [] }) }));
 vi.mock("@/hooks/useFollows", () => ({ useFollowedSlugs: () => ({ slugs: new Set(), loading: false }) }));
@@ -67,6 +69,40 @@ it("renders the public agenda even when the personal plan is waiting for the bro
 });
 
 describe("Returning for a show", () => {
+  it("removes misleading travel actions after a move at the same start", () => {
+    device.saved = [{ type: "event", id: show.slug, saved_at: "2026-12-12T20:00:00Z" }];
+    device.plan = { title: show.title, slug: show.slug, start: Date.parse(show.starts_at), dinner: true, minutes: 20, mode: "drive",
+      venue: { key: "W".repeat(22), name: "Old venue" } };
+    try {
+      const html = renderToStaticMarkup(<DashboardPlanView initialScope="county"
+        events={[{ ...show, arrivalVenueKey: "N".repeat(22), verifiedUntil: Date.parse(show.starts_at) }]} savedTimes={[]} />);
+      expect(html).toContain("Check time and venue");
+      expect(html).not.toMatch(/Leave by|#events-map=|before-the-show|\/parking#/);
+    } finally {
+      device.plan = null;
+      device.saved = [];
+    }
+  });
+
+  it("keeps the dinner link and drops parking on foot, without implying ticket availability", () => {
+    device.saved = [];
+    device.plan = { title: "Original", slug: show.slug, start: Date.parse(show.starts_at), dinner: true, minutes: 20, mode: "walk",
+      venue: { key: "W".repeat(22), name: show.venue } };
+    try {
+      const html = renderToStaticMarkup(<DashboardPlanView initialScope="county"
+        events={[{ ...show, arrivalVenueKey: "W".repeat(22), verifiedUntil: Date.parse(show.starts_at) }]} savedTimes={[]} />);
+      expect(html).toContain("My plan");
+      expect(html).toContain("Leave by 5:45 PM");
+      expect(html).toContain("Starts 7:30 PM");
+      expect(html).toContain("Sold out");
+      expect(html).toContain("/events/downtown-evening/before-the-show?");
+      expect(html).toContain("#events-map=");
+      expect(html).not.toContain("/parking#");
+      expect(html).not.toContain("Original");
+    } finally {
+      device.plan = null;
+    }
+  });
   it("keeps the next exact time once, links to that map pin and preserves calendar status", () => {
     const later = { ...show, slug: "other", title: "Later show", starts_at: "2026-12-13T02:15:00Z" };
     device.saved = [later, show].map(item => ({ type: "event", id: item.slug, saved_at: "2026-12-12T20:00:00Z" }));
@@ -78,6 +114,8 @@ describe("Returning for a show", () => {
     expect(html.match(/Evening show/g)).toHaveLength(1);
     expect(html).toContain("Sold out");
     expect(html).not.toContain("Later show");
+    expect(html).toContain("Saved for today");
+    expect(html).not.toContain("Leave by");
     expect(html).toContain("/my-radius");
     expect(html).toContain("All events today");
     expect(html).toContain("Partial");

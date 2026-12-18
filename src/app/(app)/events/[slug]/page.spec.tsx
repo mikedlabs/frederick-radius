@@ -13,6 +13,7 @@ vi.mock("@/lib/loaders/eventNearbyPlaces", () => ({ loadEventNearbyPlaces: async
 vi.mock("@/lib/loaders/eventRelated", () => ({ loadRelatedEventSections: async () => ({ lineup: [], moreUpcoming: { title: "More events", items: [] } }) }));
 import EventPage, { generateMetadata } from "./page";
 import { JOJOS_WINE_SPECIAL } from "@/data/jojos-wine-special";
+import ArrivalPlanner from "@/components/event/ArrivalPlanner";
 import EventArtwork from "@/components/event/EventArtwork";
 import EventVenuePhoto from "@/components/event/EventVenuePhoto";
 import Image from "next/image";
@@ -58,7 +59,37 @@ describe("event detail planner entry", () => {
   it("offers the CTA for the same event at an operational venue", async () => {
     const page = await EventPage({ params: Promise.resolve({ slug: event.slug }), searchParams: Promise.resolve({ returnTo: "/map" }) });
     expect(hasVisitEntry(page)).toBe(true);
+    expect(elements(page).find(node => node.type === ArrivalPlanner)?.props).toMatchObject({
+      start: Date.parse(event.starts_at), slug: event.slug, deadline: Date.parse(event.starts_at), soldOut: false,
+      venue: { key: expect.stringMatching(/^[A-Za-z0-9_-]{22}$/), name: event.venue_name },
+    });
     expect(elements(page).some(node => node.type === Link && node.props.href === "/events/current-concert/before-the-show?returnTo=%2Fmap")).toBe(true);
+  });
+});
+
+describe("arrival planning on event details", () => {
+  it("passes sold-out status to the planner for ticket holders at this performance", async () => {
+    mocks.resolve.mockResolvedValue({ kind: "live", event: { ...event, ticket_status: "sold_out" } });
+    const page = await EventPage({ params: Promise.resolve({ slug: event.slug }), searchParams: Promise.resolve({}) });
+    expect(elements(page).find(node => node.type === ArrivalPlanner)?.props).toMatchObject({
+      slug: event.slug, start: Date.parse(event.starts_at), soldOut: true,
+    });
+  });
+
+  it("keeps travel planning for a matinee without offering dinner beforehand", async () => {
+    mocks.resolve.mockResolvedValue({ kind: "live", event: { ...event,
+      starts_at: "2026-10-06T14:00:00-04:00", ends_at: "2026-10-06T16:00:00-04:00",
+    } });
+    const page = await EventPage({ params: Promise.resolve({ slug: event.slug }), searchParams: Promise.resolve({}) });
+    expect(elements(page).some(node => node.type === ArrivalPlanner)).toBe(true);
+    expect(elements(page).some(node => node.type === Link && String(node.props.href).includes("/before-the-show"))).toBe(false);
+  });
+
+  it.each([{ status: "cancelled" }, { status: "postponed" }, { is_all_day: true },
+    { last_verified_at: null }, { venue_place_slug: "wrong-venue" }])("withholds planning for %o", async patch => {
+    mocks.resolve.mockResolvedValue({ kind: "live", event: { ...event, ...patch } });
+    const page = await EventPage({ params: Promise.resolve({ slug: event.slug }), searchParams: Promise.resolve({}) });
+    expect(elements(page).some(node => node.type === ArrivalPlanner)).toBe(false);
   });
 });
 

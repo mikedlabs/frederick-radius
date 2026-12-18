@@ -50,7 +50,8 @@ export function ShowtimeCard({
         <header className={styles.header}>
           {image && source && (
             <figure className={styles.media} data-artwork={image.presentation === "artwork" || undefined}>
-              <Image key={identity} src={source} alt="" fill sizes="(max-width: 400px) 100vw, 112px" preload={priorityImage}
+              <Image key={identity} src={source} alt="" fill preload={priorityImage}
+                sizes={priorityImage ? "(max-width: 24rem) calc(100vw - 2rem), 7rem" : "auto, (max-width: 24rem) calc(100vw - 2rem), 22rem"}
                 unoptimized={source.startsWith("/api/place-photo")}
                 style={{ objectPosition: image.objectPosition, objectFit: image.presentation === "photo" ? "cover" : "contain" }}
                 onLoad={e => inspectLoadedImage(e.currentTarget)} onError={failImage} />

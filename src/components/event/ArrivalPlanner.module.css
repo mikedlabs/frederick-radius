@@ -1,0 +1,61 @@
+.root {
+  scroll-margin-block-start: 7rem;
+  color: var(--app-ink);
+  font-size: 1rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  border-block-end: 1px solid var(--app-border);
+}
+.toggle, .duration, .mode, .dinner, .actions {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  min-height: 44px;
+}
+.toggle {
+  width: 100%;
+  padding-block: .75rem;
+  color: var(--app-link);
+  text-align: start;
+  font-weight: 650;
+}
+.toggle svg { flex: none; }
+.toggle svg:last-child { margin-inline-start: auto; }
+.toggle[aria-expanded=true] svg:last-child { transform: rotate(180deg); }
+.editor { display: grid; gap: .375rem; padding-block: .25rem 1rem; }
+.mode, .duration, .actions { flex-wrap: wrap; }
+.mode button, .actions button {
+  min-height: 44px;
+  height: auto;
+  padding: .5rem .75rem;
+  white-space: normal;
+  font-size: .9375rem;
+}
+.mode button { flex: 1 1 6rem; }
+.mode button[aria-pressed=true] {
+  border-color: var(--app-link);
+  box-shadow: inset 0 0 0 1px var(--app-link);
+  background: var(--app-bg-sunken);
+  color: var(--app-link);
+}
+.duration { justify-content: space-between; margin-top: .375rem; }
+.duration select {
+  font: inherit;
+  min-height: 44px;
+  max-width: 100%;
+  padding-inline: .625rem;
+  background: var(--app-bg);
+  border: 1px solid var(--app-control-border);
+  border-radius: var(--app-radius-md);
+}
+.dinner input { width: 1.25rem; height: 1.25rem; accent-color: var(--app-link); flex: none; }
+.result { border-inline-start: 3px solid var(--app-link); padding-inline-start: .875rem; margin-block: .5rem; }
+.result span { display: block; }
+.result time { white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--app-ink); }
+.result strong { display: block; font-variant-numeric: tabular-nums; font-size: 1.375rem; letter-spacing: -.025em; }
+.actions button:first-child { flex-grow: 1; }
+.result span, .editor p, .root > [role=status] { font-size: .9375rem; color: var(--app-ink-2); }
+.root > [role=status]:not(:empty) { padding-bottom: .75rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .toggle svg:last-child { transition: transform var(--app-dur-fast); }
+}

@@ -25,6 +25,18 @@ const MAP_EVENT_NEAR_TERM_FRESHNESS_MS = 24 * HOUR_MS;
 const MAP_EVENT_LATER_FRESHNESS_MS = 7 * 24 * HOUR_MS;
 const MAP_EVENT_CLOCK_SKEW_MS = 5 * 60 * 1_000;
 
+/** A far-future performance enters the stricter window while a tab is open.
+ * Never let the original seven-day deadline carry a stale check across that boundary. */
+export function eventArrivalDeadline(event: EventDecisionVerificationInput, now: Date) {
+  const check = eventDecisionVerification(event, now);
+  const start = Date.parse(event.starts_at);
+  if (!check.sourceVerified || !check.verifiedAt || !check.verificationExpiresAt || !Number.isFinite(start) || start <= now.getTime()) return null;
+  const near = start - MAP_EVENT_NEAR_TERM_MS;
+  const deadline = Math.min(start, Date.parse(check.verificationExpiresAt));
+  const nearExpiry = Date.parse(check.verifiedAt) + MAP_EVENT_NEAR_TERM_FRESHNESS_MS;
+  return near > now.getTime() ? Math.min(Math.max(near, nearExpiry), deadline) : deadline;
+}
+
 /** Only an http(s) page may be offered as an event's public source link. */
 function publicSourceUrl(value: string | null | undefined): string | undefined {
   const url = value?.trim();
