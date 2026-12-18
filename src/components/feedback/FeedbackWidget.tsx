@@ -82,12 +82,18 @@ export function feedbackSendErrorMessage(error?: string): string {
 
 export default function FeedbackWidget() {
   const pathname = canonicalRoutePathname(usePathname());
+  // A previous page's response must never replace a new page's draft.
+  return <PageFeedback key={pathname} pathname={pathname} />;
+}
+
+function PageFeedback({ pathname }: { pathname: string }) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
   const [phase, setPhase] = useState<Phase>("idle");
   const [errorText, setErrorText] = useState("");
-  const resetTimer = useRef<number | null>(null);
+  const inFlight = useRef(false);
+  const confirmationShown = useRef(false);
   // The floating trigger steps aside for its own sheet, so it is already gone
   // when the sheet looks for the focused control. Remember it at the click so
   // closing returns focus to it. Other openers can supply their own visible
@@ -96,7 +102,6 @@ export default function FeedbackWidget() {
 
   const publicSurface = publicFeedbackSurface(pathname);
   const isPublicFoodTruckBoard = publicSurface === "food-trucks";
-
 
   useEffect(() => {
     const openFeedback = (event?: Event) => {
@@ -109,14 +114,6 @@ export default function FeedbackWidget() {
       } catch {
         // Storage is optional; opening the sheet is not.
       }
-      if (resetTimer.current !== null) {
-        window.clearTimeout(resetTimer.current);
-        resetTimer.current = null;
-      }
-      setMessage("");
-      setEmail("");
-      setPhase("idle");
-      setErrorText("");
       setOpen(true);
     };
     window.addEventListener(OPEN_FEEDBACK_EVENT, openFeedback);
@@ -129,35 +126,49 @@ export default function FeedbackWidget() {
     }
     return () => {
       window.removeEventListener(OPEN_FEEDBACK_EVENT, openFeedback);
-      if (resetTimer.current !== null) window.clearTimeout(resetTimer.current);
     };
   }, []);
 
-  function close() {
+  // A receipt can arrive while the sheet is closed or sliding away.
+  function showConfirmation(element: HTMLParagraphElement | null) {
+    if (element) confirmationShown.current = true;
+  }
+
+  function discard() {
+    if (inFlight.current) return;
     setOpen(false);
-    // Reset after the sheet has animated out so the next open starts clean and
-    // a stale success/error never flashes.
-    resetTimer.current = window.setTimeout(() => {
-      setMessage("");
-      setEmail("");
-      setPhase("idle");
-      setErrorText("");
-      resetTimer.current = null;
-    }, 320);
+    setMessage("");
+    setEmail("");
+    setPhase("idle");
+    setErrorText("");
+  }
+
+  function close() {
+    // A failed note stays in memory on this page until retry or discard.
+    if (inFlight.current || phase === "sending" || phase === "error" ||
+        (phase === "ok" && !confirmationShown.current)) {
+      setOpen(false);
+      return;
+    }
+    discard();
   }
 
   async function send() {
+    if (inFlight.current) return;
+    confirmationShown.current = false;
     const trimmed = message.trim();
     if (!trimmed) {
       setErrorText("Tell us what changed or went wrong.");
       setPhase("error");
       return;
     }
+    inFlight.current = true;
     setPhase("sending");
     setErrorText("");
     try {
       const res = await fetch("/api/feedback", {
         method: "POST",
+        signal: AbortSignal.timeout?.(30_000),
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
           buildFeedbackRequestBody({
@@ -167,20 +178,24 @@ export default function FeedbackWidget() {
           }),
         ),
       });
-      if (!res.ok) {
-        const d = (await res.json().catch(() => ({}))) as { error?: string };
-        setErrorText(feedbackSendErrorMessage(d.error));
+      const receipt = await res.json().catch(() => null);
+      if (!res.ok || receipt?.ok !== true) {
+        setErrorText(res.ok ? "We couldn’t confirm delivery. Your note is still here." : feedbackSendErrorMessage(receipt?.error));
         setPhase("error");
         return;
       }
-      track("feedback_send", { path: pathname || "" });
+      setMessage("");
+      setEmail("");
       setPhase("ok");
     } catch {
-      setErrorText("That didn't send. Give it another try.");
+      setErrorText("We couldn’t confirm delivery. Your note is still here.");
       setPhase("error");
+      return;
+    } finally {
+      inFlight.current = false;
     }
+    track("feedback_send", { path: pathname });
   }
-
 
   const sending = phase === "sending";
   const succeeded = phase === "ok";
@@ -250,7 +265,7 @@ export default function FeedbackWidget() {
         }
       >
         {succeeded ? (
-          <p className="pb-1 text-[14px]" style={{ color: "var(--app-ink-2)" }}>
+          <p ref={showConfirmation} role="status" className="pb-1 text-[14px]" style={{ color: "var(--app-ink-2)" }}>
             {isPublicFoodTruckBoard
               ? "We use these notes to correct the board. If you left an email, we may write back."
               : "We read every note. If you left an email, we may write back."}
@@ -263,6 +278,7 @@ export default function FeedbackWidget() {
             <textarea
               id="fr-feedback-message"
               value={message}
+              readOnly={sending}
               onChange={(e) => setMessage(e.target.value)}
               maxLength={FEEDBACK_MAX_MESSAGE}
               rows={4}
@@ -291,6 +307,7 @@ export default function FeedbackWidget() {
                 inputMode="email"
                 autoComplete="email"
                 value={email}
+                readOnly={sending}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
                 className="h-11 w-full rounded-[var(--app-radius-md)] border px-3 text-base outline-none"
@@ -308,9 +325,14 @@ export default function FeedbackWidget() {
             </p>
 
             {phase === "error" && (
-              <p className="text-[13px]" role="status" style={{ color: "var(--app-link)" }}>
-                {errorText}
-              </p>
+              <div>
+                <p className="text-[13px]" role="status" style={{ color: "var(--app-link)" }}>
+                  {errorText}
+                </p>
+                <button type="button" className="tap-44 text-sm underline" onClick={discard}>
+                  Discard note
+                </button>
+              </div>
             )}
           </div>
         )}

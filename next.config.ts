@@ -105,6 +105,9 @@ const contentSecurityPolicy = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // The local Next badge intercepts the rail's feedback button, including
+  // when browser tests reuse a running development server.
+  devIndicators: false,
   staticPageGenerationTimeout: 300,
   productionBrowserSourceMaps: false,
   // Browser QA commonly opens the local app through 127.0.0.1 while Next
