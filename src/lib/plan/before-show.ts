@@ -1,4 +1,6 @@
 import "server-only";
+import { createHash } from "node:crypto";
+import type { ArrivalVenue } from "./arrival";
 import type { Event } from "@/data/events";
 import type { Place } from "@/data/places";
 import type { SourceConfidence } from "@/lib/provenance";
@@ -101,17 +103,45 @@ function eligibleAt(event: BeforeShowEvent, venue: Place | null, now: Date): { e
   return { eligible: true };
 }
 
-/** Today must not promote a time from a missing or different venue record. */
-export function allowsPersonalArrival(event: BeforeShowEvent, now: Date): boolean {
+/** Bind the approved stop, not just its display name. A move can keep the
+ * same event slug, start, or even the same merchant slug. Only public listing
+ * fields contribute to the compact digest shared with Today and the device. */
+export function arrivalVenueIdentity(event: BeforeShowEvent, venue: Place | null): ArrivalVenue | null {
+  if (event.venue_place_slug && venue?.slug !== event.venue_place_slug) return null;
+  const name = (venue?.name || event.venue_name || event.address)?.trim();
+  if (!name || name.length > 240) return null;
+  const site = JSON.stringify([venue?.slug, name, event.municipality, event.venue_name, event.address,
+    event.geom.lat, event.geom.lng, venue?.address, venue?.geom?.lat, venue?.geom?.lng]);
+  return { key: createHash("sha256").update(site).digest("base64url").slice(0, 22), name };
+}
+
+export function personalArrivalVenueKey(event: BeforeShowEvent, now: Date): string | null {
   const venue = resolveVenue(event, {}, now);
-  if (event.venue_place_slug && venue?.slug !== event.venue_place_slug) return false;
-  return eligibleAt(event, venue, now).eligible;
+  return eligibleAt(event, venue, now).eligible ? arrivalVenueIdentity(event, venue)?.key ?? null : null;
 }
 
 export function beforeShowEventEligibility(event: BeforeShowEvent, context: BeforeShowContext = {}): { eligible: true } | { eligible: false; reason: EventFailure } {
   const now = context.now ?? new Date();
   if (!Number.isFinite(now.getTime())) return { eligible: false, reason: "timing_unknown" };
   return eligibleAt(event, resolveVenue(event, context, now), now);
+}
+
+/** Gate only the restaurant link. The flexible finder allows shorter meals
+ * and earlier finishes than the personal one-hour arrival plan. */
+export function canOfferBeforeShowDinner(start: number, now: number): boolean {
+  const minimum = BEFORE_SHOW_LIMITS.mealMinutes.min * MINUTE;
+  if (!Number.isFinite(start) || now + minimum >= start) return false;
+  // Bound the last possible meal start and the earliest useful dinner.
+  // Both can fall on the night before a performance just after midnight.
+  const latest = start - minimum;
+  // Within two miles estimateTravel tops out at a 22-minute walk.
+  const windowMinutes = MAX_EARLY_ARRIVAL_MINUTES + BEFORE_SHOW_LIMITS.arrivalBufferMinutes.max + 22;
+  const earliest = Math.max(now, latest - windowMinutes * MINUTE);
+  const fits = (from: number) => currentMeal(new Date(from)).key === "dinner"
+    && currentMeal(new Date(from + minimum - 1)).key === "dinner";
+  // The search window is shorter than dinner service, so a possible
+  // interval must include at least one endpoint of this window.
+  return fits(latest) || fits(earliest);
 }
 
 function validMinutes(value: number, limits: { min: number; max: number }) {

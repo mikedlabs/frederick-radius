@@ -8,7 +8,7 @@ export type DashboardEvent = Pick<TodayEvent, "ticket_status"> & {
   slug: string; title: string; venue: string; municipality: string; time: string;
   starts_at: string; ends_at: string | null; visual: EventCardVisual | null;
   verifiedUntil?: number;
-  arrivalEligible?: boolean;
+  arrivalVenueKey?: string | null;
   walk?: NonNullable<ReturnType<typeof import("@/lib/events/parking-walk").eventWalkTarget>>;
   parkingSlug?: string;
 };
@@ -17,7 +17,7 @@ export type DashboardEvent = Pick<TodayEvent, "ticket_status"> & {
 // repeating property names for the extra, strictly bounded matches.
 export type SavedTime = readonly [
   slug: string, title: string, venue: string, municipality: string,
-  startsAt: string, endsAt: string | null, verifiedUntil: number, status: DashboardEvent["ticket_status"] | null, arrivalEligible?: boolean,
+  startsAt: string, endsAt: string | null, verifiedUntil: number, status: DashboardEvent["ticket_status"] | null, arrivalVenueKey?: string | null,
 ];
 
 export type DashboardPick =

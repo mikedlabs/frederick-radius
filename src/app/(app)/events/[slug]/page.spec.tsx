@@ -61,12 +61,22 @@ describe("event detail planner entry", () => {
     expect(hasVisitEntry(page)).toBe(true);
     expect(elements(page).find(node => node.type === ArrivalPlanner)?.props).toMatchObject({
       start: Date.parse(event.starts_at), slug: event.slug, deadline: Date.parse(event.starts_at), soldOut: false,
+      venue: { key: expect.stringMatching(/^[A-Za-z0-9_-]{22}$/), name: event.venue_name },
     });
     expect(elements(page).some(node => node.type === Link && node.props.href === "/events/current-concert/before-the-show?returnTo=%2Fmap")).toBe(true);
   });
 });
 
 describe("arrival planning on event details", () => {
+  it("keeps travel planning for a matinee without offering dinner beforehand", async () => {
+    mocks.resolve.mockResolvedValue({ kind: "live", event: { ...event,
+      starts_at: "2026-10-06T14:00:00-04:00", ends_at: "2026-10-06T16:00:00-04:00",
+    } });
+    const page = await EventPage({ params: Promise.resolve({ slug: event.slug }), searchParams: Promise.resolve({}) });
+    expect(elements(page).some(node => node.type === ArrivalPlanner)).toBe(true);
+    expect(elements(page).some(node => node.type === Link && String(node.props.href).includes("/before-the-show"))).toBe(false);
+  });
+
   it.each([{ status: "cancelled" }, { status: "postponed" }, { is_all_day: true },
     { last_verified_at: null }, { venue_place_slug: "wrong-venue" }])("withholds planning for %o", async patch => {
     mocks.resolve.mockResolvedValue({ kind: "live", event: { ...event, ...patch } });

@@ -51,7 +51,7 @@
 .dinner input { width: 1.25rem; height: 1.25rem; accent-color: var(--app-link); flex: none; }
 .result { border-inline-start: 3px solid var(--app-link); padding-inline-start: .875rem; margin-block: .5rem; }
 .result span { display: block; }
-.result time { white-space: nowrap; }
+.result time { white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--app-ink); }
 .result strong { display: block; font-variant-numeric: tabular-nums; font-size: 1.375rem; letter-spacing: -.025em; }
 .actions button:first-child { flex-grow: 1; }
 .result span, .editor p, .root > [role=status] { font-size: .9375rem; color: var(--app-ink-2); }

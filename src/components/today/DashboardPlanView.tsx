@@ -8,7 +8,7 @@ import { PlannedEvent } from "./PlannedEvent";
 import { ArrowRight, Bookmark, ChevronRight, MapPin, ParkingSquare, Route, Utensils } from "lucide-react";
 import { SoldOutLabel } from "@/components/event/SoldOutLabel";
 import { eventBeforeShowLink } from "@/lib/events/detail-destinations";
-import { arrivalTiming } from "@/lib/plan/arrival";
+import { arrivalTiming, dinnerFits } from "@/lib/plan/arrival";
 import { isSoldOut } from "@/lib/events/ticket-status";
 import { useFollowedSlugs } from "@/hooks/useFollows";
 import { useArrivalPlan } from "@/hooks/useArrivalPlan";
@@ -64,7 +64,7 @@ export default function DashboardPlanView({ events, savedTimes, initialScope, ch
   const next = upcoming?.pick?.type === "event" ? upcoming.pick.event : null;
   const visible = next && upcoming ? [upcoming] : rows;
   const chosen = upcoming?.departure ? arrival : null;
-  const dinner = chosen?.dinner && arrivalTiming(chosen.start, chosen).leave >= now.getTime();
+  const dinner = chosen?.dinner && dinnerFits(chosen.start, chosen.afterDinner) && arrivalTiming(chosen.start, chosen).leave >= now.getTime();
   const walk = next?.walk && next.walk.until > now.getTime() ? next.walk : null;
   return <>
     <ParkedGarage venue={walk} />
@@ -77,7 +77,7 @@ export default function DashboardPlanView({ events, savedTimes, initialScope, ch
       </div>
       {recheck && <div className={styles.routes}>
         <Link href={recheck} prefetch={false}>
-          Check showtime for {arrival?.title} <ArrowRight aria-hidden size={16} />
+          Check time and venue for {arrival?.title} <ArrowRight aria-hidden size={16} />
         </Link>
       </div>}
       {visible.length > 0 && <ol className={styles.timeline}>

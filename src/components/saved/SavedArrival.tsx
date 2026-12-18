@@ -17,10 +17,13 @@ export default function SavedArrival({ plan }: { plan: ArrivalPlan }) {
     <h2 className="flex items-center gap-2 font-semibold"><Clock3 aria-hidden size={18} />Arrival plan</h2>
     <p className="mt-2 [overflow-wrap:anywhere]">{plan.title}</p>
     <p className="text-sm text-[var(--app-ink-2)]">Planned for {plannedShowtime(plan.start)}</p>
+    <p className="text-sm text-[var(--app-ink-2)] [overflow-wrap:anywhere]">
+      {plan.venue ? `Saved venue · ${plan.venue.name}` : "Confirm the venue before using this plan."}
+    </p>
     <div className="flex flex-wrap items-center gap-x-4">
       <Link prefetch={false} href={withBrowseReturnTo(`/events/${plan.slug}`, "/my-radius") + "#arrival"}
         className="inline-flex min-h-11 items-center font-semibold text-[var(--app-link)] underline underline-offset-4">
-        Check showtime
+        Check time and venue
       </Link>
       <Button variant="quiet" onClick={async () => setError(await changeArrival(plan, null))}>Remove plan</Button>
     </div>

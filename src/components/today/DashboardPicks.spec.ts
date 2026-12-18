@@ -7,6 +7,7 @@ import { dashboardProgram } from "./DashboardPicks";
 import { availableEvents, type DashboardEvent } from "./DashboardPicksTime";
 import { cacheSavedEvents, SAVED_HYDRATION_CACHE_TTL_MS } from "@/lib/saved/hydration-cache";
 import { dashboardPlanRows } from "./DashboardPlanRows";
+import { personalArrivalVenueKey } from "@/lib/plan/before-show";
 
 const now = new Date("2026-12-12T21:00:00Z");
 const show: DashboardEvent = {
@@ -34,6 +35,7 @@ const project = (publicEvents: EventWithMeta[], scope: "county" | "town:frederic
 
 describe("a chosen arrival on Today", () => {
   const arrival = { slug: show.slug, title: "Private title", start: Date.parse(show.starts_at),
+    venue: { key: personalArrivalVenueKey(concert, now)!, name: show.venue },
     mode: "drive" as const, minutes: 20, dinner: true, afterDinner: 3 };
   it("prioritizes the exact performance over earlier bookmarks without saving it twice", async () => {
     const earlier = { ...show, slug: "other", starts_at: "2026-12-12T22:00:00Z" };
@@ -55,11 +57,30 @@ describe("a chosen arrival on Today", () => {
   it("offers a listing check instead of stale or moved times, even when also bookmarked", async () => {
     const { events } = await project([concert]);
     for (const records of [[], [{ ...events[0], starts_at: "2026-12-13T01:30:00Z" }],
-      [{ ...events[0], arrivalEligible: false }], [{ ...events[0], verifiedUntil: now.getTime() }]]) {
+      [{ ...events[0], arrivalVenueKey: null }], [{ ...events[0], verifiedUntil: now.getTime() }]]) {
       const plan = dashboardPlanRows({ ...state, events: records, arrival });
       expect(plan.rows).toHaveLength(0);
       expect(plan.recheck).toMatch(/^\/events\/show\?returnTo=/);
       expect(plan.recheck).not.toContain("Private");
+    }
+  });
+  it("withdraws a changed destination from the main and compact lists, including bookmarked shows", async () => {
+    const moved = { ...concert, venue_name: "New Spire Arts", address: "15 W Patrick St",
+      venue_place_slug: undefined, geom: { lat: 39.4144, lng: -77.411 } };
+    const newKey = personalArrivalVenueKey(moved, now);
+    expect(newKey).toBeTruthy();
+    expect(newKey).not.toBe(arrival.venue.key);
+    expect(personalArrivalVenueKey({ ...moved, address: "A different address" }, now)).not.toBe(newKey);
+    expect(personalArrivalVenueKey({ ...moved, geom: concert.geom }, now)).not.toBe(newKey);
+    for (const scope of ["county", "town:brunswick"] as const) {
+      const batch = await project([moved], scope);
+      for (const reminder of [arrival, { ...arrival, venue: undefined }]) {
+        const result = dashboardPlanRows({ ...state, ...batch, arrival: reminder });
+        expect(result.rows).toHaveLength(0);
+        expect(result.recheck).toContain("/events/show?");
+      }
+      const reconfirmed = { ...arrival, venue: { key: newKey!, name: moved.venue_name } };
+      expect(dashboardPlanRows({ ...state, ...batch, arrival: reconfirmed }).rows[0].departure).toBe("Leave by 5:42 PM");
     }
   });
   it("shows a listing check the night before an overnight departure, without extending the feed", () => {

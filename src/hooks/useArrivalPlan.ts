@@ -82,7 +82,7 @@ async function write(previous: ArrivalPlan | null, next: ArrivalPlan | null, dea
     const now = Date.now();
     if (JSON.stringify(read(now)) !== JSON.stringify(previous)) return "Your plan changed. Reopen it to try again.";
     const raw = next ? JSON.stringify(next) : null;
-    if (next && (!parseArrival(raw) || next.start <= now || (!restore && (!deadline || !Number.isFinite(deadline) || deadline <= now)))) {
+    if (next && (!parseArrival(raw) || next.start <= now || (!restore && (!next.venue || !deadline || !Number.isFinite(deadline) || deadline <= now)))) {
       return "Check the current showtime before planning your visit.";
     }
     if (!restore && next && arrivalTiming(next.start, next).leave < now) return "Choose a shorter trip or check the showtime.";

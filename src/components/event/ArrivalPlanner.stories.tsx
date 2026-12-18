@@ -20,7 +20,10 @@ const meta = {
       else localStorage.setItem(ARRIVAL_KEY, previous);
     };
   },
-  args: { slug: "sample-winter-jazz", title: "Winter Jazz", start, deadline: start, soldOut: false },
+  args: {
+    slug: "sample-winter-jazz", title: "Winter Jazz", start, deadline: start, soldOut: false,
+    venue: { key: "W".repeat(22), name: "Weinberg Center for the Arts" },
+  },
   render: args => <main className="mx-auto max-w-xl px-4 py-5 text-[var(--app-ink)]">
     <p className="mb-3 text-sm text-[var(--app-ink-2)]"><strong>Frederick Radius</strong> · Sample event</p>
     <EventVenuePhoto visual={visual} priority />
@@ -35,6 +38,34 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Evening: Story = {};
+export const Morning: Story = {
+  args: { start: Date.parse("2032-01-24T15:00:00Z") },
+  play: async ({ canvasElement }) => {
+    const screen = within(canvasElement);
+    const toggle = await screen.findByRole("button", { name: "Plan my arrival" });
+    await userEvent.click(toggle);
+    await expect(screen.queryByRole("checkbox")).toBeNull();
+    await expect(screen.getByText("Leave by 9:15 AM")).toBeVisible();
+  },
+};
+
+export const Relocated: Story = {
+  beforeEach() {
+    localStorage.setItem(ARRIVAL_KEY, JSON.stringify({
+      slug: "sample-winter-jazz", start, title: "Winter Jazz", mode: "walk", minutes: 5, dinner: false,
+      venue: { key: "N".repeat(22), name: "New Spire Arts" },
+    }));
+  },
+  play: async ({ canvasElement }) => {
+    const screen = within(canvasElement);
+    await expect(await screen.findByText(/You planned for New Spire Arts/)).toBeVisible();
+    await expect(screen.queryByText(/Leave by/)).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Plan my arrival" }));
+    await userEvent.click(screen.getByRole("button", { name: "Replace plan" }));
+    await expect(await screen.findByRole("button", { name: "Leave by 6:45 PM" })).toBeVisible();
+    await expect(screen.queryByText(/You planned for New Spire Arts/)).toBeNull();
+  },
+};
 export const TicketsInHand: Story = {
   args: { soldOut: true },
   play: async ({ canvasElement }) => {
@@ -49,6 +80,8 @@ export const TicketsInHand: Story = {
     await expect(screen.getByText("Leave by 5:42 PM")).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Walk" }));
     await expect(screen.getByText("Leave by 5:52 PM")).toBeVisible();
+    await expect(screen.getByText("6:12 PM")).toBeVisible();
+    await expect(screen.getByText("7:15 PM")).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Save arrival plan" }));
     await expect(await screen.findByRole("button", { name: "Leave by 5:52 PM" })).toBeVisible();
   },

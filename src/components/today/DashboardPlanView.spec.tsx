@@ -69,12 +69,28 @@ it("renders the public agenda even when the personal plan is waiting for the bro
 });
 
 describe("Returning for a show", () => {
-  it("keeps the dinner link and drops parking on foot, without implying ticket availability", () => {
-    device.saved = [];
-    device.plan = { title: "Original", slug: show.slug, start: Date.parse(show.starts_at), dinner: true, minutes: 20, mode: "walk" };
+  it("removes misleading travel actions after a move at the same start", () => {
+    device.saved = [{ type: "event", id: show.slug, saved_at: "2026-12-12T20:00:00Z" }];
+    device.plan = { title: show.title, slug: show.slug, start: Date.parse(show.starts_at), dinner: true, minutes: 20, mode: "drive",
+      venue: { key: "W".repeat(22), name: "Old venue" } };
     try {
       const html = renderToStaticMarkup(<DashboardPlanView initialScope="county"
-        events={[{ ...show, arrivalEligible: true, verifiedUntil: Date.parse(show.starts_at) }]} savedTimes={[]} />);
+        events={[{ ...show, arrivalVenueKey: "N".repeat(22), verifiedUntil: Date.parse(show.starts_at) }]} savedTimes={[]} />);
+      expect(html).toContain("Check time and venue");
+      expect(html).not.toMatch(/Leave by|#events-map=|before-the-show|\/parking#/);
+    } finally {
+      device.plan = null;
+      device.saved = [];
+    }
+  });
+
+  it("keeps the dinner link and drops parking on foot, without implying ticket availability", () => {
+    device.saved = [];
+    device.plan = { title: "Original", slug: show.slug, start: Date.parse(show.starts_at), dinner: true, minutes: 20, mode: "walk",
+      venue: { key: "W".repeat(22), name: show.venue } };
+    try {
+      const html = renderToStaticMarkup(<DashboardPlanView initialScope="county"
+        events={[{ ...show, arrivalVenueKey: "W".repeat(22), verifiedUntil: Date.parse(show.starts_at) }]} savedTimes={[]} />);
       expect(html).toContain("My plan");
       expect(html).toContain("Leave by 5:45 PM");
       expect(html).toContain("Starts 7:30 PM");

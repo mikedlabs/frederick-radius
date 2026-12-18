@@ -58,14 +58,14 @@ export function dashboardPlanRows({
   const plannedToday = arrival && arrival.start > now.getTime() &&
     [arrival.start, arrivalTiming(arrival.start, arrival).leave].some(at => easternDayKey(new Date(at)) === day)
     ? arrival : null;
-  function include(slug: string, iso: string, until?: number, eligible?: boolean) {
+  function include(slug: string, iso: string, until?: number, venueKey?: string | null) {
     if (plannedToday?.slug !== slug) return savedEvents.has(slug);
     // Never let a bookmarked reschedule stand in for the selected showtime.
-    return eligible && until !== undefined && until > now.getTime() && matchesArrival(plannedToday, slug, Date.parse(iso));
+    return until !== undefined && until > now.getTime() && matchesArrival(plannedToday, slug, Date.parse(iso), venueKey);
   }
-  const matches = events.filter(event => include(event.slug, event.starts_at, event.verifiedUntil, event.arrivalEligible));
-  for (const [slug, title, venue, municipality, start, end, verifiedUntil, status, eligible] of savedTimes) {
-    if (!include(slug, start, verifiedUntil, eligible)) continue;
+  const matches = events.filter(event => include(event.slug, event.starts_at, event.verifiedUntil, event.arrivalVenueKey));
+  for (const [slug, title, venue, municipality, start, end, verifiedUntil, status, venueKey] of savedTimes) {
+    if (!include(slug, start, verifiedUntil, venueKey)) continue;
     matches.push({
       slug, title, venue, municipality, starts_at: start, ends_at: end, verifiedUntil,
       time: formatEventTime(start), visual: null, ticket_status: status ?? undefined,

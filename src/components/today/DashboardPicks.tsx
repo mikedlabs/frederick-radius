@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { allowsPersonalArrival } from "@/lib/plan/before-show";
+import { personalArrivalVenueKey } from "@/lib/plan/before-show";
 import { savedTrip } from "@/lib/today/saved-trip";
 import type { loadTodayEventSnapshot } from "@/lib/loaders/todayEventSnapshot";
 import { eventVenuePhotoSlug, reviewedEventVenuePhoto } from "@/components/event/eventVisuals";
@@ -51,7 +51,7 @@ export const dashboardProgram = cache(async (
       slug: row.slug, title: eventDisplayTitle(row), venue: row.venue,
       municipality: row.municipality, time: row.time, starts_at: event.starts_at,
       ends_at: event.ends_at ?? null, visual: photo, ticket_status: row.ticket_status,
-      verifiedUntil, arrivalEligible: allowsPersonalArrival(event, now),
+      verifiedUntil, arrivalVenueKey: personalArrivalVenueKey(event, now),
     });
   }
   // A town or editorial cutoff must not decide which saved time belongs to
@@ -70,7 +70,7 @@ export const dashboardProgram = cache(async (
     if (!verificationExpiresAt) continue;
     const slot: SavedTime = [
       event.slug, eventDisplayTitle(event), eventAttendanceLabel(event), event.municipality,
-      event.starts_at, event.ends_at ?? null, Date.parse(verificationExpiresAt), event.ticket_status ?? null, allowsPersonalArrival(event, now),
+      event.starts_at, event.ends_at ?? null, Date.parse(verificationExpiresAt), event.ticket_status ?? null, personalArrivalVenueKey(event, now),
     ];
     const size = encoder.encode(JSON.stringify(slot)).byteLength + (savedTimes.length ? 1 : 0);
     if (bytes + size > MAX_SAVED_TIME_BYTES) continue;

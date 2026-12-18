@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installSavedLocks } from "../../../tests/helpers/saved-locks";
 import SavedList from "./SavedList";
 import { PARKING_GARAGES } from "@/data/parking-garages";
+import { ARRIVAL_KEY } from "@/lib/plan/arrival";
 import { PARKED_GARAGE_KEY } from "@/hooks/useParkedGarage";
 
 // The Saved page itself, with the real device store: the event notice's
@@ -60,6 +61,24 @@ describe("the Saved page acts on saved events the catalog cannot show", () => {
     expect(host.textContent).toContain("Try again");
     expect(mocks.fetch).toHaveBeenCalledTimes(1);
     expect(host.textContent).not.toContain("Nothing saved yet");
+  });
+
+  it.each([true, false])("keeps a private reminder removable with a venue binding of %s", async bound => {
+    const venue = bound ? { key: "W".repeat(22), name: "Weinberg Center" } : undefined;
+    localStorage.setItem(ARRIVAL_KEY, JSON.stringify({
+      slug: "winter-show", title: "Winter show", start: Date.now() + 7_200_000, venue,
+      mode: "walk", minutes: 20, dinner: false,
+    }));
+    await act(async () => root.render(<SavedList />));
+    await settle();
+    const section = host.querySelector('[aria-label="Arrival plan"]');
+    expect(section?.textContent).toContain(bound ? "Saved venue · Weinberg Center" : "Confirm the venue");
+    expect(section?.textContent).not.toContain("Leave by");
+    expect(section?.querySelector("a")?.getAttribute("href")).toBe("/events/winter-show?returnTo=%2Fmy-radius#arrival");
+    expect(eventRequests()).toHaveLength(0);
+    await act(async () => section!.querySelector("button")!.click());
+    await settle();
+    expect(localStorage.getItem(ARRIVAL_KEY)).toBeNull();
   });
 
   it("keeps the walk back on Saved when there are no saved events or places", async () => {

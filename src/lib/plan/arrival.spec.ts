@@ -1,22 +1,33 @@
 import { describe, expect, it } from "vitest";
 import { eventArrivalDeadline } from "@/lib/events/decision-verification";
-import { arrivalTiming, departureLabel, matchesArrival, parseArrival, type ArrivalPlan } from "./arrival";
+import { arrivalClock, arrivalTiming, dinnerFits, departureLabel, matchesArrival, parseArrival, type ArrivalPlan } from "./arrival";
 
 const minute = 60_000;
 const hour = 60 * minute;
 const start = Date.parse("2026-12-19T00:30:00Z");
 const plan: ArrivalPlan = {
   slug: "winter-concert", start, title: "Winter concert", mode: "walk", minutes: 20, dinner: false,
+  venue: { key: "W".repeat(22), name: "Weinberg Center" },
 };
 
 describe("a plan belongs to one performance", () => {
   it("round-trips personal choices and matches both slug and exact showtime", () => {
     const saved = parseArrival(JSON.stringify(plan));
     expect(saved).toEqual(plan);
-    expect(matchesArrival(saved, plan.slug, start)).toBe(true);
-    expect(matchesArrival(saved, plan.slug, start + 2 * hour)).toBe(false);
-    expect(matchesArrival(saved, "other-show", start)).toBe(false);
-    expect(matchesArrival(null, plan.slug, start)).toBe(false);
+    const key = plan.venue!.key;
+    expect(matchesArrival(saved, plan.slug, start, key)).toBe(true);
+    expect(matchesArrival(saved, plan.slug, start + 2 * hour, key)).toBe(false);
+    expect(matchesArrival(saved, "other-show", start, key)).toBe(false);
+    expect(matchesArrival(null, plan.slug, start, key)).toBe(false);
+    expect(matchesArrival(saved, plan.slug, start, "N".repeat(22))).toBe(false);
+    expect(matchesArrival(saved, plan.slug, start, null)).toBe(false);
+  });
+
+  it("keeps an unbound legacy reminder readable without treating it as travel advice", () => {
+    const legacy = parseArrival(JSON.stringify({ ...plan, venue: undefined }));
+    expect(legacy?.slug).toBe(plan.slug);
+    expect(matchesArrival(legacy, plan.slug, start, undefined)).toBe(false);
+    expect(matchesArrival(legacy, plan.slug, start, plan.venue!.key)).toBe(false);
   });
 
   it("rejects broken or oversized storage, unresolvable slugs and unexpected private data", () => {
@@ -25,7 +36,8 @@ describe("a plan belongs to one performance", () => {
     }
     for (const patch of [
       { slug: "../tickets" }, { slug: "constructor" }, { title: " " }, { title: "x".repeat(241) },
-      { latitude: 39.4 }, { ticket: "private" }, { mode: "train" }, { dinner: "false" }, { minutes: 61 },
+      { venue: null }, { venue: { ...plan.venue, key: "invalid" } }, { venue: { ...plan.venue, latitude: 39.4 } },
+      { venue: { ...plan.venue, name: " " } }, { latitude: 39.4 }, { ticket: "private" }, { mode: "train" }, { dinner: "false" }, { minutes: 61 },
     ]) {
       expect(parseArrival(JSON.stringify({ ...plan, ...patch }))).toBeNull();
     }
@@ -39,6 +51,17 @@ describe("a plan belongs to one performance", () => {
 });
 
 describe("Frederick departure times", () => {
+  it("offers dinner only when the whole meal fits, including the time to reach the venue", () => {
+    const at = (clock: string) => Date.parse(`2026-12-18T${clock}:00-05:00`);
+    expect(dinnerFits(at("10:30"))).toBe(false);
+    expect(dinnerFits(at("17:25"))).toBe(true);
+    expect(dinnerFits(at("17:25"), 11)).toBe(false);
+    expect(dinnerFits(at("22:25"))).toBe(true);
+    expect(dinnerFits(at("22:26"))).toBe(false);
+    expect(dinnerFits(at("22:26"), 11)).toBe(true);
+    expect(dinnerFits(Date.parse("2026-07-18T17:25:00-04:00"))).toBe(true);
+  });
+
   it("always allows 15 minutes for arrival and adds parking and a meal only when chosen", () => {
     expect(arrivalTiming(start, plan)).toEqual({
       leave: start - 35 * minute, arrival: start - 15 * minute, parking: 0, meal: 0,
@@ -69,6 +92,8 @@ describe("Frederick departure times", () => {
     const spring = Date.parse("2027-03-14T03:10:00-04:00");
     const fall = Date.parse("2027-11-07T01:10:00-05:00");
     expect(departureLabel(spring, plan, spring - hour)).toBe("Leave by 1:35 AM");
+    expect(departureLabel(fall, plan, fall - hour)).toBe("Leave by 1:35 AM EDT");
+    expect(arrivalClock(fall)).toBe("1:10 AM EST");
     expect(arrivalTiming(fall, plan).leave).toBe(Date.parse("2027-11-07T01:35:00-04:00"));
   });
 

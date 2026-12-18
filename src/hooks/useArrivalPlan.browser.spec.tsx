@@ -15,7 +15,7 @@ const now = Date.parse("2026-12-18T21:00:00Z");
 const minute = 60_000;
 const plan: ArrivalPlan = {
   slug: "winter-concert", title: "Winter concert", start: now + 180 * minute,
-  mode: "walk", minutes: 15, dinner: false,
+  mode: "walk", minutes: 15, dinner: false, venue: { key: "W".repeat(22), name: "Weinberg Center" },
 };
 const later = { ...plan, start: plan.start + 120 * minute };
 const deadline = now + 60 * minute;
@@ -52,6 +52,19 @@ describe("browser-local arrival plan", () => {
     vi.restoreAllMocks();
     localStorage.clear();
     vi.useRealTimers();
+  });
+
+  it("permits removing and restoring a legacy reminder but requires a venue on an ordinary write", async () => {
+    const legacy = { ...plan, venue: undefined };
+    expect(await change(null, legacy, deadline)).toMatch(/showtime/i);
+    localStorage.setItem(ARRIVAL_KEY, JSON.stringify(legacy));
+    notify(ARRIVAL_KEY);
+    expect(await change(state().plan, null)).toBeNull();
+    expect(raw()).toBeNull();
+    await act(async () => vi.mocked(notifyRemoved).mock.calls.at(-1)![0].onUndo());
+    expect(raw()).toEqual(JSON.stringify(legacy));
+    expect(await change(state().plan, plan, deadline)).toBeNull();
+    expect(state().plan).toEqual(plan);
   });
 
   it("saves, replaces and removes just the chosen performance without changing favorites", async () => {
