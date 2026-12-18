@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act } from "react";
-import { hydrateRoot, type Root } from "react-dom/client";
+import { createRoot, hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import FreshnessChip from "./FreshnessChip";
@@ -18,6 +18,29 @@ it("prints the evidence without scripts or nested links", () => {
   expect(html).toContain("Dec 17, 2026");
   expect(html.match(/<a /g)).toHaveLength(1);
   expect(renderToString(<FreshnessChip compact subject="Hours" iso="bad" />)).toBe("");
+});
+
+it("never subscribes to a clock for missing or invalid hours and performance checks", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2026-12-18T20:00:00Z"));
+  const host = document.createElement("div");
+  const root = createRoot(host);
+  try {
+    for (const subject of ["Hours", "Event"] as const) {
+      for (const iso of [undefined, "2026-12-18", "2026-02-30T12:00:00Z"]) {
+        const row = <FreshnessChip compact subject={subject} iso={iso} fallback="Unconfirmed" />;
+        expect(renderToString(row)).toBe("Unconfirmed");
+        await act(async () => root.render(row));
+        expect(host.textContent).toBe("Unconfirmed");
+        expect(vi.getTimerCount()).toBe(0);
+      }
+      await act(async () => root.render(<FreshnessChip compact subject={subject} iso="2026-12-18T19:00:00Z" />));
+      expect(vi.getTimerCount()).toBe(1);
+    }
+  } finally {
+    await act(async () => root.unmount());
+    vi.useRealTimers();
+  }
 });
 
 it("hydrates with an advancing clock and updates an already mounted chip on the next render", async () => {

@@ -28,8 +28,12 @@ export type FreshnessSubject = "Listing" | "Hours" | "Event" | "Happy hour" | "S
 
 type DisplayAge = "just now" | `${number}m ago` | `${number}h ago` | `${number}d ago` | "recent" | "stale";
 
-function displayAge(iso: string | undefined, now: number, subject: FreshnessSubject, maxAgeMs?: number): DisplayAge | null {
-  const timestamp = subject === "Event" || subject === "Hours" ? sourceTimeMs(iso) : iso ? Date.parse(iso) : NaN;
+function checkedTime(iso: string | undefined, subject: FreshnessSubject): number {
+  if (subject === "Event" || subject === "Hours") return sourceTimeMs(iso);
+  return iso ? Date.parse(iso) : Number.NaN;
+}
+
+function displayAge(timestamp: number, now: number, subject: FreshnessSubject, maxAgeMs?: number): DisplayAge | null {
   if (!Number.isFinite(timestamp) || !Number.isFinite(now) || timestamp > now) return null;
   const ms = now - timestamp;
   const windowMs = subject === "Listing" ? 90 * 86_400_000
@@ -87,7 +91,7 @@ export function freshnessLabel({
   now: number;
   subject: FreshnessSubject;
 }): { tier: "fresh" | "recent" | "stale"; label: string } | null {
-  const age = displayAge(iso, now, subject, maxAgeMs);
+  const age = displayAge(checkedTime(iso, subject), now, subject, maxAgeMs);
   return age === null ? null : labelForAge(iso, subject, age);
 }
 
@@ -148,14 +152,15 @@ export default function FreshnessChip({
 }) {
   // A millisecond clock changes between React's render and commit reads.
   // The primitive displayed age stays equal until a real label boundary.
-  const read = (now: number) => displayAge(iso, now, subject,
+  const timestamp = checkedTime(iso, subject);
+  const read = (now: number) => displayAge(timestamp, now, subject,
     subject === "Event" && eventStartsAt ? eventCheckMaxAge(eventStartsAt, now) : maxAgeMs);
   const age = useSyncExternalStore(
-    iso && Number.isFinite(Date.parse(iso)) ? subscribeToEvidenceClock : subscribeUndated,
+    Number.isFinite(timestamp) ? subscribeToEvidenceClock : subscribeUndated,
     () => read(Date.now()),
     () => nowMs !== undefined ? read(nowMs) : "dated" as const,
   );
-  if (!iso || !Number.isFinite(Date.parse(iso)) || age === null) return fallback ?? null;
+  if (!iso || !Number.isFinite(timestamp) || age === null) return fallback ?? null;
   if (age === "dated" && subject === "Event" && compact) return fallback ?? <span>Check time with organizer</span>;
   if (subject === "Forecast" && issuedLabel) {
     return <>Issued <time data-freshness-chip dateTime={iso}>{issuedLabel}</time></>;
