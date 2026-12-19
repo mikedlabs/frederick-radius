@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-18T09:26:34.165Z",
+  "generated_at": "2026-12-19T09:25:24.667Z",
   "places": [
     {
       "slug": "abloom-ltd-flowers-and-events-walkersville",
@@ -8,8 +8,8 @@
       "osm_id": 1553310679,
       "osm_name": "Abloom, Ltd. Flowers and Events",
       "raw_opening_hours": "Mo,We,Fr 08:00-13:00",
-      "observed_at": "2026-12-13T09:27:26.629Z",
-      "expires_at": "2026-12-20T09:27:26.629Z",
+      "observed_at": "2026-12-19T09:25:24.667Z",
+      "expires_at": "2026-12-26T09:25:24.667Z",
       "hours": {
         "mon": [
           {
@@ -253,8 +253,8 @@
       "osm_id": 4389059620,
       "osm_name": "Baltimore Coffee & Tea",
       "raw_opening_hours": "Mo-Fr 06:30-18:00; Sa 07:30-17:00; Su 08:30-16:00",
-      "observed_at": "2026-12-13T09:27:26.629Z",
-      "expires_at": "2026-12-20T09:27:26.629Z",
+      "observed_at": "2026-12-19T09:25:24.667Z",
+      "expires_at": "2026-12-26T09:25:24.667Z",
       "hours": {
         "mon": [
           {
@@ -306,8 +306,8 @@
       "osm_id": 9245747819,
       "osm_name": "Barnstone Studios",
       "raw_opening_hours": "Mo-Fr 09:00-17:00; Sa,Su off",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-19T09:25:24.667Z",
+      "expires_at": "2026-12-26T09:25:24.667Z",
       "hours": {
         "mon": [
           {
@@ -839,8 +839,8 @@
       "osm_id": 178348802,
       "osm_name": "Frederick City Hall",
       "raw_opening_hours": "Mo-Fr 08:00-16:30",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-19T09:25:24.667Z",
+      "expires_at": "2026-12-26T09:25:24.667Z",
       "hours": {
         "mon": [
           {
@@ -1339,8 +1339,8 @@
       "osm_id": 14008059485,
       "osm_name": "England Acres Farm & Market",
       "raw_opening_hours": "Mo-Su 10:00-18:00",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-19T09:25:24.667Z",
+      "expires_at": "2026-12-26T09:25:24.667Z",
       "hours": {
         "mon": [
           {
@@ -1607,8 +1607,8 @@
       "osm_id": 444091113,
       "osm_name": "Frederick Health Hospital",
       "raw_opening_hours": "24/7",
-      "observed_at": "2026-12-14T09:34:28.804Z",
-      "expires_at": "2026-12-21T09:34:28.804Z",
+      "observed_at": "2026-12-19T09:25:24.667Z",
+      "expires_at": "2026-12-26T09:25:24.667Z",
       "hours": {
         "mon": [
           {
@@ -1799,8 +1799,8 @@
       "osm_id": 368150378,
       "osm_name": "Giant Eagle",
       "raw_opening_hours": "Mo-Fr 06:00-22:00; Sa-Su 07:00-22:00",
-      "observed_at": "2026-12-14T09:34:28.804Z",
-      "expires_at": "2026-12-21T09:34:28.804Z",
+      "observed_at": "2026-12-19T09:25:24.667Z",
+      "expires_at": "2026-12-26T09:25:24.667Z",
       "hours": {
         "mon": [
           {
@@ -1852,8 +1852,8 @@
       "osm_id": 164660008,
       "osm_name": "Giant Eagle",
       "raw_opening_hours": "Mo-Fr 06:00-22:00; Sa-Su 07:00-22:00",
-      "observed_at": "2026-12-13T09:27:26.629Z",
-      "expires_at": "2026-12-20T09:27:26.629Z",
+      "observed_at": "2026-12-19T09:25:24.667Z",
+      "expires_at": "2026-12-26T09:25:24.667Z",
       "hours": {
         "mon": [
           {
@@ -2279,8 +2279,8 @@
       "osm_id": 164272072,
       "osm_name": "The Home Depot",
       "raw_opening_hours": "Mo-Sa 06:00-22:00; Su 08:00-20:00",
-      "observed_at": "2026-12-13T09:27:26.629Z",
-      "expires_at": "2026-12-20T09:27:26.629Z",
+      "observed_at": "2026-12-19T09:25:24.667Z",
+      "expires_at": "2026-12-26T09:25:24.667Z",
       "hours": {
         "mon": [
           {
@@ -2332,8 +2332,8 @@
       "osm_id": 8279745918,
       "osm_name": "The Home Depot",
       "raw_opening_hours": "Mo-Sa 06:00-22:00; Su 08:00-20:00",
-      "observed_at": "2026-12-14T09:34:28.804Z",
-      "expires_at": "2026-12-21T09:34:28.804Z",
+      "observed_at": "2026-12-19T09:25:24.667Z",
+      "expires_at": "2026-12-26T09:25:24.667Z",
       "hours": {
         "mon": [
           {
@@ -2837,8 +2837,8 @@
       "osm_id": 186076881,
       "osm_name": "Lowe's",
       "raw_opening_hours": "Mo-Sa 06:00-22:00; Su 08:00-20:00",
-      "observed_at": "2026-12-13T09:27:26.629Z",
-      "expires_at": "2026-12-20T09:27:26.629Z",
+      "observed_at": "2026-12-19T09:25:24.667Z",
+      "expires_at": "2026-12-26T09:25:24.667Z",
       "hours": {
         "mon": [
           {
@@ -2890,8 +2890,8 @@
       "osm_id": 165268364,
       "osm_name": "Lowe's",
       "raw_opening_hours": "Mo-Sa 06:00-22:00; Su 08:00-20:00",
-      "observed_at": "2026-12-13T09:27:26.629Z",
-      "expires_at": "2026-12-20T09:27:26.629Z",
+      "observed_at": "2026-12-19T09:25:24.667Z",
+      "expires_at": "2026-12-26T09:25:24.667Z",
       "hours": {
         "mon": [
           {
@@ -3203,8 +3203,8 @@
       "osm_id": 13291144521,
       "osm_name": "Memories Charcoal House",
       "raw_opening_hours": "Mo-Su 11:00-24:00",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-19T09:25:24.667Z",
+      "expires_at": "2026-12-26T09:25:24.667Z",
       "hours": {
         "mon": [
           {
@@ -3804,8 +3804,8 @@
       "osm_id": 1553248187,
       "osm_name": "Platinum Auto Sales & Service",
       "raw_opening_hours": "Mo-Th 08:00-18:00; Fr 08:00-17:00; Sa 09:00-14:00",
-      "observed_at": "2026-12-13T09:27:26.629Z",
-      "expires_at": "2026-12-20T09:27:26.629Z",
+      "observed_at": "2026-12-19T09:25:24.667Z",
+      "expires_at": "2026-12-26T09:25:24.667Z",
       "hours": {
         "mon": [
           {
@@ -4266,8 +4266,8 @@
       "osm_id": 924971537,
       "osm_name": "Rutter's",
       "raw_opening_hours": "24/7",
-      "observed_at": "2026-12-14T09:34:28.804Z",
-      "expires_at": "2026-12-21T09:34:28.804Z",
+      "observed_at": "2026-12-19T09:25:24.667Z",
+      "expires_at": "2026-12-26T09:25:24.667Z",
       "hours": {
         "mon": [
           {
@@ -4425,8 +4425,8 @@
       "osm_id": 8279745920,
       "osm_name": "Saffron Grill & Bar",
       "raw_opening_hours": "Mo-Sa 11:00-15:00,17:00-22:00; Su 12:00-21:00",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-19T09:25:24.667Z",
+      "expires_at": "2026-12-26T09:25:24.667Z",
       "hours": {
         "mon": [
           {
@@ -5146,8 +5146,8 @@
       "osm_id": 365397238,
       "osm_name": "Tractor Supply Company",
       "raw_opening_hours": "Mo-Sa 08:00-20:00; Su 09:00-19:00",
-      "observed_at": "2026-12-14T09:34:28.804Z",
-      "expires_at": "2026-12-21T09:34:28.804Z",
+      "observed_at": "2026-12-19T09:25:24.667Z",
+      "expires_at": "2026-12-26T09:25:24.667Z",
       "hours": {
         "mon": [
           {
@@ -5320,8 +5320,8 @@
       "osm_id": 8073094731,
       "osm_name": "Village Tavern",
       "raw_opening_hours": "Mo-Th 11:00-23:00; Fr-Sa 11:00-24:00",
-      "observed_at": "2026-12-14T09:34:28.804Z",
-      "expires_at": "2026-12-21T09:34:28.804Z",
+      "observed_at": "2026-12-19T09:25:24.667Z",
+      "expires_at": "2026-12-26T09:25:24.667Z",
       "hours": {
         "mon": [
           {
@@ -5368,8 +5368,8 @@
       "osm_id": 14132260595,
       "osm_name": "Walkersville Barbershop",
       "raw_opening_hours": "Mo-Fr 09:00-18:00; Sa 08:00-13:00",
-      "observed_at": "2026-12-13T09:27:26.629Z",
-      "expires_at": "2026-12-20T09:27:26.629Z",
+      "observed_at": "2026-12-19T09:25:24.667Z",
+      "expires_at": "2026-12-26T09:25:24.667Z",
       "hours": {
         "mon": [
           {
@@ -5416,8 +5416,8 @@
       "osm_id": 79128106,
       "osm_name": "Walkersville Bowling Center",
       "raw_opening_hours": "Su 13:00-17:30; Mo 13:30-21:45; Tu 09:00-21:15; We 09:00-21:45; Th 12:00-21:45; Fr 09:00-12:00,13:30-22:30; Sa 09:00-22:30",
-      "observed_at": "2026-12-13T09:27:26.629Z",
-      "expires_at": "2026-12-20T09:27:26.629Z",
+      "observed_at": "2026-12-19T09:25:24.667Z",
+      "expires_at": "2026-12-26T09:25:24.667Z",
       "hours": {
         "mon": [
           {
@@ -5473,8 +5473,8 @@
       "osm_id": 14129436173,
       "osm_name": "Glade Valley Community Thrift Shop",
       "raw_opening_hours": "Sa 10:00-14:00",
-      "observed_at": "2026-11-30T16:55:18.441Z",
-      "expires_at": "2026-12-07T16:55:18.441Z",
+      "observed_at": "2026-12-19T09:25:24.667Z",
+      "expires_at": "2026-12-26T09:25:24.667Z",
       "hours": {
         "mon": [],
         "tue": [],
@@ -5549,8 +5549,8 @@
       "osm_id": 8073094732,
       "osm_name": "Walkersville Wine & Spirits",
       "raw_opening_hours": "Mo-Th 10:30-20:30; Fr-Sa 10:00-21:00; Su 10:30-19:00",
-      "observed_at": "2026-12-13T09:27:26.629Z",
-      "expires_at": "2026-12-20T09:27:26.629Z",
+      "observed_at": "2026-12-19T09:25:24.667Z",
+      "expires_at": "2026-12-26T09:25:24.667Z",
       "hours": {
         "mon": [
           {
@@ -5708,8 +5708,8 @@
       "osm_id": 12213019414,
       "osm_name": "Widespread Country Market",
       "raw_opening_hours": "We-Th 10:00-19:00; Fr-Sa 10:00-20:00; Su 10:00-17:00",
-      "observed_at": "2026-12-14T09:34:28.804Z",
-      "expires_at": "2026-12-21T09:34:28.804Z",
+      "observed_at": "2026-12-19T09:25:24.667Z",
+      "expires_at": "2026-12-26T09:25:24.667Z",
       "hours": {
         "mon": [],
         "tue": [],
@@ -5804,8 +5804,8 @@
       "osm_id": 13669721501,
       "osm_name": "Wonder Book & Video",
       "raw_opening_hours": "Mo-Su 10:00-21:00",
-      "observed_at": "2026-12-13T09:27:26.629Z",
-      "expires_at": "2026-12-20T09:27:26.629Z",
+      "observed_at": "2026-12-19T09:25:24.667Z",
+      "expires_at": "2026-12-26T09:25:24.667Z",
       "hours": {
         "mon": [
           {
@@ -5996,8 +5996,8 @@
       "osm_id": 1553244964,
       "osm_name": "Woodsboro Liquors",
       "raw_opening_hours": "Mo-Sa 08:30-20:00; Su 11:00-18:00",
-      "observed_at": "2026-12-13T09:27:26.629Z",
-      "expires_at": "2026-12-20T09:27:26.629Z",
+      "observed_at": "2026-12-19T09:25:24.667Z",
+      "expires_at": "2026-12-26T09:25:24.667Z",
       "hours": {
         "mon": [
           {
@@ -6049,8 +6049,8 @@
       "osm_id": 1215190006,
       "osm_name": "Zebop",
       "raw_opening_hours": "Mo-Th,Su 12:00-18:00; Fr-Sa 11:00-19:00",
-      "observed_at": "2026-12-14T09:34:28.804Z",
-      "expires_at": "2026-12-21T09:34:28.804Z",
+      "observed_at": "2026-12-19T09:25:24.667Z",
+      "expires_at": "2026-12-26T09:25:24.667Z",
       "hours": {
         "mon": [
           {

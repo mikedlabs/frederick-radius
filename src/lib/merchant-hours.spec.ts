@@ -53,6 +53,35 @@ describe("reviewed merchant hours", () => {
     const coffee = decoratePlace(publicRows.find((row) => row.slug === "frederick-coffee-company-frederick")!, undefined, now);
     expect(coffee.website).toBe("https://fredcoffeeco.com/"); expect(coffee.hours_verified).toBe(false); expect(coffee.hours).toBeUndefined();
   });
+  it("checks each receipt against the clock after the fetch and rejects future observations", async () => {
+    const baseline = parsed();
+    const afterFetch = new Date(now.getTime() + 2_000);
+    const future = new Date(afterFetch.getTime() + 1);
+    const fetchPage = async (url: string) => {
+      vi.setSystemTime(afterFetch);
+      const page = fixturePage(url);
+      return { ...page, observedAt: (url === pages[2].url ? future : afterFetch).toISOString() };
+    };
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(now);
+      const live = await collectMerchantOfficialHours(baseline, fetchPage);
+      const coffee = live.artifact.places.find(row => row.slug === place(1).slug);
+      expect(coffee?.observed_at).toBe(afterFetch.toISOString());
+      expect(live.artifact.review.some(row => row.slug === place(1).slug)).toBe(false);
+      expect(live.artifact.review).toContainEqual({
+        slug: place(2).slug, reason: "unparseable_or_conflicted", checked_at: afterFetch.toISOString(),
+      });
+      expect(live.artifact.places.find(row => row.slug === place(2).slug)).toEqual(baseline.places[2]);
+
+      const replay = await collectMerchantOfficialHours(baseline, fetchPage, now);
+      expect(replay.artifact.review).toContainEqual({
+        slug: place(1).slug, reason: "unparseable_or_conflicted", checked_at: now.toISOString(),
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it("restores the complete visible week when structured data omits Monday and Tuesday", () => {
     const row = parseMerchantOfficialHours(MERCHANT_HOURS_SOURCES[1], pages[1], now);
     expect(row.hours.mon).toEqual([{ open: "08:00", close: "14:00" }]);
