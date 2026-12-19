@@ -1331,21 +1331,6 @@
     }
   },
   {
-    "title": "Mistletoe Market",
-    "starts_at": "2026-12-17T23:00:00.458Z",
-    "ends_at": "2026-12-18T02:00:00.458Z",
-    "ticket_url": "https://www.thebanyanmd.com/livemusic/christmas-market",
-    "venue_slug": "banyan",
-    "venue_name": "The Banyan",
-    "category": "market",
-    "source": {
-      "url": "https://www.thebanyanmd.com/livemusic",
-      "requestedUrl": "https://www.thebanyanmd.com/livemusic",
-      "finalUrl": "https://www.thebanyanmd.com/livemusic",
-      "fetchedAt": "2026-11-30T01:27:50.333Z"
-    }
-  },
-  {
     "title": "Brunch with Santa",
     "starts_at": "2026-12-20T14:30:00.990Z",
     "ends_at": "2026-12-20T19:00:00.990Z",
@@ -1357,7 +1342,7 @@
       "url": "https://www.thebanyanmd.com/livemusic",
       "requestedUrl": "https://www.thebanyanmd.com/livemusic",
       "finalUrl": "https://www.thebanyanmd.com/livemusic",
-      "fetchedAt": "2026-11-30T01:27:50.333Z"
+      "fetchedAt": "2026-12-19T11:12:02.259Z"
     }
   },
   {
@@ -1372,7 +1357,7 @@
       "url": "https://www.thebanyanmd.com/livemusic",
       "requestedUrl": "https://www.thebanyanmd.com/livemusic",
       "finalUrl": "https://www.thebanyanmd.com/livemusic",
-      "fetchedAt": "2026-11-30T01:27:50.333Z"
+      "fetchedAt": "2026-12-19T11:12:02.259Z"
     }
   },
   {
@@ -1387,13 +1372,14 @@
       "url": "https://www.thebanyanmd.com/livemusic",
       "requestedUrl": "https://www.thebanyanmd.com/livemusic",
       "finalUrl": "https://www.thebanyanmd.com/livemusic",
-      "fetchedAt": "2026-11-30T01:27:50.333Z"
+      "fetchedAt": "2026-12-19T11:12:02.259Z"
     }
   },
   {
-    "title": "Annie",
-    "starts_at": "2026-12-04T20:00-05:00",
-    "ticket_url": "https://weinbergcenter.org/shows/annie/",
+    "title": "Irish Christmas in America",
+    "starts_at": "2026-12-19T14:00-05:00",
+    "ticket_url": "https://weinbergcenter.org/shows/irish-christmas-in-america-2026/",
+    "ticket_status": "sold_out",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1401,13 +1387,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
-    "title": "Annie",
-    "starts_at": "2026-12-05T20:00-05:00",
-    "ticket_url": "https://weinbergcenter.org/shows/annie/",
+    "title": "Irish Christmas in America",
+    "starts_at": "2026-12-19T19:30-05:00",
+    "ticket_url": "https://weinbergcenter.org/shows/irish-christmas-in-america-2026/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1415,49 +1402,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
-    }
-  },
-  {
-    "title": "Annie",
-    "starts_at": "2026-12-06T14:00-05:00",
-    "ticket_url": "https://weinbergcenter.org/shows/annie/",
-    "venue_slug": "new-spire",
-    "venue_name": "New Spire Arts",
-    "category": "theater",
-    "source": {
-      "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
-    }
-  },
-  {
-    "title": "Holiday Storytellers",
-    "starts_at": "2026-12-13T15:00-05:00",
-    "ticket_url": "https://weinbergcenter.org/shows/holiday-storytellers/",
-    "venue_slug": "new-spire",
-    "venue_name": "New Spire Arts",
-    "category": "theater",
-    "source": {
-      "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
-    }
-  },
-  {
-    "title": "Holiday Storytellers",
-    "starts_at": "2026-12-13T18:00-05:00",
-    "ticket_url": "https://weinbergcenter.org/shows/holiday-storytellers/",
-    "venue_slug": "new-spire",
-    "venue_name": "New Spire Arts",
-    "category": "theater",
-    "source": {
-      "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
@@ -1471,13 +1416,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "Bah Humbug",
     "starts_at": "2026-12-20T14:00-05:00",
     "ticket_url": "https://weinbergcenter.org/shows/bah-humbug-2026/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1485,13 +1431,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "Bah Humbug",
     "starts_at": "2026-12-20T18:00-05:00",
     "ticket_url": "https://weinbergcenter.org/shows/bah-humbug-2026/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1499,13 +1446,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "Bah Humbug",
     "starts_at": "2026-12-21T19:30-05:00",
     "ticket_url": "https://weinbergcenter.org/shows/bah-humbug-2026/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1513,41 +1461,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
-    }
-  },
-  {
-    "title": "Irish Christmas in America",
-    "starts_at": "2026-12-19T14:00-05:00",
-    "ticket_url": "https://weinbergcenter.org/shows/irish-christmas-in-america-2026/",
-    "venue_slug": "new-spire",
-    "venue_name": "New Spire Arts",
-    "category": "theater",
-    "source": {
-      "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
-    }
-  },
-  {
-    "title": "Irish Christmas in America",
-    "starts_at": "2026-12-19T19:30-05:00",
-    "ticket_url": "https://weinbergcenter.org/shows/irish-christmas-in-america-2026/",
-    "venue_slug": "new-spire",
-    "venue_name": "New Spire Arts",
-    "category": "theater",
-    "source": {
-      "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "IMPROV CLASS Winter",
     "starts_at": "2027-01-04T18:30-05:00",
     "ticket_url": "https://weinbergcenter.org/shows/12244/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "community",
@@ -1555,13 +1476,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "It’s 5 O’Clock Somewhere",
     "starts_at": "2027-01-09T19:30-05:00",
     "ticket_url": "https://weinbergcenter.org/shows/its-5-oclock-somewhere-2027/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1569,13 +1491,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "A Musical Tribute to James Taylor",
     "starts_at": "2027-01-23T19:30-05:00",
     "ticket_url": "https://weinbergcenter.org/shows/a-musical-tribute-to-james-taylor/",
+    "ticket_status": "sold_out",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1583,13 +1506,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "A Musical Tribute to James Taylor",
     "starts_at": "2027-01-24T14:00-05:00",
     "ticket_url": "https://weinbergcenter.org/shows/a-musical-tribute-to-james-taylor/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1597,13 +1521,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "Crys Matthews",
     "starts_at": "2027-02-04T19:30-05:00",
     "ticket_url": "https://weinbergcenter.org/shows/crys-matthews/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1611,13 +1536,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "Classic Country Hits",
     "starts_at": "2027-02-05T19:30-05:00",
     "ticket_url": "https://weinbergcenter.org/shows/classic-country-hits/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1625,13 +1551,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "Hot Club Jazz",
     "starts_at": "2027-02-18T19:30-05:00",
     "ticket_url": "https://weinbergcenter.org/shows/hot-club-jazz/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1639,13 +1566,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "Cyrano de Bergerac",
     "starts_at": "2027-02-26T19:30-05:00",
     "ticket_url": "https://weinbergcenter.org/shows/cyrano-de-bergerac/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1653,13 +1581,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "Cyrano de Bergerac",
     "starts_at": "2027-02-27T19:30-05:00",
     "ticket_url": "https://weinbergcenter.org/shows/cyrano-de-bergerac/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1667,13 +1596,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "Cyrano de Bergerac",
     "starts_at": "2027-02-28T15:00-05:00",
     "ticket_url": "https://weinbergcenter.org/shows/cyrano-de-bergerac/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1681,13 +1611,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "Cyrano de Bergerac",
     "starts_at": "2027-03-05T19:30-05:00",
     "ticket_url": "https://weinbergcenter.org/shows/cyrano-de-bergerac/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1695,13 +1626,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "Cyrano de Bergerac",
     "starts_at": "2027-03-06T19:30-05:00",
     "ticket_url": "https://weinbergcenter.org/shows/cyrano-de-bergerac/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1709,13 +1641,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "Cyrano de Bergerac",
     "starts_at": "2027-03-07T15:00-05:00",
     "ticket_url": "https://weinbergcenter.org/shows/cyrano-de-bergerac/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1723,13 +1656,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "Lost Mary",
     "starts_at": "2027-03-04T19:30-05:00",
     "ticket_url": "https://weinbergcenter.org/shows/lost-mary/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1737,13 +1671,29 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
+    }
+  },
+  {
+    "title": "The Super Pickle",
+    "starts_at": "2027-03-11T19:30-05:00",
+    "ticket_url": "https://weinbergcenter.org/shows/the-super-pickle/",
+    "ticket_status": "check_tickets",
+    "venue_slug": "new-spire",
+    "venue_name": "New Spire Arts",
+    "category": "theater",
+    "source": {
+      "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
+      "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
+      "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "The Best of Yacht Rock",
     "starts_at": "2027-03-13T19:30-05:00",
     "ticket_url": "https://weinbergcenter.org/shows/the-best-of-yacht-rock-2027/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1751,13 +1701,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "Tish Hinojosa",
     "starts_at": "2027-03-21T15:00-04:00",
     "ticket_url": "https://weinbergcenter.org/shows/tish-hinojosa/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1765,13 +1716,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "Peabody Conservatory Student Jazz Combo",
     "starts_at": "2027-03-25T19:30-04:00",
     "ticket_url": "https://weinbergcenter.org/shows/peabody-conservatory-student-jazz-combo/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1779,13 +1731,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "Rabbitology",
     "starts_at": "2027-04-01T19:30-04:00",
     "ticket_url": "https://weinbergcenter.org/shows/rabbitology/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1793,13 +1746,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "Well Being Concert: Cathy Fink and Marcy Marxer with Chao Tian – From China to Appalachia",
     "starts_at": "2027-04-11T15:00-04:00",
     "ticket_url": "https://weinbergcenter.org/shows/well-being-concert-cathy-fink-and-marcy-marxer-with-chao-tian/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1807,13 +1761,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "Naptown Brass Band",
     "starts_at": "2027-04-15T19:30-04:00",
     "ticket_url": "https://weinbergcenter.org/shows/naptown-brass-band/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1821,13 +1776,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "Carol Leifer",
     "starts_at": "2027-04-25T15:00-04:00",
     "ticket_url": "https://weinbergcenter.org/shows/carol-leifer/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1835,13 +1791,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "Language of Strings",
     "starts_at": "2027-05-01T16:00-04:00",
     "ticket_url": "https://weinbergcenter.org/shows/language-of-strings/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1849,13 +1806,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "Luca Stricagnoli",
     "starts_at": "2027-05-07T19:30-04:00",
     "ticket_url": "https://weinbergcenter.org/shows/luca-stricagnoli-2027/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1863,13 +1821,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "Dracula",
     "starts_at": "2027-06-11T19:30-04:00",
     "ticket_url": "https://weinbergcenter.org/shows/dracula/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1877,13 +1836,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "Dracula",
     "starts_at": "2027-06-12T15:00-04:00",
     "ticket_url": "https://weinbergcenter.org/shows/dracula/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1891,13 +1851,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "Dracula",
     "starts_at": "2027-06-12T19:30-04:00",
     "ticket_url": "https://weinbergcenter.org/shows/dracula/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1905,13 +1866,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "Dracula",
     "starts_at": "2027-06-18T19:30-04:00",
     "ticket_url": "https://weinbergcenter.org/shows/dracula/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1919,13 +1881,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "Dracula",
     "starts_at": "2027-06-19T19:30-04:00",
     "ticket_url": "https://weinbergcenter.org/shows/dracula/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1933,13 +1896,14 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   },
   {
     "title": "Dracula",
     "starts_at": "2027-06-20T15:00-04:00",
     "ticket_url": "https://weinbergcenter.org/shows/dracula/",
+    "ticket_status": "check_tickets",
     "venue_slug": "new-spire",
     "venue_name": "New Spire Arts",
     "category": "theater",
@@ -1947,7 +1911,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-11-30T01:27:51.881Z"
+      "fetchedAt": "2026-12-19T11:12:04.135Z"
     }
   }
 ]
