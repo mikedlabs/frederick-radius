@@ -134,10 +134,18 @@ export function isScheduleEvidenceCurrent(hours: Hours, at: Date): boolean {
     date >= evidence.coverage_from && date <= evidence.coverage_through;
 }
 
-/** A normal Thursday schedule alone cannot confirm a Thanksgiving visit. */
-export function needsThanksgivingConfirmation(hours: Hours, date: string): boolean {
-  return isThanksgivingDate(date) && !hours._official?.closures_url && hours._official?.schedule_kind !== "dated_week" &&
-    !hours._official?.exceptions.some((item) => item.date === date);
+/** Ordinary weekly hours cannot establish a visit on these Eastern dates.
+ * A dated week, a reviewed exception or the library closure calendar can. */
+export function unconfirmedHoliday(hours: Hours, date: string): string | undefined {
+  const md = date.slice(5);
+  const name = md === "12-24" ? "Christmas Eve"
+    : md === "12-25" ? "Christmas Day"
+    : md.startsWith("11-") && isThanksgivingDate(date) ? "Thanksgiving" : undefined;
+  if (!name) return undefined;
+  const official = hours._official;
+  if (official?.closures_url || official?.schedule_kind === "dated_week" ||
+    official?.exceptions.some(item => item.date === date)) return undefined;
+  return name;
 }
 
 type MinuteWindow = { open: number; close: number; allDay: boolean };
@@ -146,7 +154,7 @@ function dateCutoff(hours: Hours, date: string): number {
   return exception?.closed ? 0 : exception?.closes_at ? parseHHMM(exception.closes_at) : 1440;
 }
 function startingWindows(hours: Hours, date: string): MinuteWindow[] {
-  if (needsThanksgivingConfirmation(hours, date)) return [];
+  if (unconfirmedHoliday(hours, date)) return [];
   const exception = hours._official?.exceptions.find((item) => item.date === date);
   if (exception?.opens_at && exception.closes_at) {
     return [{ open: parseHHMM(exception.opens_at), close: parseHHMM(exception.closes_at), allDay: false }];
@@ -187,9 +195,9 @@ function hhmm(minutes: number): string {
 export function hoursForDate(hours: Hours, at: Date = new Date()): HoursWindow[] | undefined {
   if (!isScheduleEvidenceCurrent(hours, at)) return undefined;
   const date = nowInFrederick(at).date;
-  if (needsThanksgivingConfirmation(hours, date)) return undefined;
+  if (unconfirmedHoliday(hours, date)) return undefined;
   const windows = windowsForDate(hours, date);
-  if (windows.some((window) => window.close > 1440) && needsThanksgivingConfirmation(hours, shiftDate(date, 1))) return undefined;
+  if (windows.some((window) => window.close > 1440) && unconfirmedHoliday(hours, shiftDate(date, 1))) return undefined;
   return windows.map((window) => ({ open: hhmm(window.open), close: hhmm(window.close) }));
 }
 
@@ -210,14 +218,15 @@ export function getOpenStatus(
     ? observed : now;
   if (!isScheduleEvidenceCurrent(hours, checkAt)) return { state: "unknown" };
   const { date, minutes } = nowInFrederick(now);
-  if (needsThanksgivingConfirmation(hours, date)) return { state: "unknown" };
-  // November's ordinary schedules need the same date-aware next-opening and
-  // overnight logic as first-party schedules around Thanksgiving.
-  if (!hours._official && date.slice(5, 7) !== "11") return getWeeklyOpenStatus(hours, options, now);
+  if (unconfirmedHoliday(hours, date)) return { state: "unknown" };
+  // A regular week can cross a holiday in either the next opening or an
+  // overnight window, even when today is not itself a holiday.
+  const month = date.slice(5, 7);
+  if (!hours._official && month !== "11" && month !== "12") return getWeeklyOpenStatus(hours, options, now);
   for (const window of windowsForDate(hours, date)) {
     if (minutes < window.open || minutes >= window.close) continue;
     // Weekly overnight hours cannot establish when the doors close on the holiday.
-    if (window.close > 1440 && needsThanksgivingConfirmation(hours, shiftDate(date, 1))) return { state: "unknown" };
+    if (window.close > 1440 && unconfirmedHoliday(hours, shiftDate(date, 1))) return { state: "unknown" };
     const closesAt = hhmm(window.close);
     if (window.allDay) return { state: "open", closesAt, closingSoon: false, allDay: true };
     if (window.close - minutes <= 60) return { state: "closing-soon", closesAt };
@@ -225,7 +234,7 @@ export function getOpenStatus(
   }
   for (let i = 0; i < 7; i++) {
     const candidateDate = shiftDate(date, i);
-    if (needsThanksgivingConfirmation(hours, candidateDate)) break;
+    if (unconfirmedHoliday(hours, candidateDate)) break;
     for (const window of startingWindows(hours, candidateDate)) {
       if (i === 0 && window.open <= minutes) continue;
       const [year, month, day] = candidateDate.split("-").map(Number);

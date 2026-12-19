@@ -63,6 +63,14 @@ describe("what the server HTML says about today", () => {
     expect(html).toContain("4pm–9pm");
   });
 
+  it("distinguishes the ordinary Friday week from an unconfirmed Christmas visit", async () => {
+    vi.useFakeTimers(); vi.setSystemTime(new Date("2026-12-25T17:00Z"));
+    const { doc } = await mounted(<HoursBlock hours={{ fri: [{ open: "10:00", close: "20:00" }] }} verified hoursCheckedAt="2026-12-19T09:23:31.837Z" />);
+    expect(doc.querySelector("summary")?.textContent).toContain("Hours not confirmed");
+    expect(doc.textContent).toContain("Christmas Day hours haven’t been confirmed");
+    expect(doc.querySelector('li[aria-current="date"]')?.textContent).toContain("Hours not confirmed");
+  });
+
   it.each([undefined, "2026-10-07T12:59:59Z"])("withholds the daily claim for an undated or expired provider check (%s)", async (hoursCheckedAt) => {
     vi.useFakeTimers(); vi.setSystemTime(new Date("2026-10-14T13:00:00Z"));
     const { doc } = await mounted(<HoursBlock hours={dinnerHours} verified hoursCheckedAt={hoursCheckedAt} />);

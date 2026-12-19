@@ -87,3 +87,20 @@ describe("builders", () => {
     );
   });
 });
+
+it("ends weekly schema before unconfirmed holidays for official and map hours", () => {
+  const observed = "2026-12-19T09:23:31.837Z";
+  const weekly: Hours = { fri: [{ open: "10:00", close: "20:00" }] };
+  const bounds = { validFrom: "2026-12-19", validThrough: "2026-12-23" };
+  expect(openingHoursJsonLd(weekly, observed)?.[0]).toMatchObject(bounds);
+  expect(openingHoursJsonLd(weekly, "2026-12-25T11:00Z")).toBeUndefined();
+  const late = { wed: [{ open: "18:00", close: "02:00" }] };
+  expect(openingHoursJsonLd(late, observed)?.[0]?.validThrough).toBe("2026-12-22");
+  weekly._official = {
+    slug: "cafe", source_url: "https://example.org/", observed_at: observed,
+    expires_at: "2026-12-26T09:23:31.837Z", coverage_from: "2026-12-19", coverage_through: "2026-12-26", exceptions: [],
+  };
+  expect(openingHoursJsonLd(weekly)?.[0]).toMatchObject(bounds);
+  weekly._official.schedule_kind = "dated_week";
+  expect(openingHoursJsonLd(weekly)?.[0]?.validThrough).toBe("2026-12-25");
+});

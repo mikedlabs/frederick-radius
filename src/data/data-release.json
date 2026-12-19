@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "data_version": "sha256:e13311b44e93f5ac69aa8b7563b5cfd04781328c77be9c075a2f2c3aa939377f",
+  "data_version": "sha256:43d2bfd5509b88de6d53d0fcd98a703fd5e08af992856b018b4a96d8c043f89a",
   "streams": {
     "basemap": {
       "promoted_at": "2026-12-03T21:08:32.561Z",
@@ -14,7 +14,7 @@
       ]
     },
     "places": {
-      "promoted_at": "2026-12-19T15:49:45.969Z",
+      "promoted_at": "2026-12-19T16:05:22.565Z",
       "artifacts": [
         {
           "path": "src/data/places.ts",
@@ -168,9 +168,9 @@
         },
         {
           "path": "src/data/reliable-open-windows.ts",
-          "sha256": "d974786c064b85423edded873f59449ebbf07a45fd0414f9e087b99bcad028ea",
+          "sha256": "75aeff15b27820964f7f5d4cc29cc2fbaf2a16331a65e010c49586ddafd6b5b0",
           "records": null,
-          "bytes": 6759
+          "bytes": 7131
         },
         {
           "path": "src/lib/relevance.ts",

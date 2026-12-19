@@ -9,7 +9,8 @@
  * for being open during these windows. Times are 24-hour America/New_York.
  */
 
-import type { OpenStatus } from "@/lib/hours";
+import { unconfirmedHoliday, type OpenStatus } from "@/lib/hours";
+import { easternDayKey } from "@/lib/tz";
 
 export type Weekday = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
 export type OpenWindow = Partial<Record<Weekday, [string, string]>>;
@@ -30,9 +31,10 @@ const FREDERICK_CLOCK = new Intl.DateTimeFormat("en-US", {
 });
 
 let lastClockMs = Number.NaN;
-let lastClockValue: { day: Weekday; minutes: number } | null = null;
+type FrederickClock = { day: Weekday; minutes: number; needsConfirmation: boolean };
+let lastClockValue: FrederickClock | null = null;
 
-function frederickClock(now: Date): { day: Weekday; minutes: number } {
+function frederickClock(now: Date): FrederickClock {
   if (now.getTime() === lastClockMs && lastClockValue) return lastClockValue;
   const parts = Object.fromEntries(
     FREDERICK_CLOCK.formatToParts(now).map((part) => [part.type, part.value]),
@@ -42,6 +44,8 @@ function frederickClock(now: Date): { day: Weekday; minutes: number } {
   lastClockValue = {
     day: parts.weekday.toLowerCase().slice(0, 3) as Weekday,
     minutes: hour * 60 + Number(parts.minute),
+    // A recurring fallback has no dated exception or closure calendar.
+    needsConfirmation: Boolean(unconfirmedHoliday({}, easternDayKey(now))),
   };
   return lastClockValue;
 }
@@ -172,7 +176,8 @@ export function reliableOpeningSoon(
   now: Date,
   maxMinutes = OPENING_SOON_MINUTES,
 ): OpeningSoon | null {
-  const { day } = frederickClock(now);
+  const { day, needsConfirmation } = frederickClock(now);
+  if (needsConfirmation) return null;
   const span = RELIABLE_OPEN_WINDOWS[slug]?.[day];
   return span ? openingSoon(span[0], now, maxMinutes) : null;
 }
@@ -184,7 +189,8 @@ export function reliableOpeningSoon(
 export function isLikelyOpenNow(slug: string, now: Date): boolean {
   const win = RELIABLE_OPEN_WINDOWS[slug];
   if (!win) return false;
-  const { day, minutes } = frederickClock(now);
+  const { day, minutes, needsConfirmation } = frederickClock(now);
+  if (needsConfirmation) return false;
   const span = win[day];
   if (!span) return false;
   const open = minutesFromMidnight(span[0]);

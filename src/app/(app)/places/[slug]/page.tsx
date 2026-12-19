@@ -280,7 +280,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
     // proxy, which deliberately rejects unattributed paid requests.
     image: absoluteSiteUrl(`/api/og?type=place&slug=${place.slug}`),
     priceRange: place.price_band ? "$".repeat(place.price_band) : undefined,
-    openingHoursSpecification: openingHoursJsonLd(place.hours),
+    openingHoursSpecification: openingHoursJsonLd(place.hours, place.hours_updated_at),
     specialOpeningHoursSpecification: specialOpeningHoursJsonLd(place.hours),
   };
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Hours } from "@/data/places";
-import { formatFullHours, formatWindows, getOpenStatus, hoursForDate, isDisplayOnlyHours, isScheduleEvidenceCurrent, needsThanksgivingConfirmation } from "@/lib/hours";
+import { formatFullHours, formatWindows, getOpenStatus, hoursForDate, isDisplayOnlyHours, isScheduleEvidenceCurrent, unconfirmedHoliday } from "@/lib/hours";
 import { easternDayKey, easternParts } from "@/lib/tz";
 
 const WEEKDAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
@@ -16,11 +16,11 @@ function hoursTodayFacts(hours: Hours, verified: boolean, qualified: boolean, no
   const status = getOpenStatus(hours, { verified }, now);
   const dayKey = easternDayKey(now);
   const scheduleCurrent = verified && isScheduleEvidenceCurrent(hours, now);
-  const holidayUnconfirmed = needsThanksgivingConfirmation(hours, dayKey);
+  const holidayUnconfirmed = unconfirmedHoliday(hours, dayKey);
   return {
     today: hoursForDate(hours, now),
     exception: hours._official?.exceptions.find((item) => item.date === dayKey),
-    trust: placeHoursTrust(status, { hours, verified, now }),
+    trust: placeHoursTrust(status, { hours, verified: verified && !holidayUnconfirmed, now }),
     scheduleCurrent,
     holidayUnconfirmed,
     needsNewCheck: holidayUnconfirmed || (qualified ? !scheduleCurrent : (!verified || status.state === "unknown")),
@@ -105,7 +105,7 @@ export default function HoursBlock({
           >
             <AlertCircle className="mt-0.5 h-3 w-3 shrink-0" strokeWidth={2} aria-hidden style={{ color: "var(--app-warning-text)" }} />
             <span>
-              {todayFacts.holidayUnconfirmed ? "Thanksgiving hours haven’t been confirmed. Check with the venue before going." : qualification
+              {todayFacts.holidayUnconfirmed ? `${todayFacts.holidayUnconfirmed} hours haven’t been confirmed. Check with the venue before going.` : qualification
                 ? "This posted schedule needs a new source check. Check the official source before going."
                 : "These stored weekly hours are not current enough to confirm a visit. Check the official source before going."}
             </span>
@@ -149,7 +149,7 @@ export default function HoursBlock({
                   className={`text-right tabular-nums${isToday ? " font-semibold" : ""}`}
                   style={{ color: "var(--app-ink)" }}
                 >
-                  {formatWindows(row.windows)}
+                  {isToday && todayFacts?.holidayUnconfirmed ? "Hours not confirmed" : formatWindows(row.windows)}
                 </span>
               </li>
             );
