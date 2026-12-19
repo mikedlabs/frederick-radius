@@ -2089,7 +2089,7 @@
     "name": "Tous les Jours Bakery & Cafe",
     "commerce_source": {
       "url": "https://tljus.com/stores/frederick-1170-g-west-patrick-st?utm_source=google&utm_medium=gbp&utm_campaign=frederick",
-      "checkedAt": "2026-10-20T05:08:06.639Z"
+      "checkedAt": "2026-12-19T12:41:07.593Z"
     },
     "commerce_links": [
       {
@@ -3512,5 +3512,78 @@
         "source_url": "https://www.fratellispasta.com/location/fratellis-middletown/"
       }
     ]
+  },
+  "tony-pazzo-italian-ristorante-and-bar-mount-airy": {
+    "name": "Tony Pazzo Italian Ristorante and Bar",
+    "commerce_source": {
+      "url": "https://www.tonypazzo.com/",
+      "checkedAt": "2026-12-19T12:41:07.511Z"
+    },
+    "commerce_links": [
+      {
+        "type": "menu",
+        "url": "https://www.tonypazzo.com/our-menu",
+        "anchor_text": "Our Menu",
+        "source_url": "https://www.tonypazzo.com/"
+      },
+      {
+        "type": "order",
+        "url": "https://www.tonypazzo.com/order-online",
+        "anchor_text": "Order Online",
+        "source_url": "https://www.tonypazzo.com/"
+      },
+      {
+        "type": "catering",
+        "url": "https://www.tonypazzo.com/catering",
+        "anchor_text": "Catering",
+        "source_url": "https://www.tonypazzo.com/"
+      }
+    ]
+  },
+  "vesuvius-italian-wine-bar-urbana": {
+    "name": "Vesuvius Italian & Wine Bar",
+    "commerce_source": {
+      "url": "https://vesuviusitalianwinebar.com/",
+      "checkedAt": "2026-12-19T12:41:08.141Z"
+    },
+    "commerce_links": [
+      {
+        "type": "menu",
+        "url": "https://vesuviusitalianwinebar.com/menu",
+        "anchor_text": "Menu",
+        "source_url": "https://vesuviusitalianwinebar.com/"
+      },
+      {
+        "type": "menu",
+        "url": "https://vesuviusitalianwinebar.com/menu?olsPage=cart",
+        "anchor_text": "Shopping Cart Icon",
+        "source_url": "https://vesuviusitalianwinebar.com/"
+      },
+      {
+        "type": "reservation",
+        "url": "https://resy.com/cities/frederick-md/venues/vesuvius-italian-and-wine-bar",
+        "anchor_text": "Reserve Your Table",
+        "source_url": "https://vesuviusitalianwinebar.com/"
+      },
+      {
+        "type": "reservation",
+        "url": "https://resy.com/cities/frederick-md/venues/vesuvius-italian-and-wine-bar/events/italian-holiday-wine-dinner-2026-12-14-7?date=2026-11-25&seats=2&event_url_slug=italian-holiday-wine-dinner-2026-12-14-7&maxPartySize=50",
+        "anchor_text": "RESERVE YOUR SPOT NOW",
+        "source_url": "https://vesuviusitalianwinebar.com/"
+      },
+      {
+        "type": "order",
+        "url": "https://order.toasttab.com/online/vesuvius-urbana-llc?diningOption=takeout&rwg_token=AFd1xnF--GZcaoOqwjAr1vIS-mAq5s6Ckzr220vvdCQmap39Rjtk-E-wDi0_yZtnRb2aHjcGTUXfJZHxt0bmz0NLmLkUMhtkfQ%3D%3D",
+        "anchor_text": "Order online",
+        "source_url": "https://vesuviusitalianwinebar.com/"
+      }
+    ]
+  },
+  "village-tavern-walkersville": {
+    "name": "Village Tavern",
+    "commerce_source": {
+      "url": "https://villagetavern-walkersville.com/",
+      "checkedAt": "2026-12-19T12:41:08.274Z"
+    }
   }
 }
