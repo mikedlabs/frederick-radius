@@ -117,3 +117,39 @@ describe("Thanksgiving visit decisions", () => {
     expect(getOpenStatus(weekly, { verified: true }, new Date("2026-11-27T15:00:00Z")).state).toBe("open");
   });
 });
+
+describe("unconfirmed Christmas visits in Frederick", () => {
+  const weekly: Hours = {
+    wed: [{ open: "10:00", close: "20:00" }], thu: [{ open: "10:00", close: "20:00" }],
+    fri: [{ open: "10:00", close: "20:00" }], sat: [{ open: "09:00", close: "17:00" }],
+  };
+  const status = (hours: Hours, iso: string) => getOpenStatus(hours, { verified: true }, new Date(iso));
+  it("withholds both open and closed claims until the local holiday ends", () => {
+    for (const time of ["2026-12-24T05:00Z", "2026-12-25T17:00Z", "2026-12-26T04:59Z", "2027-12-25T16:00Z"]) {
+      expect(status(weekly, time)).toEqual({ state: "unknown" });
+      expect(hoursForDate(weekly, new Date(time))).toBeUndefined();
+    }
+    expect(status(weekly, "2026-12-26T15:00Z").state).toBe("open");
+    expect(status(weekly, "2026-12-24T02:00Z")).toEqual({ state: "closed" });
+    const late = { wed: [{ open: "18:00", close: "02:00" }] };
+    expect(status(late, "2026-12-24T03:00Z").state).toBe("unknown");
+    expect(hoursForDate(late, new Date("2026-12-24T03:00Z"))).toBeUndefined();
+    expect(status({ fri: late.wed }, "2026-12-26T06:00Z").state).toBe("closed");
+  });
+
+  it("requires evidence for this specific date and keeps explicit exceptions", () => {
+    const hours: Hours = { ...weekly, _official: {
+      slug: "cafe", kind: "merchant", source_url: "https://example.org/",
+      observed_at: "2026-12-19T09:23:31.837Z", expires_at: "2026-12-26T09:23:31.837Z",
+      coverage_from: "2026-12-19", coverage_through: "2026-12-26", schedule_kind: "weekly",
+      exceptions: [{ date: "2026-12-24", reason: "Shorter day", opens_at: "11:00", closes_at: "14:00" }],
+    } };
+    expect(status(hours, "2026-12-24T17:00Z").state).toBe("open");
+    expect(status(hours, "2026-12-25T17:00Z").state).toBe("unknown");
+    hours._official!.exceptions.push({ date: "2026-12-25", closed: true, reason: "Closed" });
+    expect(status(hours, "2026-12-25T17:00Z").state).toBe("closed");
+    hours._official!.exceptions = [];
+    hours._official!.schedule_kind = "dated_week";
+    expect(status(hours, "2026-12-25T17:00Z").state).toBe("open");
+  });
+});

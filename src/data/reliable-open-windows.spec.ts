@@ -8,6 +8,15 @@ import {
 const dublin = "dublin-roasters-frederick";
 
 describe("isLikelyOpenNow", () => {
+  it("does not replace holiday uncertainty with a weekly fallback", () => {
+    for (const day of ["2026-11-26", "2026-12-24", "2026-12-25"]) {
+      expect(isLikelyOpenNow(dublin, new Date(day + "T16:00Z"))).toBe(false);
+      expect(reliableOpeningSoon(dublin, new Date(day + "T11:45Z"))).toBeNull();
+    }
+    expect(isLikelyOpenNow(dublin, new Date("2026-12-23T16:00Z"))).toBe(true);
+    expect(reliableOpeningSoon(dublin, new Date("2026-12-23T11:45Z"))).not.toBeNull();
+  });
+
   it("evaluates curated windows in Frederick local time", () => {
     expect(isLikelyOpenNow(dublin, new Date("2026-07-26T10:59:00.000Z"))).toBe(
       false,

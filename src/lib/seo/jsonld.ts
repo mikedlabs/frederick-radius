@@ -8,7 +8,8 @@
  * into a <script type="application/ld+json"> themselves.
  */
 
-import { hoursForDate, isDisplayOnlyHours } from "@/lib/hours";
+import { hoursForDate, isDisplayOnlyHours, unconfirmedHoliday } from "@/lib/hours";
+import { HOURS_MAX_AGE_DAYS } from "@/lib/hours-freshness";
 import { easternDayKey, easternWallToUtcISO } from "@/lib/tz";
 import type { DayOfWeek, Hours } from "@/data/places";
 
@@ -39,20 +40,44 @@ export function absoluteSiteUrl(value: string | null | undefined): string | unde
  * Callers must pass the decorated place hours, never the raw provider schedule:
  * the decorated loader removes stale or unreviewed schedules first.
  */
-export function openingHoursJsonLd(hours: Hours | undefined) {
+export function openingHoursJsonLd(hours: Hours | undefined, observedAt?: string) {
   if (!hours || isDisplayOnlyHours(hours)) return undefined;
   const official = hours._official;
-  // A calendar-day schema cannot express a mid-day evidence expiry. End on
-  // the previous complete day rather than promise the whole expiry date.
-  const lastCompleteDay = official ? new Date(Date.parse(`${easternDayKey(new Date(official.expires_at))}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10) : undefined;
-  const validThrough = official && lastCompleteDay ? [official.coverage_through, lastCompleteDay].sort()[0] : undefined;
+  const observation = official?.observed_at ?? observedAt;
+  let bounds: { validFrom: string; validThrough: string } | undefined;
+  if (observation) {
+    const start = Date.parse(observation);
+    const dayMs = 86_400_000;
+    const expiry = official ? Date.parse(official.expires_at) : start + HOURS_MAX_AGE_DAYS * dayMs;
+    if (!Number.isFinite(start) || !Number.isFinite(expiry)) return undefined;
+    // A date-only schema cannot express a partial expiry day. Limit every
+    // weekly claim to complete dates before the first unconfirmed holiday.
+    const observedDay = easternDayKey(new Date(start));
+    const validFrom = official && official.coverage_from > observedDay ? official.coverage_from : observedDay;
+    const expiryDay = easternDayKey(new Date(expiry));
+    const weekday: DayOfWeek[] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+    const first = Date.parse(validFrom + "T12:00:00Z");
+    if (!Number.isFinite(first)) return undefined;
+    let validThrough: string | undefined;
+    for (let i = 0; i <= HOURS_MAX_AGE_DAYS; i++) {
+      const day = new Date(first + i * dayMs);
+      const date = day.toISOString().slice(0, 10);
+      if (date >= expiryDay || (official && date > official.coverage_through) || unconfirmedHoliday(hours, date)) break;
+      const windows = hours[weekday[day.getUTCDay()]] ?? [];
+      const spills = windows.some(w => w.close !== "00:00" && w.close < w.open);
+      if (spills && unconfirmedHoliday(hours, new Date(day.getTime() + dayMs).toISOString().slice(0, 10))) break;
+      validThrough = date;
+    }
+    if (!validThrough) return undefined;
+    bounds = { validFrom, validThrough };
+  }
   const rows = (Object.keys(SCHEMA_DAY) as DayOfWeek[]).flatMap((day) =>
     (hours[day] ?? []).map((window) => ({
       "@type": "OpeningHoursSpecification",
       dayOfWeek: SCHEMA_DAY[day],
       opens: window.open,
       closes: window.close,
-      ...(official ? { validFrom: official.coverage_from, validThrough } : {}),
+      ...bounds,
     })),
   );
   return rows.length > 0 ? rows : undefined;

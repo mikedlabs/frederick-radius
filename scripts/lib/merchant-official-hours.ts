@@ -613,7 +613,7 @@ export function merchantHoursNeedsReview(previous: unknown, next: MerchantHoursA
   // Removing a hold restores a public claim and always needs explicit review.
   return previous.review.some((held) => !next.review.some((item) => item.slug === held.slug));
 }
-export async function collectMerchantOfficialHours(previous: unknown, fetchPage: typeof fetchMerchantHoursPage = fetchMerchantHoursPage, now = new Date()): Promise<{ artifact: MerchantHoursArtifact; reviewRequired: boolean }> {
+export async function collectMerchantOfficialHours(previous: unknown, fetchPage: typeof fetchMerchantHoursPage = fetchMerchantHoursPage, now?: Date): Promise<{ artifact: MerchantHoursArtifact; reviewRequired: boolean }> {
   // Losing or corrupting the approved baseline is not permission to re-enroll sources.
   validateMerchantHoursArtifact(previous);
   const artifact: MerchantHoursArtifact = { schema_version: 1, places: [], review: [] };
@@ -636,7 +636,7 @@ export async function collectMerchantOfficialHours(previous: unknown, fetchPage:
     }
     const hold = (reason: MerchantHoursArtifact["review"][number]["reason"], candidate = held?.candidate) => {
       if (approved) artifact.places.push(approved);
-      artifact.review.push({ slug: source.slug, checked_at: now.toISOString(), reason, ...(candidate ? { candidate } : {}) });
+      artifact.review.push({ slug: source.slug, checked_at: (now ?? new Date()).toISOString(), reason, ...(candidate ? { candidate } : {}) });
     };
     let page: OfficialPageReceipt;
     try {
@@ -653,7 +653,10 @@ export async function collectMerchantOfficialHours(previous: unknown, fetchPage:
       if (remaining === 0) receipts.delete(source.url);
     }
     let candidate: MerchantHoursRecord;
-    try { candidate = parseMerchantOfficialHours(source, page, now); } catch { hold("unparseable_or_conflicted"); continue; }
+    // Check freshness after the response arrives. Comparing to the start
+    // of the batch would make every later observation look future-dated.
+    // Offline callers can still supply a fixed review time.
+    try { candidate = parseMerchantOfficialHours(source, page, now ?? new Date()); } catch { hold("unparseable_or_conflicted"); continue; }
     if (approved && !held && approvedFacts(approved) === approvedFacts(candidate)) {
       artifact.places.push(candidate);
     } else {
