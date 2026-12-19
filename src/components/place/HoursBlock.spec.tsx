@@ -64,11 +64,23 @@ describe("what the server HTML says about today", () => {
   });
 
   it("distinguishes the ordinary Friday week from an unconfirmed Christmas visit", async () => {
-    vi.useFakeTimers(); vi.setSystemTime(new Date("2026-12-25T17:00Z"));
-    const { doc } = await mounted(<HoursBlock hours={{ fri: [{ open: "10:00", close: "20:00" }] }} verified hoursCheckedAt="2026-12-19T09:23:31.837Z" />);
-    expect(doc.querySelector("summary")?.textContent).toContain("Hours not confirmed");
+    vi.useFakeTimers();
+    const friday = { fri: [{ open: "10:00", close: "20:00" }] };
+    vi.setSystemTime(new Date("2026-12-18T17:00Z"));
+    const ordinary = await mounted(<HoursBlock hours={friday} verified hoursCheckedAt="2026-12-18T09:23:31.837Z" />);
+    expect(ordinary.doc.querySelector("summary")?.textContent).toContain("Hours today · 10am–8pm");
+    expect(ordinary.doc.querySelector('li[aria-current="date"]')?.textContent).toContain("10am–8pm");
+
+    vi.setSystemTime(new Date("2026-12-25T17:00Z"));
+    const { doc } = await mounted(<HoursBlock hours={friday} verified hoursCheckedAt="2026-12-19T09:23:31.837Z" />);
+    const summary = doc.querySelector("summary");
+    expect(summary?.textContent).toContain("Hours not confirmed");
+    const chip = summary?.querySelector("[title]");
+    expect(chip?.getAttribute("title")).toContain("Christmas Day hours haven’t been confirmed");
+    expect(chip?.getAttribute("aria-label")).toContain("Christmas Day hours haven’t been confirmed");
     expect(doc.textContent).toContain("Christmas Day hours haven’t been confirmed");
     expect(doc.querySelector('li[aria-current="date"]')?.textContent).toContain("Hours not confirmed");
+    expect(doc.innerHTML).not.toContain("No posted hours");
   });
 
   it.each([undefined, "2026-10-07T12:59:59Z"])("withholds the daily claim for an undated or expired provider check (%s)", async (hoursCheckedAt) => {

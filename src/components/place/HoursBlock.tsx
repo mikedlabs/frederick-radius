@@ -20,10 +20,16 @@ function hoursTodayFacts(hours: Hours, verified: boolean, qualified: boolean, no
   return {
     today: hoursForDate(hours, now),
     exception: hours._official?.exceptions.find((item) => item.date === dayKey),
-    trust: placeHoursTrust(status, { hours, verified: verified && !holidayUnconfirmed, now }),
+    trust: holidayUnconfirmed
+      ? {
+          level: "unconfirmed" as const,
+          label: "Unconfirmed",
+          basis: `${holidayUnconfirmed} hours haven’t been confirmed. Check with the venue before going.`,
+        }
+      : placeHoursTrust(status, { hours, verified, now }),
     scheduleCurrent,
     holidayUnconfirmed,
-    needsNewCheck: holidayUnconfirmed || (qualified ? !scheduleCurrent : (!verified || status.state === "unknown")),
+    needsNewCheck: Boolean(holidayUnconfirmed) || (qualified ? !scheduleCurrent : (!verified || status.state === "unknown")),
   };
 }
 
@@ -105,7 +111,7 @@ export default function HoursBlock({
           >
             <AlertCircle className="mt-0.5 h-3 w-3 shrink-0" strokeWidth={2} aria-hidden style={{ color: "var(--app-warning-text)" }} />
             <span>
-              {todayFacts.holidayUnconfirmed ? `${todayFacts.holidayUnconfirmed} hours haven’t been confirmed. Check with the venue before going.` : qualification
+              {todayFacts.holidayUnconfirmed ? todayFacts.trust.basis : qualification
                 ? "This posted schedule needs a new source check. Check the official source before going."
                 : "These stored weekly hours are not current enough to confirm a visit. Check the official source before going."}
             </span>
