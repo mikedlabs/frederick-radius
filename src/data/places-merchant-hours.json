@@ -2151,17 +2151,182 @@
   "review": [
     {
       "slug": "brewers-alley-frederick",
-      "checked_at": "2026-12-12T09:25:28.952Z",
+      "checked_at": "2026-12-19T09:22:41.424Z",
       "reason": "source_unavailable"
     },
     {
+      "slug": "gravel-and-grind-frederick",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "beans-in-the-belfry-brunswick",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "dublin-roasters-frederick",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "pistarros",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "jojos-restaurant-tap-house",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "thai-table-frederick",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "thai-meric-eatery-bar-frederick",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "white-rabbit-gastropub",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "il-porto-restaurant",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
       "slug": "kulfi-ice-creams-frederick",
-      "checked_at": "2026-12-12T09:25:28.952Z",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "delaplaine-arts-center-frederick",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "alekos-middletown",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "safeway-middletown",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "safeway-walkersville",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "common-market-frederick",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "common-market",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "national-museum-civil-war-medicine-frederick",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "isabellas-taverna-tapas-bar-frederick",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "the-tasting-room-frederick",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "hootch-and-banter-frederick",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "monocacy-brewing-frederick",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "food-lion-crestwood-frederick",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "food-lion-yellow-springs-frederick",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "food-lion-thurmont",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "firebirds-wood-fired-grill-frederick",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "fratellis-italian-seafood-middletown",
+      "checked_at": "2026-12-19T09:22:41.424Z",
       "reason": "unparseable_or_conflicted"
     },
     {
       "slug": "hinzis-kitchen",
-      "checked_at": "2026-12-12T09:25:28.952Z",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "hoffman-brothers-ice-cream",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "frederick-fudge-ice-cream",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "carriage-house-inn-restaurant-catering-emmitsburg",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "el-rancho-restaurant-walkersville",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "sweeties",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "mamma-angela-mount-airy",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "matsutake-sushi-and-steak-frederick",
+      "checked_at": "2026-12-19T09:22:41.424Z",
+      "reason": "unparseable_or_conflicted"
+    },
+    {
+      "slug": "k-town-takeout",
+      "checked_at": "2026-12-19T09:22:41.424Z",
       "reason": "unparseable_or_conflicted"
     }
   ]
