@@ -102,11 +102,14 @@ function installRuntimeGuards(
     allowOptimizedImageNavigationAbort?: boolean;
     allowMapDetailNavigationAbort?: boolean;
     verifyNearbyThumbnailFallback?: boolean;
+    nearbyDetailPath?: string;
   } = {},
 ) {
   const issues: string[] = [];
   const thumbnailRateLimits = new Map<string, string>();
   const verifiedThumbnailResponses = new Set<string>();
+  const checkingNearby = () => options.verifyNearbyThumbnailFallback ||
+    (options.nearbyDetailPath !== undefined && new URL(page.url()).pathname === options.nearbyDetailPath);
   const deferredResourceErrors: Array<{ source: string; text: string }> = [];
   const departingMapResources = options.allowMapDetailNavigationAbort
     ? trackDepartingMapResources(page, appOrigin)
@@ -131,7 +134,7 @@ function installRuntimeGuards(
       return;
     }
     if (!source && /Failed to load resource/i.test(text)) return;
-    if (options.verifyNearbyThumbnailFallback && /Failed to load resource/i.test(text)) {
+    if (checkingNearby() && /Failed to load resource/i.test(text) && /\b429\b/.test(text)) {
       deferredResourceErrors.push({ source: new URL(source, appOrigin).href, text });
       return;
     }
@@ -140,7 +143,7 @@ function installRuntimeGuards(
 
   page.on("response", (response) => {
     const url = new URL(response.url());
-    if (options.verifyNearbyThumbnailFallback && response.status() === 429
+    if (checkingNearby() && response.status() === 429
       && response.request().method() === "GET"
       && response.request().resourceType() === "image"
       && url.origin === appOrigin && url.pathname === "/_next/image") {
@@ -148,6 +151,7 @@ function installRuntimeGuards(
         const upstream = new URL(url.searchParams.get("url") ?? "");
         if (upstream.protocol === "https:" && upstream.hostname === "thumb.wikimedia.org"
           && upstream.pathname.startsWith("/wikipedia/commons/thumb/")) {
+          verifiedThumbnailResponses.delete(url.href);
           thumbnailRateLimits.set(url.href, url.searchParams.get("url")!);
         }
       } catch { /* An invalid or local image remains a runtime failure. */ }
@@ -220,6 +224,7 @@ function installRuntimeGuards(
       // component has removed the failed image. API/script/local image errors
       // are never classified as handled by this response + DOM proof.
       for (const [responseUrl, upstream] of thumbnailRateLimits) {
+        if (verifiedThumbnailResponses.has(responseUrl)) continue;
         await expect.poll(() => page.locator("[data-nearby-thumbnail-failed]")
           .evaluateAll((elements) => elements.map((element) => element.getAttribute("data-nearby-thumbnail-failed"))),
         { message: `${upstream} must collapse to its real thumbnail fallback` }).toContain(upstream);
@@ -242,6 +247,7 @@ function installRuntimeGuards(
       for (const { source, text } of deferredResourceErrors) {
         if (!verifiedThumbnailResponses.has(source)) issues.push(`console.error: ${text}`);
       }
+      expect(verifiedThumbnailResponses.size, "Every 429 needs its own observed fallback").toBe(thumbnailRateLimits.size);
       expect(issues, label).toEqual([]);
     },
   };
@@ -483,11 +489,13 @@ test.describe("Today hydration clock boundary", () => {
     // the truthful weather-unavailable recovery. Either proves the Suspense
     // boundary completed without a hydration crash; the runtime guard below
     // still fails this test on an actual client error.
-    await expect(
-      page.locator(
-        '[aria-label="Today in Frederick"], [aria-label="Weather unavailable"]',
-      ),
-    ).toBeVisible();
+    // A streamed, hidden Suspense fragment can briefly repeat a label.
+    // Require exactly one accessible region in the mounted weather slot.
+    const weather = page.locator("[data-today-weather]").getByRole("region", {
+      name: /^(Today in Frederick|Weather unavailable)$/,
+    });
+    await expect(weather).toHaveCount(1);
+    await expect(weather).toBeVisible();
     const readyCollapsibles = page.locator(
       '[data-collapsible-interaction-ready="true"]',
     );
@@ -509,6 +517,7 @@ test("map search keeps its exact state through place details and Back", async ({
     allowBasemapNavigationAbort: true,
     allowOptimizedImageNavigationAbort: true,
     allowMapDetailNavigationAbort: true,
+    nearbyDetailPath: "/places/gravel-and-grind-frederick",
   });
 
   await page.goto(
@@ -555,6 +564,14 @@ test("map search keeps its exact state through place details and Back", async ({
   await fullPage.click();
   const back = page.getByRole("link", { name: "Back to map" });
   await expect(back).toHaveAttribute("href", returnTo!);
+  // Check the real decorative images while the place still owns their DOM.
+  // Back unmounts this list, so a later console error alone cannot prove recovery.
+  await expect(page).toHaveURL(/\/places\/gravel-and-grind-frederick\?/);
+  const nearbyImages = page.locator('li:has(a[href^="https://en.wikipedia.org/wiki/"]) > img');
+  await expect.poll(() => nearbyImages.evaluateAll((images) => images.every((image) =>
+    image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0,
+  )), { message: "Nearby images must load or yield to their linked article", timeout: 10_000 }).toBe(true);
+  await guard.assertHealthy("place runtime before Back");
   await back.click();
   await expect
     .poll(() => {
