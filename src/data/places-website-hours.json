@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-19T09:23:34.602Z",
+  "generated_at": "2026-12-20T09:23:03.191Z",
   "places": [
     {
       "slug": "10tavern-thurmont",
@@ -4385,11 +4385,11 @@
       "slug": "frederick-county-building-industry-association",
       "source_url": "https://www.frederickbuilders.org/",
       "source_name": "Frederick County Building Industry Association",
-      "source_sha256": "308762fdcf29dec97ba195fcc146c1fd52a6105b4d50f3464dea3c30a6ecce31",
-      "observed_at": "2026-12-12T09:26:01.642Z",
-      "expires_at": "2026-12-19T09:26:01.642Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "0960a9fc000ac2d76bfc613cfc6de856085c083c9aed3eccb8a69155fa2fb2cb",
+      "observed_at": "2026-12-20T09:22:55.612Z",
+      "expires_at": "2026-12-27T09:22:55.612Z",
+      "coverage_from": "2026-12-20",
+      "coverage_through": "2026-12-27",
       "identity_proof": {
         "hostname": "frederickbuilders.org",
         "matched_fields": [
@@ -8557,13 +8557,13 @@
     },
     {
       "slug": "quartermasters-cigars",
-      "source_url": "http://www.qc-cigars.com/",
+      "source_url": "https://www.qc-cigars.com/",
       "source_name": "Quartermasters Cigars",
       "source_sha256": "eab5e10e13bf2c262dd68538f7e1f1dbceeea4d4c99649be7a0368de0f2ee66a",
-      "observed_at": "2026-12-12T09:26:32.453Z",
-      "expires_at": "2026-12-19T09:26:32.453Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "observed_at": "2026-12-20T09:23:03.191Z",
+      "expires_at": "2026-12-27T09:23:03.191Z",
+      "coverage_from": "2026-12-20",
+      "coverage_through": "2026-12-27",
       "identity_proof": {
         "hostname": "qc-cigars.com",
         "matched_fields": [

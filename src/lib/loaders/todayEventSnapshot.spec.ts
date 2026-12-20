@@ -71,6 +71,24 @@ function envelope(overrides: Record<string, unknown> = {}) {
 }
 
 describe("Today durable event snapshot", () => {
+  it("keeps the FCPL maintenance hold out of discovery when reading an existing snapshot", () => {
+    const candidates = [
+      ["maintenance", "Copy of Hold for Hvac Project"],
+      ["workshop", "Home HVAC Workshop"],
+    ].map(([slug, title]) => ({
+      canonical_slug: slug,
+      snapshot: event({
+        slug, title, source: "fcpl", source_id: slug,
+        source_url: "https://frederick.librarycalendar.com/event/" + slug,
+        venue_name: "Edward F. Fry Memorial Library at Point of Rocks, Small Room (PoR)",
+      }),
+    }));
+    const result = hydrateTodayEventSnapshot(envelope({ candidates }), NOW);
+    expect(result.publicEvents.some((row) => row.slug === "maintenance")).toBe(false);
+    expect(result.publicEvents.some((row) => row.slug === "workshop")).toBe(true);
+    expect(result.sourceHealth.degraded).toBe(false);
+  });
+
   it("reconciles themed-title duplicates already stored in the archive", () => {
     const titles = ["The Comedy Pigs at MET Comedy Night",
       "Bacon to School! “The Comedy Pigs” at MET Comedy Night"];

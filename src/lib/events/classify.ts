@@ -34,6 +34,10 @@ export type EventLane =
 const RE_RENTAL =
   /\b(wedding|reception|banquet|reunion)\b|\bprivate\b[^|]*\b(event|party|booking|rental|reservation|corp)\b|\bcorporate (event|party|booking)\b|\bemployee\s+picnic\b|\b(?:facility|pavilion|shelter|room|field|court)\s+(?:reservation|rental|booking)\b|^\s*(?:private\s+)?reservation(?:\s*#?\d+)?\s*$|\bpavilion\b[^|]*\b(birthday|reunion|party|graduation|wedding|shower|anniversary|picnic)\b|\b(birthday|graduation)\s+party\b/i;
 
+// The library calendar exports this maintenance hold alongside real programs.
+// Ingestion sometimes has only a title. Keep the match to the full booking label.
+const RE_MAINTENANCE_HOLD = /^\s*(?:copy\s+of\s+)?hold\s+for\s+hvac\s+project\s*$/i;
+
 // Municipal service / public-works reminders — keep, but in their own lane.
 const RE_REMINDER =
   /\bbulk\s*trash\b|\byard\s*waste\b|\bcurbside\b|\bleaf\s*(collection|pickup|removal)\b|\brecycling\b|\b(trash|refuse)\s*(pickup|collection|day)\b|street\s*sweep|\b(road|lane|street)\s*closure\b|snow\s*(emergency|operations|removal)|\bmowing\b/i;
@@ -195,7 +199,7 @@ export function classifyEvent(
   }
   if (RE_NON_EVENT.test(t) || isJojosWineSpecial(e)) return "non_event";
   if (isClosureNotice(t)) return "closure_notice";
-  if (RE_RENTAL.test(t)) return "private_rental";
+  if (RE_RENTAL.test(t) || RE_MAINTENANCE_HOLD.test(t)) return "private_rental";
   if (RE_REMINDER.test(t) || RE_ADMIN_NOTICE.test(t)) return "town_reminder";
   if (RE_MEETING.test(t) || e.category === "civic") return "civic_meeting";
   return "public";
