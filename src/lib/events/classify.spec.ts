@@ -46,6 +46,17 @@ describe("classifyEvent", () => {
     }
   });
 
+  it("recognizes the library maintenance booking without hiding public programs", () => {
+    for (const title of ["Copy of Hold for Hvac Project", " Hold for HVAC Project "]) {
+      expect(classifyEvent({ title })).toBe("private_rental");
+      expect(isPublicEvent({ title })).toBe(false);
+      expect(classifyEvent({ title, status: "cancelled" })).toBe("cancelled");
+    }
+    for (const title of ["HVAC Project Workshop", "Library Hold Pickup", "Copy of Storytime"]) {
+      expect(isPublicEvent({ title })).toBe(true);
+    }
+  });
+
   it("keeps administrative notices out of public event discovery", () => {
     for (const title of [
       "Quarterly Spires Articles Due",

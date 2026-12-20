@@ -7,15 +7,15 @@ currently allowed to support an open-now claim. Regenerate with
 `npm run coverage:scorecard`. The Downtown-Frederick centre of gravity
 (BACKLOG Cluster A) is the share of the dataset in the first row.
 
-_Generated 2026-12-19 — 1569 places._
+_Generated 2026-12-20 — 1569 places._
 
-Current checked schedules: 162. Current qualified schedules: 4.
+Current checked schedules: 164. Current qualified schedules: 4.
 Qualified venue or service tables retain their conditions and expiry. They
 are counted separately and cannot support generic Open now claims.
 
 | Municipality | Places | Stored schedule | Published fresh hours | With rating | Publishable photo | Field-notes | Local favorites |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Frederick | 853 | 679 (80%) | 91 (11%) | 711 (83%) | 714 (84%) | 49 | 297 |
+| Frederick | 853 | 679 (80%) | 93 (11%) | 711 (83%) | 714 (84%) | 49 | 297 |
 | Thurmont | 110 | 75 (68%) | 9 (8%) | 100 (91%) | 99 (90%) | 3 | 30 |
 | Brunswick | 97 | 65 (67%) | 4 (4%) | 84 (87%) | 78 (80%) | 2 | 24 |
 | Walkersville | 86 | 66 (77%) | 17 (20%) | 81 (94%) | 78 (91%) | 2 | 29 |
@@ -28,7 +28,7 @@ are counted separately and cannot support generic Open now claims.
 | Urbana | 30 | 21 (70%) | 4 (13%) | 24 (80%) | 25 (83%) | 2 | 10 |
 | Burkittsville | 30 | 15 (50%) | 2 (7%) | 28 (93%) | 30 (100%) | 2 | 8 |
 | Rosemont | 2 | 0 (0%) | 0 (0%) | 1 (50%) | 1 (50%) | 0 | 1 |
-| **Total** | **1569** | 1163 (74%) | 158 (10%) | 1342 (86%) | 1333 (85%) | **78** | **502** |
+| **Total** | **1569** | 1163 (74%) | 160 (10%) | 1342 (86%) | 1333 (85%) | **78** | **502** |
 
 ## Coverage by category
 
@@ -41,7 +41,6 @@ successful image loading is a separate browser check.
 | Category | Places | Fresh hours | Publishable photo | Useful copy | Direct action |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Parks | 138 | 0 (0%) | 120 (87%) | 16 (11.6%) | 100 (72.5%) |
-| Civic & public | 75 | 0 (0%) | 62 (82.7%) | 3 (4%) | 67 (89.3%) |
 | Lodging | 34 | 0 (0%) | 31 (91.2%) | 8 (23.5%) | 34 (100%) |
 | Salon & barber | 28 | 3 (10.7%) | 22 (78.6%) | 0 (0%) | 27 (96.4%) |
 | Trails | 22 | 0 (0%) | 17 (77.3%) | 4 (18.2%) | 11 (50%) |
@@ -62,13 +61,14 @@ successful image loading is a separate browser check.
 | Tours & rides | 2 | 0 (0%) | 1 (50%) | 2 (100%) | 2 (100%) |
 | Transit | 1 | 0 (0%) | 1 (100%) | 0 (0%) | 0 (0%) |
 | Churches & worship | 162 | 2 (1.2%) | 130 (80.2%) | 1 (0.6%) | 149 (92%) |
+| Civic & public | 75 | 1 (1.3%) | 62 (82.7%) | 3 (4%) | 67 (89.3%) |
 | Yoga & fitness | 42 | 5 (11.9%) | 40 (95.2%) | 1 (2.4%) | 40 (95.2%) |
 | Galleries | 27 | 1 (3.7%) | 23 (85.2%) | 2 (7.4%) | 26 (96.3%) |
 | Wellness | 137 | 7 (5.1%) | 109 (79.6%) | 7 (5.1%) | 135 (98.5%) |
 | Bakeries | 36 | 2 (5.6%) | 33 (91.7%) | 6 (16.7%) | 33 (91.7%) |
 | Spas | 12 | 1 (8.3%) | 11 (91.7%) | 1 (8.3%) | 11 (91.7%) |
 | Farms & pick-your-own | 23 | 2 (8.7%) | 20 (87%) | 2 (8.7%) | 22 (95.7%) |
-| Shopping | 177 | 16 (9%) | 162 (91.5%) | 23 (13%) | 170 (96%) |
+| Shopping | 177 | 17 (9.6%) | 162 (91.5%) | 23 (13%) | 170 (96%) |
 | Book stores | 12 | 2 (16.7%) | 11 (91.7%) | 1 (8.3%) | 12 (100%) |
 | Government | 10 | 1 (10%) | 5 (50%) | 2 (20%) | 10 (100%) |
 | Services | 59 | 8 (13.6%) | 38 (64.4%) | 6 (10.2%) | 55 (93.2%) |
