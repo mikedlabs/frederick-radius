@@ -258,11 +258,30 @@ export const QualifiedMuseum: Story = {
     try {
       root.style.setProperty("font-size", "200%");
       await expect(note).toBeVisible();
-      // Opening the disclosure starts the chevron's rotation. A square turning
-      // through 45 degrees is briefly wider than itself, so measure the
-      // section at rest rather than mid-turn on a slow runner.
       await Promise.all(section.getAnimations({ subtree: true }).map((animation) => animation.finished));
       await expect(section.scrollWidth).toBeLessThanOrEqual(section.clientWidth);
+
+      // A wide weekday and Today label must leave room for the time range.
+      const current = section.querySelector<HTMLElement>('li[aria-current="date"]')!;
+      try {
+        current.style.letterSpacing = "0.12em";
+        await expect(current.scrollWidth).toBeLessThanOrEqual(current.clientWidth);
+      } finally {
+        current.style.removeProperty("letter-spacing");
+      }
+
+      // At 200% text size the rotating 32px square can add 7px of scroll.
+      // Hold the widest angle so the check is independent of frame timing.
+      const arrow = summary.querySelector("svg")!;
+      try {
+        arrow.style.transition = "none";
+        arrow.style.rotate = "45deg";
+        await expect(getComputedStyle(arrow).rotate).toBe("45deg");
+        await expect(section.scrollWidth).toBeLessThanOrEqual(section.clientWidth);
+      } finally {
+        arrow.style.removeProperty("rotate");
+        arrow.style.removeProperty("transition");
+      }
     } finally {
       if (fontSize) root.style.setProperty("font-size", fontSize);
       else root.style.removeProperty("font-size");

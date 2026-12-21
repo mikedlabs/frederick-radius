@@ -9,8 +9,8 @@ This report is a review aid. It does not approve, reject, or change a place stat
 
 | Metric | Before | After | Change |
 | --- | ---: | ---: | ---: |
-| Public places | 1569 | 1569 | 0 |
-| Public places with publishable verified hours | 158 | 160 | +2 |
+| Public places | 1569 | 1568 | -1 |
+| Public places with publishable verified hours | 160 | 150 | -10 |
 | Public places with qualified schedules | 4 | 4 | 0 |
 | Hours snapshot rows | 1522 | 1522 | 0 |
 | Fresh schedule rows in snapshot | 1160 | 1160 | 0 |
@@ -22,7 +22,9 @@ Qualified schedules retain their service or admission conditions and do not esta
 
 ### Removed from public discovery
 
-No public listings were removed.
+| Slug | Place | Category | Town | New status | Checked at | Status evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| `me-land-frederick-frederick` | Me Land Frederick | playground | frederick | No new provider closure | — | [Recorded](https://melandplay.com/?utm_source=omg-gbp&utm_medium=webclick) |
 
 An unreviewed removal must be checked before merge. Confirm a closure against the business or another current official source; inspect any removal without a new closed status as a loader or catalog regression.
 

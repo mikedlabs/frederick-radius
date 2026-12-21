@@ -7,28 +7,28 @@ currently allowed to support an open-now claim. Regenerate with
 `npm run coverage:scorecard`. The Downtown-Frederick centre of gravity
 (BACKLOG Cluster A) is the share of the dataset in the first row.
 
-_Generated 2026-12-20 — 1569 places._
+_Generated 2026-12-21 — 1568 places._
 
-Current checked schedules: 164. Current qualified schedules: 4.
+Current checked schedules: 154. Current qualified schedules: 4.
 Qualified venue or service tables retain their conditions and expiry. They
 are counted separately and cannot support generic Open now claims.
 
 | Municipality | Places | Stored schedule | Published fresh hours | With rating | Publishable photo | Field-notes | Local favorites |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Frederick | 853 | 679 (80%) | 93 (11%) | 711 (83%) | 714 (84%) | 49 | 297 |
-| Thurmont | 110 | 75 (68%) | 9 (8%) | 100 (91%) | 99 (90%) | 3 | 30 |
+| Frederick | 852 | 678 (80%) | 87 (10%) | 710 (83%) | 713 (84%) | 49 | 297 |
+| Thurmont | 110 | 75 (68%) | 8 (7%) | 100 (91%) | 99 (90%) | 3 | 30 |
 | Brunswick | 97 | 65 (67%) | 4 (4%) | 84 (87%) | 78 (80%) | 2 | 24 |
 | Walkersville | 86 | 66 (77%) | 17 (20%) | 81 (94%) | 78 (91%) | 2 | 29 |
-| Middletown | 85 | 52 (61%) | 8 (9%) | 72 (85%) | 74 (87%) | 4 | 27 |
+| Middletown | 85 | 52 (61%) | 7 (8%) | 72 (85%) | 74 (87%) | 4 | 27 |
 | New Market | 75 | 51 (68%) | 3 (4%) | 62 (83%) | 60 (80%) | 4 | 13 |
-| Mount Airy | 62 | 47 (76%) | 10 (16%) | 57 (92%) | 57 (92%) | 5 | 26 |
-| Emmitsburg | 57 | 39 (68%) | 4 (7%) | 52 (91%) | 51 (89%) | 2 | 18 |
+| Mount Airy | 62 | 47 (76%) | 9 (15%) | 57 (92%) | 57 (92%) | 5 | 26 |
+| Emmitsburg | 57 | 39 (68%) | 3 (5%) | 52 (91%) | 51 (89%) | 2 | 18 |
 | Myersville | 46 | 33 (72%) | 2 (4%) | 40 (87%) | 40 (87%) | 2 | 9 |
 | Woodsboro | 36 | 20 (56%) | 4 (11%) | 30 (83%) | 26 (72%) | 1 | 10 |
 | Urbana | 30 | 21 (70%) | 4 (13%) | 24 (80%) | 25 (83%) | 2 | 10 |
 | Burkittsville | 30 | 15 (50%) | 2 (7%) | 28 (93%) | 30 (100%) | 2 | 8 |
 | Rosemont | 2 | 0 (0%) | 0 (0%) | 1 (50%) | 1 (50%) | 0 | 1 |
-| **Total** | **1569** | 1163 (74%) | 160 (10%) | 1342 (86%) | 1333 (85%) | **78** | **502** |
+| **Total** | **1568** | 1162 (74%) | 150 (10%) | 1341 (86%) | 1332 (85%) | **78** | **502** |
 
 ## Coverage by category
 
@@ -50,7 +50,7 @@ successful image loading is a separate browser check.
 | Antiques | 15 | 0 (0%) | 14 (93.3%) | 2 (13.3%) | 13 (86.7%) |
 | Libraries | 15 | 0 (0%) | 12 (80%) | 3 (20%) | 14 (93.3%) |
 | Wineries | 14 | 0 (0%) | 14 (100%) | 12 (85.7%) | 14 (100%) |
-| Playgrounds | 13 | 0 (0%) | 8 (61.5%) | 0 (0%) | 5 (38.5%) |
+| Playgrounds | 12 | 0 (0%) | 7 (58.3%) | 0 (0%) | 4 (33.3%) |
 | Theaters | 11 | 0 (0%) | 10 (90.9%) | 3 (27.3%) | 9 (81.8%) |
 | Parking | 10 | 0 (0%) | 7 (70%) | 2 (20%) | 10 (100%) |
 | Distilleries | 8 | 0 (0%) | 7 (87.5%) | 2 (25%) | 8 (100%) |
@@ -80,7 +80,7 @@ successful image loading is a separate browser check.
 | Auto care | 16 | 3 (18.8%) | 9 (56.3%) | 11 (68.8%) | 16 (100%) |
 | Coffee | 37 | 8 (21.6%) | 33 (89.2%) | 12 (32.4%) | 31 (83.8%) |
 | Pizza | 18 | 4 (22.2%) | 18 (100%) | 7 (38.9%) | 16 (88.9%) |
-| Restaurants | 177 | 67 (37.9%) | 162 (91.5%) | 48 (27.1%) | 170 (96%) |
+| Restaurants | 177 | 57 (32.2%) | 162 (91.5%) | 48 (27.1%) | 170 (96%) |
 
 ## Hours refresh artifact
 
@@ -91,24 +91,24 @@ are inventory only; they do not make either source current.
 
 | Check | Count |
 | --- | ---: |
-| Public Google-backed places expected in the 6-day cycle | 1483 |
+| Public Google-backed places expected in the 6-day cycle | 1482 |
 | Snapshot rows | 1522 |
-| Rows matched to the public set | 1480 |
-| Rows carrying a schedule | 1159 |
+| Rows matched to the public set | 1479 |
+| Rows carrying a schedule | 1158 |
 | Rows refreshed within policy, including status-only results | 0 (0%) |
 | Rows fresh within policy | 0 (0%) |
 | 6-day cycle state | stalled |
 | Cycle buckets meeting the minimum write ratio | 0 / 6 |
-| Stale rows | 1159 |
+| Stale rows | 1158 |
 | Invalid verification timestamps | 0 |
-| Unmatched rows | 42 |
+| Unmatched rows | 43 |
 
 Oldest refresh: 2026-08-13T08:01:03.490Z. Newest refresh: 2026-08-22T08:01:01.244Z.
 
 | Cycle day | Expected places | Refreshed within policy | Fresh schedules | Minimum met |
 | ---: | ---: | ---: | ---: | --- |
 | 0 | 274 | 0 | 0 | no |
-| 1 | 208 | 0 | 0 | no |
+| 1 | 207 | 0 | 0 | no |
 | 2 | 273 | 0 | 0 | no |
 | 3 | 260 | 0 | 0 | no |
 | 4 | 243 | 0 | 0 | no |
