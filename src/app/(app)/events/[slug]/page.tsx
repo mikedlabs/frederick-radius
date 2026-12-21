@@ -90,7 +90,7 @@ import { eventTravel } from "@/lib/events/event-travel";
 import { eventDecisionLocation, eventTimeCaution } from "@/lib/events/decision-facts";
 import { isDateOnlyEventAnchor } from "@/lib/eventWhenLabel";
 import { eventBeforeShowLink, eventDetailDestinations, eventPlanLink } from "@/lib/events/detail-destinations";
-import { arrivalVenueIdentity, beforeShowEventEligibility, canOfferBeforeShowDinner } from "@/lib/plan/before-show";
+import { THEATERS, arrivalVenueIdentity, beforeShowEventEligibility, canOfferBeforeShowDinner } from "@/lib/plan/before-show";
 import { eventPlanEligibility } from "@/lib/plan/event-plan-eligibility";
 import { withBrowseReturnTo } from "@/lib/browse-return";
 import { googleMapsDirections, googleMapsDirectionsToAddress } from "@/lib/integrations/deeplinks";
@@ -778,6 +778,13 @@ export default async function EventPage({
             slug={event.slug} title={eventDisplayTitle(event)} start={Date.parse(event.starts_at)}
             deadline={arrivalDeadline} soldOut={soldOut} />}
           {travel && <GettingThere key={event.slug} travel={travel} />}
+          {travel?.garage && !offerDinner && event.venue_place_slug &&
+            THEATERS.some(id => id === event.venue_place_slug) && (
+              <Link className="inline-flex min-h-11 items-center font-semibold text-[var(--app-link)]"
+                prefetch={false} href={`/parking/park-once?venue=${encodeURIComponent(event.venue_place_slug)}`}>
+                Park Once · Set your own visit time
+              </Link>
+            )}
           {desc && (
             <div className="max-w-[68ch] text-body leading-relaxed" style={{ color: "var(--app-ink-2)" }}>
               <p>{description.preview}</p>
@@ -967,7 +974,7 @@ export default async function EventPage({
               className="tap-44 inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4"
               style={{ color: "var(--app-link)" }}>
               <Utensils className="h-4 w-4 shrink-0" aria-hidden />
-              Find dinner before this event
+              {travel?.garage ? "Park Once · Find dinner before this event" : "Find dinner before this event"}
               <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
             </Link>
           )}

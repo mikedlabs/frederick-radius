@@ -48,6 +48,7 @@ const ROUTES = [
   "/compass",
   "/places/brewers-alley-frederick",
   "/parking",
+  "/parking/park-once",
   "/open-now",
   "/amenities",
   "/towns",

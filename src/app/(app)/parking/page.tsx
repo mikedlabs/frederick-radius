@@ -73,6 +73,9 @@ export default function ParkingPage() {
         >
           Downtown parking
         </h1>
+        <Link prefetch={false} href="/parking/park-once" className="md:col-start-1 inline-flex min-h-11 items-center gap-2 font-semibold text-[var(--app-link)]">
+          Park Once · Plan dinner and a show <ArrowUpRight aria-hidden size={16} />
+        </Link>
         <p
           className="md:col-start-1 max-w-prose text-[15px] leading-relaxed"
           style={{ color: "var(--app-ink-2)" }}
