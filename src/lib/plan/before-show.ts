@@ -1,4 +1,5 @@
 import "server-only";
+import { PARKING_GARAGES } from "@/data/parking-garages";
 import { createHash } from "node:crypto";
 import type { ArrivalVenue } from "./arrival";
 import type { Event } from "@/data/events";
@@ -6,7 +7,7 @@ import type { Place } from "@/data/places";
 import type { SourceConfidence } from "@/lib/provenance";
 import { eventGeoConfidence, eventHasPreciseDisplayLocation, type GeoConfidence } from "@/lib/events/geo-confidence";
 import { eventDetailDestinations } from "@/lib/events/detail-destinations";
-import { isValidCoord } from "@/lib/geo";
+import { isValidCoord, type LngLat } from "@/lib/geo";
 import { getOpenStatus, isDisplayOnlyHours, isScheduleEvidenceCurrent } from "@/lib/hours";
 import { HOURS_MAX_AGE_DAYS, isHoursFresh } from "@/lib/hours-freshness";
 import { mayPublishVisitabilityHours } from "@/lib/hours-visitability";
@@ -32,7 +33,7 @@ export const BEFORE_SHOW_LIMITS = {
   arrivalBufferMinutes: { min: 0, max: 60, default: 15 },
   delayMinutes: { min: 0, max: 180, default: 0 },
 } as const;
-export type BeforeShowContext = { now?: Date; places?: readonly Place[]; venue?: Place | null };
+export type BeforeShowContext = { allOptions?: boolean; now?: Date; places?: readonly Place[]; venue?: Place | null };
 export type BeforeShowOption = {
   slug: string;
   name: string;
@@ -201,6 +202,13 @@ export function buildBeforeShowPlan(event: BeforeShowEvent, inputs: BeforeShowIn
   const gate = eligibleAt(event, venue, now);
   if (!gate.eligible) return { ...empty, reason: eventReasons[gate.reason] };
 
+  const location = venue && isValidCoord(venue.geom) ? venue.geom : event.geom;
+  return dinnerOptions(event.starts_at, event.venue_place_slug, location, inputs, context, now);
+}
+
+function dinnerOptions(start: string, venueSlug: string | undefined | null, location: LngLat,
+  inputs: BeforeShowInputs, context: BeforeShowContext, now: Date): BeforeShowPlan {
+  const empty: BeforeShowPlan = { status: "unavailable", reason: null, options: [], showStartsAt: start, targetArrivalAt: null };
   const meal = inputs.mealMinutes ?? BEFORE_SHOW_LIMITS.mealMinutes.default;
   const margin = inputs.arrivalBufferMinutes ?? BEFORE_SHOW_LIMITS.arrivalBufferMinutes.default;
   const delay = inputs.delayMinutes ?? BEFORE_SHOW_LIMITS.delayMinutes.default;
@@ -209,12 +217,11 @@ export function buildBeforeShowPlan(event: BeforeShowEvent, inputs: BeforeShowIn
     return { ...empty, reason: "Choose a supported meal length, arrival buffer and earliest start." };
   }
   const earliest = Math.max(now.getTime(), inputs.earliestAt ? Date.parse(inputs.earliestAt) : now.getTime()) + delay * MINUTE;
-  const target = Date.parse(event.starts_at) - margin * MINUTE;
-  const result = { ...empty, showStartsAt: new Date(event.starts_at).toISOString(), targetArrivalAt: new Date(target).toISOString() };
+  const target = Date.parse(start) - margin * MINUTE;
+  const result = { ...empty, showStartsAt: new Date(start).toISOString(), targetArrivalAt: new Date(target).toISOString() };
   const tooLate = "There is too little time for this meal and the trip to the venue. Try a shorter meal or an earlier start.";
   if (earliest + meal * MINUTE >= target) return { ...result, status: "no_fit", reason: tooLate };
 
-  const location = venue && isValidCoord(venue.geom) ? venue.geom : event.geom;
   const places = context.places ?? clientPlacesWithinRadius(location, NEARBY_METERS, undefined, now);
   let nearby = 0;
   let enoughTime = 0;
@@ -222,7 +229,7 @@ export function buildBeforeShowPlan(event: BeforeShowEvent, inputs: BeforeShowIn
   const selectedSlugs = new Set<string>();
   const options: BeforeShowOption[] = [];
   for (const place of places) {
-    if (selectedSlugs.has(place.slug) || place.slug === event.venue_place_slug || !["restaurant", "pizza"].includes(place.category) || !isValidCoord(place.geom)
+    if (selectedSlugs.has(place.slug) || place.slug === venueSlug || !["restaurant", "pizza"].includes(place.category) || !isValidCoord(place.geom)
       || !matchMeal(MEALS.dinner, place) || !isPublicPlanCandidate(place) || !isRecommendable(place) || !clientPlaceOperationalState(place, now).discoverable) continue;
     const travel = estimateTravel(place.geom, location);
     if (travel.meters > NEARBY_METERS) continue;
@@ -246,10 +253,58 @@ export function buildBeforeShowPlan(event: BeforeShowEvent, inputs: BeforeShowIn
     });
   }
   options.sort((a, b) => Date.parse(b.mealStartsAt) - Date.parse(a.mealStartsAt) || a.travel.meters - b.travel.meters || a.slug.localeCompare(b.slug));
-  if (options.length) return { ...result, status: "ready", options: options.slice(0, 2) };
+  if (options.length) return { ...result, status: "ready", options: context.allOptions ? options : options.slice(0, 2) };
   let reason = "No nearby option fits the full meal between 4 and 10 PM and gets you to the event on time.";
   if (!nearby) reason = "There are no public dining places in the catalog within two miles of this venue.";
   else if (!enoughTime) reason = tooLate;
   else if (!hasEvidence) reason = "Nearby restaurants have no verified hours covering this visit. Check directly before setting out.";
   return { ...result, status: "no_fit", reason };
+}
+
+/** Keep the selected garage private. Send a small table of walking allowances
+ * for the five public garages instead of making a request on every change. */
+export function buildWalkingDinner(event: BeforeShowEvent, inputs: BeforeShowInputs, context: BeforeShowContext, destination: LngLat, full: BeforeShowPlan) {
+  return walkingMeals(inputs, context, destination, full,
+    minutes => buildBeforeShowPlan(event, { ...inputs, mealMinutes: minutes }, { ...context, allOptions: true }));
+}
+
+export const THEATERS = ["weinberg-center-for-the-arts-frederick", "new-spire-arts", "maryland-ensemble-theatre"] as const;
+
+/** A visitor's own appointment is not a publisher-verified performance.
+ * Never manufacture an event or change event eligibility to accept it. */
+export function planPersonalVisit(venue: Place, start: string, now: Date) {
+  const at = new Date(start);
+  if (!THEATERS.some(slug => slug === venue.slug) || !isValidCoord(venue.geom) ||
+    !(at.getTime() > now.getTime()) || !clientPlaceOperationalState(venue, now).discoverable ||
+    !clientPlaceOperationalState(venue, at).discoverable) return null;
+  const context = { now, venue, allOptions: true };
+  const options = (mealMinutes: number) => dinnerOptions(start, venue.slug, venue.geom, { mealMinutes }, context, now);
+  const full = options(BEFORE_SHOW_LIMITS.mealMinutes.default);
+  if (!full.targetArrivalAt) return null;
+  return { target: full.targetArrivalAt, walking: walkingMeals({}, context, venue.geom, full, options) };
+}
+
+function walkingMeals(inputs: BeforeShowInputs, context: BeforeShowContext, destination: LngLat, full: BeforeShowPlan,
+  shorter: (duration: number) => BeforeShowPlan) {
+  const garages = PARKING_GARAGES.flatMap(({ slug, geom }) => {
+    if (!geom) return [];
+    const direct = estimateTravel(geom, destination);
+    return direct.mode === "walk" ? [{ slug, geom, direct: direct.minutes }] : [];
+  });
+  const meal = inputs.mealMinutes ?? BEFORE_SHOW_LIMITS.mealMinutes.default;
+  const durations = meal > 30 ? [meal, 30] : [meal];
+  const options = durations.flatMap(minutes => {
+    const result = minutes === meal ? full : shorter(minutes);
+    return result.options.flatMap(option => {
+      const point = (context.places ? context.places.find(p => p.slug === option.slug) : clientPlaceBySlug(option.slug, context.now))?.geom;
+      if (!point || !isValidCoord(point) || option.travel.mode !== "walk") return [];
+      const walks: Record<string, number> = {};
+      for (const garage of garages) {
+        const walk = estimateTravel(garage.geom, point);
+        if (walk.mode === "walk") walks[garage.slug] = walk.minutes;
+      }
+      return [{ ...option, point, walks, minutes }];
+    });
+  });
+  return { options, garages: garages.map(({ slug, direct }) => ({ slug, direct })) };
 }

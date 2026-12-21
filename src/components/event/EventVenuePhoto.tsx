@@ -9,10 +9,11 @@ import { useEventVisualLifecycle } from "./useEventVisualLifecycle";
 
 /** Supplementary venue photography never owns the title or attendance facts.
  * A real failure removes the crop and its credit without requesting a refill. */
-export default function EventVenuePhoto({ visual, className = "", priority = false }: {
+export default function EventVenuePhoto({ visual, className = "", priority = false, compact = false }: {
   visual: EventCardVisual;
   className?: string;
   priority?: boolean;
+  compact?: boolean;
 }) {
   const { identity, visibleVisual, failImage, inspectLoadedImage } = useEventVisualLifecycle(visual);
   if (!visibleVisual || visibleVisual.presentation !== "photo") return null;
@@ -26,12 +27,12 @@ export default function EventVenuePhoto({ visual, className = "", priority = fal
     <figure className="relative aspect-[16/9] w-full overflow-hidden rounded-[var(--app-radius-md)]">
       <Image key={identity} src={src} alt="" fill priority={priority}
         unoptimized={src.startsWith("/api/place-photo")}
-        sizes="(max-width: 720px) 100vw, 720px"
+        sizes={compact ? "(max-width: 640px) 100vw, 430px" : "(max-width: 720px) 100vw, 720px"}
         placeholder="blur" blurDataURL={venuePreview(visibleVisual.src)}
         className="object-cover" style={{ objectPosition: visibleVisual.objectPosition }}
         onLoad={event => inspectLoadedImage(event.currentTarget)} onError={failImage}
       />
     </figure>
-    <EventVisualCredit visual={visibleVisual} className="mt-1.5" />
+    <EventVisualCredit discloseLicense={compact} visual={visibleVisual} className="mt-1.5" />
   </div>;
 }

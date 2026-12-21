@@ -17,9 +17,13 @@ import { formatEventDate, formatEventTime } from "@/lib/format/eventTime";
 import { isValidCoord, type LngLat } from "@/lib/geo";
 import { isOperationalEventResolutionError, resolveEventPageBySlug } from "@/lib/loaders/eventResolver";
 import { clientPlaceBySlug } from "@/lib/loaders/places-client";
-import { BEFORE_SHOW_LIMITS, beforeShowEventEligibility, buildBeforeShowPlan, type BeforeShowOption } from "@/lib/plan/before-show";
+import { BEFORE_SHOW_LIMITS, buildWalkingDinner, beforeShowEventEligibility, buildBeforeShowPlan, type BeforeShowOption } from "@/lib/plan/before-show";
 import { todaySavedPlacePhotoPlan } from "@/lib/today/saved-place-photo";
 import { easternDayKey } from "@/lib/tz";
+import { eventArrivalDeadline } from "@/lib/events/decision-verification";
+import { eventTravel } from "@/lib/events/event-travel";
+import { isSoldOut } from "@/lib/events/ticket-status";
+import ParkOnce from "./ParkOnce";
 import DiningPhoto from "./DiningPhoto";
 import { readTiming, type PlanQuery } from "./timing-query";
 import styles from "./page.module.css";
@@ -108,28 +112,37 @@ export default async function BeforeShowPage({ params, searchParams }: {
   const venue = event.venue_place_slug ? clientPlaceBySlug(event.venue_place_slug, now) ?? null : null;
   const context = { now, venue };
   if (isJojosWineSpecial(event) || !beforeShowEventEligibility(event, context).eligible) redirect(eventHref);
-  const plan = settings.valid ? buildBeforeShowPlan(event, settings.inputs, context) : null;
+  const garage = settings.valid && venue ? eventTravel(event, venue, now)?.garage : null;
+  const full = settings.valid ? buildBeforeShowPlan(event, settings.inputs, { ...context, allOptions: Boolean(garage) }) : null;
+  const plan = full && { ...full, options: full.options.slice(0, 2) };
   const { mealMinutes, arrivalBufferMinutes, delayMinutes, earliestAt } = settings.inputs;
   const visual = reviewedEventVenuePhoto(venue?.slug);
   const venueName = venue?.name || event.venue_name || event.address;
   const destination = venue && isValidCoord(venue.geom) ? venue.geom : event.geom;
   const title = eventDisplayTitle(event);
+  const walking = garage && full?.targetArrivalAt ? buildWalkingDinner(event, settings.inputs, context, destination, full) : null;
   const earliestBase = earliestAt && Date.parse(earliestAt) > now.getTime() ? earliestAt : null;
   return <article className={styles.page} data-before-show>
     <nav className={styles.nav} aria-label="Event plan">
       <Link prefetch={false} href={eventHref}><ArrowLeft aria-hidden />Back to event</Link>
       {settings.valid && <ShareButton title={`Dinner before ${title}`} url={shareHref} className={styles.share} />}
     </nav>
+    <div className={walking ? styles.split : undefined}>
     <header className={styles.header}>
-      {visual && <EventVenuePhoto visual={visual} priority className={styles.cover} />}
+      {visual && <EventVenuePhoto visual={visual} compact priority className={styles.cover} />}
       <div className={styles.summary}>
         <p className={styles.date}><time dateTime={event.starts_at}>{formatEventDate(event.starts_at)} · {formatEventTime(event.starts_at)}</time></p>
-        <h1>Dinner before <span>{title}</span></h1>
+        <h1>{!walking && "Dinner before "}<span>{title}</span></h1>
+        {isSoldOut(event) && <p className={styles.date}>Sold out · For ticket holders</p>}
         <p className={styles.venue}><MapPin aria-hidden />{venueName}</p>
       </div>
     </header>
+    <div className={styles.body}>
     {notice?.status === "advisory" && <p className={styles.notice}>{notice.headline} <Link href={eventHref}>Event details</Link></p>}
-    <details className={styles.settings} open={plan?.status !== "ready"}>
+    {walking && garage && plan?.targetArrivalAt && <ParkOnce until={eventArrivalDeadline(event, now)} key={plannerHref} initialGarage={garage.slug}
+      walking={walking} destination={destination} venue={venueName} show={event.starts_at} title={title}
+      target={plan.targetArrivalAt} meal={mealMinutes} now={now.getTime()} returnTo={plannerHref} />}
+    <details className={styles.settings} open={!walking && plan?.status !== "ready"}>
       <summary><SlidersHorizontal aria-hidden /><strong>Adjust timing</strong>
         <span>{mealMinutes} min meal · {arrivalBufferMinutes} min early{delayMinutes > 0 && ` · ${delayMinutes} min delay`}</span><ChevronDown aria-hidden /></summary>
       <Form prefetch={false} action={path} className={styles.form}>
@@ -143,6 +156,10 @@ export default async function BeforeShowPage({ params, searchParams }: {
       </Form>
       {earliestBase && <p className={styles.note}>Your earliest dinner time is {formatEventDate(earliestBase)} at {formatEventTime(earliestBase)}, before any added delay.</p>}
     </details>
+    </div>
+    </div>
+    <details className={styles.alternate} open={!walking}>
+    <summary hidden={!walking}>Starting at the restaurant instead?</summary>
     {plan?.status === "ready" ? <section aria-label="Dinner options">
       <div className={styles.resultsHead}>
         <h2>{plan.options.length === 1 ? "One dinner option" : "Dinner options"}</h2>
@@ -157,5 +174,6 @@ export default async function BeforeShowPage({ params, searchParams }: {
       <h2>{settings.valid ? "No dinner option fits" : "Check the timing"}</h2>
       <p>{plan?.reason ?? "A timing value in this link is invalid. Choose your timing above and update the options."}</p>
     </section>}
+    </details>
   </article>;
 }

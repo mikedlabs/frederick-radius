@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Hours, Place } from "@/data/places";
-import { beforeShowEventEligibility, buildBeforeShowPlan, type BeforeShowEvent, type BeforeShowInputs } from "./before-show";
+import { planPersonalVisit, THEATERS, beforeShowEventEligibility, buildBeforeShowPlan, type BeforeShowEvent, type BeforeShowInputs } from "./before-show";
 
 vi.mock("@/data/place-status-overrides.json", async (original) => ({
   default: {
@@ -175,5 +175,20 @@ describe("before-show meal planning", () => {
     const anchor = { ...event, ...overrides };
     expect(beforeShowEventEligibility(anchor, { now, places: [] })).toEqual({ eligible: false, reason });
     expect(build([place("A")], {}, anchor)).toMatchObject({ status: "unavailable", options: [] });
+  });
+});
+
+describe("Personal theater plans", () => {
+  it.each(THEATERS)("accepts a personal start without manufacturing event data for %s", slug => {
+    const theater = place(slug);
+    const result = planPersonalVisit(theater, event.starts_at, now);
+    expect(result?.target).toBe("2026-12-11T23:45:00.000Z");
+    expect(result?.walking.garages).toHaveLength(5);
+    expect(result?.walking.options.every(o => o.travel.mode === "walk")).toBe(true);
+    expect(planPersonalVisit({ ...theater, is_operational: "closed_temporarily" }, event.starts_at, now)).toBeNull();
+    expect(planPersonalVisit(theater, event.starts_at, new Date(event.starts_at))).toBeNull();
+  });
+  it("cannot turn an arbitrary destination into a theater", () => {
+    expect(planPersonalVisit(place("wrong-venue"), event.starts_at, now)).toBeNull();
   });
 });

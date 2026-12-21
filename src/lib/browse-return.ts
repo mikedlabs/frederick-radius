@@ -12,6 +12,7 @@ const DESTINATIONS: Record<string, string> = {
   "/today": "Today",
   "/today/tonight": "Tonight",
   "/plan": "your plan",
+  "/parking/park-once": "Park Once",
 };
 
 const isEventDetail = (path: string) => path.startsWith("/events/") && isResolvableEventSlug(path.slice("/events/".length));
