@@ -261,6 +261,15 @@ export const QualifiedMuseum: Story = {
       await Promise.all(section.getAnimations({ subtree: true }).map((animation) => animation.finished));
       await expect(section.scrollWidth).toBeLessThanOrEqual(section.clientWidth);
 
+      // A wide weekday and Today label must leave room for the time range.
+      const current = section.querySelector<HTMLElement>('li[aria-current="date"]')!;
+      try {
+        current.style.letterSpacing = "0.12em";
+        await expect(current.scrollWidth).toBeLessThanOrEqual(current.clientWidth);
+      } finally {
+        current.style.removeProperty("letter-spacing");
+      }
+
       // At 200% text size the rotating 32px square can add 7px of scroll.
       // Hold the widest angle so the check is independent of frame timing.
       const arrow = summary.querySelector("svg")!;

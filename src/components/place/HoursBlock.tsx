@@ -138,13 +138,13 @@ export default function HoursBlock({
                 className="flex items-center justify-between gap-3 py-2"
               >
                 <span
-                  className={isToday ? "font-semibold" : undefined}
+                  className={isToday ? "flex flex-wrap items-baseline gap-x-2 font-semibold" : undefined}
                   style={{ color: isToday ? "var(--app-ink)" : "var(--app-ink-2)" }}
                 >
                   {row.label}
                   {isToday && (
                     <span
-                      className="ml-2 font-mono text-caption font-semibold uppercase tracking-[0.1em]"
+                      className="font-mono text-caption font-semibold uppercase tracking-[0.1em]"
                       style={{ color: "var(--app-cool-text)" }}
                     >
                       Today
