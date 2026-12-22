@@ -447,6 +447,13 @@ describe("Today durable event snapshot", () => {
     expect(endpoint).not.toMatch(/assembleUnifiedEvents\s*\(/);
   });
 
+  // Next reads this setting only as a literal in each page's own file.
+  it.each(["page.tsx", "county/page.tsx"])("stops a stuck Today refresh after 30 seconds in %s", (file) => {
+    const page = readFileSync(new URL(`../../app/(app)/today/${file}`, import.meta.url), "utf8");
+
+    expect(page).toMatch(/^export const maxDuration = 30;$/m);
+  });
+
   it("keeps the Events board and its continuation on the durable archive", () => {
     const page = readFileSync(
       new URL("../../app/(app)/events/(list)/page.tsx", import.meta.url),

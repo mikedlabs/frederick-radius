@@ -30,6 +30,11 @@ import { withDeadlineFallback } from "@/lib/promise-deadline";
 // The JSON deals remain a complete fail-soft baseline.
 const PUBLIC_FIELD_NOTES_DEADLINE_MS = 1_200;
 
+// The deadline above ends only the page's wait. Next keeps the request open
+// until the read itself ends, so a read stuck on a dead connection held /today
+// for the platform's full 300 seconds. This limit ends the read.
+export const FIELD_NOTES_QUERY_LIMIT_MS = 5_000;
+
 export type DbFieldNote = {
   id: string;
   place_slug: string;
@@ -47,15 +52,27 @@ export type DbFieldNote = {
 async function queryDbFieldNotes(): Promise<DbFieldNote[]> {
   const sql = getSql();
   if (!sql) return [];
-  const rows = (await sql`
+  const query = sql<DbFieldNote[]>`
     select id, place_slug, kind, text, day_of_week, hours, source_url, confidence,
            to_char(last_verified, 'YYYY-MM-DD') as last_verified,
            to_char(expires_at, 'YYYY-MM-DD')   as expires_at,
            updated_at
     from field_notes
     order by updated_at desc
-  `) as DbFieldNote[];
-  return rows;
+  `;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const limit = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => {
+      query.cancel();
+      // Reject, so the cache keeps the last good notes instead of an empty list.
+      reject(new Error("field notes read timed out"));
+    }, FIELD_NOTES_QUERY_LIMIT_MS);
+  });
+  try {
+    return await Promise.race([query, limit]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 const getCachedDbFieldNotes = unstable_cache(
