@@ -170,6 +170,29 @@ For raw SQL used through Supavisor transaction pooling:
 - Run the focused loader tests, which assert that no `Date` reaches the archive
   query.
 
+### 6. If reads time out but the query is fine, check database memory
+
+`event_archive_timeout` has two sources. Compare the error times with
+"canceling statement due to user request" in the Postgres logs:
+
+- **A cancel in the same second:** the query ran and was slow.
+- **No cancel:** the query never reached Postgres. Suspect a stuck pooled
+  connection (section 5).
+
+In December 2026 the slow reads were cold memory, not the plan, an index or
+CPU. The database ran on Supabase Nano, with 409 MB of RAM and 511 MB in swap.
+Pages that Postgres counts as cached had been moved to disk, so `EXPLAIN` showed
+only "shared hit" and still took seconds. Measured on production on 2026-12-22,
+two runs in one statement:
+
+| Run | CPU-only control | Archive read for Today |
+| --- | ---: | ---: |
+| After several idle minutes | 31.7 ms | 1,301.4 ms |
+| Repeated at once | 29.4 ms | 13.9 ms |
+
+So one fast `EXPLAIN` proves nothing. Time the first read after a quiet spell,
+and read swap use on the Supabase Database report before changing the query.
+
 ## Verified after the original fix
 
 ```
