@@ -110,8 +110,8 @@ describe("synchronized OpenGraph and Twitter Card metadata", () => {
   });
 
   it("uses public stops, never the plan token or preferences, in outing images", async () => {
-    // A plan leaves out stops whose recorded hours do not cover the visit, so
-    // on the real clock this failed whenever CI ran after about 4 p.m.
+    // A date outing leaves out parks from 5 p.m., so on the real clock this
+    // failed whenever CI ran after about 4 p.m.
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-12-22T11:00:00-05:00"));
     const token = encodeSpec({
