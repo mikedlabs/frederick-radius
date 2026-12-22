@@ -81,8 +81,8 @@ import {
   isLikelyEventActionUrl,
 } from "@/lib/events/attendance";
 import { communicationAccessLabels } from "@/lib/events/communication-access";
-import { loadEventNearbyPlaces } from "@/lib/loaders/eventNearbyPlaces";
-import { loadRelatedEventSections } from "@/lib/loaders/eventRelated";
+import { loadEventNearbyPlaces, type EventNearbyPlaces } from "@/lib/loaders/eventNearbyPlaces";
+import { loadRelatedEventSections, type RelatedEventSections } from "@/lib/loaders/eventRelated";
 import { eventHasTrustworthyEnd } from "@/lib/events/format";
 import { isEventListingEnded } from "@/lib/eventHorizon";
 import { MUNICIPALITY_BY_SLUG } from "@/data/municipalities";
@@ -169,6 +169,14 @@ export async function generateStaticParams() {
 // that LOOK valid still have to consult the feeds — a genuinely cheap slug
 // index isn't possible without restructuring the feed caches (deferred).
 const RESOLVABLE_SLUG = /^[a-z0-9-]+$/;
+
+/** Report an optional shelf that failed, and render the event without it. */
+function leaveShelfOut<T>(shelf: string, empty: T) {
+  return (error: unknown): T => {
+    Sentry.captureException(error, { tags: { surface: "event-detail", shelf } });
+    return empty;
+  };
+}
 
 export async function generateMetadata(
   { params }: { params: Promise<{ slug: string }> }
@@ -525,12 +533,16 @@ export default async function EventPage({
   // Secondary context is bounded and independent. The primary event has
   // already resolved; a slow related/nearby source degrades to the seed/slim
   // catalog fallback instead of rebuilding the full event and place catalogs.
+  // One that throws is left out, so it never replaces the event with an error.
+  const noNearbyPlaces: EventNearbyPlaces = { food: [], parking: [], source: "catalog-fallback" };
   const [saveCount, related, nearby] = await Promise.all([
     eventSaveCount(event.slug).catch(() => null),
-    loadRelatedEventSections(event, new Date(nowMs)),
+    loadRelatedEventSections(event, new Date(nowMs)).catch(
+      leaveShelfOut<RelatedEventSections>("related-events", { lineup: [], moreUpcoming: { title: "", items: [] } }),
+    ),
     physicalAttendance && hasPreciseLocation && !multipleSites
-      ? loadEventNearbyPlaces(event)
-      : Promise.resolve({ food: [], parking: [], source: "catalog-fallback" as const }),
+      ? loadEventNearbyPlaces(event).catch(leaveShelfOut("nearby-places", noNearbyPlaces))
+      : noNearbyPlaces,
   ]);
   const lineup = related.lineup;
   const moreUpcoming = related.moreUpcoming;

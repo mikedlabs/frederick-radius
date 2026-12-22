@@ -159,6 +159,14 @@ For raw SQL used through Supavisor transaction pooling:
   explicitly in SQL.
 - Serialize structured archive payloads before binding them. Do not pass raw
   `Date` objects or JavaScript objects to the driver.
+- Keep the two repairs in `protectSharedConnection` (`client.ts`) until the app
+  moves to postgres 4. Without the first, a query that is cancelled or timed out
+  after its first rows arrived leaves empty slots at the start of the next
+  answer on the connection. In December 2026 that turned event pages into error
+  pages, and it can make a stored event look missing. Without the second, a
+  query that is cancelled while the connection is still opening leaves that
+  connection unused for up to an hour. Every later read on that server then
+  times out, or waits forever if it has no time limit.
 - Run the focused loader tests, which assert that no `Date` reaches the archive
   query.
 
