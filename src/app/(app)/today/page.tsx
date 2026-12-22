@@ -82,6 +82,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // Bounded cached data can be reused; the HTML respects the request area.
 export const revalidate = 300;
+// The page waits a few seconds at most for any one source, but Next keeps a
+// refresh open until the last read ends. A stuck one used to hold it for the
+// platform's full five minutes.
+export const maxDuration = 30;
 
 const STATIC_COUNTY_SYMBOL = Symbol.for("frederick-radius.today.static-county");
 

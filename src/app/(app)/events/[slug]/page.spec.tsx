@@ -2,15 +2,15 @@ import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { EventWithMeta } from "@/lib/loaders/events";
-const mocks = vi.hoisted(() => ({ resolve: vi.fn(), resolveMeta: vi.fn(), redirect: vi.fn(), venue: vi.fn(), noStore: vi.fn(), captureMessage: vi.fn() }));
+const mocks = vi.hoisted(() => ({ resolve: vi.fn(), resolveMeta: vi.fn(), redirect: vi.fn(), venue: vi.fn(), noStore: vi.fn(), captureMessage: vi.fn(), captureException: vi.fn(), related: vi.fn(), nearby: vi.fn() }));
 vi.mock("next/navigation", async (importOriginal) => ({ ...await importOriginal<typeof import("next/navigation")>(), redirect: mocks.redirect }));
 vi.mock("@/lib/loaders/eventResolver", async (importOriginal) => ({ ...await importOriginal<typeof import("@/lib/loaders/eventResolver")>(), resolveEventPageBySlug: mocks.resolve, resolveEventMetadataBySlug: mocks.resolveMeta }));
 vi.mock("next/cache", async (importOriginal) => ({ ...await importOriginal<typeof import("next/cache")>(), unstable_noStore: mocks.noStore }));
-vi.mock("@sentry/nextjs", () => ({ captureMessage: mocks.captureMessage }));
+vi.mock("@sentry/nextjs", () => ({ captureMessage: mocks.captureMessage, captureException: mocks.captureException }));
 vi.mock("@/lib/loaders/places-client", () => ({ clientPlaceBySlug: mocks.venue, clientPlaces: () => [] }));
 vi.mock("@/lib/loaders/eventSaves", () => ({ eventSaveCount: async () => null }));
-vi.mock("@/lib/loaders/eventNearbyPlaces", () => ({ loadEventNearbyPlaces: async () => ({ food: [], parking: [], source: "catalog-fallback" }) }));
-vi.mock("@/lib/loaders/eventRelated", () => ({ loadRelatedEventSections: async () => ({ lineup: [], moreUpcoming: { title: "More events", items: [] } }) }));
+vi.mock("@/lib/loaders/eventNearbyPlaces", () => ({ loadEventNearbyPlaces: mocks.nearby }));
+vi.mock("@/lib/loaders/eventRelated", () => ({ loadRelatedEventSections: mocks.related }));
 import EventPage, { generateMetadata } from "./page";
 import { JOJOS_WINE_SPECIAL } from "@/data/jojos-wine-special";
 import ArrivalPlanner from "@/components/event/ArrivalPlanner";
@@ -38,6 +38,8 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(now); vi.clearAllMocks();
   mocks.resolve.mockResolvedValue({ kind: "live", event });
   mocks.venue.mockReturnValue({ slug: "venue", geom: event.geom, is_operational: "operational" });
+  mocks.nearby.mockResolvedValue({ food: [], parking: [], source: "catalog-fallback" });
+  mocks.related.mockResolvedValue({ lineup: [], moreUpcoming: { title: "More events", items: [] } });
   mocks.redirect.mockImplementation((href: string) => { throw new Error(`Redirect:${href}`); });
 });
 afterEach(() => vi.useRealTimers());
@@ -337,6 +339,21 @@ describe("event detail operational recovery rendering", () => {
     await expect(EventPage({ params: Promise.resolve({ slug: event.slug }), searchParams: Promise.resolve({}) })).rejects.toBe(failure);
     expect(mocks.noStore).not.toHaveBeenCalled();
     expect(mocks.captureMessage).not.toHaveBeenCalled();
+  });
+});
+
+// December 2026 error audit: 36 event pages in 7 days became an error page
+// because the optional related events lookup threw.
+describe("event detail optional shelves", () => {
+  it.each([
+    ["related-events", mocks.related],
+    ["nearby-places", mocks.nearby],
+  ])("keeps the event on the page and reports the failure when %s throws", async (shelf, load) => {
+    const failure = new TypeError("Cannot read properties of undefined (reading 'snapshot')");
+    load.mockRejectedValue(failure);
+    const page = await EventPage({ params: Promise.resolve({ slug: event.slug }), searchParams: Promise.resolve({}) });
+    expect(elements(page).some((node) => node.type === "h1" && node.props.children === event.title)).toBe(true);
+    expect(mocks.captureException).toHaveBeenCalledWith(failure, { tags: { surface: "event-detail", shelf } });
   });
 });
 

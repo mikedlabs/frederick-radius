@@ -9,7 +9,6 @@ import {
   readOfficialCivicAlertFeed,
   type OfficialCivicAlertsResult,
 } from "@/lib/integrations/official-alert-feeds";
-import { createSingleFlight } from "@/lib/single-flight";
 import {
   getNwsLocalStormReportsResult,
   type NwsLocalStormReportsResult,
@@ -40,14 +39,14 @@ function isCivicReadCurrent(result: CivicFeedReadResult | undefined, nowMs = Dat
   return Number.isFinite(age) && age >= 0 && age < CIVIC_ALERT_MAX_CHECK_AGE_MS;
 }
 
-const civicRefreshFlight = createSingleFlight<string, CivicFeedReadResult>();
 const lastCurrentCivicRead = new Map<string, CivicFeedReadResult>();
 
 // The four alert categories can fail independently. Cache successful
 // checks separately so an outage cannot replace healthy evidence with emptiness.
 const civicReaders = new Map(OFFICIAL_CIVIC_ALERT_FEEDS.map((feed) => {
+  let latestRead: Promise<CivicFeedReadResult> | undefined;
   const cachedRead = unstable_cache(
-    () => readOfficialCivicAlertFeed(feed, { deadlineMs: 4_500 }),
+    () => (latestRead = readOfficialCivicAlertFeed(feed, { deadlineMs: 4_500 })),
     ["official-civic-category-v2", feed.id, feed.url],
     { revalidate: 300, tags: ["official-civic-alerts"] },
   );
@@ -72,16 +71,17 @@ const civicReaders = new Map(OFFICIAL_CIVIC_ALERT_FEEDS.map((feed) => {
       if (isCivicReadCurrent(retained, afterMs)) {
         return retained;
       }
-      // Bypass expired stale-while-revalidate entries after a quiet stretch
-      // so healthy City/County alert feeds are not reported stale.
-      return civicRefreshFlight(feed.id, async () => {
-        const fresh = await readOfficialCivicAlertFeed(feed, { deadlineMs: 4_500 }).catch(() => null);
-        if (fresh && isCivicReadCurrent(fresh)) {
-          lastCurrentCivicRead.set(feed.id, fresh);
-          return fresh;
-        }
-        return cached;
-      });
+      // After a quiet stretch, Next answers a request with the expired copy and
+      // refreshes it in the background. Wait for that read, so a healthy feed
+      // is not reported stale. Do not start another one here: a page rebuild
+      // has already waited for its refresh, and Next throws the whole page away
+      // when a feed is read outside the cache.
+      const fresh = await latestRead?.catch(() => undefined);
+      if (isCivicReadCurrent(fresh)) {
+        lastCurrentCivicRead.set(feed.id, fresh);
+        return fresh;
+      }
+      return cached;
     },
   ] as const;
 }));

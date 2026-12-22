@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import { JOJOS_WINE_SPECIAL } from "@/data/jojos-wine-special";
@@ -105,7 +105,15 @@ describe("synchronized OpenGraph and Twitter Card metadata", () => {
     expect(fileConvention.twitter?.images).toBeUndefined();
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("uses public stops, never the plan token or preferences, in outing images", async () => {
+    // A date outing leaves out parks from 5 p.m., so on the real clock this
+    // failed whenever CI ran after about 4 p.m.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-22T11:00:00-05:00"));
     const token = encodeSpec({
       v: 1, i: { audience: "date", duration_hours: 4, vibe: "outdoors", parking_priority: true },
       s: [{ p: "baker-park-frederick" }, { p: "carroll-creek-linear-park-frederick" }],

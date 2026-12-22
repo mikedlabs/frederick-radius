@@ -8,6 +8,8 @@ export { generateMetadata };
 // town-scoped visitors still receive exact server-rendered town photography.
 // src/proxy.ts redirects direct /today/county requests back to /today.
 export const revalidate = 300;
+// Next does not inherit this limit from ../page.
+export const maxDuration = 30;
 
 const STATIC_COUNTY_SYMBOL = Symbol.for("frederick-radius.today.static-county");
 

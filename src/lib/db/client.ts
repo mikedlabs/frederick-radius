@@ -34,8 +34,55 @@ export function getDb(): DB | null {
     idle_timeout: 20,
     connect_timeout: 10,
   });
+  protectSharedConnection(_sql);
   _db = drizzle(_sql, { schema });
   return _db;
+}
+
+/** The parts of the driver's query class that the repairs below rely on. */
+type DriverQuery = {
+  forEachFn?: (row: unknown, answer: unknown[]) => void;
+  cancel: () => void;
+  canceller: ((query: DriverQuery) => void) | null;
+  cancelled: unknown;
+  strings: string[];
+  args: unknown[];
+};
+const HARMLESS_STATEMENT = ["select 1"];
+
+/**
+ * In postgres 3.x, a query that stops early can damage the shared connection
+ * for the queries after it, which often belong to another visitor. Every query,
+ * tagged or drizzle, inherits the two repairs below. The library fixed both
+ * faults only in 4.0, so remove this when the app moves to postgres 4.
+ */
+function protectSharedConnection(sql: ReturnType<typeof postgres>): void {
+  // Building a query does not send it.
+  const query = Object.getPrototypeOf(sql``) as DriverQuery;
+
+  // The driver numbers rows with one counter per connection and resets it only
+  // when a query completes. After a cancel or a server time limit in the middle
+  // of an answer, the next answer starts with that many empty slots: a crash
+  // for a reader that loops over rows, and a false "not found" for one that
+  // takes the first row. Append each row to its own answer instead.
+  // (porsager/postgres issues 1181, 1253, 1358)
+  query.forEachFn = (row, answer) => {
+    answer.push(row);
+  };
+
+  // The driver skips a query that is cancelled before it is sent, and then
+  // never uses the connection that was opening for it again. With one
+  // connection, every later read on this server waits until that connection
+  // closes, up to an hour later. Send a harmless statement in place of the
+  // cancelled one, so the connection moves on. (issues 1266, 1387)
+  query.cancel = function (this: DriverQuery) {
+    this.canceller?.(this);
+    this.canceller = null;
+    if (this.cancelled !== true) return;
+    this.cancelled = null;
+    this.strings = HARMLESS_STATEMENT;
+    this.args = [];
+  };
 }
 
 /** Raw postgres-js instance for tagged-template SQL (ingest pipeline). */

@@ -1,12 +1,17 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // The owner-authored rows the fake database returns for this test.
-const db = vi.hoisted(() => ({ rows: [] as Record<string, unknown>[] }));
+const db = vi.hoisted(() => ({
+  rows: [] as Record<string, unknown>[],
+  unanswered: null as null | { cancel: () => void },
+}));
 vi.mock("@/lib/db/client", () => ({
-  getSql: () => async () => db.rows,
+  getSql: () => () => db.unanswered
+    ? Object.assign(new Promise(() => undefined), db.unanswered)
+    : Promise.resolve(db.rows),
 }));
 
-import { getDbDealsToday, getMergedHappyHours, getMergedTodaysDeals, mergeTodaysDeals } from "./fieldNotesDb";
+import { FIELD_NOTES_QUERY_LIMIT_MS, getDbDealsToday, getDbFieldNotes, getMergedHappyHours, getMergedTodaysDeals, mergeTodaysDeals } from "./fieldNotesDb";
 import { todaysDeals, type TodaysDeal } from "./todaysDeals";
 
 // The Wednesday the stale "Verified" pill was reported on Today.
@@ -46,6 +51,28 @@ function dbRow(slug: string, last_verified: string | null) {
     updated_at: "2026-11-25T12:00:00Z",
   };
 }
+
+describe("a field notes read the database never answers", () => {
+  afterEach(() => {
+    db.unanswered = null;
+    vi.useRealTimers();
+  });
+
+  // Next keeps a request open until every cached read inside it ends. In
+  // December 2026 that held /today for the platform's full 300 seconds.
+  it("ends by itself and stops the query, so the page's request can close", async () => {
+    vi.useFakeTimers();
+    const cancel = vi.fn();
+    db.unanswered = { cancel };
+    let notes: unknown = "still reading";
+    void getDbFieldNotes().then((value) => { notes = value; });
+
+    await vi.advanceTimersByTimeAsync(FIELD_NOTES_QUERY_LIMIT_MS ?? 60_000);
+
+    expect(notes).toEqual([]);
+    expect(cancel).toHaveBeenCalledOnce();
+  });
+});
 
 describe("Today's merged deal strip", () => {
   beforeEach(() => {
