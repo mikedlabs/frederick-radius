@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MANUAL_PLACE_STATUS_OVERRIDES } from "@/lib/place-status-overrides";
-import { clientPlaceOperationalState, compactOperationalCorrection } from "@/lib/place-operational-policy";
+import { clientPlaceOperationalState, compactOperationalCorrection, isClientPlaceListed } from "@/lib/place-operational-policy";
 
 const fixtures = vi.hoisted(() => {
   const base = { name: "Declared status fixture", category: "coffee", municipality: "frederick",
@@ -77,6 +77,11 @@ describe("client operational-correction expiry", () => {
   ])("does not publish an expired correction with malformed metadata: %j", operational_correction => {
     const row = { ...fixtures[0], operational_correction } as unknown as Parameters<typeof clientPlaceOperationalState>[0];
     expect(clientPlaceOperationalState(row, AFTER)).toEqual({ status: "needs_verification", discoverable: false, mayAssertHours: false });
+  });
+  it("leaves a place out of season off every list built from the shipped file", () => {
+    const sailboats = { slug: "sailing-through-the-winter-solstice", is_operational: "operational" as const };
+    expect(isClientPlaceListed(sailboats, new Date("2027-02-27T17:00:00Z"))).toBe(true);
+    expect(isClientPlaceListed(sailboats, new Date("2027-03-02T17:00:00Z"))).toBe(false);
   });
   it("keeps accepted unknown base status discoverable without asserting hours", () => {
     const row = { ...fixtures[0], operational_correction: { fallback_status: "needs_verification" as const, review_after: "2026-11-01" } };

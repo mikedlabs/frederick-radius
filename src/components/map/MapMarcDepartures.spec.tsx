@@ -2,7 +2,7 @@
 import { type ComponentProps, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import schedule from "@/data/marc-schedule.json";
+import schedule from "../../../tests/fixtures/marc-holiday-2026.json" with { type: "json" };
 import { scheduledMarcStationPins } from "@/lib/integrations/marcTrains";
 import AppMapSelectionSurfaces from "./AppMapSelectionSurfaces";
 import type { MarcStationPin } from "./types";
@@ -26,7 +26,7 @@ function selectionText(marcStations: MarcStationPin[], compactMapViewport: boole
 }
 
 describe.each([true, false])("MARC station selection, compact viewport %s", (compact) => {
-  it("preserves unknown, published and empty schedules from committed inputs to the selected station", () => {
+  it("preserves unknown, published and empty schedules up to the selected station", () => {
     const eve = new Date("2026-12-24T04:30:00-05:00");
     const unavailable = scheduledMarcStationPins(eve, { ...schedule, stops: {} });
     const unknown = selectionText(unavailable, compact);
@@ -34,11 +34,11 @@ describe.each([true, false])("MARC station selection, compact viewport %s", (com
     expect(unknown).not.toContain("No more departures");
     expect(unknown).not.toContain("6:05 AM");
 
-    const published = selectionText(scheduledMarcStationPins(eve), compact);
+    const published = selectionText(scheduledMarcStationPins(eve, schedule), compact);
     expect(published).toContain("6:05 AM");
     expect(published).not.toContain("unavailable");
 
-    const closed = selectionText(scheduledMarcStationPins(new Date("2026-12-25T04:30:00-05:00")), compact);
+    const closed = selectionText(scheduledMarcStationPins(new Date("2026-12-25T04:30:00-05:00"), schedule), compact);
     expect(closed).toContain("No more departures are scheduled today.");
     expect(closed).not.toContain("unavailable");
   });

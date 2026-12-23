@@ -5,6 +5,8 @@ import {
   publicHoursProductHealth,
   publicDataSnapshot,
 } from "@/lib/public-data-snapshot";
+import { dataReleaseId } from "../../scripts/lib/data-release-version.mjs";
+import { loadDataRelease } from "../../scripts/lib/data-release.mjs";
 
 const RELEASE = {
   data_version: `sha256:${"a".repeat(64)}`,
@@ -198,7 +200,8 @@ describe("public data snapshot", () => {
   it("matches the checked-in promoted release", () => {
     const snapshot = publicDataSnapshot();
 
-    expect(snapshot.dataVersion).toMatch(/^sha256:[0-9a-f]{64}$/);
+    // The version covers every release file, exactly as the build computes it.
+    expect(snapshot.dataVersion).toBe(dataReleaseId(loadDataRelease()));
     expect(snapshot.counts.activePublicPlaces.value).toBeGreaterThan(0);
     expect(snapshot.counts.mappedPlaces.value).toBeLessThanOrEqual(
       snapshot.counts.activePublicPlaces.value,

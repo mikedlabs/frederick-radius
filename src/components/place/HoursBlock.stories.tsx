@@ -7,6 +7,9 @@ import LiveOpenStatus from "./LiveOpenStatus";
 
 const now = new Date();
 const today = easternDayKey(now);
+// On a holiday the app withholds weekly hours that nobody has reviewed for that
+// date. A reviewed entry for today keeps these examples the same every day.
+const reviewedToday = { date: today, reason: "Demonstration of a reviewed date" };
 const hours: Hours = {
   mon: [{ open: "10:00", close: "21:00" }], tue: [{ open: "10:00", close: "21:00" }],
   wed: [{ open: "10:00", close: "21:00" }], thu: [{ open: "10:00", close: "21:00" }],
@@ -137,8 +140,8 @@ export const StaleServerStateIsNotPainted: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    // Thanksgiving Day withholds an ordinary weekly schedule, so the caveat
-    // is the correct computed answer on that one date.
+    // A holiday withholds an ordinary weekly schedule, so the caveat is the
+    // correct computed answer on those dates.
     const computed = await canvas.findByText(/^(?:Open 24 hours|Hours not recently confirmed)$/);
     await expect(computed).toBeVisible();
     await expect(canvas.queryByText(/Closing soon/)).not.toBeInTheDocument();
@@ -191,7 +194,7 @@ export const NativeBeforeClientListeners: Story = {
   },
 };
 export const MerchantWeek: Story = {
-  args: { hours: { ...hours, _official: { ...hours._official!, kind: "merchant", schedule_kind: "weekly", source_name: "Demonstration cafe", source_url: "https://example.org/", closures_url: undefined, exceptions: [] } }, provenance: "Hours from the demonstration cafe." },
+  args: { hours: { ...hours, _official: { ...hours._official!, kind: "merchant", schedule_kind: "weekly", source_name: "Demonstration cafe", source_url: "https://example.org/", closures_url: undefined, exceptions: [reviewedToday] } }, provenance: "Hours from the demonstration cafe." },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expectTouchDisclosure(await canvas.findByText(/Hours today/));
@@ -207,7 +210,7 @@ const qualifiedMuseum: Hours = {
   fri: [{ open: "10:00", close: "17:00" }], sat: [{ open: "10:00", close: "17:00" }], sun: [{ open: "10:00", close: "17:00" }],
   _official: {
     ...hours._official!, kind: "merchant", schedule_kind: "weekly", slug: "demonstration-museum",
-    source_name: "Demonstration museum", source_url: "https://example.org/museum-hours", closures_url: undefined, exceptions: [],
+    source_name: "Demonstration museum", source_url: "https://example.org/museum-hours", closures_url: undefined, exceptions: [reviewedToday],
     qualification: {
       scope: "venue", label: "Museum hours", usage: "display_only",
       note: "Last admission is at 4:30pm. The museum closes at 5pm.",

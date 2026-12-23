@@ -193,7 +193,7 @@ jobs:
             src/data/copy-scores.json \
             src/data/places-client-hours.json \
             src/data/event-venue-photo-credits.json \
-            src/data/data-release.json \
+            src/data/releases/places.json \
             docs/coverage-scorecard.md \
             docs/hours-refresh-review.md
           do
@@ -268,7 +268,7 @@ jobs:
         src/data/copy-scores.json
         src/data/places-client-hours.json
         src/data/event-venue-photo-credits.json
-        src/data/data-release.json
+        src/data/releases/places.json
         docs/coverage-scorecard.md
         docs/hours-refresh-review.md
       commit_message: "data: nightly steward refresh (automated)"
@@ -411,7 +411,7 @@ jobs:
             src/data/copy-scores.json \
             src/data/places-client-hours.json \
             src/data/event-venue-photo-credits.json \
-            src/data/data-release.json \
+            src/data/releases/places.json \
             docs/coverage-scorecard.md \
             docs/hours-refresh-review.md
           do
@@ -456,7 +456,7 @@ jobs:
         src/data/copy-scores.json
         src/data/places-client-hours.json
         src/data/event-venue-photo-credits.json
-        src/data/data-release.json
+        src/data/releases/places.json
         docs/coverage-scorecard.md
         docs/hours-refresh-review.md
       commit_message: "data: refresh reviewed first-party hours"

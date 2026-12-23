@@ -19,21 +19,23 @@ instead of adding a second data platform.
 
 ## Decision
 
-1. `src/data/data-release.json` records the digest, byte count, record count,
-   and promotion time for the existing snapshot streams: basemap, places,
-   sources, transit, and venue events.
+1. Each snapshot stream has one release file in `src/data/releases`: amenities,
+   basemap, places, sources, transit, and venue events. It records the
+   promotion time and the digest, byte count, and record count of every file
+   in that stream.
    The places stream covers both published client projections and every static
    server input used to compose place detail facts: the curated TypeScript
    spine, imported catalogs, enrichment and override snapshots, policy lists,
    business information, field notes, and local page-context records. Static
    TypeScript data modules are byte-hashed with no invented record count.
 2. Each stream remains independently refreshable. Its existing workflow runs
-   quality checks, refreshes only that stream's release entry, and sends the
-   artifacts plus manifest through the same review PR.
+   quality checks, refreshes only that stream's release file, and sends it
+   with the artifacts through the same review PR.
 3. An application build validates every protected artifact before compilation.
    It never regenerates the source registry or public place projection.
 4. The build launcher computes one deterministic aggregate data version from
-   the protected artifact digests and exposes it as build metadata.
+   the protected artifact digests and exposes it as build metadata. No file
+   stores that version. The Trust page computes it with the same function.
 5. The county PMTiles extract, glyphs, and sprites are committed promoted
    artifacts with their own digest manifest. Builds verify them locally and
    never invoke the separate candidate-materialization command.
@@ -60,8 +62,9 @@ timestamps alone do not create a new version.
 - Failed ingestion leaves the active committed data untouched.
 - Build-time event pages honestly carry a degraded source-health marker until
   their normal runtime regeneration incorporates live feeds.
-- Concurrent place, transit, and event refreshes can update separate manifest
-  sections without sharing credentials or generator worktrees.
+- Concurrent place, transit, and event refreshes change separate release files,
+  so merging one does not make the others conflict. They share no credentials
+  or generator worktrees. Two refreshes of the same stream can still conflict.
 
 Tracking the approximately 30 MB county extract is a deliberate repository-size
 tradeoff: it prevents both a blank map and an external dependency at build

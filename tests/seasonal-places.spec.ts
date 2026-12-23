@@ -37,12 +37,10 @@ describe("isInSeason", () => {
     expect(isInSeason(sailing, new Date(2026, 9, 15))).toBe(false); // October
   });
 
-  it("month boundary — first and last day of each season month behaves correctly", () => {
-    expect(isInSeason(sailing, new Date(2026, 10, 1))).toBe(true); // Nov 1
-    expect(isInSeason(sailing, new Date(2027, 1, 28))).toBe(true); // Feb 28
-    // Day before season starts
-    expect(isInSeason(sailing, new Date(2026, 9, 31))).toBe(false); // Oct 31
-    // Day after season ends
-    expect(isInSeason(sailing, new Date(2027, 2, 1))).toBe(false); // Mar 1
+  it("changes at midnight in Frederick, whatever time zone the machine uses", () => {
+    expect(isInSeason(sailing, new Date("2026-10-31T23:59:00-04:00"))).toBe(false);
+    expect(isInSeason(sailing, new Date("2026-11-01T00:00:00-04:00"))).toBe(true);
+    expect(isInSeason(sailing, new Date("2027-02-28T23:59:00-05:00"))).toBe(true);
+    expect(isInSeason(sailing, new Date("2027-03-01T00:00:00-05:00"))).toBe(false);
   });
 });

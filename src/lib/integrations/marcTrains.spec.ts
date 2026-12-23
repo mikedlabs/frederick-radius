@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import schedule from "@/data/marc-schedule.json";
-import { activeServiceIds, formatMarcClock, getMarcBoard, marcClockMinutes } from "./marcTrains";
+import schedule from "../../../tests/fixtures/marc-holiday-2026.json" with { type: "json" };
+import { activeServiceIds, formatMarcClock, getMarcBoard, marcClockMinutes, scheduledMarcStationPins } from "./marcTrains";
 
 describe("MARC clock labels", () => {
   it("turns GTFS 24-hour values into readable 12-hour clocks", () => {
@@ -30,12 +30,37 @@ describe("MARC Brunswick Line Thanksgiving service", () => {
   });
 });
 
+describe("MARC timetable coverage", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const row = { t: "08:00", min: 480, svc: "weekday", head: "WASHINGTON", trip: "1" };
+  const ended = {
+    calendar: { weekday: { days: [1, 1, 1, 1, 1, 0, 0], start: "20270601", end: "20270630" } },
+    exceptions: { "20270705": { added: [], removed: ["weekday"] } },
+    stops: { "11944": [row] },
+  };
+
+  it("never turns an ended timetable into a day without trains", async () => {
+    const fetcher = vi.fn();
+    vi.stubGlobal("fetch", fetcher);
+    expect((await getMarcBoard(new Date("2027-07-06T04:30:00-04:00"), ended)).serviceToday).toBeNull();
+    expect(scheduledMarcStationPins(new Date("2027-07-06T04:30:00-04:00"), ended).every((pin) => pin.departures === null)).toBe(true);
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("keeps the last covered day, a covered weekend and a published holiday as known", () => {
+    expect(activeServiceIds("20270630", 2, ended)).toEqual(new Set(["weekday"]));
+    expect(activeServiceIds("20270627", 6, ended)).toEqual(new Set());
+    expect(activeServiceIds("20270705", 0, ended)).toEqual(new Set());
+  });
+});
+
 describe("MARC Brunswick Line reduced holiday departures", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it.each(["2026-12-24", "2026-12-31"])("uses only Brunswick R trips for %s even when GTFS lists a regular Thursday", async (day) => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
-    const board = await getMarcBoard(new Date(day + "T04:30:00-05:00"));
+    const board = await getMarcBoard(new Date(day + "T04:30:00-05:00"), schedule);
     expect(board.serviceToday).toBe(true);
     const departures = (key: string) => board.stations.find(({ station }) => station.key === key)!.departures;
     expect(departures("frederick").eb.map((row) => row.scheduled)).toEqual(["6:05 AM"]);
@@ -45,11 +70,11 @@ describe("MARC Brunswick Line reduced holiday departures", () => {
 
   it("leaves surrounding regular weekdays and published cancellations intact", () => {
     for (const date of ["20261223", "20261230"]) {
-      const active = activeServiceIds(date, 2);
+      const active = activeServiceIds(date, 2, schedule);
       expect(active?.has("101B")).toBe(true);
       expect(active?.has("101BrunswickR")).toBe(false);
     }
-    for (const date of ["20261225", "20270101"]) expect(activeServiceIds(date, 4)).toEqual(new Set());
+    for (const date of ["20261225", "20270101"]) expect(activeServiceIds(date, 4, schedule)).toEqual(new Set());
   });
 
   it("requires dated support and actual reduced-service county rows; conflicts leave departures unknown", async () => {

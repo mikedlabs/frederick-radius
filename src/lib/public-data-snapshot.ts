@@ -1,7 +1,12 @@
 import "server-only";
 
-import DATA_RELEASE from "@/data/data-release.json";
 import CLIENT_PLACES from "@/data/places-client.json";
+import AMENITIES_RELEASE from "@/data/releases/amenities.json";
+import BASEMAP_RELEASE from "@/data/releases/basemap.json";
+import PLACES_RELEASE from "@/data/releases/places.json";
+import SOURCES_RELEASE from "@/data/releases/sources.json";
+import TRANSIT_RELEASE from "@/data/releases/transit.json";
+import VENUE_EVENTS_RELEASE from "@/data/releases/venue-events.json";
 import {
   decisionCopyCounts,
   hasActionableContact,
@@ -15,8 +20,18 @@ import {
   GOOGLE_HOURS_POLICY_HOLD_MESSAGE,
   googleHoursRefreshRuntimeEnabled,
 } from "@/lib/google-maps-policy";
+import { dataReleaseId } from "../../scripts/lib/data-release-version.mjs";
 
 export const PUBLIC_DATA_SNAPSHOT_SCHEMA_VERSION = 1;
+
+const RELEASE_STREAMS = {
+  amenities: AMENITIES_RELEASE,
+  basemap: BASEMAP_RELEASE,
+  places: PLACES_RELEASE,
+  sources: SOURCES_RELEASE,
+  transit: TRANSIT_RELEASE,
+  "venue-events": VENUE_EVENTS_RELEASE,
+};
 
 export type AvailablePublicDataCount = {
   status: "available";
@@ -234,7 +249,10 @@ export function buildPublicDataSnapshot(
 
 export function publicDataSnapshot(): PublicDataSnapshot {
   return buildPublicDataSnapshot(
-    DATA_RELEASE as DataReleaseInput,
+    {
+      data_version: dataReleaseId({ streams: RELEASE_STREAMS }),
+      streams: RELEASE_STREAMS,
+    },
     CLIENT_PLACES as PublicPlaceInput[],
   );
 }

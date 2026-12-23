@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { APPEARANCE_KEY } from "../src/lib/appearance";
+import { countyServiceCancelled } from "../src/lib/transit-service-calendar";
 
 const STOP = { id: "162950", name: "10th Street at Motter Avenue", lat: 39.42717, lng: -77.40899 };
 const ROUTE_ID = "6154";
@@ -28,6 +29,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function installFeedFixture(page: Page, scenario: FeedCase, appearance: "light" | "dark" = "light") {
+  test.skip((scenario === "live" || scenario === "stale") && countyServiceCancelled(Date.now()),
+    "The app shows no county bus on a day without service.");
   await page.addInitScript(({ key, value }) => {
     document.cookie = "fr_onboarded=1; path=/";
     document.cookie = "fr_scope=county; path=/";

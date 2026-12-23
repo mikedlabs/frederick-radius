@@ -93,8 +93,19 @@ accepts only the reviewed request/destination pair after that transfer and
 rejects off-pair destinations. The original observation and ZIP hash survive offline
 replay; optional-file read failures cannot silently remove holiday exceptions.
 MARC's 8 MB archive limit and existing 45-day freshness gate remain separate
-from Frederick transit. Check `npm run validate:transit-data` before expensive
-release checks so an overdue snapshot is identified early.
+from Frederick transit. Each collector validates the file it just built with
+`npm run validate:transit-data -- --frederick` or `-- --marc`, and that run
+fails when the schedule is old or has ended. The plain command runs on every
+pull request, where it prints the same age as a warning, because a passing date
+is not a defect in an unrelated change. In production, the source ledger marks
+the bus schedule stale after 10 days and the nightly curated freshness report
+names it after 14. That report also names the MARC timetable after 45 days, or
+two weeks before its last weekly day. After that day the app says MARC times are
+unavailable. It never says that no trains run.
+
+The same report names each listing reviewed as open 24 hours two weeks before
+its review ends. The app hides those hours after the date, so renew the
+review in `src/lib/hours-visitability.ts` once its source has been checked.
 
 Each index pins the source revision, native run/attempt, exact source identity,
 request method and URL, actual response observation, original byte count and
@@ -455,8 +466,10 @@ an independently verified holiday calendar.
 ## Whole-catalog evidence
 
 Run `npm run audit:listings -- --output-dir /private/tmp/radius-listing-review`.
-The report refuses an invalid release manifest or a mismatched canonical public
-catalog. JSON contains exactly one row per promoted public slug, with:
+The report refuses an invalid release file or a mismatched canonical public
+catalog. JSON contains exactly one row per public slug on the report day. A
+place whose status review lapsed or whose season ended since the last rebuild is
+left out, as it is in the app. Each row has:
 
 - Current, stale, review-required or unknown hours and the actual evidence horizon.
 - Owned, licensed local/remote, provider-eligible or missing image plans.
@@ -617,9 +630,9 @@ The daily Codex upkeep pass reviews the existing native-source updates, then
 processes them one at a time. It must preserve older pending source candidates
 from authenticated diagnostic artifacts rather than overwrite them blindly.
 A still-current source receipt may be reconciled onto current main, rebuilding
-the client models and release manifest. Never copy an old generated client set
-or a whole release manifest over newer reviewed data, restamp a retained source,
-or rerun a paid collector just because its branch is stale.
+the client models and `src/data/releases/places.json`. Never copy an old
+generated client set or release file over newer reviewed data, restamp a
+retained source, or rerun a paid collector just because its branch is stale.
 
 Keep the existing enrichment snapshot compact when writing it. Whitespace
 expansion can exhaust the tracked repository budget even when no source facts

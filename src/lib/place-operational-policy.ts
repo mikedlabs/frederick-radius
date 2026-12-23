@@ -6,6 +6,7 @@ import {
   isManualPlaceClosureOverride,
   manualPlaceStatusOverride,
 } from "@/lib/place-status-overrides";
+import { isInSeason } from "@/lib/place-season";
 import { easternDayKey } from "@/lib/tz";
 
 /** Only the accepted base verdict and a dependent correction's deadline ship. */
@@ -79,4 +80,13 @@ export function clientPlaceOperationalState(place: OperationalPlace, now = new D
     discoverable: Boolean(validPolicy && policy.review_after !== undefined && !isClosed(policy.fallback_status)),
     mayAssertHours: false,
   };
+}
+
+/**
+ * Whether lists, maps and answers built from the shipped place file may offer
+ * this place now. The file is written once a night, so a review can lapse or a
+ * season can end while it is still in use.
+ */
+export function isClientPlaceListed(place: OperationalPlace, now = new Date()): boolean {
+  return clientPlaceOperationalState(place, now).discoverable && isInSeason(place, now);
 }

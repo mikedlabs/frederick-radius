@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "promoted_at": "2026-12-23T01:53:49.116Z",
+  "artifacts": [
+    {
+      "path": "src/data/transit.json",
+      "sha256": "1ef2f3f50a3b4fd2e79845806dc9dbe2dc38acf717216c8c12acba77ab4e5814",
+      "records": 8,
+      "bytes": 81032
+    },
+    {
+      "path": "src/data/transit-network.json",
+      "sha256": "536ff457c65bef50fe38dc1d3b7410b986be3a45b9fbf3a45b2de3e0b04094fd",
+      "records": 2,
+      "bytes": 91051
+    },
+    {
+      "path": "src/data/transit-trips.json",
+      "sha256": "b502395dfa492388b230f541f57271a8ba0de73e3e3dfe281741eac9184129f3",
+      "records": 917,
+      "bytes": 104692
+    }
+  ]
+}

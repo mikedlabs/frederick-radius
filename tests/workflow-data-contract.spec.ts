@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
+import { DATA_RELEASE_STREAMS, dataReleasePath } from "../scripts/lib/data-release.mjs";
 
 const WORKFLOW_DIR = resolve(process.cwd(), ".github/workflows");
 const NAS_RUNNER_DIR = resolve(process.cwd(), "ops/nas-runner");
@@ -889,7 +890,7 @@ describe("scheduled data workflow contracts", () => {
           "src/data/transit.json",
           "src/data/transit-network.json",
           "src/data/transit-trips.json",
-          "src/data/data-release.json",
+          "src/data/releases/transit.json",
         ]);
         expect(text).not.toMatch(/artifact:\s+transit-source-evidence/);
         const checks = workflow.jobs?.["transit-checks"];
@@ -1007,7 +1008,7 @@ describe("scheduled data workflow contracts", () => {
           "src/data/venue-event-source-inventory.json",
           "src/data/venue-events.json",
           "src/data/venue-event-source-state.json",
-          "src/data/data-release.json",
+          "src/data/releases/venue-events.json",
         ]);
         expect(text).not.toMatch(/artifact:\s+native-venue-source-evidence/);
         const checks = workflow.jobs?.checks;
@@ -1078,9 +1079,6 @@ describe("scheduled data workflow contracts", () => {
     expect(publisherText).toContain("touched the publish surface");
     expect(publisherText).toContain("could not be read to prove the movement safe");
     expect(publisherText).toContain("too much to prove the movement safe");
-    // The manifest widens the surface beyond allowed_paths when it is itself
-    // being published, so a digest-tracked file cannot be silently clobbered.
-    expect(publisherText).toContain("src/data/data-release.json");
     // The worktree is the RESOLVED revision, so a benign merge no longer
     // births a branch that is already behind main.
     expect(publisherText).toContain(
@@ -1456,5 +1454,79 @@ describe("scheduled data workflow contracts", () => {
         }
       }
     }
+  });
+});
+
+describe("robots of different data streams do not hold each other up", () => {
+  it("lets each robot publish only the release files of the streams it writes", () => {
+    const publishers = readdirSync(WORKFLOW_DIR).filter((name) => name.endsWith(".yml")).flatMap((name) =>
+      Object.values((parse(workflowText(name)) as WorkflowDocument).jobs ?? {})
+        .filter((job) => job.uses === "./.github/workflows/publish-automated-pr.yml")
+        .map((job) => ({ name, paths: String(job.with?.allowed_paths).trim().split(/\s+/) })));
+    expect(publishers.length).toBeGreaterThan(0);
+    for (const { name, paths } of publishers) {
+      const written = Object.entries(DATA_RELEASE_STREAMS)
+        .filter(([, artifacts]) => artifacts.some((path) => paths.includes(path)))
+        .map(([streamName]) => dataReleasePath(streamName));
+      expect(paths.filter((path) => path.startsWith("src/data/releases/")), name).toEqual(written);
+    }
+  });
+
+  describe.each([
+    "Resolve a main revision this output may publish onto",
+    "Recheck main immediately before publication",
+  ])("%s", (stepName) => {
+    const transit = [...DATA_RELEASE_STREAMS.transit, dataReleasePath("transit")];
+    const places = ["src/data/places-client.json", dataReleasePath("places")];
+
+    /** Run the step as if main had changed one file while the data was generated. */
+    async function outcomeAfterMerge(allowed: string[], merged: string, release?: string | Error) {
+      const publisher = parse(workflowText("publish-automated-pr.yml")) as WorkflowDocument;
+      const script = publisher.jobs?.publish.steps?.find((step) => step.name === stepName)?.with?.script;
+      const outcome: string[] = [];
+      const report = (message: string) => outcome.push(message);
+      const AsyncFunction = Object.getPrototypeOf(async () => undefined).constructor as new (
+        ...args: string[]
+      ) => (...values: unknown[]) => Promise<void>;
+      await new AsyncFunction("github", "context", "core", "process", String(script))(
+        { rest: { repos: {
+          getBranch: async () => ({ data: { commit: { sha: "b".repeat(40) } } }),
+          getContent: async ({ path, ref }: { path: string; ref: string }) => {
+            expect(ref).toBe("b".repeat(40));
+            if (release instanceof Error) throw release;
+            return { data: { content: Buffer.from(release ?? readFileSync(path, "utf8")).toString("base64") } };
+          },
+          compareCommitsWithBasehead: async () => ({ data: { total_commits: 1, files: [{ filename: merged }] } }),
+        } } },
+        { repo: { owner: "mikedlabs", repo: "frederick-radius" } },
+        { setFailed: (message: string) => report(`failed: ${message}`), setOutput: () => undefined, notice: report, warning: report },
+        { env: { GENERATED_FROM_SHA: "a".repeat(40), ALLOWED_PATHS: allowed.join("\n") } },
+      );
+      return outcome;
+    }
+
+    it("continues when another stream was merged", async () => {
+      for (const merged of [...DATA_RELEASE_STREAMS["venue-events"], dataReleasePath("venue-events")]) {
+        expect(await outcomeAfterMerge(transit, merged)).toEqual([
+          expect.stringMatching(/^Main moved .* does not touch the publish surface/),
+        ]);
+      }
+    });
+
+    it.each([
+      ["the same release file", transit, dataReleasePath("transit")],
+      ["a file that only the release file names", places, "src/data/tags.ts"],
+    ])("stops when the merge changed %s", async (_, allowed, merged) => {
+      expect(await outcomeAfterMerge(allowed, merged)).toEqual([
+        expect.stringMatching(`^failed: .*touched the publish surface: ${merged}`),
+      ]);
+    });
+
+    it.each([new Error("Not Found"), "", "{", "null", "{}", '{"artifacts":[]}', '{"artifacts":[{}]}'])(
+      "stops when the release file cannot be used (%s)", async (release) => {
+        expect(await outcomeAfterMerge(transit, "README.md", release)).toEqual([
+          expect.stringMatching("^failed: .*src/data/releases/transit.json could not be read to prove the movement safe"),
+        ]);
+      });
   });
 });

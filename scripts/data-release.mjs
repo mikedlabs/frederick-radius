@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 
 import {
-  DATA_RELEASE_MANIFEST_PATH,
   DATA_RELEASE_STREAMS,
+  dataReleasePath,
   loadDataRelease,
   refreshDataReleaseStream,
   repositoryRootFromModule,
   validateDataRelease,
-  writeDataRelease,
+  writeDataReleaseStream,
 } from "./lib/data-release.mjs";
 
 const root = repositoryRootFromModule();
@@ -44,10 +44,10 @@ if (shouldWrite) {
     for (const streamName of streamNames) {
       manifest = refreshDataReleaseStream(manifest, streamName, root, promotedAt);
     }
-    writeDataRelease(manifest, root);
-    console.log(
-      `data-release: refreshed ${streamNames.join(", ")} in ${DATA_RELEASE_MANIFEST_PATH}`,
-    );
+    for (const streamName of streamNames) {
+      writeDataReleaseStream(manifest, streamName, root);
+      console.log(`data-release: refreshed ${dataReleasePath(streamName)}`);
+    }
   } catch (error) {
     fail(error instanceof Error ? error.message : String(error));
   }

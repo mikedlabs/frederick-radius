@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "promoted_at": "2026-12-22T08:28:06.459Z",
+  "artifacts": [
+    {
+      "path": "src/data/amenities.json",
+      "sha256": "d9efd6192e451c5708e013504f98cfeb8abb8c58cc7d3131c52b050605f1b2cf",
+      "records": 792,
+      "bytes": 108920
+    }
+  ]
+}

@@ -79,7 +79,7 @@ describe("daily full-catalog upkeep and exception boundary", () => {
     expect(alert.with.script).not.toMatch(/createComment|fetch\(/);
   });
   it("keeps the four reviewed native venue paths in the shared native gate policy", () => {
-    const expected = ["src/data/data-release.json", "src/data/venue-event-source-inventory.json", "src/data/venue-event-source-state.json", "src/data/venue-events.json"].sort();
+    const expected = ["src/data/releases/venue-events.json", "src/data/venue-event-source-inventory.json", "src/data/venue-event-source-state.json", "src/data/venue-events.json"].sort();
     const { AUTOMATED_PR_ALLOWED_PATHS } = require("../scripts/lib/native-automated-pr-gates.cjs");
     expect([...AUTOMATED_PR_ALLOWED_PATHS["bot/venue-native-refresh"]].sort()).toEqual(expected);
     for (const file of ["ci.yml", "automated-pr-checks.yml"]) {

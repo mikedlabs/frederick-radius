@@ -21,6 +21,7 @@ import {
 } from "@/lib/hours";
 import { formatDistance, haversineMeters } from "@/lib/geo";
 import { hasReliableHours, mayAssertNoneOpen } from "@/lib/hours-availability";
+import { isClientPlaceListed } from "@/lib/place-operational-policy";
 import {
   coffeeIntentTier,
   isChainName,
@@ -875,6 +876,7 @@ export function buildWantAnswer(
   if (!want) return null;
 
   const candidates: WantCandidate[] = WANT_PLACES
+    .filter((p) => isClientPlaceListed(p, now))
     .filter((p) => !opts?.municipality || p.municipality === opts.municipality)
     .filter((p) =>
       want.match({

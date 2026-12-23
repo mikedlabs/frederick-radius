@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "promoted_at": "2026-12-22T08:28:07.361Z",
+  "artifacts": [
+    {
+      "path": "src/data/source-registry.generated.json",
+      "sha256": "246e16e5092690d527f29b917c04ecee25b296d2be45747b99a55ad5345ededd",
+      "records": 175,
+      "bytes": 118749
+    },
+    {
+      "path": "src/data/md-state-parks.geojson.json",
+      "sha256": "b4bee065aae06ed33a7f26f433783790d5bd623fa4fa85ded5f8743d77161752",
+      "records": 5,
+      "bytes": 39615
+    },
+    {
+      "path": "public/data/md-imap/dnr-lands-metadata.xml",
+      "sha256": "f0db00ca6ec8efeac83133a080827cfa5061b3bfc050c8b634a8acdd4be2329a",
+      "records": null,
+      "bytes": 8109
+    }
+  ]
+}

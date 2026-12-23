@@ -14,7 +14,7 @@ const banyan = sources.find(source => source.slug === "banyan")!;
 const weinberg = sources.find(source => source.slug === "weinberg-center")!;
 const spire = sources.find(source => source.slug === "new-spire")!;
 const sha = (bytes: Uint8Array | string) => createHash("sha256").update(bytes).digest("hex");
-const canonical = ["venue-events.json", "venue-event-source-inventory.json", "venue-event-source-state.json", "data-release.json"];
+const canonical = ["venue-events.json", "venue-event-source-inventory.json", "venue-event-source-state.json", "releases/venue-events.json"];
 const canonicalHashes = () => canonical.map(file => sha(readFileSync(`src/data/${file}`)));
 const folders: string[] = [];
 const forbidden = async () => { throw new Error("No model, render, Firecrawl or unselected native source is allowed in this test."); };

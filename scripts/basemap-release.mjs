@@ -11,7 +11,7 @@ import {
 import {
   loadDataRelease,
   refreshDataReleaseStream,
-  writeDataRelease,
+  writeDataReleaseStream,
 } from "./lib/data-release.mjs";
 
 const root = repositoryRootFromBasemapModule();
@@ -33,7 +33,7 @@ if (args.includes("--write")) {
     root,
     manifest.promoted_at,
   );
-  writeDataRelease(dataRelease, root);
+  writeDataReleaseStream(dataRelease, "basemap", root);
   console.log(
     `basemap-release: refreshed ${BASEMAP_RELEASE_MANIFEST_PATH} and ` +
     "the basemap data-release stream",

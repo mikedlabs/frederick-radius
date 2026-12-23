@@ -1,4 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
+import { countyServiceCancelled } from "../src/lib/transit-service-calendar";
 
 const STOP = {
   id: "162950",
@@ -30,6 +31,7 @@ test.use({
 test("a rider can find, save, and track the exact inbound bus without mobile overflow", async ({
   page,
 }) => {
+  test.skip(countyServiceCancelled(Date.now()), "The app shows no county bus on a day without service.");
   await page.route("**/api/transit/stop-predictions?**", async (route) => {
     const stopId = new URL(route.request().url()).searchParams.get("stop");
     const nowSeconds = Math.floor(Date.now() / 1000);

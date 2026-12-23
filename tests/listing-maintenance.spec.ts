@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import CLIENT from "@/data/places-client.json";
+import { publicPlaces } from "@/lib/loaders/places";
 import { merchantHoursForPlace, MERCHANT_HOURS_SOURCES, type MerchantHoursArtifact } from "@/lib/merchant-hours";
 import { officialHoursForPlace, FCPL_HOURS_URL, FCPL_CLOSURES_URL } from "@/lib/official-hours";
 import { parseMerchantOfficialHours } from "../scripts/lib/merchant-official-hours";
@@ -216,24 +216,28 @@ describe("complete catalog and CLI contract", () => {
     expect(parseMaintenanceArguments(["--git-sha", SHA, "--candidate-limit", "0"])).toEqual({ gitSha: SHA, candidateLimit: 0 });
     for (const args of [["--live"], ["--as-of", "2027-01-01"], ["--git-sha", "main"], ["--candidate-limit", "101"], ["--output-dir", "/tmp/a", "--output-dir", "/tmp/b"]]) expect(() => parseMaintenanceArguments(args)).toThrow();
   });
-  it("writes exactly the real promoted public catalog offline with actual clock and input version", () => {
+  // The second clock is past every status review and outside the sailboats'
+  // season, so the promoted file still holds places the app no longer lists.
+  it.each([undefined, new Date("2036-07-01T16:00:00Z")])("writes exactly the real public catalog offline with actual clock and input version, at %s", (at) => {
+    if (at) vi.useFakeTimers({ toFake: ["Date"], now: at });
+    const listings = publicPlaces().length;
     const dir = mkdtempSync(join(tmpdir(), "radius-listing-maintenance-"));
     const fetch = vi.fn(); vi.stubGlobal("fetch", fetch); vi.spyOn(console, "log").mockImplementation(() => {});
     const start = Date.now();
     try {
       const r = runListingMaintenanceReport(["--output-dir", dir, "--candidate-limit", "5"]);
-      expect(r.rows.length).toBe(CLIENT.length);
-      expect(new Set(r.rows.map((p) => p.slug)).size).toBe(CLIENT.length);
-      expect(r.summary.listings).toBe(CLIENT.length);
+      expect(r.rows.length).toBe(listings);
+      expect(new Set(r.rows.map((p) => p.slug)).size).toBe(listings);
+      expect(r.summary.listings).toBe(listings);
       expect(r.git_sha).toMatch(/^[a-f0-9]{40}$/);
       expect(Date.parse(r.as_of)).toBeGreaterThanOrEqual(start);
       expect(Date.parse(r.as_of)).toBeLessThanOrEqual(Date.now());
-      expect(HOURS_STATES.reduce((n, s) => n + r.summary.hours[s], 0)).toBe(CLIENT.length);
-      expect(PHOTO_STATES.reduce((n, s) => n + r.summary.photos[s], 0)).toBe(CLIENT.length);
+      expect(HOURS_STATES.reduce((n, s) => n + r.summary.hours[s], 0)).toBe(listings);
+      expect(PHOTO_STATES.reduce((n, s) => n + r.summary.photos[s], 0)).toBe(listings);
       expect(r.candidate_queue.length).toBeLessThanOrEqual(5);
       expect(JSON.parse(readFileSync(join(dir, "listing-maintenance.json"), "utf8"))).toEqual(r);
-      expect(readFileSync(join(dir, "listing-maintenance.md"), "utf8")).toContain(`All ${CLIENT.length} promoted public listings accounted for once.`);
+      expect(readFileSync(join(dir, "listing-maintenance.md"), "utf8")).toContain(`All ${listings} promoted public listings accounted for once.`);
       expect(fetch).not.toHaveBeenCalled();
-    } finally { rmSync(dir, { recursive: true, force: true }); }
+    } finally { vi.useRealTimers(); rmSync(dir, { recursive: true, force: true }); }
   });
 });

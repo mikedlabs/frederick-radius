@@ -48,7 +48,7 @@ describe("native venue workflow delivery", () => {
     expect(expression(publish.with?.auto_merge, ctx("success", "false"))).toBe(true);
     for (const review of [undefined, "", "true"]) expect(expression(publish.with?.auto_merge, ctx("success", review))).toBe(false);
     expect(expression(publish.with?.auto_merge, ctx("skipped", "false"))).toBe(false);
-    expect(publish.with?.allowed_paths.trim().split(/\s+/).sort()).toEqual(["src/data/data-release.json", "src/data/venue-event-source-inventory.json", "src/data/venue-event-source-state.json", "src/data/venue-events.json"]);
+    expect(publish.with?.allowed_paths.trim().split(/\s+/).sort()).toEqual(["src/data/releases/venue-events.json", "src/data/venue-event-source-inventory.json", "src/data/venue-event-source-state.json", "src/data/venue-events.json"]);
     expect(workflow.jobs.checks.uses).toBe("./.github/workflows/automated-pr-checks.yml");
     expect(workflow.jobs.checks.with?.head_sha).toBe("${{ needs.publish.outputs.pr_head_sha }}");
   });

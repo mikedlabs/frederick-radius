@@ -53,7 +53,6 @@ import OVERRIDES_RAW from "@/data/places-overrides.json" with { type: "json" };
 import KNOWN_FOR_RAW from "@/data/known-for.json" with { type: "json" };
 import PHOTO_SUPPRESS_RAW from "@/data/photo-suppress.json" with { type: "json" };
 import LOCAL_FAVORITES_RAW from "@/data/local-favorites.json" with { type: "json" };
-import SEASONAL_RAW from "@/data/seasonal-places.json" with { type: "json" };
 import HOURS_REFRESH_RAW from "@/data/places-hours-refresh.json" with { type: "json" };
 import BUSINESS_STATUS_RAW from "@/data/business-status.json" with { type: "json" };
 import { HIDDEN_GEM_SLUGS } from "@/data/hidden-gems";
@@ -87,6 +86,8 @@ import { chooseCanonicalGooglePlaceId } from "@/lib/quality/enrichmentBinding";
 import { publishablePlaceWebsite } from "@/lib/place-website-policy";
 import { compareNearbyPlaceCandidates } from "@/lib/decision/nearby-place-ranking";
 import { compactOperationalCorrection, type CompactOperationalCorrection } from "@/lib/place-operational-policy";
+import { isInSeason } from "@/lib/place-season";
+export { isInSeason };
 import type { DecisionOriginSource } from "@/lib/scope";
 
 // Official Maryland farmers-market schedule snapshot (built by
@@ -121,18 +122,6 @@ for (const c of CATEGORIES) {
 // so two cards never show the same Google photo. Generated, reviewable —
 // see scripts/build-photo-suppress.ts + src/data/photo-suppress.json.
 const PHOTO_SUPPRESS = new Set((PHOTO_SUPPRESS_RAW as { slugs: string[] }).slugs);
-
-// Seasonal-place gate. Keyed by slug; values are { months: number[],
-// label: string }. The _doc key in the JSON is metadata; skip it.
-// A place listed here is HIDDEN from public listings whenever the
-// current month isn't in its months array. /places/<slug> still
-// resolves so shared links / sitemap entries don't 404.
-type SeasonalEntry = { label?: string; months: number[] };
-const SEASONAL = Object.fromEntries(
-  Object.entries(SEASONAL_RAW as Record<string, unknown>).filter(
-    ([k]) => !k.startsWith("_"),
-  ),
-) as Record<string, SeasonalEntry>;
 
 /**
  * Rolling hours refresh (data brief 4.3): the committed materialization
@@ -205,18 +194,6 @@ function refreshedBusinessStatus(
   );
 }
 
-/**
- * Whether a place is currently in season. Non-seasonal places (the
- * vast majority) are always in season — only entries in seasonal-
- * places.json are gated. Pure: month is read from the injected
- * `now`, so unit tests can advance the clock without mocking Date.
- */
-export function isInSeason(p: Pick<Place, "slug">, now: Date = new Date()): boolean {
-  const s = SEASONAL[p.slug];
-  if (!s) return true;
-  const month = now.getMonth() + 1; // 1-indexed
-  return s.months.includes(month);
-}
 // Default ON by owner directive (2026-05-16: "ship everything"). The
 // dedupe is verified and all named venues fold. Set RADIUS_DEDUPE=0 to
 // disable without a code change (instant rollback).

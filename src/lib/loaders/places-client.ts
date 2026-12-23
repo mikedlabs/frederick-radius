@@ -3,7 +3,7 @@ import type { PlaceCardData } from "@/lib/loaders/places";
 import { haversineMeters, type LngLat } from "@/lib/geo";
 import { currentPlaceHours } from "@/lib/hours-availability";
 import { publishablePlaceWebsite } from "@/lib/place-website-policy";
-import { clientPlaceOperationalState } from "@/lib/place-operational-policy";
+import { clientPlaceOperationalState, isClientPlaceListed } from "@/lib/place-operational-policy";
 
 type ClientPlaceData = PlaceCardData & {
   /** Build-time verdict from the canonical loader. Rich author/source data is
@@ -43,16 +43,6 @@ const ALL_CLIENT_PLACES = (CLIENT_RAW as unknown as ClientPlaceData[])
     website: publishablePlaceWebsite(place.website, place.name),
   }));
 
-/** Hide places Google or our manual curation has marked closed. The
- *  server's `isOperational` filter is the source of truth, but client
- *  surfaces (search, saved, radius, planner) read this slim bundle
- *  directly and were leaking permanently-closed venues into results.
- *  Single predicate, applied at the loader so every consumer is
- *  automatically clean. */
-function isOpen(p: PlaceCardData, now = new Date()): boolean {
-  return clientPlaceOperationalState(p, now).discoverable;
-}
-
 const BY_SLUG: Record<string, PlaceCardData> = (() => {
   const m = Object.create(null) as Record<string, PlaceCardData>;
   // Detail lookups CAN return a closed place (its detail page should
@@ -80,7 +70,7 @@ function withLiveStatus(p: ClientPlaceData, now: Date = new Date()): PlaceCardDa
 }
 
 export function clientPlaces(now: Date = new Date()): PlaceCardData[] {
-  return ALL_CLIENT_PLACES.filter(place => isOpen(place, now)).map((place) => withLiveStatus(place, now));
+  return ALL_CLIENT_PLACES.filter(place => isClientPlaceListed(place, now)).map((place) => withLiveStatus(place, now));
 }
 
 export function clientPlaceBySlug(slug: string, now = new Date()): PlaceCardData | undefined {
@@ -101,7 +91,7 @@ export function clientPlacesWithinRadius(
   now = new Date(),
 ): PlaceCardData[] {
   return ALL_CLIENT_PLACES.flatMap((p) => {
-    if (!isOpen(p, now)) return [];
+    if (!isClientPlaceListed(p, now)) return [];
     const distance = spatialDistances
       ? spatialDistances.get(p.slug)
       : haversineMeters(origin, p.geom);
