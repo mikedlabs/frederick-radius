@@ -521,7 +521,8 @@ function structuralHit(
   checkFragments = true,
 ): { rule: string; snippet: string } | null {
   const text = raw.replace(/\s+/g, " ").trim();
-  if (!text || /(?:https?:\/\/|[{}<>])/.test(text)) return null;
+  // A question mark with a letter right after it belongs to a search pattern ("snake ?bites?").
+  if (!text || /(?:https?:\/\/|[{}<>]|\?[\w'|(])/.test(text)) return null;
   if (APPROVED_DESCRIPTOR_FRAGMENTS.has(text)) return null;
 
   const words = wordsIn(text);

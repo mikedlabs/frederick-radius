@@ -29,6 +29,15 @@ describe("urgent contact links", () => {
     }
   });
 
+  it("answers with the two local lines, and with the animal ERs where every pet link lands", () => {
+    const root = renderPage(<EmergencyPage />);
+    expect(root.querySelector('a[href="tel:+13016622255"]')?.textContent).toBe("301-662-2255");
+    expect(root.querySelector('a[href="tel:+13016628800"]')?.textContent).toBe("301-662-8800");
+    const pets = root.querySelector("#pets");
+    expect(pets?.querySelector('a[href="tel:+13012008185"]')?.textContent).toBe("301-200-8185");
+    expect(pets?.querySelector('a[href="tel:+13016622273"]')?.textContent).toBe("301-662-2273");
+  });
+
   it("shows the Toll House entrance, direct number and official clinic site from the published place", () => {
     const website = "https://www.frederickhealth.org/locations/frederick-health-toll-house-urgent-care/";
     const clinic = clientPlaceBySlug("frederick-health-urgent-care");

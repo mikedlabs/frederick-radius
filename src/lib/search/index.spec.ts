@@ -569,3 +569,28 @@ describe("exact eligible places before incidental map layers", () => {
     expect(mixed).toContainEqual(expect.objectContaining({ id: `event:${event.slug}` }));
   });
 });
+
+describe("emergency requests", () => {
+  const search = (query: string, municipality: string | null = null) => qualifiedSearchIndex(query, 12, [], { municipality }).results;
+
+  it.each(["i want to die", "my husband hits me", "gas leak"])("lists only the Emergency page under the number for %j", (query) => {
+    expect(search(query).map((row) => row.href)).toEqual(["/emergency"]);
+  });
+
+  it("opens on the animal ERs for a poisoned dog and lists no chocolate shop or dog park", () => {
+    expect(search("my dog ate chocolate").map((row) => row.href)).toEqual(["/emergency#pets"]);
+  });
+
+  it("lists the urgent care clinics for a broken arm and no car care shop", () => {
+    const [page, ...clinics] = search("i think i broke my arm");
+    expect(page.href).toBe("/emergency");
+    expect(clinics.length).toBeGreaterThan(1);
+    expect(clinics.filter((row) => !/urgent care/i.test(row.title))).toEqual([]);
+  });
+
+  it("finds the county's hospital from any town", () => {
+    const rows = search("my baby is not breathing", "brunswick").map((row) => row.href);
+    expect(rows[0]).toBe("/emergency");
+    expect(rows).toContain("/places/frederick-health-hospital");
+  });
+});

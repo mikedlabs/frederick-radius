@@ -219,6 +219,42 @@ describe("Find retrieval-first interactions", () => {
   });
 });
 
+describe("Find in an emergency", () => {
+  const calls = () => [...host.querySelectorAll<HTMLAnchorElement>('a[href^="tel:"]')];
+  const row = { ...gravel, id: "action:emergency", type: "action", title: "Emergency & urgent care", href: "/emergency" } as SearchResult;
+
+  it.each([
+    ["i want to die", ["tel:988", "tel:3016622255"], "/emergency"],
+    ["my husband hits me", ["tel:3016628800", "tel:911"], "/emergency"],
+    ["i smell gas", ["tel:911"], "/emergency"],
+    ["my son is choking on pizza", ["tel:911"], "/emergency"],
+    ["where can i find a women's shelter", ["tel:3016628800", "tel:911"], "/emergency"],
+    ["my dog ate chocolate", ["tel:3012008185", "tel:3016622273"], "/emergency#pets"],
+  ])("puts the number to call above everything else for %j and keeps no trace of the words", async (query, numbers, page) => {
+    await render(query); await tick();
+    // The number needs no answer from the server.
+    expect(calls().slice(0, numbers.length).map((call) => call.getAttribute("href"))).toEqual(numbers);
+    await respond(0, [row, gravel]);
+    expect(host.querySelector("a")).toBe(calls()[0]);
+    // The usual answers to these words are food nearby, pizza, and pets for adoption.
+    const answers = [...host.querySelectorAll("li")].filter((item) => !item.closest("#search-results"));
+    expect(answers.filter((answer) => !answer.querySelector('a[href^="tel:"]')).map((answer) => answer.textContent)).toEqual([]);
+    await enter();
+    expect(navigation.leaveTo).toHaveBeenLastCalledWith(page);
+    await act(async () => host.querySelector<HTMLAnchorElement>(`#search-results a[href="${row.href}"]`)!.click());
+    expect(navigation.leaveTo).toHaveBeenLastCalledWith(row.href);
+    expect(navigation.recent).not.toHaveBeenCalled();
+  });
+
+  it("lists the hospital for a question that would otherwise wait for Ask", async () => {
+    await render("where is the nearest emergency room"); await tick();
+    await respond(0, [row, { ...gravel, id: "place:frederick-health-hospital", title: "Frederick Health Hospital", href: "/places/frederick-health-hospital" }]);
+    expect(host.querySelector('#search-results a[href="/places/frederick-health-hospital"]')).not.toBeNull();
+    await enter();
+    expect(navigation.leaveTo).toHaveBeenLastCalledWith("/emergency");
+  });
+});
+
 describe("Find states the shared area", () => {
   // Inner hooks run before the outer unmount, so reset inside act.
   afterEach(async () => { geo.cached = null; await act(async () => setScope(null)); });

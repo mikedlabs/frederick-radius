@@ -19,9 +19,11 @@ import type { PlaceCardPhotoSource } from "@/lib/place-card-photo";
 import { contextualSearchResult } from "@/lib/search/index";
 import Link from "next/link";
 import { MapPin, Calendar, Building2, Tag, ArrowLeft, ArrowRight, ChevronDown, DoorOpen, Phone, MessageCircleQuestion } from "lucide-react";
-import { qualifiedSearch, type SearchHit } from "@/lib/search";
+import { EMERGENCY_PAGE_HIT, qualifiedSearch, type SearchHit } from "@/lib/search";
 import { primaryAnswerFor } from "@/lib/search/answer";
 import { findDepartments, jurisdictionLabel, formatPhone } from "@/data/departments";
+import { canHelpWith, emergencyPlaces, emergencyRequestKind } from "@/lib/ask/emergency";
+import { emergencyLines } from "@/data/emergency-lines";
 import {
   isHighConfidenceCivicIntent,
   searchCivicActions,
@@ -272,6 +274,11 @@ export default async function SearchPage({
   const civicCandidates = query ? searchCivicActions(query, 2) : [];
   const suppressLocalHits = isHighConfidenceCivicIntent(query, civicCandidates);
   const civicOnly = kind === "all" && suppressLocalHits;
+  // In an emergency the number to call leads, and only places that can help
+  // follow, wherever in the county they are.
+  const emergency = emergencyRequestKind(query);
+  const nearbyHelp = emergency ? emergencyPlaces(query, emergency) : query;
+  const helpFirst = nearbyHelp !== query;
   let eventPool;
   let eventCoverage: SearchEventCoverage = "complete";
   // All results also searches exact event titles that carry no event keyword.
@@ -279,7 +286,7 @@ export default async function SearchPage({
   // It reads the shared envelope that Events reads and the warm job refreshes.
   // A database read on every search missed its budget often enough in
   // production that a search for an event by name returned no event.
-  if (query && !civicOnly && (kind === "all" || kind === "event")) {
+  if (query && !civicOnly && !helpFirst && (kind === "all" || kind === "event")) {
     try {
       const snapshot = await loadEventArchiveSnapshot(new Date(), { timeoutMs: EVENT_BROWSE_SNAPSHOT_TIMEOUT_MS, cache: true });
       const events = searchEventsFromSnapshot(snapshot);
@@ -292,9 +299,13 @@ export default async function SearchPage({
   }
   // Keep the existing query/location interpretation for refinement and Back
   // links; civic-only results need neither live nor curated event candidates.
-  const result = qualifiedSearch(query, 80, civicOnly ? [] : eventPool, { municipality: context.filterMunicipality, contextLabel: context.label, resultKind: kind });
-  const hits = query ? result.hits : [];
-  const town = result.meta.scopeMunicipality ?? context.filterMunicipality;
+  const result = qualifiedSearch(nearbyHelp ?? query, 80, civicOnly || helpFirst ? [] : eventPool, { municipality: helpFirst ? null : context.filterMunicipality, contextLabel: context.label, resultKind: kind });
+  // Under an official answer nothing local follows, unless it is an emergency.
+  const officialOnly = suppressLocalHits && !emergency;
+  const hits: SearchHit[] = !query ? []
+    : helpFirst ? [EMERGENCY_PAGE_HIT, ...(emergency && nearbyHelp ? result.hits.filter((hit) => hit.type === "place" && canHelpWith(emergency, hit.place.name)) : [])]
+    : result.hits;
+  const town = result.meta.scopeMunicipality ?? (helpFirst ? null : context.filterMunicipality);
   const eventCoverageMessage = searchEventCoverageMessage(eventCoverage);
   const eventScope = scope === "nearme" ? "nearme" : "county";
   const eventsHref = searchEventRecoveryHref(town ?? eventScope, result.meta.eventWindow);
@@ -327,16 +338,20 @@ export default async function SearchPage({
   // requested department fallback handle the question without inventing a
   // second, weak recommendation (for example, a water-bill link for "water
   // outage" or any government card for "water park").
-  const civicAnswers = suppressLocalHits ? civicCandidates : [];
+  const civicAnswers = officialOnly ? civicCandidates : [];
   // Department matching is intentionally broad for Ask routing, but the
   // visible search page only admits it when the query actually reads like a
   // civic task. This keeps Animal Control out of "dog friendly restaurant"
   // and similarly weak water/health/transit overlaps. When a specific
   // official action exists, it stands alone instead of being followed by a
   // vaguer department card.
-  const govAnswers = shouldShowDepartmentAnswers(query, civicCandidates)
-    ? departmentCandidates
-    : [];
+  // An injury has no line of its own and keeps the office that was asked for:
+  // "I was bitten by a dog, do I have to report it?"
+  const helpLines = emergencyLines(emergency);
+  const govAnswers = helpLines.length > 0 ? helpLines
+    : shouldShowDepartmentAnswers(query, civicCandidates)
+      ? departmentCandidates
+      : [];
   // A COMPLETE civic task can replace fuzzy local matches. A weak department
   // overlap cannot: "water park", "health food", "bus station", and "dog
   // friendly restaurant" still need their valid places and guides.
@@ -344,7 +359,7 @@ export default async function SearchPage({
   // craving inference sees words like "food" or "liquor" inside license
   // questions; letting that card render first would route the user to nearby
   // restaurants or stores instead of the official licensing answer.
-  const answer = suppressLocalHits || kind === "event" || kind === "page" ? null : inferredAnswer;
+  const answer = emergency || suppressLocalHits || kind === "event" || kind === "page" ? null : inferredAnswer;
   // A category door adds no comparison value between actual matches in that
   // category. It stays available through the explicit Tools & areas tab.
   const matchedCategories = new Set(hits.filter((hit) => hit.type === "place").map((hit) => hit.place.category));
@@ -353,7 +368,7 @@ export default async function SearchPage({
     const linked = contextualSearchResult({ type: "action", id: hit.page.href, href: hit.page.href, title: hit.page.title, subtitle: hit.page.blurb }, { ...result.meta, scopeMunicipality: town }, query, eventScope);
     return { ...hit, page: { ...hit.page, href: linked.href, title: linked.title, blurb: linked.subtitle } };
   });
-  const rankedHits = suppressLocalHits ? [] : contextualHits.filter((hit) => !kind || kind === "all" || hit.type === kind || (kind === "page" && (hit.type === "category" || hit.type === "municipality")));
+  const rankedHits = officialOnly ? [] : contextualHits.filter((hit) => !kind || kind === "all" || hit.type === kind || (kind === "page" && (hit.type === "category" || hit.type === "municipality")));
   const hasPlaceHits = rankedHits.some((hit) => hit.type === "place");
   // A chain can have several branches in the same town. Add street context
   // only to those colliding rows; unique places keep the quieter category +
@@ -530,7 +545,7 @@ export default async function SearchPage({
         </section>
       )}
 
-      {query && !suppressLocalHits && (
+      {query && !suppressLocalHits && !helpFirst && (
         // The four tabs fit one 320px line at default text with the short
         // "All" label and tighter padding below sm. With enlarged text the row
         // wraps instead of scrolling, so no tab is ever cut at the edge.

@@ -170,6 +170,9 @@ describe("Ask Radius nearby context", () => {
       ),
     ).toBe(false);
     expect(nearbyQueryNeedsAreaChoice("Breakfast near me", null, true)).toBe(false);
+    for (const urgent of ["emergency room near me", "urgent care near me", "my dog ate chocolate, vet near me"]) {
+      expect(nearbyQueryNeedsAreaChoice(urgent, null, false)).toBe(false);
+    }
   });
 
   it("treats inherently-local discovery as needing an area, even without 'near me'", () => {

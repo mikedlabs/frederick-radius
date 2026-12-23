@@ -9,17 +9,13 @@ const mocks = vi.hoisted(() => ({
   meta: {} as Partial<QualifiedSearchMeta>,
 }));
 
-vi.mock("@/lib/search", () => ({ qualifiedSearch: (...args: unknown[]) => ({ hits: mocks.search(...args), meta: { qualifiers: {}, ...mocks.meta } }), isEventSearchIntent: () => false }));
+vi.mock("@/lib/search", async (original) => ({ ...await original<typeof import("@/lib/search")>(),
+  qualifiedSearch: (...args: unknown[]) => ({ hits: mocks.search(...args), meta: { qualifiers: {}, ...mocks.meta } }), isEventSearchIntent: () => false }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
 vi.mock("@/lib/loaders/todayEventSnapshot", () => ({ loadEventArchiveSnapshot: (...args: unknown[]) => mocks.eventSnapshot(...args), EVENT_BROWSE_SNAPSHOT_TIMEOUT_MS: 2500 }));
 vi.mock("@/components/search/SearchBrowsePosition", () => ({ default: () => null }));
 vi.mock("@/components/search/SearchRefinements", () => ({ default: () => <div data-search-area /> }));
 vi.mock("@/lib/search/answer", () => ({ primaryAnswerFor: () => undefined }));
-vi.mock("@/data/departments", () => ({
-  findDepartments: () => [],
-  formatPhone: (phone: string) => phone,
-  jurisdictionLabel: () => "",
-}));
 vi.mock("@/components/search/SearchInput", () => ({
   default: () => <div data-search-input />,
 }));
@@ -219,5 +215,42 @@ describe("submitted search photo budget", () => {
     expect(html).toContain("See next weekend’s events");
     expect(html).toContain('href="/events?in=brunswick&amp;lens=weekend-2026-11-13&amp;free=1"');
     expect(html).not.toContain("when=weekend");
+  });
+});
+
+describe("an emergency", () => {
+  beforeEach(() => {
+    const hit = paidPlaceHit(1);
+    if (hit.type !== "place") throw new Error("Expected place fixture");
+    const open_status = { state: "open", closesAt: "20:30", closingSoon: false } as const;
+    mocks.search.mockReset().mockReturnValue([{ ...hit, place: { ...hit.place, open_status } }]);
+    mocks.meta = {};
+    mocks.eventSnapshot.mockReset().mockResolvedValue({ publicEvents: [], sourceHealth: { degraded: false } });
+  });
+  const render = async (q: string) =>
+    renderToStaticMarkup(await SearchPage({ searchParams: Promise.resolve({ q, in: "brunswick" }) }));
+
+  it.each([
+    ["i want to die", ["988", "3016622255"]],
+    ["my husband hits me", ["3016628800", "911"]],
+    ["i smell gas", ["911"]],
+    ["my baby is not breathing", ["911"]],
+    ["my dog ate chocolate", ["3012008185", "3016622273"]],
+  ])("puts the number to call above the list for %j", async (query, numbers) => {
+    const html = await render(query);
+    expect([...html.matchAll(/href="tel:(\d+)"/g)].slice(0, numbers.length).map(([, number]) => number)).toEqual(numbers);
+    expect(html.indexOf(`href="tel:${numbers[0]}"`)).toBeLessThan(html.indexOf('href="/emergency"'));
+  });
+
+  it.each(["i want to die", "my husband hits me", "i smell gas", "my dog ate chocolate"])("lists no business for %j and waits for no event", async (query) => {
+    expect(await render(query)).not.toContain("Paid place 1");
+    expect(mocks.eventSnapshot).not.toHaveBeenCalled();
+  });
+
+  it("answers with the emergency rooms of the whole county, and with no car care shop for a cut hand", async () => {
+    expect(await render("my baby is not breathing")).toContain("Paid place 1");
+    expect(mocks.search).toHaveBeenCalledWith("emergency room", 80, [], expect.objectContaining({ municipality: null }));
+    expect(await render("my son cut his hand")).not.toContain("Paid place 1");
+    expect(mocks.search).toHaveBeenLastCalledWith("urgent care", 80, [], expect.objectContaining({ municipality: null }));
   });
 });

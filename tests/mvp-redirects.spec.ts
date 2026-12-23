@@ -36,7 +36,7 @@ const RETIRED_ROUTES: ReadonlyArray<readonly [string, string]> = [
   ["/cameras", "/pulse"],
   ["/scanner", "/pulse"],
   ["/rivers", "/parks"],
-  ["/emergency-vet", "/emergency"],
+  ["/emergency-vet", "/emergency#pets"],
 ];
 
 function matchesSource(source: string, pathname: string): boolean {

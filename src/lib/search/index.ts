@@ -12,6 +12,7 @@
 
 import { eventPublisherArtwork } from "@/components/event/eventVisuals";
 import {
+  EMERGENCY_PAGE_HIT,
   qualifiedSearch,
   isExactPlaceNameQuery,
   isEventSearchIntent,
@@ -21,6 +22,8 @@ import {
   type SearchHit,
 } from "@/lib/search";
 import type { Event } from "@/data/events";
+import { canHelpWith, emergencyPlaces, emergencyRequestKind } from "@/lib/ask/emergency";
+import { scopeLabel } from "@/lib/scope";
 import { OVERLAYS } from "@/lib/overlays";
 import { CATEGORY_BY_SLUG } from "@/data/categories";
 import { MUNICIPALITY_BY_SLUG } from "@/data/municipalities";
@@ -625,9 +628,9 @@ const QUICK_ACTIONS: readonly QuickAction[] = [
     // with the verified emergency tiers, not a name-match lottery.
     id: "action:emergency-vet",
     title: "Pet emergency care",
-    subtitle: "See verified emergency and urgent-care options for pets.",
-    href: "/emergency",
-    keywords: ["vet", "vets", "veterinarian", "veterinary", "emergency vet", "animal hospital", "pet emergency", "dog emergency", "cat emergency", "pet poison", "urgent care pets"],
+    subtitle: "Call a 24-hour animal ER or a pet poison line.",
+    href: "/emergency#pets",
+    keywords: ["vet", "vets", "veterinarian", "veterinary", "emergency vet", "animal hospital", "pet emergency", "dog emergency", "cat emergency", "pet poison"],
   },
   {
     id: "action:map",
@@ -991,6 +994,18 @@ export function qualifiedSearchIndex(
   eventPool?: readonly Event[],
   context: QualifiedSearchContext & { eventScope?: "county" | "nearme" } = {},
 ): QualifiedSearchIndexResult {
+  const emergency = emergencyRequestKind(query);
+  const nearbyHelp = emergency && emergencyPlaces(query, emergency);
+  if (emergency && nearbyHelp !== query) {
+    // The hospital and the animal ERs serve every town.
+    const countywide = { ...context, municipality: null, contextLabel: context.municipality ? scopeLabel("county") : context.contextLabel };
+    const { results, meta } = nearbyHelp
+      ? qualifiedSearchIndex(nearbyHelp, limit, [], countywide)
+      : { results: [], meta: qualifiedSearch(query, 1, [], { ...countywide, resultKind: "page" }).meta };
+    // The quick action for pets opens the same page at the animal ERs.
+    const page = emergency === "pet" ? matchQuickActions("pet emergency") : [hitToResult(EMERGENCY_PAGE_HIT)];
+    return { results: dedupeByHref([...page, ...results.filter((row) => row.type === "place" && canHelpWith(emergency, row.title))], limit), meta };
+  }
   const official = officialServiceResults(query);
   // A broader map search cannot apply this future interval. The Events
   // board has a linked map that runs the identical filters on its pins.
