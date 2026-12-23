@@ -28,7 +28,7 @@ Code PRs and workflow dispatches keep all full application gates. Recognized
 publisher bot PRs with uncertain bootstrap/API/current-main evidence fail
 preflight and stay held; a full build does not grant data publication authority.
 The data-only job repeats current-main/PR proof after its artifact gates so
-movement during execution remains held. The focused gate checks the release manifest, county/data contracts, source
+movement during execution remains held. The focused gate checks the release files, county/data contracts, source
 registry, size budget, transit and data tests. Vercel still builds after merge.
 Starting tests never accepts source facts or expands existing auto-merge policy.
 

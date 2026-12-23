@@ -87,7 +87,7 @@ describe("all-day windows", () => {
       sat: [{ open: "00:00", close: "24:00" }],
       sun: [{ open: "00:00", close: "24:00" }],
     };
-    const status = getOpenStatus(allDay, { verified: true }, new Date());
+    const status = getOpenStatus(allDay, { verified: true }, new Date("2026-07-08T16:00:00Z"));
     expect(status.state).toBe("open");
     expect(formatHoursLine(status)).toBe("Open 24 hours");
   });

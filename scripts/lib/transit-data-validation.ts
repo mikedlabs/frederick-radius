@@ -20,6 +20,13 @@ export type TransitValidationIssue = {
   message: string;
 };
 
+/** Issues that appear because days pass. Only a newer download clears them. */
+const SNAPSHOT_AGE_CODES = new Set(["stale_snapshot", "expired_calendar"]);
+
+export function isSnapshotAgeIssue(issue: TransitValidationIssue): boolean {
+  return SNAPSHOT_AGE_CODES.has(issue.code);
+}
+
 export type FrederickTransitArtifacts = {
   transit: unknown;
   network: unknown;
@@ -482,6 +489,8 @@ export function validateFrederickTransitArtifacts(
 function marcServiceWindow(schedule: Record<string, unknown>): {
   start: number | null;
   end: number | null;
+  /** Last day of the weekly timetable. Dated holiday rows can run past it. */
+  timetableEnd: number | null;
 } {
   let start: number | null = null;
   let end: number | null = null;
@@ -493,6 +502,7 @@ function marcServiceWindow(schedule: Record<string, unknown>): {
       start = start === null ? rowStart : Math.min(start, rowStart);
     if (rowEnd !== null) end = end === null ? rowEnd : Math.max(end, rowEnd);
   }
+  const timetableEnd = end;
   for (const date of Object.keys(record(schedule.exceptions))) {
     const parsed = gtfsDateUtc(date);
     if (parsed !== null) {
@@ -500,7 +510,7 @@ function marcServiceWindow(schedule: Record<string, unknown>): {
       end = end === null ? parsed : Math.max(end, parsed);
     }
   }
-  return { start, end };
+  return { start, end, timetableEnd };
 }
 
 export function validateMarcScheduleArtifact(
@@ -575,11 +585,14 @@ export function validateMarcScheduleArtifact(
       message: "MARC schedule has no valid service calendar window.",
     });
   } else {
-    if (computedWindow.end < easternCalendarDay(now)) {
+    if (
+      (computedWindow.timetableEnd ?? computedWindow.end) <
+      easternCalendarDay(now)
+    ) {
       issues.push({
         code: "expired_calendar",
         path: "marc.calendar",
-        message: "The committed MARC service calendar has expired.",
+        message: "The committed MARC weekly timetable has ended.",
       });
     }
     if (

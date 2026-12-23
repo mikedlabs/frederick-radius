@@ -445,7 +445,11 @@ test("Today keeps the cover and calendar usable while folding and rotating a sho
       const weather = rect("[data-today-weather]");
       const picks = rect("#day-picks");
       const agenda = rect("#day-picks [data-today-section-heading]");
-      const alerts = document.querySelector('main section[aria-label="Heads up"]')?.getBoundingClientRect().height ?? 0;
+      // The forecast is the real one. While an alert is in force it takes the
+      // line on top and one more under the forecast: neither is the layout's.
+      const said = document.querySelector("[data-weather-headline]")?.previousElementSibling?.getBoundingClientRect();
+      const alerts = (document.querySelector('main section[aria-label="Heads up"]')?.getBoundingClientRect().height ?? 0)
+        + (said ? weather.bottom - said.bottom : 0);
       const dock = document.querySelector('[data-bottom-nav-shell] nav[aria-label="Primary"]')?.getBoundingClientRect();
       const bottom = dock?.height ? dock.top : innerHeight;
       const beside = date.left >= area.right - 1 && date.top < area.bottom && date.bottom > area.top;

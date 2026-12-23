@@ -1,0 +1,642 @@
+{
+  "schema_version": 1,
+  "promoted_at": "2026-12-22T08:28:07.026Z",
+  "artifacts": [
+    {
+      "path": "src/data/places.ts",
+      "sha256": "59283e2dc903001977196630338fb082d0252135d0a55db9bf17bc0c58bc1838",
+      "records": null,
+      "bytes": 127348
+    },
+    {
+      "path": "src/data/places-dfp.json",
+      "sha256": "d910bc7d9ab0f5ef006995aaaeadca6161fed2c900c1677ef26294bc887090d9",
+      "records": 1279,
+      "bytes": 749904
+    },
+    {
+      "path": "src/data/places-discovered.json",
+      "sha256": "76c34ef5aefc944f7e0b8057e4495a1ac150d6d207e02eb7aefe28fc3a6d0f96",
+      "records": 1069,
+      "bytes": 654144
+    },
+    {
+      "path": "src/data/places-enrichment.json",
+      "sha256": "204b0767c5c8f8362160fb83ca967dc40b7ea43efab81fb975bf18a35f00c43e",
+      "records": 2434,
+      "bytes": 10345286
+    },
+    {
+      "path": "src/data/places-dedup.json",
+      "sha256": "7aaae83b439ca5209884e4900312f508207401008ef3470c0830f44103b2ca5f",
+      "records": 208,
+      "bytes": 17017
+    },
+    {
+      "path": "src/data/places-overrides.json",
+      "sha256": "afc4b3c65cf9b97014dcd4427eb401347af36a52568eecdda814ee57de2d5c94",
+      "records": 4,
+      "bytes": 72272
+    },
+    {
+      "path": "src/data/place-status-overrides.json",
+      "sha256": "c8057fe3ad6ba596db089ecdabdb39457c3b9c5619228e19a8f3c52591ff1a80",
+      "records": 10,
+      "bytes": 4953
+    },
+    {
+      "path": "src/data/places-hours-refresh.json",
+      "sha256": "97fe3be647d2e12796622f22b47668d8edc285c3620474f8b82ef79485eafebc",
+      "records": 1522,
+      "bytes": 640881
+    },
+    {
+      "path": "src/data/places-official-hours.json",
+      "sha256": "2c69c1dd40f7457b8099d13743695a1c00be3227792dc52882ac8c79ede40f0e",
+      "records": 9,
+      "bytes": 11683
+    },
+    {
+      "path": "src/data/places-merchant-hours.json",
+      "sha256": "e7f5fc67f24483e470a23fb00fa1c687d6e4000009165bae51014a876a165ceb",
+      "records": 38,
+      "bytes": 49833
+    },
+    {
+      "path": "src/data/places-website-hours.json",
+      "sha256": "255f3090819fe9e430cce3b5ca0b9bbaf891687268fa82fbffcf0a152c7d75e4",
+      "records": 231,
+      "bytes": 306479
+    },
+    {
+      "path": "src/data/places-osm-hours.json",
+      "sha256": "74b066c6a99b7424c61201b519995dac626707b7bbeb13cd4a7cd646dfdc5127",
+      "records": 122,
+      "bytes": 128653
+    },
+    {
+      "path": "src/data/business-status.json",
+      "sha256": "1962525d966db4edfee07f7171dabce799dbdcc5fbebcc60661cf2f18f6d46a4",
+      "records": 4,
+      "bytes": 380
+    },
+    {
+      "path": "src/data/known-for.json",
+      "sha256": "07dfd53b18afcd7b90c9b6b1b22e30571ef8183a45aac68ace38eb645a11b028",
+      "records": 9,
+      "bytes": 2460
+    },
+    {
+      "path": "src/data/photo-suppress.json",
+      "sha256": "53d9f642a79a1049b8fce4a0aff4851c7f4e361f73f1a8e0771a5997dd5bda38",
+      "records": 3,
+      "bytes": 2784
+    },
+    {
+      "path": "src/data/local-favorites.json",
+      "sha256": "52a87886599abcade871af91eb18ac08bb72a7a511f9563c613c32fb8be4f450",
+      "records": 2,
+      "bytes": 630
+    },
+    {
+      "path": "src/data/seasonal-places.json",
+      "sha256": "93a4accdfa93a424eba8cfad092dd74f5ba2f2621177c3b25b215eefd6d2215c",
+      "records": 1,
+      "bytes": 586
+    },
+    {
+      "path": "src/data/places-amenities.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "records": 0,
+      "bytes": 3
+    },
+    {
+      "path": "src/data/farmers-markets.json",
+      "sha256": "98074ca53c2c319cdc42c56441e8a0bcdafb7441136095e1fd921a8d3a732401",
+      "records": 9,
+      "bytes": 1949
+    },
+    {
+      "path": "src/data/descriptions.json",
+      "sha256": "2f63f385c32ae88405b49e5e0d5c7eff91d570f31dc99747d2cffd2da7bbec45",
+      "records": 151,
+      "bytes": 95886
+    },
+    {
+      "path": "src/data/categories.ts",
+      "sha256": "ebf2ec19e2e09d7674ae1585d311f26f1d9560e67ef0d794e841b59401ea8fc9",
+      "records": null,
+      "bytes": 18165
+    },
+    {
+      "path": "src/data/municipalities.ts",
+      "sha256": "3156ae89342f88d87850e186d8929ccb8c90cb0e44b776b4cd7a9446d5a98120",
+      "records": null,
+      "bytes": 10709
+    },
+    {
+      "path": "src/data/events.ts",
+      "sha256": "26b5f9c018c77711777c70908481317bcc74152354220fabfc9110de39e86d5c",
+      "records": null,
+      "bytes": 35102
+    },
+    {
+      "path": "src/data/cravings.ts",
+      "sha256": "fc38b3560608599ae15b19b2554339c310aaec8bb17c217fff3c642b968bbbe3",
+      "records": null,
+      "bytes": 26649
+    },
+    {
+      "path": "src/data/hidden-gems.ts",
+      "sha256": "8f13a4e637071322d00df90449ffada37c7d99a94be4f1e42690c272125c7668",
+      "records": null,
+      "bytes": 1317
+    },
+    {
+      "path": "src/data/reliable-open-windows.ts",
+      "sha256": "75aeff15b27820964f7f5d4cc29cc2fbaf2a16331a65e010c49586ddafd6b5b0",
+      "records": null,
+      "bytes": 7131
+    },
+    {
+      "path": "src/lib/relevance.ts",
+      "sha256": "c81cd93694781be6b78f0af031d3a3411fbeffd4261498ded4d8758a0f5aa446",
+      "records": null,
+      "bytes": 11036
+    },
+    {
+      "path": "src/lib/integrations/closures.ts",
+      "sha256": "61715f77fbe1f2231fb8a88ef009df2650ee427566505b2bc0382a72f62a6ab4",
+      "records": null,
+      "bytes": 2608
+    },
+    {
+      "path": "src/lib/integrations/wikimedia.ts",
+      "sha256": "589679b375ae710e45d21d8033aeb2abb773541f0efe1f5a8042179b17758f90",
+      "records": null,
+      "bytes": 22235
+    },
+    {
+      "path": "src/data/credited-local-place-photos.ts",
+      "sha256": "484b8a90bd6527382b5026e5eb1d7c9cf2ab72e75aaba557e47ff15a71c1fd66",
+      "records": null,
+      "bytes": 35469
+    },
+    {
+      "path": "public/images/towns/brunswick.webp",
+      "sha256": "3912f57e14049a53a1731a60fa8bf1c2c77bf28349673ebcff045288e06245ab",
+      "records": null,
+      "bytes": 213840
+    },
+    {
+      "path": "public/images/towns/emmitsburg.webp",
+      "sha256": "9b8c8df8fd9850979737117ee26754e083eb336de8e35135a523580922ccb751",
+      "records": null,
+      "bytes": 48316
+    },
+    {
+      "path": "public/images/towns/frederick.webp",
+      "sha256": "d0f0be54f4deb1372a768806d18e0f49c93b838e7bc9d9a0d7a801b6d598b5c4",
+      "records": null,
+      "bytes": 226116
+    },
+    {
+      "path": "public/images/towns/middletown.webp",
+      "sha256": "1db46b8ed3ad46d5c9bf8d645f58726251f98455dfa388dba9487960d9a41f6d",
+      "records": null,
+      "bytes": 90682
+    },
+    {
+      "path": "public/images/towns/new-market.webp",
+      "sha256": "b8e5370930c66731b32e3b06959ee20dbffe13c81fe0976bdd22cfd2e426fd55",
+      "records": null,
+      "bytes": 83814
+    },
+    {
+      "path": "public/place-photos/county-ballenger-creek-park-frederick.jpg",
+      "sha256": "59bd22ff0b19abb8161050e84f044ded3dc02afc97ce659db19207a851c596b7",
+      "records": null,
+      "bytes": 171527
+    },
+    {
+      "path": "public/place-photos/county-buckeystown-park-frederick.jpg",
+      "sha256": "a5a9bb7740e334f1fe73815fb6c1af7dce526ca64033420c4981552c9f2bd881",
+      "records": null,
+      "bytes": 209678
+    },
+    {
+      "path": "public/place-photos/county-catoctin-creek-park-nature-center-burkittsville.jpg",
+      "sha256": "9fab2d0a2fc32a9ba13bd364428736f0af161d5623f6f2b82999d33e7257cbcc",
+      "records": null,
+      "bytes": 195172
+    },
+    {
+      "path": "public/place-photos/county-kemptown-park-new-market.jpg",
+      "sha256": "79d1c89c81bf7284c9b61d9b331083ae7027731fca26823f2e8ae6c6269cd17c",
+      "records": null,
+      "bytes": 156626
+    },
+    {
+      "path": "public/place-photos/county-loys-station-park-thurmont.jpg",
+      "sha256": "d92c89cc5572bdfe2d00eb2d0622e1599066f8e877ec8c64c50836a576370cc9",
+      "records": null,
+      "bytes": 231981
+    },
+    {
+      "path": "public/place-photos/county-middletown-park-middletown.jpg",
+      "sha256": "130e058963bcc74c0842919b06751ee751aeafd678d9c9202d01c46247114d1e",
+      "records": null,
+      "bytes": 222537
+    },
+    {
+      "path": "public/place-photos/county-othello-regional-park-brunswick.jpg",
+      "sha256": "291b671dc03040e50da4c3eec81a6de7610213d5e30108a7051e592407cb5d77",
+      "records": null,
+      "bytes": 97654
+    },
+    {
+      "path": "public/place-photos/county-pinecliff-park-frederick.jpg",
+      "sha256": "2ee6aea289ed41989b0710c31272003b56b791b6aa694827d82068ce5e3476e9",
+      "records": null,
+      "bytes": 175207
+    },
+    {
+      "path": "public/place-photos/county-point-of-rocks-community-commons-park-brunswick.jpg",
+      "sha256": "8a4230b49673af46462fc231e8809f12fcd0da401402eb3ebf43de17c80bc573",
+      "records": null,
+      "bytes": 313981
+    },
+    {
+      "path": "public/place-photos/county-utica-park-walkersville.jpg",
+      "sha256": "3d9270db8f9dc5bcdd2e1ceaa9d7993bf89aa27e83c9f8b7dc61ea026cb3c4b0",
+      "records": null,
+      "bytes": 133586
+    },
+    {
+      "path": "public/place-photos/county-fountain-rock-nature-center-walkersville.jpg",
+      "sha256": "cf9ac28dbb56ea8bb04f33d9a0d44c64bd8fc1378e717169130c2b22807b3378",
+      "records": null,
+      "bytes": 211742
+    },
+    {
+      "path": "public/place-photos/county-thurmont-recreation-center-thurmont.jpg",
+      "sha256": "215d5947c6b252fe92be02e986253b0e505e7355bc5b594f40290e619dc4e01e",
+      "records": null,
+      "bytes": 97383
+    },
+    {
+      "path": "public/place-photos/county-walkersville-recreation-center-walkersville.jpg",
+      "sha256": "27d3ec60654a371746a7658883850cc6f4845943e9669ac7176c91b91f575eaa",
+      "records": null,
+      "bytes": 113128
+    },
+    {
+      "path": "public/place-photos/county-brunswick-recreation-center-brunswick.jpg",
+      "sha256": "d66f657b972e9f62f11e1b1beb668229f7f20a97447637462ee852feb61e10d0",
+      "records": null,
+      "bytes": 486108
+    },
+    {
+      "path": "public/place-photos/frederick-marc-station-2015.jpg",
+      "sha256": "bbf2d77adbcb5ddb7049661f77582806b9159469da7b341231afa88f5bddeca6",
+      "records": null,
+      "bytes": 526603
+    },
+    {
+      "path": "public/place-photos/heritage-frederick-exterior-2009.jpg",
+      "sha256": "e78293fb6ad0966b1a6ff80fd2716ce81d51a73be132d4bae5d29e2a4b10321c",
+      "records": null,
+      "bytes": 383963
+    },
+    {
+      "path": "public/place-photos/thurmont-square-park-2012.jpg",
+      "sha256": "600544504046f04b67ae20f2a6078d7bb17cf3947f4c06610397a6a30696b4fe",
+      "records": null,
+      "bytes": 330516
+    },
+    {
+      "path": "public/place-photos/heritage-farm-park-harris-farmhouse-2010.jpg",
+      "sha256": "420a43367dc690e4fc320149b342ebf45fa969ef5e9211d94e3d8dfdb0924a71",
+      "records": null,
+      "bytes": 495793
+    },
+    {
+      "path": "public/place-photos/sabor-de-cuba-entrance-2018.jpg",
+      "sha256": "fc0d9af140bc841b50961d89aadb46cbdf1c037ec46df625bdadda3ca180d114",
+      "records": null,
+      "bytes": 752989
+    },
+    {
+      "path": "public/place-photos/francis-scott-key-monument-2024.jpg",
+      "sha256": "138b07aebb5e16aca7ccf428c84b70c1475a874fc7ed882363b0231c4a3f7f82",
+      "records": null,
+      "bytes": 348832
+    },
+    {
+      "path": "public/place-photos/rose-hill-manor-exterior-2019.jpg",
+      "sha256": "34f8b85edc496cdfcd765968c639d5c3a03b175127ff0db582b0da1943f09089",
+      "records": null,
+      "bytes": 286166
+    },
+    {
+      "path": "public/place-photos/utica-covered-bridge-2022.jpg",
+      "sha256": "b794b20d7cf3444786ebe4bdcaf451b9b9ef6608975617035966eee892b2c0a1",
+      "records": null,
+      "bytes": 463387
+    },
+    {
+      "path": "public/place-photos/civil-war-medicine-frontage.jpg",
+      "sha256": "dc82253150252d479cd61b150b9a6498053aa7c7a1ecbeb8ad6bc032776d17c9",
+      "records": null,
+      "bytes": 511207
+    },
+    {
+      "path": "public/history-photos/schifferstadt.jpg",
+      "sha256": "47252f431893d172bba9684de27ebec43e2d66c58cca5caf4616bf4b708cf97c",
+      "records": null,
+      "bytes": 555332
+    },
+    {
+      "path": "src/data/roddy-road-archive-photo.ts",
+      "sha256": "b37b9984773a4af6f9b559d4470cec744322f1ac344e694b1d61fd54f338bea0",
+      "records": null,
+      "bytes": 1288
+    },
+    {
+      "path": "public/history-photos/roddy-road-covered-bridge.jpg",
+      "sha256": "0665d00fb90696ad15ff354ac1249b276310d653f2b1f4822124012f29c02daf",
+      "records": null,
+      "bytes": 487303
+    },
+    {
+      "path": "public/history-photos/hessian-barracks.jpg",
+      "sha256": "afdfb489d4d90a281c373cc9711b39a0b755d20a42ecf56d5f4f7a65b2d81a10",
+      "records": null,
+      "bytes": 331214
+    },
+    {
+      "path": "public/history-photos/co-canal.jpg",
+      "sha256": "c25b97915142a0a18cd339fcabe84891edda5c343017f758620fdc2ccb12ef1f",
+      "records": null,
+      "bytes": 536413
+    },
+    {
+      "path": "public/place-photos/delaplaine-exterior.jpg",
+      "sha256": "d64f8b365780e8a11d0af6e289b564e65ff01ce0fb4e6bf9b5f211d3bd2882a9",
+      "records": null,
+      "bytes": 382537
+    },
+    {
+      "path": "public/place-photos/weinberg-exterior.jpg",
+      "sha256": "97115f0d8d2432ed63b712e4b60bc56a93fc6b956924837d33b53fec8c83137f",
+      "records": null,
+      "bytes": 373960
+    },
+    {
+      "path": "public/place-photos/c-burr-artz-exterior.jpg",
+      "sha256": "2342a2518be168a56376b569b0c4850fc6db0c333114c33eda8a95ea7576ed0a",
+      "records": null,
+      "bytes": 456913
+    },
+    {
+      "path": "public/history-photos/new-market-antiques.jpg",
+      "sha256": "879775deabe7c5fe4d2653b928b287a794ea37e2aa431843e2efb745c79f9334",
+      "records": null,
+      "bytes": 385375
+    },
+    {
+      "path": "public/history-photos/catoctin-mountain-park.jpg",
+      "sha256": "60e2d812bceedb309d4ed1a8a98c99fa18895c8b8fd377beee6ee3eb1254d3de",
+      "records": null,
+      "bytes": 430067
+    },
+    {
+      "path": "public/place-photos/brewers-alley-2004.jpg",
+      "sha256": "c658a191257a37116c83a02aeac5cb41ac1236d8fc9850882774810bcffbd5ec",
+      "records": null,
+      "bytes": 272332
+    },
+    {
+      "path": "public/history-photos/frederick-county-established.jpg",
+      "sha256": "dce5b9246b9dffee8ad50bd6417f9919aa0cf36fa8ca7acba0d668b7b6d7b39d",
+      "records": null,
+      "bytes": 577379
+    },
+    {
+      "path": "public/history-photos/mount-st-marys-founded.jpg",
+      "sha256": "a8bea45385bd9a1e6a18ff3015db03672c96307cc8fcb7b99f0a5de728ed22ad",
+      "records": null,
+      "bytes": 397616
+    },
+    {
+      "path": "public/history-photos/barbara-fritchie-flag.jpg",
+      "sha256": "e54e4ff55a6e2a98a1e065ccabb4a8a5a253be0b0a1c71d3c89d7f59ba5d3768",
+      "records": null,
+      "bytes": 489737
+    },
+    {
+      "path": "public/history-photos/ransom-of-frederick.jpg",
+      "sha256": "c2aa53508b566d5c377636c22d06a787e350613ab0d28178d6f0ec665081fc8f",
+      "records": null,
+      "bytes": 482899
+    },
+    {
+      "path": "src/lib/owned-place-photos.ts",
+      "sha256": "3fa17c971271cee91399781bdeb3f2eef8ad0223eda6493659947cd79c6ab677",
+      "records": null,
+      "bytes": 8661
+    },
+    {
+      "path": "public/images/seasons/summer/SUMMER CARROL CREEK.jpg",
+      "sha256": "df942f4735a8684176e95da0a29dbc0a62788bf1818bd3851418b98faeba8bbc",
+      "records": null,
+      "bytes": 339748
+    },
+    {
+      "path": "public/images/places/visitation-hotel-sunset.jpg",
+      "sha256": "167b0ccf0e41173cc3b932348bb0e509a3b73a616ca6d46ab4cf833c59a8122d",
+      "records": null,
+      "bytes": 228207
+    },
+    {
+      "path": "public/images/places/visitation-hotel-detail.jpg",
+      "sha256": "740c911739a7ae4192d3fbbd18f3bc5961069ef9d7b0c0dd06c1b44ba954497a",
+      "records": null,
+      "bytes": 86194
+    },
+    {
+      "path": "public/images/places/carroll-creek-aerial.jpg",
+      "sha256": "20116f94967b675ddb8748468f130c0ba48dac581113a536ac191fb98b301e5c",
+      "records": null,
+      "bytes": 509553
+    },
+    {
+      "path": "public/images/places/baker-park-sunset.jpg",
+      "sha256": "3514a04022be1bcfdfe439b3352e7a74b02b0bbeb38a5ec5f8fee5ecfdd9bd91",
+      "records": null,
+      "bytes": 240937
+    },
+    {
+      "path": "public/images/places/baker-park-detail.jpg",
+      "sha256": "1e93286116404984c6ab447256a414ed469db3869dfb592267de5def016f6b77",
+      "records": null,
+      "bytes": 136923
+    },
+    {
+      "path": "public/images/places/carillon-sunset.jpg",
+      "sha256": "4ea55ecfc68ac8e08fc2f8aa05973935b763108144b48261bd8916669935f80a",
+      "records": null,
+      "bytes": 329527
+    },
+    {
+      "path": "public/images/places/church-street-sunset.jpg",
+      "sha256": "d9b7687faed484d5d688f27a2827c8072ff04285a86ddcefbde665762076f316",
+      "records": null,
+      "bytes": 189674
+    },
+    {
+      "path": "public/images/places/weinberg-patrick-street.jpg",
+      "sha256": "e6bdd6c64f55411a2e77886e4e6684fe7533a0f72dee6573c0d3457c14e7e440",
+      "records": null,
+      "bytes": 358053
+    },
+    {
+      "path": "public/images/seasons/winter/IMG_2732.jpg",
+      "sha256": "784d12b622f5ad4ccd4e7160c863f7511eface0ae7a936a1dc4cf89ce198ea97",
+      "records": null,
+      "bytes": 733997
+    },
+    {
+      "path": "public/images/seasons/spring/010.jpg",
+      "sha256": "5f14890de91e95ae044b6daf15b26d96f7fafd4fd9b43bdee79e247b96882b6b",
+      "records": null,
+      "bytes": 397653
+    },
+    {
+      "path": "public/images/seasons/fall/001.jpg",
+      "sha256": "b34a2a727b290a25dba3b68a39baf2f083103c0938f3f8ad133cc38efc794365",
+      "records": null,
+      "bytes": 1386462
+    },
+    {
+      "path": "public/images/seasons/fall/018.jpg",
+      "sha256": "00a10a8a498e7b09bff6887dc881329c3542860e754b25db37a6aa12af05845c",
+      "records": null,
+      "bytes": 294430
+    },
+    {
+      "path": "public/images/seasons/fall/021.jpg",
+      "sha256": "32eecff2e02913ad7b0093ef599318936b8a6694cdacda39623c393399732967",
+      "records": null,
+      "bytes": 409846
+    },
+    {
+      "path": "public/images/seasons/winter/013.jpg",
+      "sha256": "9cc3ee90f95c47d5f20428b9d5ffc8812a17497117902657dd8bf8d725664984",
+      "records": null,
+      "bytes": 713746
+    },
+    {
+      "path": "public/images/seasons/winter/PG134 Replacement.jpg",
+      "sha256": "0bb200d81c80ba948bd0407b67e9a91c4d81bc0c4fe4566617844078d3d3c627",
+      "records": null,
+      "bytes": 235065
+    },
+    {
+      "path": "public/images/seasons/spring/016.jpg",
+      "sha256": "a20beee8a0129ba4f59cec2913e6b298c52110a05530a008c9ed3761e7aa6602",
+      "records": null,
+      "bytes": 212315
+    },
+    {
+      "path": "public/images/seasons/winter/WINTER NEW 7.jpg",
+      "sha256": "a828148c8d16dca6dafa62c9cabe87b9911faef2a86f4afcb200139e9dc37183",
+      "records": null,
+      "bytes": 233126
+    },
+    {
+      "path": "public/images/seasons/spring/aerial-view-baseball-field.jpg",
+      "sha256": "a497b955a148d29d39def38a9a217c218e57dcce3edf8b1977736e4e9d8aabfc",
+      "records": null,
+      "bytes": 315094
+    },
+    {
+      "path": "public/images/fair/fairgrounds-night-mike-d-1920.jpg",
+      "sha256": "41bcaa640ba03bc13756a246e04d51bef6c3d48d09b62c468f8054575b3ce0af",
+      "records": null,
+      "bytes": 572808
+    },
+    {
+      "path": "src/data/place-visit-details.json",
+      "sha256": "fcd88d2be63962f5e78d17bf5e16460026b8acc049d73c928f75d9d7e65c1f95",
+      "records": 6,
+      "bytes": 5591
+    },
+    {
+      "path": "src/data/business-info.json",
+      "sha256": "c7591f282ae0dd4dc508680119b51cf37f2f4b282d3257119f929a739a3d202a",
+      "records": 174,
+      "bytes": 136185
+    },
+    {
+      "path": "src/data/field-notes.json",
+      "sha256": "0c41e329b1c6e70f946b0a4751e235e74b7e71c3cfef24f739ca4b8f3efde056",
+      "records": 83,
+      "bytes": 110412
+    },
+    {
+      "path": "src/data/course-info.json",
+      "sha256": "1de6fe255f70a9c3572f1d802a760830664a3868a3b8cdb06f1ef972feb8e2b4",
+      "records": 7,
+      "bytes": 1659
+    },
+    {
+      "path": "src/data/tags.ts",
+      "sha256": "712f9ac842706594b38e57a56779f8f49629fb2d73a10d1edb77fae693cdde09",
+      "records": null,
+      "bytes": 4451
+    },
+    {
+      "path": "src/data/loc-archive.ts",
+      "sha256": "68cb1cff1dc48a6877e6e85ae8d7d7f44d5f8d6f95fe9e68a253a88b13f972e6",
+      "records": null,
+      "bytes": 29529
+    },
+    {
+      "path": "public/images/seasons/aerial-manifest.json",
+      "sha256": "dfeef1d51f5c0fefd54f1da2b2b595f1055ea8fe23da74e08e6167a685618434",
+      "records": 104,
+      "bytes": 21539
+    },
+    {
+      "path": "src/data/place-refresh-identities.json",
+      "sha256": "9c2f334847b8c9ba8c3d4dae8bdfe4ca8ad2277ccc2eb4f1ef7803f0daeb0cab",
+      "records": 1524,
+      "bytes": 176205
+    },
+    {
+      "path": "src/data/places-client.json",
+      "sha256": "ff9ba8aa5779a898b69434bd2f3f90052207e38e1783be49b5eecb6893388581",
+      "records": 1568,
+      "bytes": 2381443
+    },
+    {
+      "path": "src/data/copy-scores.json",
+      "sha256": "d9ee9d8a99e9f6fcc3885e738e9acf8bff21740fcc3207e4a40404d7aac825d5",
+      "records": 3,
+      "bytes": 63148
+    },
+    {
+      "path": "src/data/places-client-hours.json",
+      "sha256": "6306dc26dbd69f496c7b62b9213db55878a6a037500feb3bbb25bee175bcb92e",
+      "records": 154,
+      "bytes": 105964
+    },
+    {
+      "path": "src/data/event-venue-photo-credits.json",
+      "sha256": "66caf85acb16b6c673f255bc779cdf948321ffc13fc8682d284b40b61d3a5108",
+      "records": 1326,
+      "bytes": 892815
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "_doc": "Regular and reduced Brunswick Line rows for Frederick (11944), Brunswick (11943) and Point of Rocks (11970), copied from the MARC timetable of 2026-12-01. A robot replaces the committed timetable, so tests of the reviewed 2026 holidays use this copy.",
+  "calendar": {
+    "101B": { "days": [1, 1, 1, 1, 1, 0, 0], "start": "20221114", "end": "20261231" },
+    "101BrunswickR": { "days": [0, 0, 0, 0, 0, 0, 0], "start": "20221114", "end": "20261231" }
+  },
+  "exceptions": {},
+  "stops": {
+    "11944": [
+      { "t": "05:00", "min": 300, "svc": "101B", "head": "UNION STATION", "trip": "Train890" },
+      { "t": "06:05", "min": 365, "svc": "101BrunswickR", "head": "UNION STATION", "trip": "Train892R" },
+      { "t": "06:22", "min": 382, "svc": "101B", "head": "UNION STATION", "trip": "Train892" },
+      { "t": "07:10", "min": 430, "svc": "101B", "head": "UNION STATION", "trip": "Train894" }
+    ],
+    "11943": [
+      { "t": "04:50", "min": 290, "svc": "101B", "head": "UNION STATION", "trip": "Train870" },
+      { "t": "05:40", "min": 340, "svc": "101B", "head": "UNION STATION", "trip": "Train872" },
+      { "t": "05:40", "min": 340, "svc": "101BrunswickR", "head": "UNION STATION", "trip": "Train872R" },
+      { "t": "06:00", "min": 360, "svc": "101B", "head": "BALTIMORE CAMDEN", "trip": "Train830" },
+      { "t": "06:23", "min": 383, "svc": "101B", "head": "UNION STATION", "trip": "Train874" },
+      { "t": "06:57", "min": 417, "svc": "101B", "head": "UNION STATION", "trip": "Train878" },
+      { "t": "07:07", "min": 427, "svc": "101BrunswickR", "head": "UNION STATION", "trip": "Train878R" },
+      { "t": "07:45", "min": 465, "svc": "101B", "head": "UNION STATION", "trip": "Train880" },
+      { "t": "07:45", "min": 465, "svc": "101BrunswickR", "head": "UNION STATION", "trip": "Train880R" }
+    ],
+    "11970": [
+      { "t": "14:33", "min": 873, "svc": "104", "head": "BRUNSWICK", "trip": "Train871" },
+      { "t": "16:28", "min": 988, "svc": "101B", "head": "MARTINSBURG", "trip": "Train873" },
+      { "t": "17:28", "min": 1048, "svc": "101B", "head": "MARTINSBURG", "trip": "Train875" },
+      { "t": "17:28", "min": 1048, "svc": "101BrunswickR", "head": "MARTINSBURG", "trip": "Train875R" },
+      { "t": "18:29", "min": 1109, "svc": "101B", "head": "MARTINSBURG", "trip": "Train879" },
+      { "t": "18:46", "min": 1126, "svc": "101B", "head": "BRUNSWICK", "trip": "Train831" },
+      { "t": "19:20", "min": 1160, "svc": "101B", "head": "MARTINSBURG", "trip": "Train881" },
+      { "t": "19:20", "min": 1160, "svc": "101BrunswickR", "head": "MARTINSBURG", "trip": "Train881R" },
+      { "t": "20:23", "min": 1223, "svc": "101B", "head": "MARTINSBURG", "trip": "Train883" },
+      { "t": "20:23", "min": 1223, "svc": "Bruns25Special", "head": "MARTINSBURG", "trip": "Train883S" }
+    ]
+  }
+}

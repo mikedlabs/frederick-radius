@@ -4,6 +4,8 @@ import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { PLACES } from "../../src/data/places";
 import { buildOvertureReview } from "../../src/lib/overture/review";
+import { dataReleaseId } from "../lib/data-release-version.mjs";
+import { loadDataRelease } from "../lib/data-release.mjs";
 
 function digest(bytes: Buffer) {
   return createHash("sha256").update(bytes).digest("hex");
@@ -49,7 +51,7 @@ export function validatePacket(input: Buffer, receipt: Record<string, unknown>, 
 function catalogInputs() {
   const catalog = readFileSync("src/data/places-client.json");
   const overrides = readFileSync("src/data/places-overrides.json");
-  const version = JSON.parse(readFileSync("src/data/data-release.json", "utf8")).data_version;
+  const version = dataReleaseId(loadDataRelease());
   // Keep the full, pre-filter catalog separate from public contact/status targets.
   const knownPlaces = PLACES.map(({ slug, name, geom }) => ({ slug, name, geom }));
   return {

@@ -99,7 +99,7 @@ right of way 155, which remains excluded. Preserve that original separately
 from new comparisons. Recheck identities and ownership even when IDs match.
 No periodic download runs. Use `npm run audit:sources` to check the ledger
 entry and ownership. Use `npm run data:release:check` to verify the shipped
-files against the release manifest, including the original metadata digest.
+files against `src/data/releases`, including the original metadata digest.
 The [park validator](../src/lib/integrations/mdStateParkCapture.ts) checks
 the reviewed feature identities, ownership and geometry digest for the place
 pages and [publication report](../src/lib/quality/source-artifact-evidence.ts).

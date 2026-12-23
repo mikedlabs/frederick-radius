@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import sharp from "sharp";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CREDITED_LOCAL_PLACE_PHOTOS } from "@/data/credited-local-place-photos";
-import RELEASE from "@/data/data-release.json";
+import RELEASE from "@/data/releases/places.json";
 import SOURCES from "@/data/source-registry.generated.json";
 import { eventCardVisual } from "@/components/event/eventVisuals";
 import { clientPlaceBySlug } from "@/lib/loaders/places-client";
@@ -223,7 +223,7 @@ describe("individually reviewed County local photographs", () => {
     // metadata is removed losslessly; the encoded image is never enlarged.
     for (const field of ["exif", "xmp", "iptc"] as const) expect(metadata[field]).toBeUndefined();
     expect(PLACE_RELEASE_ARTIFACTS).toContain(file);
-    expect(RELEASE.streams.places.artifacts.find(item => item.path === file)).toMatchObject({
+    expect(RELEASE.artifacts.find(item => item.path === file)).toMatchObject({
       sha256: row.sha256, bytes: row.bytes,
     });
   });

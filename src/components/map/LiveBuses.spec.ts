@@ -107,6 +107,8 @@ async function settle(): Promise<void> {
 }
 
 beforeEach(() => {
+  // An ordinary Wednesday. The map hides every bus on a day without service.
+  vi.setSystemTime(new Date("2026-07-08T16:00:00Z"));
   motionState.reduced = true;
   visibility = "visible";
   Object.defineProperty(document, "visibilityState", {

@@ -33,7 +33,7 @@ afterEach(() => { vi.restoreAllMocks(); vi.clearAllMocks(); });
 describe("native venue publication through the real collector assembly", () => {
   it("parses all three native sources, preserves unselected inventory, never calls paid transports or writes snapshots", async () => {
     vi.spyOn(console, "log").mockImplementation(() => undefined);
-    const paths = ["venue-events.json", "venue-event-source-inventory.json", "venue-event-source-state.json", "data-release.json"];
+    const paths = ["venue-events.json", "venue-event-source-inventory.json", "venue-event-source-state.json", "releases/venue-events.json"];
     const hashes = () => paths.map((path) => createHash("sha256").update(readFileSync(`src/data/${path}`)).digest("hex"));
     const before = hashes();
     const retained: VenueEvent = { title: "Old paid source row", starts_at: "2026-08-01T20:00-04:00", venue_slug: "sky-stage", venue_name: "Sky Stage", source: { url: "https://www.skystagefrederick.com/", requestedUrl: "https://www.skystagefrederick.com/", finalUrl: "https://www.skystagefrederick.com/", fetchedAt: "2026-08-01T10:00:00Z" } };

@@ -42,9 +42,9 @@ A missing, failed or ambiguous page leaves last-good bytes and dates unchanged.
 
 The existing daily 09:17 UTC data-steward workflow has an independent hosted
 Node 24 `official-hours` job. It generates the catalog, compact map hours,
-coverage/review reports and places release manifest, then uses the existing
-credential-isolated publisher on `bot/official-library-hours`. The eight-file
-output boundary is explicitly shared by the existing CI dispatcher and status
+coverage/review reports and places release file, then uses the existing
+credential-isolated publisher on `bot/official-library-hours`. The exact
+output list is explicitly shared by the existing CI dispatcher and status
 bridge. The normal required verify/style checks still apply.
 
 Only a refresh whose exact reviewed weekly hours, identities, source bindings,

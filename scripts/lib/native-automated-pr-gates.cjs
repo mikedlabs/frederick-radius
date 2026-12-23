@@ -5,7 +5,7 @@ const AUTOMATED_PR_ALLOWED_PATHS = {
   'bot/official-library-hours': [
     'docs/coverage-scorecard.md',
     'docs/hours-refresh-review.md',
-    'src/data/data-release.json',
+    'src/data/releases/places.json',
     'src/data/event-venue-photo-credits.json',
     'src/data/place-refresh-identities.json',
     'src/data/places-client-hours.json',
@@ -19,7 +19,7 @@ const AUTOMATED_PR_ALLOWED_PATHS = {
   'bot/data-steward': [
     'docs/coverage-scorecard.md',
     'docs/hours-refresh-review.md',
-    'src/data/data-release.json',
+    'src/data/releases/places.json',
     'src/data/event-venue-photo-credits.json',
     'src/data/place-refresh-identities.json',
     'src/data/places-client-hours.json',
@@ -28,14 +28,14 @@ const AUTOMATED_PR_ALLOWED_PATHS = {
     'src/data/places-hours-refresh.json',
   ],
   'bot/transit-steward': [
-    'src/data/data-release.json',
+    'src/data/releases/transit.json',
     'src/data/transit-network.json',
     'src/data/transit-trips.json',
     'src/data/transit.json',
   ],
   'bot/curated-place-enrichment': [
     'audit/google-enrichment-attempts.json',
-    'src/data/data-release.json',
+    'src/data/releases/places.json',
     'src/data/event-venue-photo-credits.json',
     'src/data/place-refresh-identities.json',
     'src/data/places-client-hours.json',
@@ -45,7 +45,7 @@ const AUTOMATED_PR_ALLOWED_PATHS = {
   ],
   'bot/business-info-refresh': [
     'src/data/business-info.json',
-    'src/data/data-release.json',
+    'src/data/releases/places.json',
     'src/data/descriptions.json',
     'src/data/event-venue-photo-credits.json',
     'src/data/places-client-hours.json',
@@ -54,20 +54,20 @@ const AUTOMATED_PR_ALLOWED_PATHS = {
   ],
   'bot/municipal-civic-refresh': ['src/data/municipal-civic.json'],
   'bot/venue-event-refresh': [
-    'src/data/data-release.json',
+    'src/data/releases/venue-events.json',
     'src/data/venue-event-source-inventory.json',
     'src/data/venue-event-source-state.json',
     'src/data/venue-events.json',
   ],
   'bot/venue-native-refresh': [
-    'src/data/data-release.json',
+    'src/data/releases/venue-events.json',
     'src/data/venue-event-source-inventory.json',
     'src/data/venue-event-source-state.json',
     'src/data/venue-events.json',
   ],
   'bot/google-photo-attribution-backfill': [
     'docs/coverage-scorecard.md',
-    'src/data/data-release.json',
+    'src/data/releases/places.json',
     'src/data/event-venue-photo-credits.json',
     'src/data/place-refresh-identities.json',
     'src/data/places-client-hours.json',
@@ -77,7 +77,7 @@ const AUTOMATED_PR_ALLOWED_PATHS = {
   ],
   'bot/official-commerce-link-refresh': [
     'src/data/business-info.json',
-    'src/data/data-release.json',
+    'src/data/releases/places.json',
     'src/data/event-venue-photo-credits.json',
     'src/data/places-client-hours.json',
     'src/data/places-client.json',

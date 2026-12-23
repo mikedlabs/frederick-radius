@@ -11,9 +11,16 @@ import PLACES_RAW from "../src/data/places-client.json" with { type: "json" };
 import SCORES from "../src/data/copy-scores.json" with { type: "json" };
 import { buildCopyScorecard, parseCopyScorecard } from "../scripts/lib/copy-scorecard";
 import {
+  getPlaceBySlug,
   publicPlaces,
   type PlaceCardData,
 } from "../src/lib/loaders/places";
+import { isInSeason } from "../src/lib/place-season";
+import {
+  isManualPlaceOperationalCorrection,
+  isManualPlaceStatusReviewCurrent,
+  manualPlaceStatusOverride,
+} from "../src/lib/place-status-overrides";
 import {
   approvedPlaceDescription,
   type PlaceDescriptionEntry,
@@ -147,10 +154,17 @@ test("valid cached classifications keep their original computation clock", () =>
 test("every committed approval passes the public loader trust boundary", () => {
   const descriptions = DESCRIPTIONS_RAW as Record<string, PlaceDescriptionEntry>;
   const places = new Map(publicPlaces().map((place) => [place.slug, place]));
+  // The app hides a place when its status review lapses or its season ends.
+  // Its approved copy is still correct and shows again when the place returns.
+  const hiddenByDate = (slug: string) => {
+    const correction = manualPlaceStatusOverride(slug);
+    return !isInSeason({ slug }) ||
+      (isManualPlaceOperationalCorrection(correction) && !isManualPlaceStatusReviewCurrent(correction));
+  };
   const failures: string[] = [];
   for (const [slug, entry] of Object.entries(descriptions)) {
     if (entry.status !== "approved") continue;
-    const place = places.get(slug);
+    const place = places.get(slug) ?? (hiddenByDate(slug) ? getPlaceBySlug(slug) : undefined);
     if (!place || !approvedPlaceDescription(slug, place.name)) {
       failures.push(slug);
     }

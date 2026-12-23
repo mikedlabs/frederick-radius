@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { freshHoursInstant } from "../../tests/utils/freshHoursInstant";
 import { chainBrandKey } from "./category-ranking";
+import { MANUAL_PLACE_STATUS_OVERRIDES } from "./place-status-overrides";
 import {
   buildWantAnswer,
   partitionWant,
@@ -614,6 +615,25 @@ const openAt = (slug: string, distance_m: number, feature_score: number): WC => 
   open_status: { state: "open" } as WC["open_status"],
   distance_m,
   feature_score,
+});
+
+describe("buildWantAnswer and a lapsed status review", () => {
+  it("stops offering a place the day after its reviewed open status expires", () => {
+    const slug = "gravel-and-grind-frederick";
+    MANUAL_PLACE_STATUS_OVERRIDES[slug] = {
+      status: "operational", effective_at: "2026-10-01", review_after: "2026-11-01",
+      source: "https://example.com/declared-status-fixture", note: "Declared test evidence.",
+    };
+    try {
+      const offered = (iso: string) => JSON.stringify(
+        buildWantAnswer("coffee", null, { lng: -77.4109, lat: 39.4137 }, new Date(iso)),
+      ).includes(`"slug":"${slug}"`);
+      expect(offered("2026-11-01T15:00:00Z")).toBe(true);
+      expect(offered("2026-11-02T15:00:00Z")).toBe(false);
+    } finally {
+      delete MANUAL_PLACE_STATUS_OVERRIDES[slug];
+    }
+  });
 });
 
 describe("approxHeroIndex", () => {

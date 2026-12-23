@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { validateCommittedTransit } from "../scripts/validate-transit-data";
 import {
   validateFrederickTransitArtifacts,
   validateMarcGtfsRows,
@@ -349,6 +350,50 @@ describe("MARC schedule artifact validation", () => {
     expect(atEasternMidnight.map((issue) => issue.code)).toContain(
       "expired_calendar",
     );
+  });
+
+  it("reports an ended weekly timetable even when holiday dates run past it", () => {
+    const fixture = marcFixture();
+    fixture.calendar.weekday.end = "20260731";
+    fixture.staticFeed.serviceWindowEnd = "2026-11-26";
+    fixture.exceptions = { "20261126": { added: [], removed: ["weekday"] } };
+
+    expect(
+      validateMarcScheduleArtifact(fixture, marcStationStops, NOW).map(
+        (issue) => issue.code,
+      ),
+    ).toEqual(["expired_calendar"]);
+  });
+});
+
+describe("validate:transit-data modes", () => {
+  const LATER = new Date("2036-01-01T12:00:00Z");
+
+  it.each(["--frederick", "--marc"])(
+    "%s rejects a collector result that is old or has ended",
+    (mode) => {
+      expect(() => validateCommittedTransit(mode, LATER)).toThrow(
+        /\[stale_snapshot\][\s\S]*\[expired_calendar\]/,
+      );
+    },
+  );
+
+  it("--all only warns about age, so passing days cannot block a pull request", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      expect(() => validateCommittedTransit("--all", LATER)).not.toThrow();
+      const lines = warn.mock.calls.flat().join("\n");
+      expect(lines).toContain("Frederick TransIT needs a newer download");
+      expect(lines).toContain("MARC schedule needs a newer download");
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it("--all still rejects a snapshot dated in the future", () => {
+    expect(() =>
+      validateCommittedTransit("--all", new Date("2020-01-01T12:00:00Z")),
+    ).toThrow("[future_snapshot]");
   });
 });
 

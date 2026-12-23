@@ -64,6 +64,24 @@ const DESCRIPTIONS = DESCRIPTIONS_RAW as Record<string, PlaceDescriptionEntry>;
 const SOURCE_BY_SLUG = new Map(
   SOURCE_PLACES.map((place) => [place.slug, place]),
 );
+
+/** The app hides a reviewed 24-hour schedule once its review ends, and
+ * production data health names the ones coming due, so a passing date is not a
+ * defect in this data. Hours checked after the review ended are: the build
+ * should have withheld them. */
+function hoursCheckedAfterReviewEnded(place: PlaceCardData): boolean {
+  const entry =
+    REVIEWED_ALL_WEEK_24H_VISITABILITY[
+      place.slug as keyof typeof REVIEWED_ALL_WEEK_24H_VISITABILITY
+    ];
+  if (!entry) return false;
+  const checkedAt = new Date(place.hours_updated_at ?? "");
+  return (
+    Number.isNaN(checkedAt.getTime()) ||
+    !is24hVisitabilityReviewCurrent(entry.review_after, checkedAt)
+  );
+}
+
 type Severity = "critical" | "high" | "medium" | "low";
 type Gate = {
   id: string;
@@ -224,22 +242,14 @@ const GATES: Gate[] = [
           !Object.hasOwn(REVIEWED_ALL_WEEK_24H_VISITABILITY, p.slug),
       );
       const exemptions = Object.entries(REVIEWED_ALL_WEEK_24H_VISITABILITY);
-      const stalePublished = allWeek247.filter((place) => {
-        const entry =
-          REVIEWED_ALL_WEEK_24H_VISITABILITY[
-            place.slug as keyof typeof REVIEWED_ALL_WEEK_24H_VISITABILITY
-          ];
-        return Boolean(
-          entry && !is24hVisitabilityReviewCurrent(entry.review_after),
-        );
-      });
+      const stalePublished = allWeek247.filter(hoursCheckedAfterReviewEnded);
       const reviewedWithheld = exemptions.filter(
         ([slug]) => !publishedSlugs.has(slug),
       );
       return {
         pass: unreviewed.length === 0 && stalePublished.length === 0,
-        observed: `${unreviewed.length} unreviewed published; ${stalePublished.length} stale published; ${reviewedWithheld.length} reviewed schedules safely withheld; ${allWeek247.length} published`,
-        expect: "0 unreviewed or stale all-week 24/7 schedules published",
+        observed: `${unreviewed.length} unreviewed published; ${stalePublished.length} checked after their review ended; ${reviewedWithheld.length} reviewed schedules safely withheld; ${allWeek247.length} published`,
+        expect: "0 all-week 24/7 schedules published without a review that covered their check",
       };
     },
   },
@@ -255,19 +265,11 @@ const GATES: Gate[] = [
         (p) =>
           !Object.hasOwn(REVIEWED_ALL_WEEK_24H_VISITABILITY, p.slug),
       );
-      const stale = extended.filter((place) => {
-        const entry =
-          REVIEWED_ALL_WEEK_24H_VISITABILITY[
-            place.slug as keyof typeof REVIEWED_ALL_WEEK_24H_VISITABILITY
-          ];
-        return Boolean(
-          entry && !is24hVisitabilityReviewCurrent(entry.review_after),
-        );
-      });
+      const stale = extended.filter(hoursCheckedAfterReviewEnded);
       return {
         pass: unreviewed.length === 0 && stale.length === 0,
-        observed: `${unreviewed.length} unreviewed; ${stale.length} stale-reviewed of ${extended.length} published schedules with a 20+ hour window`,
-        expect: "0 unreviewed or stale-reviewed near-all-day windows published",
+        observed: `${unreviewed.length} unreviewed; ${stale.length} checked after their review ended, of ${extended.length} published schedules with a 20+ hour window`,
+        expect: "0 near-all-day windows published without a review that covered their check",
       };
     },
   },

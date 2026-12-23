@@ -1,20 +1,34 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import {
+  appendFileSync,
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 import ts from "typescript";
 
+import { dataReleaseId } from "./data-release-version.mjs";
 import {
   DATA_RELEASE_STREAMS,
   PLACE_RELEASE_ARTIFACTS,
-  dataReleaseId,
+  dataReleasePath,
   inspectArtifact,
   loadDataRelease,
   refreshDataReleaseStream,
   sha256,
   repositoryRootFromModule,
   validateDataRelease,
+  writeDataReleaseStream,
 } from "./data-release.mjs";
 
 const FIXED_PROMOTION = "2026-08-12T12:00:00Z";
@@ -70,7 +84,7 @@ test("the state reference layer cannot be promoted with changed metadata", () =>
 });
 
 function fixtureManifest(root) {
-  let manifest = { schema_version: 1, streams: {} };
+  let manifest = { streams: {} };
   for (const streamName of Object.keys(DATA_RELEASE_STREAMS)) {
     manifest = refreshDataReleaseStream(
       manifest,
@@ -82,6 +96,16 @@ function fixtureManifest(root) {
   return manifest;
 }
 
+function releasedFixtureRoot() {
+  const root = fixtureRoot();
+  const manifest = fixtureManifest(root);
+  mkdirSync(join(root, "src/data/releases"));
+  for (const streamName of Object.keys(manifest.streams)) {
+    writeDataReleaseStream(manifest, streamName, root);
+  }
+  return root;
+}
+
 test("checked-in promoted data manifest matches every protected artifact", () => {
   const root = repositoryRootFromModule();
   const result = validateDataRelease(loadDataRelease(root), root);
@@ -89,16 +113,77 @@ test("checked-in promoted data manifest matches every protected artifact", () =>
   assert.match(result.dataVersion, /^sha256:[0-9a-f]{64}$/);
 });
 
-test("the recorded public data version must match the protected artifacts", () => {
+test("the public data version changes when any one stream changes", () => {
   const root = fixtureRoot();
   const manifest = fixtureManifest(root);
-  const result = validateDataRelease(
-    { ...manifest, data_version: "sha256:stale" },
-    root,
-  );
+  const versions = Object.entries(DATA_RELEASE_STREAMS).map(([streamName, [path]]) => {
+    appendFileSync(join(root, path), "\n");
+    return dataReleaseId(refreshDataReleaseStream(manifest, streamName, root, FIXED_PROMOTION));
+  });
+  assert.equal(new Set([dataReleaseId(manifest), ...versions]).size, versions.length + 1);
+});
 
-  assert.equal(result.dataVersion, null);
-  assert.ok(result.errors.some((error) => /data_version differs/.test(error)));
+test("a missing, extra or malformed release file fails validation", () => {
+  const root = releasedFixtureRoot();
+  const path = join(root, dataReleasePath("transit"));
+  const extra = join(root, "src/data/releases/surprise.json");
+  const release = JSON.parse(readFileSync(path, "utf8"));
+  const validate = () => validateDataRelease(loadDataRelease(root), root);
+  assert.deepEqual(validate().errors, []);
+
+  for (const [content, error] of [
+    [null, "transit must contain an object"],
+    [[], "transit must contain an object"],
+    ["text", "transit must contain an object"],
+    [{ ...release, schema_version: undefined }, "transit.schema_version must be 1, received undefined"],
+    [{ ...release, promoted_at: "today" }, "transit.promoted_at must be an ISO UTC timestamp"],
+    [{ ...release, artifacts: {} }, "transit.artifacts must be an array"],
+    [{ ...release, artifacts: release.artifacts.slice(1) }, "transit is missing src/data/transit.json"],
+  ]) {
+    writeFileSync(path, JSON.stringify(content));
+    assert.deepEqual(validate(), { errors: [error], dataVersion: null });
+  }
+
+  writeFileSync(path, "{");
+  assert.throws(validate, /src\/data\/releases\/transit\.json is not valid JSON/);
+  rmSync(path);
+  assert.deepEqual(validate(), { errors: ["missing required stream: transit"], dataVersion: null });
+
+  writeFileSync(path, JSON.stringify(release));
+  writeFileSync(extra, JSON.stringify(release));
+  assert.deepEqual(validate(), { errors: ["unknown stream: surprise"], dataVersion: null });
+  rmSync(extra);
+  writeFileSync(join(root, "src/data/releases/transit.json.orig"), "");
+  assert.throws(validate, /transit\.json\.orig is not a release file/);
+});
+
+test("two streams refreshed from the same starting point change no file in common", () => {
+  const start = releasedFixtureRoot();
+  for (const script of ["scripts/data-release.mjs", "scripts/lib/data-release.mjs", "scripts/lib/data-release-version.mjs"]) {
+    cpSync(join(repositoryRootFromModule(), script), join(start, script));
+  }
+  const refresh = (streamName) => {
+    const root = mkdtempSync(join(tmpdir(), "radius-data-release-"));
+    cpSync(start, root, { recursive: true });
+    appendFileSync(join(root, DATA_RELEASE_STREAMS[streamName][0]), "\n");
+    execFileSync(process.execPath, ["scripts/data-release.mjs", "--write", "--stream", streamName], { cwd: root });
+    const changed = readdirSync(root, { recursive: true }).filter((path) =>
+      statSync(join(root, path)).isFile() &&
+      !(existsSync(join(start, path)) && readFileSync(join(start, path)).equals(readFileSync(join(root, path)))),
+    );
+    return { root, changed: changed.sort() };
+  };
+
+  const transit = refresh("transit");
+  const venues = refresh("venue-events");
+  assert.deepEqual(transit.changed, ["src/data/releases/transit.json", "src/data/transit.json"]);
+  assert.deepEqual(venues.changed, ["src/data/releases/venue-events.json", "src/data/venue-event-source-inventory.json"]);
+
+  // Both refreshes together are a valid release without another promotion.
+  for (const { root, changed } of [transit, venues]) {
+    for (const path of changed) cpSync(join(root, path), join(start, path));
+  }
+  assert.deepEqual(validateDataRelease(loadDataRelease(start), start).errors, []);
 });
 
 test("the place release covers canonical server and place-page inputs", () => {
@@ -244,7 +329,7 @@ test("refreshing one stream preserves the other stream promotions", () => {
 
   assert.equal(updated.streams.places.promoted_at, "2026-08-13T12:00:00Z");
   assert.equal(updated.streams["venue-events"].promoted_at, FIXED_PROMOTION);
-  assert.equal(updated.data_version, dataReleaseId(updated));
+  assert.equal(dataReleaseId(updated), dataReleaseId(manifest));
 });
 
 
@@ -273,7 +358,7 @@ for (const recordsPath of ["src/data/credited-local-place-photos.ts", "src/lib/o
 
     const promoted = refreshDataReleaseStream(manifest, "places", root, "2026-08-13T12:00:00Z");
     assert.deepEqual(validateDataRelease(promoted, root).errors, []);
-    assert.notEqual(promoted.data_version, manifest.data_version);
+    assert.notEqual(dataReleaseId(promoted), dataReleaseId(manifest));
     assert.equal(promoted.streams.places.artifacts.find((artifact) => artifact.path === recordsPath).records, null);
     for (const [name, stream] of Object.entries(manifest.streams)) {
       if (name !== "places") assert.deepEqual(promoted.streams[name], stream);
@@ -303,7 +388,7 @@ for (const photoPath of PLACE_RELEASE_ARTIFACTS.filter((path) => /\.(jpg|webp)$/
 
     const promoted = refreshDataReleaseStream(manifest, "places", root, "2026-08-13T12:00:00Z");
     assert.deepEqual(validateDataRelease(promoted, root).errors, []);
-    assert.notEqual(promoted.data_version, manifest.data_version);
+    assert.notEqual(dataReleaseId(promoted), dataReleaseId(manifest));
     assert.equal(promoted.streams.places.artifacts.find((artifact) => artifact.path === photoPath).records, null);
     for (const [name, stream] of Object.entries(manifest.streams)) {
       if (name !== "places") assert.deepEqual(promoted.streams[name], stream);
@@ -354,7 +439,7 @@ for (const imagePath of [
     assert.ok(result.errors.every(error => error.includes(imagePath)));
     const promoted = refreshDataReleaseStream(manifest, "places", root, "2026-08-13T12:00:00Z");
     assert.deepEqual(validateDataRelease(promoted, root).errors, []);
-    assert.notEqual(promoted.data_version, manifest.data_version);
+    assert.notEqual(dataReleaseId(promoted), dataReleaseId(manifest));
     for (const [name, stream] of Object.entries(manifest.streams)) {
       if (name !== "places") assert.deepEqual(promoted.streams[name], stream);
     }

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 type VehiclesPayload = {
   vehicles: Array<{
@@ -67,6 +67,11 @@ async function readLoadedSnapshot(
 
   return live.useLiveVehicles();
 }
+
+// An ordinary Wednesday. The feed reports no buses on a day without service.
+beforeEach(() => {
+  vi.setSystemTime(new Date("2026-07-08T16:00:00Z"));
+});
 
 afterEach(() => {
   unsubscribe?.();

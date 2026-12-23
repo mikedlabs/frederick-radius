@@ -1,14 +1,17 @@
 import { createHash } from "node:crypto";
 import {
   lstatSync,
+  readdirSync,
   readFileSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, extname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { dataReleaseId } from "./data-release-version.mjs";
+
 export const DATA_RELEASE_SCHEMA_VERSION = 1;
-export const DATA_RELEASE_MANIFEST_PATH = "src/data/data-release.json";
+const DATA_RELEASE_DIRECTORY = "src/data/releases";
 
 /**
  * Server place truth is not a single JSON file yet. `places.ts` composes the
@@ -133,9 +136,8 @@ export const PLACE_RELEASE_ARTIFACTS = Object.freeze([
 
 /**
  * The promoted data boundary is deliberately small and follows the snapshots
- * the application already ships. Each stream can be refreshed and reviewed
- * independently; the application data version is the deterministic digest of
- * all stream artifacts at build time.
+ * the application already ships. Each stream has its own release file, so two
+ * streams can be refreshed and merged on the same day without a conflict.
  */
 export const DATA_RELEASE_STREAMS = Object.freeze({
   amenities: Object.freeze([
@@ -164,6 +166,10 @@ export const DATA_RELEASE_STREAMS = Object.freeze({
     "src/data/venue-events.json",
   ]),
 });
+
+export function dataReleasePath(streamName) {
+  return `${DATA_RELEASE_DIRECTORY}/${streamName}.json`;
+}
 
 export function repositoryRootFromModule() {
   return resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -250,45 +256,9 @@ function isIsoTimestamp(value) {
   );
 }
 
-function artifactFingerprint(streamName, artifact) {
-  return [
-    streamName,
-    artifact.path,
-    artifact.sha256,
-    String(artifact.records),
-    String(artifact.bytes),
-  ].join("\0");
-}
-
-export function dataReleaseId(manifest) {
-  const lines = [];
-  for (const streamName of Object.keys(DATA_RELEASE_STREAMS).sort()) {
-    const stream = manifest?.streams?.[streamName];
-    const artifacts = [...(stream?.artifacts ?? [])].sort((a, b) =>
-      String(a?.path).localeCompare(String(b?.path)),
-    );
-    for (const artifact of artifacts) {
-      lines.push(artifactFingerprint(streamName, artifact));
-    }
-  }
-  return `sha256:${sha256(lines.join("\n"))}`;
-}
-
 export function validateDataRelease(manifest, root = repositoryRootFromModule()) {
   const errors = [];
-  if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)) {
-    return { errors: ["manifest must contain an object"], dataVersion: null };
-  }
-  if (manifest.schema_version !== DATA_RELEASE_SCHEMA_VERSION) {
-    errors.push(
-      `schema_version must be ${DATA_RELEASE_SCHEMA_VERSION}, received ${String(manifest.schema_version)}`,
-    );
-  }
-  const streams = manifest.streams;
-  if (!streams || typeof streams !== "object" || Array.isArray(streams)) {
-    return { errors: [...errors, "streams must contain an object"], dataVersion: null };
-  }
-
+  const { streams } = manifest;
   const expectedStreamNames = Object.keys(DATA_RELEASE_STREAMS).sort();
   const actualStreamNames = Object.keys(streams).sort();
   for (const streamName of expectedStreamNames) {
@@ -303,8 +273,17 @@ export function validateDataRelease(manifest, root = repositoryRootFromModule())
   }
 
   for (const streamName of expectedStreamNames) {
+    if (!actualStreamNames.includes(streamName)) continue;
     const stream = streams[streamName];
-    if (!stream || typeof stream !== "object" || Array.isArray(stream)) continue;
+    if (!stream || typeof stream !== "object" || Array.isArray(stream)) {
+      errors.push(`${streamName} must contain an object`);
+      continue;
+    }
+    if (stream.schema_version !== DATA_RELEASE_SCHEMA_VERSION) {
+      errors.push(
+        `${streamName}.schema_version must be ${DATA_RELEASE_SCHEMA_VERSION}, received ${String(stream.schema_version)}`,
+      );
+    }
     if (!isIsoTimestamp(stream.promoted_at)) {
       errors.push(`${streamName}.promoted_at must be an ISO UTC timestamp`);
     }
@@ -368,23 +347,29 @@ export function validateDataRelease(manifest, root = repositoryRootFromModule())
     }
   }
 
-  const computedDataVersion = dataReleaseId(manifest);
-  if (manifest.data_version !== computedDataVersion) {
-    errors.push(
-      `data_version differs from the promoted artifacts: manifest=${String(manifest.data_version)} computed=${computedDataVersion}`,
-    );
-  }
-
   return {
     errors,
-    dataVersion: errors.length === 0 ? computedDataVersion : null,
+    dataVersion: errors.length === 0 ? dataReleaseId(manifest) : null,
   };
 }
 
+/** Read every release file. Validation reports a missing or unknown stream. */
 export function loadDataRelease(root = repositoryRootFromModule()) {
-  const manifestPath = pathWithinRoot(root, DATA_RELEASE_MANIFEST_PATH);
-  const bytes = readFileSync(manifestPath, "utf8");
-  return JSON.parse(bytes);
+  const names = readdirSync(pathWithinRoot(root, DATA_RELEASE_DIRECTORY))
+    .filter((name) => !name.startsWith("."));
+  return {
+    streams: Object.fromEntries(names.map((name) => {
+      const path = `${DATA_RELEASE_DIRECTORY}/${name}`;
+      if (!name.endsWith(".json")) throw new Error(`${path} is not a release file`);
+      try {
+        const stream = JSON.parse(readFileSync(pathWithinRoot(root, path), "utf8"));
+        return [name.slice(0, -".json".length), stream];
+      } catch (error) {
+        const detail = error instanceof Error ? error.message : String(error);
+        throw new Error(`${path} is not valid JSON: ${detail}`);
+      }
+    })),
+  };
 }
 
 export function refreshDataReleaseStream(
@@ -398,24 +383,26 @@ export function refreshDataReleaseStream(
   if (!isIsoTimestamp(promotedAt)) {
     throw new Error("promotedAt must be an ISO UTC timestamp");
   }
-  const refreshed = {
-    ...manifest,
-    schema_version: DATA_RELEASE_SCHEMA_VERSION,
+  return {
     streams: {
-      ...(manifest?.streams ?? {}),
+      ...manifest.streams,
       [streamName]: {
+        schema_version: DATA_RELEASE_SCHEMA_VERSION,
         promoted_at: promotedAt,
         artifacts: paths.map((path) => inspectArtifact(root, path)),
       },
     },
   };
-  return {
-    ...refreshed,
-    data_version: dataReleaseId(refreshed),
-  };
 }
 
-export function writeDataRelease(manifest, root = repositoryRootFromModule()) {
-  const manifestPath = pathWithinRoot(root, DATA_RELEASE_MANIFEST_PATH);
-  writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+/** Write one stream and leave every other release file alone. */
+export function writeDataReleaseStream(
+  manifest,
+  streamName,
+  root = repositoryRootFromModule(),
+) {
+  writeFileSync(
+    pathWithinRoot(root, dataReleasePath(streamName)),
+    `${JSON.stringify(manifest.streams[streamName], null, 2)}\n`,
+  );
 }

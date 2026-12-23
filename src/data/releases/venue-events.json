@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "promoted_at": "2026-12-22T08:28:07.908Z",
+  "artifacts": [
+    {
+      "path": "src/data/venue-event-source-inventory.json",
+      "sha256": "91db8278d46e932671cd43c2929f8c93025eafc30b2509f4a4e38f40b3df7434",
+      "records": 131,
+      "bytes": 79189
+    },
+    {
+      "path": "src/data/venue-event-source-state.json",
+      "sha256": "8f6544d1692e59d2baed262394ffa68e204fa05324fa55006494f44b0a0d84b3",
+      "records": 2,
+      "bytes": 3286
+    },
+    {
+      "path": "src/data/venue-events.json",
+      "sha256": "91db8278d46e932671cd43c2929f8c93025eafc30b2509f4a4e38f40b3df7434",
+      "records": 131,
+      "bytes": 79189
+    }
+  ]
+}

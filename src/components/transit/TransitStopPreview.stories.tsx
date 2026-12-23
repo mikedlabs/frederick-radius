@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { usePathname } from "@storybook/nextjs-vite/navigation.mock";
 import { useRef, useState } from "react";
 import { expect, waitFor, within } from "storybook/test";
+import { countyServiceCancelled } from "@/lib/transit-service-calendar";
 import TransitStopPreview from "./TransitStopPreview";
 import type { SelectedStop } from "./StopArrivalsPopup";
 
@@ -96,7 +97,10 @@ async function check(context: Parameters<NonNullable<Story["play"]>>[0], enlarge
     const close = controls.getByRole("button", { name: `Close arrivals at ${STOP.name}` });
     const use = controls.getByRole("button", { name: "Use this stop" });
     await physical(close); await physical(use);
-    if (args.state === "unavailable") {
+    if (countyServiceCancelled(Date.now())) {
+      // On a day without county service the sheet gives the notice, not arrivals.
+      await expect(controls.getByRole("link", { name: "Read the county transit bulletin" })).toBeVisible();
+    } else if (args.state === "unavailable") {
       await expect(controls.getByText(/Live arrivals are unavailable/)).toBeVisible();
       const source = controls.getByRole("link", { name: "Check the official schedule" });
       expect(source).toHaveAttribute("href", "https://www.frederickcountymd.gov/207/Transit-Routes-Schedule-Information");

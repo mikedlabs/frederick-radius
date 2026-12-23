@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import CLIENT from "@/data/places-client.json" with { type: "json" };
@@ -11,7 +11,8 @@ import { indexWebsiteHoursArtifact } from "@/lib/website-hours";
 import OFFICIAL from "@/data/places-official-hours.json" with { type: "json" };
 import { publicPlaces, decoratePlace, hoursRefreshForAcceptedIdentity } from "@/lib/loaders/places";
 import { parseGoogleHours } from "@/lib/googleHours";
-import { validateDataRelease } from "./lib/data-release.mjs";
+import { isClientPlaceListed } from "@/lib/place-operational-policy";
+import { loadDataRelease, validateDataRelease } from "./lib/data-release.mjs";
 import { buildListingMaintenanceReport, renderListingMaintenanceMarkdown, type HoursInventory, type MaintenancePlace } from "./lib/listing-maintenance";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -34,7 +35,8 @@ export function loadListingHours(now: Date) {
   const source = new Map(publicPlaces().map((place) => [place.slug, place]));
   const googleObservations: (string | undefined)[] = [];
   const inventory: Record<string, HoursInventory> = {};
-  const places = (CLIENT as unknown as MaintenancePlace[]).map((client) => {
+  const listed = (CLIENT as unknown as MaintenancePlace[]).filter((client) => isClientPlaceListed(client, now));
+  const places = listed.map((client) => {
     const raw = source.get(client.slug);
     if (!raw) throw new Error(`Promoted client slug has no canonical source: ${client.slug}`);
     const canonical = decoratePlace(raw, undefined, now);
@@ -61,14 +63,13 @@ export function loadListingHours(now: Date) {
 export function runListingMaintenanceReport(args: string[] = process.argv.slice(2)) {
   const options = parseMaintenanceArguments(args);
   const now = new Date();
-  const manifest = JSON.parse(readFileSync(resolve(ROOT, "src/data/data-release.json"), "utf8"));
-  const validation = validateDataRelease(manifest, ROOT);
-  if (validation.errors.length) throw new Error(`Promoted artifact validation failed: ${validation.errors.join("; ")}`);
+  const { dataVersion, errors } = validateDataRelease(loadDataRelease(ROOT), ROOT);
+  if (!dataVersion) throw new Error(`Promoted artifact validation failed: ${errors.join("; ")}`);
   const actualSha = execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim();
   if (options.gitSha && options.gitSha !== actualSha) throw new Error("Supplied revision differs from the checked-out report source.");
   const gitSha = options.gitSha ?? actualSha;
   const readModelState = execFileSync("git", ["status", "--porcelain", "--untracked-files=all"], { cwd: ROOT, encoding: "utf8" }).trim() ? "working_tree" : "committed";
-  const report = { ...buildListingMaintenanceReport({ ...loadListingHours(now), gitSha, dataVersion: manifest.data_version,
+  const report = { ...buildListingMaintenanceReport({ ...loadListingHours(now), gitSha, dataVersion,
     candidateLimit: options.candidateLimit,
     localAssetExists: (src) => { const file = resolve(ROOT, "public", `.${src}`); return file.startsWith(`${resolve(ROOT, "public")}/`) && existsSync(file); } }), read_model_state: readModelState };
   if (options.outputDir) {

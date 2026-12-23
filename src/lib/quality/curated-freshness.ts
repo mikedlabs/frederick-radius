@@ -14,8 +14,19 @@ import VENUE_EVENTS from "@/data/venue-events.json";
 import FIELD_NOTES from "@/data/field-notes.json";
 import CLIFFNOTES from "@/data/town-cliffnotes.json";
 import HOURS_REFRESH from "@/data/places-hours-refresh.json";
+import MARC_SCHEDULE from "@/data/marc-schedule.json";
+import TRANSIT from "@/data/transit.json";
 import { HOURS_MAX_AGE_DAYS } from "@/lib/hours-freshness";
+import {
+  is24hVisitabilityReviewCurrent,
+  REVIEWED_ALL_WEEK_24H_VISITABILITY,
+} from "@/lib/hours-visitability";
 import { googleHoursRefreshRuntimeEnabled } from "@/lib/google-maps-policy";
+import { easternDayKey } from "@/lib/tz";
+import {
+  MARC_SNAPSHOT_MAX_AGE_DAYS,
+  TRANSIT_SNAPSHOT_MAX_AGE_DAYS,
+} from "../../../scripts/lib/transit-data-validation";
 
 const DAY = 86_400_000;
 
@@ -35,6 +46,8 @@ const DAY = 86_400_000;
  */
 export const HOURS_SNAPSHOT_MAX_AGE_DAYS = HOURS_MAX_AGE_DAYS - 2;
 export const VENUE_SNAPSHOT_MAX_AGE_DAYS = 10;
+/** Notice given before a dated fact stops showing, so a person can renew it. */
+const EXPIRY_NOTICE_DAYS = 14;
 
 type VenueFreshnessRow = {
   venue_slug?: string;
@@ -115,6 +128,57 @@ export function snapshotFreshnessAnomaly(
         source,
         kind: "snapshot_expired",
         detail: `Newest verified row is ${age} days old (limit ${maxAgeDays}). ${remediation}`,
+      }
+    : null;
+}
+
+/**
+ * MARC departures come from one committed timetable. After its last weekly day
+ * the app says times are unavailable, so its end matters as much as its age.
+ */
+export function marcScheduleAnomaly(
+  schedule: { generatedAt: string; calendar: Record<string, { end: string }> },
+  now: Date,
+): Anomaly | null {
+  const source = "marc-schedule.json";
+  const remediation =
+    "Run the Build MARC schedule workflow and merge its pull request.";
+  const ends = Object.values(schedule.calendar)
+    .map(({ end }) => end.replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3"))
+    .sort()
+    .at(-1);
+  if (!ends || ends < easternDayKey(new Date(now.getTime() + EXPIRY_NOTICE_DAYS * DAY))) {
+    return {
+      source,
+      kind: "snapshot_expired",
+      detail: ends
+        ? `The MARC timetable's last day is ${ends}. After it, the app shows MARC times as unavailable. ${remediation}`
+        : `The MARC timetable has no weekly calendar. ${remediation}`,
+    };
+  }
+  return snapshotFreshnessAnomaly(
+    source,
+    [schedule.generatedAt],
+    now,
+    MARC_SNAPSHOT_MAX_AGE_DAYS,
+    remediation,
+  );
+}
+
+/** A listing reviewed as open 24 hours loses its hours when the review ends. */
+export function visitabilityReviewAnomaly(
+  reviews: Record<string, { review_after: string }>,
+  now: Date,
+): Anomaly | null {
+  const noticeEnd = new Date(now.getTime() + EXPIRY_NOTICE_DAYS * DAY);
+  const due = Object.entries(reviews)
+    .filter(([, { review_after }]) => !is24hVisitabilityReviewCurrent(review_after, noticeEnd))
+    .map(([slug, { review_after }]) => `${slug} (${review_after})`);
+  return due.length > 0
+    ? {
+        source: "24-hour listing reviews",
+        kind: "verification_stale",
+        detail: `${due.length}/${Object.keys(reviews).length} need a recheck. Their hours are hidden after the date shown: ${due.join(", ")}. Check each source in src/lib/hours-visitability.ts and renew its date.`,
       }
     : null;
 }
@@ -202,6 +266,22 @@ export function curatedFreshnessAnomalies(now: Date = new Date()): Anomaly[] {
       kind: "verification_stale",
       detail: `${staleTowns}/${towns.length} towns verified more than ${WINDOW_DAYS} days ago.`,
     });
+  }
+
+  // 4. Dates that no longer fail a pull request: the age of both transit
+  // schedules, and 24-hour hours the app hides once their review ends.
+  for (const anomaly of [
+    snapshotFreshnessAnomaly(
+      "transit.json",
+      [TRANSIT.generatedAt],
+      now,
+      TRANSIT_SNAPSHOT_MAX_AGE_DAYS,
+      "Run the Transit steward workflow and check that its pull request merged.",
+    ),
+    marcScheduleAnomaly(MARC_SCHEDULE, now),
+    visitabilityReviewAnomaly(REVIEWED_ALL_WEEK_24H_VISITABILITY, now),
+  ]) {
+    if (anomaly) out.push(anomaly);
   }
 
   return out;

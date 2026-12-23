@@ -4,7 +4,23 @@ import {
   activeServiceIds,
   nextScheduled,
 } from "@/lib/integrations/marcTrains";
+import SCHEDULE from "@/data/marc-schedule.json";
 import { MARC_STATIONS, stationForStopId, MARC_STOP_IDS } from "@/data/marc-stations";
+import { brunswickHolidayService } from "@/lib/transit-service-calendar";
+
+/** The last ordinary day with this weekday (0 = Monday) in the committed
+ * timetable. A robot replaces that file, so no fixed date stays covered. */
+function ordinaryDay(weekday: number): string {
+  const end = Object.values(SCHEDULE.calendar).map((row) => row.end).sort().at(-1)!;
+  const day = new Date(`${end.slice(0, 4)}-${end.slice(4, 6)}-${end.slice(6)}T12:00:00Z`);
+  for (;;) {
+    const date = day.toISOString().slice(0, 10), ymd = date.replaceAll("-", "");
+    if ((day.getUTCDay() + 6) % 7 === weekday && !(ymd in SCHEDULE.exceptions) && !brunswickHolidayService(date)) return ymd;
+    day.setUTCDate(day.getUTCDate() - 1);
+  }
+}
+const THURSDAY = ordinaryDay(3);
+const SATURDAY = ordinaryDay(5);
 
 describe("MARC station data", () => {
   it("has the four county stations with eb/wb stop ids", () => {
@@ -53,18 +69,14 @@ describe("etNowParts", () => {
 describe("activeServiceIds (real schedule)", () => {
   // 101B is the Brunswick weekday service (Mon-Fri) seen in the data.
   it("includes weekday service on a weekday, not on a weekend", () => {
-    // 2026-05-28 is a Thursday → weekday index 3.
-    const thu = activeServiceIds("20260528", 3);
+    const thu = activeServiceIds(THURSDAY, 3);
     expect(thu?.has("101B")).toBe(true);
-    // 2026-05-30 is a Saturday → weekday index 5.
-    const sat = activeServiceIds("20260530", 5);
+    const sat = activeServiceIds(SATURDAY, 5);
     expect(sat?.has("101B")).toBe(false);
   });
 
-  it("excludes a service outside its date range", () => {
-    // Far future, past every calendar end_date (2026-12-31).
-    const future = activeServiceIds("20300101", 0);
-    expect(future?.has("101B")).toBe(false);
+  it("answers unknown, not empty, for a date the timetable does not cover", () => {
+    expect(activeServiceIds("20400102", 0)).toBeNull();
   });
 });
 
@@ -72,7 +84,7 @@ describe("nextScheduled (Frederick eb, real schedule)", () => {
   const FRED_EB = "11944";
 
   it("returns the morning trains in order from start of day", () => {
-    const active = activeServiceIds("20260528", 3)!; // Thursday
+    const active = activeServiceIds(THURSDAY, 3)!;
     const deps = nextScheduled(FRED_EB, 0, active, 5);
     expect(deps.length).toBeGreaterThan(0);
     // Sorted ascending by minute.
@@ -83,19 +95,19 @@ describe("nextScheduled (Frederick eb, real schedule)", () => {
   });
 
   it("only returns departures at or after the given time", () => {
-    const active = activeServiceIds("20260528", 3)!;
+    const active = activeServiceIds(THURSDAY, 3)!;
     const deps = nextScheduled(FRED_EB, 6 * 60 + 30, active, 5); // 6:30am
     expect(deps.every((d) => d.min >= 6 * 60 + 30)).toBe(true);
   });
 
   it("returns nothing after the last morning train", () => {
-    const active = activeServiceIds("20260528", 3)!;
+    const active = activeServiceIds(THURSDAY, 3)!;
     const deps = nextScheduled(FRED_EB, 23 * 60, active, 5); // 11pm
     expect(deps).toEqual([]);
   });
 
   it("never returns two departures with the same time and headsign", () => {
-    const active = activeServiceIds("20260528", 3)!;
+    const active = activeServiceIds(THURSDAY, 3)!;
     const deps = nextScheduled(FRED_EB, 0, active, 10);
     const keys = deps.map((d) => `${d.t}|${d.headsign}`);
     expect(new Set(keys).size).toBe(keys.length);

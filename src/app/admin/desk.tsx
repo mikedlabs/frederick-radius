@@ -10,7 +10,7 @@ import { plausibleKeys, fetchAggregate } from "@/lib/integrations/plausible-stat
 import { PLACES } from "@/data/places";
 import VENUE_EVENTS from "@/data/venue-events.json" with { type: "json" };
 import TRANSIT from "@/data/transit.json" with { type: "json" };
-import DATA_RELEASE_RAW from "@/data/data-release.json" with { type: "json" };
+import PLACES_RELEASE from "@/data/releases/places.json" with { type: "json" };
 import { getNeedsReviewPlaces } from "@/lib/loaders/places";
 import { getNeedsReviewEvents } from "@/lib/loaders/events";
 import { easternDayKey } from "@/lib/tz";
@@ -274,7 +274,7 @@ function datasetTones(): { total: number; fresh: number; aging: number; stale: n
     // The protected derived scorecard is revalidated with the places release.
     // Unchanged classifications keep their computation clock; source clocks
     // remain independent and are never renewed by this release timestamp.
-    ageOf(DATA_RELEASE_RAW.streams.places.promoted_at, 7, 21).tone,
+    ageOf(PLACES_RELEASE.promoted_at, 7, 21).tone,
     "none", // human corrections
     "fresh", // event seeds (dates audited Jul 2026)
     "none", // collections

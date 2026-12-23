@@ -86,8 +86,9 @@ export function etNowParts(now: Date): {
 /**
  * Service IDs running on a given Eastern date: those whose weekly
  * calendar covers the weekday and date range, then calendar_dates
- * exceptions applied (removed pulled out, added folded in). A reviewed
- * reduced service with insufficient GTFS support returns null.
+ * exceptions applied (removed pulled out, added folded in). Null means the
+ * schedule cannot say: a reviewed reduced service with insufficient GTFS
+ * support, or a date the published timetable does not cover.
  */
 export function activeServiceIds(
   ymd: string,
@@ -110,6 +111,8 @@ export function activeServiceIds(
       || countyRows.some((row) => row.svc !== id && ex?.added.includes(row.svc))) return null;
     return new Set([id]);
   }
+  const covered = Object.values(sched.calendar).some((c) => c.start <= ymd && ymd <= c.end);
+  if (!covered && !ex) return null;
   for (const [svc, c] of Object.entries(sched.calendar)) {
     if (c.days[weekday] === 1 && ymd >= c.start && ymd <= c.end) active.add(svc);
   }

@@ -98,37 +98,34 @@ jobs:
             // which would silently discard newer reviewed data. So compare the
             // two revisions and fail only when the delta intersects the
             // publish surface. The surface is allowed_paths PLUS every file
-            // tracked by the release manifest when the manifest itself is
-            // being published, because the manifest digests files beyond
-            // allowed_paths and a benign-looking merge to one of those would
-            // land this PR with a digest mismatch and a red verify.
+            // listed in the release files among them, because a release file
+            // digests files beyond allowed_paths and a benign-looking merge to
+            // one of those would land this PR with a digest mismatch and a red
+            // verify. A merge in another data stream touches neither.
             //
             // Everything here fails CLOSED: an unreadable comparison, an
-            // oversized delta, or an unreadable manifest all abort exactly as
-            // before.
+            // oversized delta, or an unreadable release file all abort.
             const allowed = (process.env.ALLOWED_PATHS || '')
               .split('\n').map((line) => line.trim()).filter(Boolean);
             const surface = new Set(allowed);
-            if (allowed.includes('src/data/data-release.json')) {
+            for (const path of allowed.filter((entry) => entry.startsWith('src/data/releases/'))) {
               try {
-                const manifest = await github.rest.repos.getContent({
+                const release = await github.rest.repos.getContent({
                   owner: context.repo.owner,
                   repo: context.repo.repo,
-                  path: 'src/data/data-release.json',
+                  path,
                   ref: head,
                 });
-                const parsed = JSON.parse(
-                  Buffer.from(manifest.data.content, 'base64').toString('utf8'),
+                const { artifacts } = JSON.parse(
+                  Buffer.from(release.data.content, 'base64').toString('utf8'),
                 );
-                for (const stream of Object.values(parsed.streams || {})) {
-                  for (const artifact of stream.artifacts || []) {
-                    if (artifact && typeof artifact.path === 'string') {
-                      surface.add(artifact.path);
-                    }
-                  }
+                if (!Array.isArray(artifacts) || artifacts.length === 0
+                  || artifacts.some((artifact) => typeof artifact?.path !== 'string')) {
+                  throw new Error(`${path} does not list its files`);
                 }
+                for (const artifact of artifacts) surface.add(artifact.path);
               } catch (error) {
-                core.setFailed(`Main moved and the release manifest could not be read to prove the movement safe (${error.message}). Retry from the current main branch.`);
+                core.setFailed(`Main moved and ${path} could not be read to prove the movement safe (${error.message}). Retry from the current main branch.`);
                 return;
               }
             }
@@ -271,37 +268,34 @@ jobs:
             // which would silently discard newer reviewed data. So compare the
             // two revisions and fail only when the delta intersects the
             // publish surface. The surface is allowed_paths PLUS every file
-            // tracked by the release manifest when the manifest itself is
-            // being published, because the manifest digests files beyond
-            // allowed_paths and a benign-looking merge to one of those would
-            // land this PR with a digest mismatch and a red verify.
+            // listed in the release files among them, because a release file
+            // digests files beyond allowed_paths and a benign-looking merge to
+            // one of those would land this PR with a digest mismatch and a red
+            // verify. A merge in another data stream touches neither.
             //
             // Everything here fails CLOSED: an unreadable comparison, an
-            // oversized delta, or an unreadable manifest all abort exactly as
-            // before.
+            // oversized delta, or an unreadable release file all abort.
             const allowed = (process.env.ALLOWED_PATHS || '')
               .split('\n').map((line) => line.trim()).filter(Boolean);
             const surface = new Set(allowed);
-            if (allowed.includes('src/data/data-release.json')) {
+            for (const path of allowed.filter((entry) => entry.startsWith('src/data/releases/'))) {
               try {
-                const manifest = await github.rest.repos.getContent({
+                const release = await github.rest.repos.getContent({
                   owner: context.repo.owner,
                   repo: context.repo.repo,
-                  path: 'src/data/data-release.json',
+                  path,
                   ref: head,
                 });
-                const parsed = JSON.parse(
-                  Buffer.from(manifest.data.content, 'base64').toString('utf8'),
+                const { artifacts } = JSON.parse(
+                  Buffer.from(release.data.content, 'base64').toString('utf8'),
                 );
-                for (const stream of Object.values(parsed.streams || {})) {
-                  for (const artifact of stream.artifacts || []) {
-                    if (artifact && typeof artifact.path === 'string') {
-                      surface.add(artifact.path);
-                    }
-                  }
+                if (!Array.isArray(artifacts) || artifacts.length === 0
+                  || artifacts.some((artifact) => typeof artifact?.path !== 'string')) {
+                  throw new Error(`${path} does not list its files`);
                 }
+                for (const artifact of artifacts) surface.add(artifact.path);
               } catch (error) {
-                core.setFailed(`Main moved and the release manifest could not be read to prove the movement safe (${error.message}). Retry from the current main branch.`);
+                core.setFailed(`Main moved and ${path} could not be read to prove the movement safe (${error.message}). Retry from the current main branch.`);
                 return;
               }
             }
