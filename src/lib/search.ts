@@ -707,6 +707,9 @@ export type SearchOptions = {
   now?: Date;
 };
 
+/** The page of emergency numbers, which leads the results of an emergency. */
+export const EMERGENCY_PAGE_HIT: SearchHit = { type: "page", page: APP_PAGES.find(({ href }) => href === "/emergency")!, score: 1 };
+
 /** Pre-tokenized page registry — the app's own guides/tools as search
  *  hits ("public restroom" → Amenities, "post office" → Shipping).
  *  Multi-word keywords match ONLY as typed phrases — splitting "water

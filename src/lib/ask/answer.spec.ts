@@ -667,12 +667,25 @@ describe("askFrederick structured answers", () => {
     const pet = await askFrederick("My dog ate chocolate. I need an emergency vet", downtown);
     expect(pet.usedModel).toBe(false);
     expect(pet.sources.some((source) => source.name === "ASPCA Animal Poison Control")).toBe(true);
-    expect(pet.actions?.some((action) => action.href === "/emergency")).toBe(true);
+    expect(pet.actions?.some((action) => action.href === "/emergency#pets")).toBe(true);
 
     const human = await askFrederick("Who do I call for a possible poisoning?", downtown);
     expect(human.answer).toContain("1-800-222-1222");
     expect(human.actions?.some((action) => action.href === "tel:+18002221222")).toBe(true);
     expect(human.actions?.some((action) => action.href === "sms:911")).toBe(true);
+  });
+
+  it.each([
+    ["i want to die", ["988", "3016622255", "911"], ["988", "301-662-2255", "911"], "tel:988"],
+    ["my husband hits me", ["3016628800", "911"], ["301-662-8800", "911"], "tel:+13016628800"],
+    ["i smell gas in my kitchen", ["911"], ["get outside first", "911"], "tel:911"],
+    ["my dog was hit by a car", ["(301) 200-8185", "(301) 662-2273"], ["24/7 animal ERs"], "tel:+13012008185"],
+  ])("answers %j with the number to call first and no list of businesses", async (question, phones, words, call) => {
+    const result = await askFrederick(question, downtown);
+    expect(result.sources.flatMap((source) => source.phone ?? []).slice(0, phones.length)).toEqual(phones);
+    expect(result.sources.some((source) => source.href.startsWith("/places/"))).toBe(false);
+    for (const part of words) expect(result.answer).toContain(part);
+    expect(result.actions?.find((action) => action.href?.startsWith("tel:"))?.href).toBe(call);
   });
 
   it("offers Frederick County Text-to-911 for a human emergency", async () => {

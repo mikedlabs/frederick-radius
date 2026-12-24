@@ -221,6 +221,25 @@ describe("/api/ask location policy", () => {
     );
   });
 
+  it.each([
+    "my friend collapsed on the trail",
+    "my power is out and I smell gas",
+    "there was a crash on route 15 and he is not breathing",
+  ])("answers %j before any forecast, outage or road report", async (query) => {
+    const answer = "Call 911 now.";
+    mocks.readJsonBodyWithLimit.mockResolvedValue({ ok: true, value: { query } });
+    mocks.askFrederick.mockResolvedValue({ status: "matches", configured: true, usedModel: false, answer, sources: [] });
+    mocks.getNwsAlertsResult.mockRejectedValue(new Error("not in an emergency"));
+
+    const body = await (await POST(request())).json();
+
+    expect(body.answer).toBe(answer);
+    expect(mocks.askFrederick).toHaveBeenCalledOnce();
+    for (const source of [mocks.getNwsAlertsResult, mocks.getAirQuality, mocks.getFrederickOutagesResult, mocks.getCurrentSituationSnapshot]) {
+      expect(source).not.toHaveBeenCalled();
+    }
+  });
+
   it("honors an explicit whole-county scope even when device coordinates are present", async () => {
     mocks.readJsonBodyWithLimit.mockResolvedValue({
       ok: true,

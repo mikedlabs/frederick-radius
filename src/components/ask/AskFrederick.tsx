@@ -38,6 +38,7 @@ import { readCachedPosition, useGeolocation } from "@/hooks/useGeolocation";
 import { answerCanLocalize } from "@/lib/ask/localize";
 import { useFollowedSlugs } from "@/hooks/useFollows";
 import { contextualizeAskQuery } from "@/lib/ask/followup";
+import { emergencyRequestKind } from "@/lib/ask/emergency";
 import { readAskFitContext } from "@/lib/ask/fit";
 import type {
   AskAction,
@@ -291,6 +292,7 @@ export function nearbyQueryNeedsAreaChoice(
   selectedScope: Scope | null,
   hasDevicePosition: boolean,
 ): boolean {
+  if (emergencyRequestKind(query)) return false;
   const explicitlyNearby = queryNeedsNearbyContext(query);
   if (!explicitlyNearby && !queryIsLocalDiscovery(query)) return false;
   const explicitScope = explicitAreaInQuery(query);

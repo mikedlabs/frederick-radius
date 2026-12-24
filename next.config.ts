@@ -511,7 +511,7 @@ const nextConfig: NextConfig = {
       { source: "/cameras", destination: "/pulse", permanent: true },
       { source: "/scanner", destination: "/pulse", permanent: true },
       { source: "/rivers", destination: "/parks", permanent: true },
-      { source: "/emergency-vet", destination: "/emergency", permanent: true },
+      { source: "/emergency-vet", destination: "/emergency#pets", permanent: true },
       // Push notifications were retired in November 2026. The alert settings
       // page is gone, and its one surviving control (phone feedback) now
       // lives on /settings.

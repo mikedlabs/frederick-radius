@@ -72,6 +72,23 @@ const EMERGENCY: DepartmentContact[] = [
     website: "https://988lifeline.org/",
     phone: "988",
   },
+  {
+    // Both local lines read on the organizations' own sites on Dec 22, 2026.
+    slug: "frederick-county-hotline",
+    jurisdiction: "emergency",
+    name: "Frederick County Hotline",
+    about: "The Mental Health Association's local crisis line. Its walk-in crisis center at 340 Montevue Lane is free. Both 24/7.",
+    website: "https://www.fcmha.org/walk-in-crisis-services",
+    phone: "3016622255",
+  },
+  {
+    slug: "heartly-house",
+    jurisdiction: "emergency",
+    name: "Heartly House",
+    about: "Confidential help with domestic violence, sexual assault, child abuse, or trafficking. 24/7.",
+    website: "https://heartlyhouse.org/get-help/24-hour-hotline-intervention/",
+    phone: "3016628800",
+  },
   POISON_CONTROL,
   {
     slug: "frederick-health-hospital",
@@ -89,8 +106,8 @@ const EMERGENCY: DepartmentContact[] = [
     slug: "pet-emergency",
     jurisdiction: "emergency",
     name: "Pet emergency",
-    about: "The two 24/7 animal ERs, urgent care, and pet poison lines. Verified.",
-    website: "/emergency",
+    about: "The two 24/7 animal ERs in Frederick and the pet poison lines.",
+    website: "/emergency#pets",
   },
 ];
 
@@ -362,6 +379,16 @@ const STATE: DepartmentContact[] = [
     website: "https://mva.maryland.gov/",
     phone: "4107687000",
   },
+  {
+    // The number on the page of the county's Department of Social Services, read
+    // Dec 22, 2026. The page promises 24 hours for reports about children only.
+    slug: "abuse-neglect-reports",
+    jurisdiction: "state",
+    name: "Abuse and neglect reports",
+    about: "Report the abuse or neglect of a child or a vulnerable adult. Reports about children are taken 24/7.",
+    website: "https://dhs.maryland.gov/local-offices/frederick-county/",
+    phone: "18009177383",
+  },
 ];
 
 export const DEPARTMENTS: readonly DepartmentContact[] = [
@@ -417,7 +444,7 @@ const TOPIC_BY_SLUG: Record<string, TopicId> = {
   // Health & family
   "county-health": "health", "county-aging": "health",
   "county-family-services": "health", "city-housing-human-services": "health",
-  "county-housing": "health",
+  "county-housing": "health", "abuse-neglect-reports": "health",
   // Money, taxes & records
   "city-finance": "money", "county-courts": "money",
   // Parks & recreation
@@ -448,6 +475,7 @@ export function isEssential(slug: string): boolean {
  *  never overclaims that a regular office is open. */
 const OPEN_24_7: ReadonlySet<string> = new Set([
   "emergency-911", "suicide-crisis-988", "poison-control",
+  "frederick-county-hotline", "heartly-house",
   "frederick-health-hospital", "pet-emergency",
   "city-frederick-police", "county-sheriff", "city-public-works",
 ]);

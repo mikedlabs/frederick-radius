@@ -9,6 +9,7 @@ import {
   Phone,
 } from "lucide-react";
 import { DEPARTMENTS, FREDERICK_HEALTH_URGENT_CARE_URL, POISON_CONTROL } from "@/data/departments";
+import { PET_CARE_FACILITIES, PET_POISON_LINES } from "@/data/pet-emergency";
 import { formatPhone, telHref } from "@/lib/format/usPhone";
 import { clientPlaceBySlug } from "@/lib/loaders/places-client";
 import { clientPlaceOperationalState } from "@/lib/place-operational-policy";
@@ -17,12 +18,12 @@ import CountySheltersSection from "@/components/emergency/CountySheltersSection"
 export const metadata: Metadata = {
   title: "Emergency & urgent care",
   description:
-    "Where to get emergency help around Frederick County, including calling or texting 911, the Frederick Health Hospital ER, urgent care, poison control, and the 988 crisis line.",
+    "Where to get emergency help around Frederick County: 911 by call or text, the Frederick Health Hospital ER, urgent care, poison and crisis lines, and 24-hour animal ERs.",
   alternates: { canonical: "/emergency" },
   ...socialMetadata({
     title: "Emergency & urgent care",
     description:
-      "Where to get emergency help around Frederick County, including calling or texting 911, the Frederick Health Hospital ER, urgent care, poison control, and the 988 crisis line.",
+      "Where to get emergency help around Frederick County: 911 by call or text, the Frederick Health Hospital ER, urgent care, poison and crisis lines, and 24-hour animal ERs.",
     url: "/emergency",
   }),
 };
@@ -93,6 +94,7 @@ export default function EmergencyPage() {
   const nine11 = bySlug("emergency-911");
   const tollHouse = clientPlaceBySlug("frederick-health-urgent-care");
   const crisis = bySlug("suicide-crisis-988");
+  const localLines = ["frederick-county-hotline", "heartly-house", "abuse-neglect-reports"].flatMap((slug) => bySlug(slug) ?? []);
   const cityPolice = bySlug("city-frederick-police");
   const sheriff = bySlug("county-sheriff");
   const hospital = bySlug("frederick-health-hospital");
@@ -216,6 +218,7 @@ export default function EmergencyPage() {
               </div>
             </div>
           ) : null}
+          {localLines.map((local) => <LineRow key={local.slug} {...local} />)}
         </div>
       </section>
 
@@ -301,6 +304,25 @@ export default function EmergencyPage() {
           All Frederick Health urgent care locations and hours
           <ExternalLink className="h-3 w-3" aria-hidden />
         </a>
+      </section>
+
+      {/* Search, Who to call, and Ask all send pet emergencies here. */}
+      <section id="pets" aria-label="Pet emergency" className="scroll-mt-24 space-y-2">
+        <h2 className="text-[20px] font-bold tracking-tight" style={{ color: "var(--app-ink)" }}>
+          Pet emergency
+        </h2>
+        <p className="text-[13px] leading-relaxed" style={{ color: "var(--app-ink-2)" }}>
+          Call ahead, or on the way if someone else is driving. &ldquo;Animal hospital&rdquo; in a name
+          usually means a clinic with regular hours, not an emergency room.
+        </p>
+        <div className="flex flex-col gap-2">
+          {PET_CARE_FACILITIES.map(({ name, hours, address, town, policy, phone, url }) => (
+            <LineRow key={name} name={name} about={[hours, `${address}, ${town}`, policy].filter(Boolean).join(". ").replace("..", ".")} phone={phone} website={url} />
+          ))}
+          {PET_POISON_LINES.map(({ name, phone }) => (
+            <LineRow key={name} name={name} about="Call before you drive if your pet may have been poisoned. 24/7. There may be a fee." phone={phone} />
+          ))}
+        </div>
       </section>
 
       <section aria-label="Non-emergency police" className="space-y-2">

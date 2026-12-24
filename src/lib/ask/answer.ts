@@ -103,7 +103,7 @@ import {
 import { fieldNotesFor, placesWithFieldHappyHour } from "@/lib/loaders/fieldNotes";
 import { isCurrentOffer, offerSource, venueOpenForOffer } from "@/lib/offer-confidence";
 import { parseSearchQualifiers } from "@/lib/search/qualifiers";
-import { FREDERICK_HEALTH_URGENT_CARE_URL, POISON_CONTROL } from "@/data/departments";
+import { DEPARTMENTS, FREDERICK_HEALTH_URGENT_CARE_URL, POISON_CONTROL } from "@/data/departments";
 import { formatPhone, telHref } from "@/lib/format/usPhone";
 import { PET_CARE_FACILITIES, PET_POISON_LINES } from "@/data/pet-emergency";
 import { emergencyRequestKind, type EmergencyRequestKind } from "@/lib/ask/emergency";
@@ -491,6 +491,22 @@ function answerHappyHourRequest(
 const FREDERICK_TEXT_911_INFO =
   "https://frederickcountymd.gov/8480/Texting-9-1-1-What-to-Expect";
 
+const helpLine = (slug: string, reason?: string): AskSource => {
+  const { name, website, phone } = DEPARTMENTS.find((department) => department.slug === slug)!;
+  return {
+    slug, name, category: "emergency", href: website, eyebrow: "Official 24/7 help",
+    reason: reason ?? formatPhone(phone!), phone, confidence: "high",
+  };
+};
+const call911 = (reason: string): AskSource => ({
+  slug: "national-911", name: "Call 911", category: "emergency", href: "https://www.911.gov/calling-911/",
+  eyebrow: "Immediate emergency help", reason, phone: "911", confidence: "high",
+});
+const TEXT_911: AskSource = {
+  slug: "frederick-text-911", name: "Frederick County Text-to-911", category: "emergency", href: FREDERICK_TEXT_911_INFO,
+  eyebrow: "Official County guidance", reason: "Use if a voice call is not possible", confidence: "high",
+};
+
 function answerEmergencyRequest(
   kind: EmergencyRequestKind,
   intent: AskIntent,
@@ -532,8 +548,57 @@ function answerEmergencyRequest(
       context: context.contextLabel ?? "Frederick County",
       intent,
       actions: [
-        { label: "Open emergency contacts", kind: "open", href: "/emergency" },
+        { label: "Open emergency contacts", kind: "open", href: "/emergency#pets" },
         { label: `Call ${emergencyRooms[0].name}`, kind: "open", href: telHref(emergencyRooms[0].phone) },
+      ],
+      intelligence: { tools: ["emergency"], confidence: "high", retrieval: "keyword" },
+    };
+  }
+
+  if (kind === "abuse") {
+    const hotline = helpLine("heartly-house");
+    const reports = { ...helpLine("abuse-neglect-reports"), eyebrow: "Official state reporting line" };
+    return {
+      status: "matches",
+      configured: hasKey(),
+      usedModel: false,
+      answer: `If you are in danger now, call 911. In Frederick County, text 911 if a voice call is not possible. Heartly House answers its confidential hotline at ${hotline.reason} day and night. It helps with domestic violence, sexual assault, child abuse, and trafficking. To report abuse or neglect of a child or a vulnerable adult, call Maryland’s line at ${reports.reason}.`,
+      sources: [hotline, call911("If anyone is in danger now"), TEXT_911, reports],
+      context: "Official emergency help",
+      intent,
+      actions: [
+        { label: "Call Heartly House", kind: "open", href: telHref(hotline.phone!) },
+        { label: "Call 911", kind: "open", href: "tel:911" },
+        { label: "Text 911", kind: "open", href: "sms:911" },
+      ],
+      intelligence: { tools: ["emergency"], confidence: "high", retrieval: "keyword" },
+    };
+  }
+
+  if (kind === "crisis" || kind === "fire") {
+    const crisis = kind === "crisis";
+    const local = helpLine("frederick-county-hotline");
+    return {
+      status: "matches",
+      configured: hasKey(),
+      usedModel: false,
+      answer: crisis
+        ? `Call or text 988 now to reach the Suicide & Crisis Lifeline. It is free, confidential, and open 24/7. The Frederick County Hotline at ${local.reason} also answers day and night, and its walk-in crisis center at 340 Montevue Lane never closes. If someone is hurt or in immediate danger, call 911.`
+        : "If there is fire, smoke, or a gas smell where you are, get outside first, then call 911. In Frederick County, text 911 if a voice call is not possible. Radius cannot report an emergency for you.",
+      sources: [
+        ...(crisis ? [helpLine("suicide-crisis-988", "Call or text 988"), local] : []),
+        call911(crisis ? "If someone is hurt or in immediate danger" : "Call from outside, away from the building"),
+        TEXT_911,
+      ],
+      context: "Official emergency help",
+      intent,
+      actions: [
+        ...(crisis ? [
+          { label: "Call 988", kind: "open" as const, href: "tel:988" },
+          { label: "Text 988", kind: "open" as const, href: "sms:988" },
+        ] : []),
+        { label: "Call 911", kind: "open", href: "tel:911" },
+        ...(crisis ? [] : [{ label: "Text 911", kind: "open" as const, href: "sms:911" }]),
       ],
       intelligence: { tools: ["emergency"], confidence: "high", retrieval: "keyword" },
     };
@@ -548,8 +613,8 @@ function answerEmergencyRequest(
       answer: `Call Poison Control now at ${phone} or use its official online tool. Help is free, confidential, and available 24/7. If the person has collapsed, is having a seizure, has trouble breathing, or cannot be awakened, call 911 immediately. In Frederick County, text 911 if a voice call is not possible.`,
       sources: [
         { slug: POISON_CONTROL.slug, name: POISON_CONTROL.name, category: "emergency", href: POISON_CONTROL.website, eyebrow: "Official 24/7 help", reason: phone, phone, confidence: "high" },
-        { slug: "national-911", name: "Call 911", category: "emergency", href: "https://www.911.gov/calling-911/", eyebrow: "Immediate emergency help", reason: "For severe or life-threatening symptoms", phone: "911", confidence: "high" },
-        { slug: "frederick-text-911", name: "Frederick County Text-to-911", category: "emergency", href: FREDERICK_TEXT_911_INFO, eyebrow: "Official County guidance", reason: "Use if a voice call is not possible", confidence: "high" },
+        call911("For severe or life-threatening symptoms"),
+        TEXT_911,
       ],
       context: "Official emergency help",
       intent,
@@ -571,10 +636,7 @@ function answerEmergencyRequest(
       ? "If this may be life-threatening, call 911 now. In Frederick County, text 911 if a voice call is not possible. Radius cannot assess symptoms or show live wait times. Frederick Health Hospital’s emergency department is open 24/7 at 400 West 7th Street in Frederick."
       : "Urgent care is for problems that need prompt attention but are not life-threatening. Use Frederick Health’s official care page for locations and current hours. If symptoms are severe or this may be an emergency, call 911 instead.",
     sources: [
-      ...(emergency ? [
-        { slug: "national-911", name: "Call 911", category: "emergency", href: "https://www.911.gov/calling-911/", eyebrow: "Immediate emergency help", reason: "Call for a life-threatening emergency", phone: "911", confidence: "high" as const },
-        { slug: "frederick-text-911", name: "Frederick County Text-to-911", category: "emergency", href: FREDERICK_TEXT_911_INFO, eyebrow: "Official County guidance", reason: "Use if a voice call is not possible", confidence: "high" as const },
-      ] : []),
+      ...(emergency ? [call911("Call for a life-threatening emergency"), TEXT_911] : []),
       { slug: emergency ? "frederick-health-er" : "frederick-health-urgent-care", name: emergency ? "Frederick Health Hospital Emergency Department" : "Frederick Health urgent care", category: "health", city: "Frederick County", href: emergency ? "https://www.frederickhealth.org/services/emergency-care/" : FREDERICK_HEALTH_URGENT_CARE_URL, eyebrow: emergency ? "Hospital emergency department · Open 24/7" : "Official locations and hours", reason: emergency ? "400 West 7th Street · 240-566-3300" : "Use for non-life-threatening care", phone: emergency ? "240-566-3300" : undefined, confidence: "high" },
     ],
     context: "Official health care guidance",

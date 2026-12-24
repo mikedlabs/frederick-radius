@@ -325,6 +325,12 @@ describe("style lint source classification", () => {
     );
   });
 
+  it("does not read a search pattern as sentences", () => {
+    const rules = (copy: string) => lintSourceText("fixture.ts", `const copy = ${JSON.stringify(copy)};`).map(({ rule }) => rule);
+    expect(["snake ?bites?", "chemicals?|pesticides?", "can(?:not|'?t) breathe?"].flatMap(rules)).toEqual([]);
+    expect(rules("Good beer? Good people?")).toEqual(["stacked fragments"]);
+  });
+
   it("does not treat a factual three-item UI as a rhetorical triad", () => {
     expect(
       lintSourceText(

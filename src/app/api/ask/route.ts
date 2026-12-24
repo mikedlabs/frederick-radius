@@ -1,5 +1,6 @@
 import { NextResponse, after, type NextRequest } from "next/server";
 import { askFrederick } from "@/lib/ask/answer";
+import { emergencyRequestKind } from "@/lib/ask/emergency";
 import { recordSearchMiss } from "@/lib/telemetry/searchMiss";
 import { isRateLimited, isSameOriginMutationRequest, readJsonBodyWithLimit } from "@/lib/origin-check";
 import { roundCoord } from "@/lib/walkTime";
@@ -156,6 +157,11 @@ export async function POST(req: NextRequest) {
     approximateOrigin: null,
     approximateStatus: "missing",
   });
+  // Before every live lookup and rewrite, because "my power is out and I smell gas" is no question about the outage.
+  if (emergencyRequestKind(query)) {
+    const urgent = await askFrederick(query, { origin: context.origin, municipality: context.filterMunicipality, contextLabel: context.label });
+    return NextResponse.json(withAskResponsePresentation(urgent, query));
+  }
   if (wantsCountyPlanningApplications(query)) {
     const planning = await failSoftWithin<
       CountyDataSnapshot<CountyPlanningApplication> | null

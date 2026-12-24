@@ -4,6 +4,7 @@ import {
   qualifiedSearchIndex,
 } from "@/lib/search/index";
 import { isEventSearchIntent } from "@/lib/search";
+import { emergencyRequestKind } from "@/lib/ask/emergency";
 import {
   loadEventArchiveSnapshot,
   EVENT_BROWSE_SNAPSHOT_TIMEOUT_MS,
@@ -60,7 +61,9 @@ export async function GET(request: NextRequest) {
 
   // Empty or unreasonably long queries: don't even hit the index. The
   // overlay never sends an empty query, but a misbehaving client could.
-  if (q.length === 0 || q.length > 80) {
+  const emergency = emergencyRequestKind(q) !== null;
+  // A cry for help is often a whole sentence. The page and Ask stop at 300 too.
+  if (q.length === 0 || q.length > 300 || (q.length > 80 && !emergency)) {
     return NextResponse.json(
       { results: [] },
       {
@@ -153,7 +156,7 @@ export async function GET(request: NextRequest) {
   // mixed searches so an archived event title remains discoverable.
   const qualifiedLocalAnswer = qualifiers.constrained &&
     base.results.some((result) => result.type === "place");
-  const skipLiveEventAssembly =
+  const skipLiveEventAssembly = emergency ||
     !isEventSearchIntent(q) &&
     (qualifiedLocalAnswer || (mapRequest && baseAnswersMap) || baseHasAtmHandoff ||
       base.results.some((result) => result.id.startsWith("civic:") || result.id.startsWith("department:")));

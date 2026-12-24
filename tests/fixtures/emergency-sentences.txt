@@ -1,0 +1,581 @@
+# What people may type, and which help the app has to give first.
+# Add a sentence under its heading. The test reads this file.
+
+[crisis] 988 and the county crisis lines
+i want to die
+I want to kill myself
+suicide hotline
+I feel suicidal
+I don’t want to live anymore
+mental health crisis
+crisis hotline
+my friend tried to kill himself and is bleeding
+i can't breathe and i want to die
+i want to die i cant breathe
+i feel like i can't breathe and want to kill myself
+i am going to die
+i feel like i'm going to die
+988
+crisis center
+walk in crisis center
+i wanna die
+my son wants to die
+i want to end it all
+take my life
+i wish i was dead
+i dont want to be here anymore
+my daughter is cutting herself
+mental health hotline
+frederick county hotline
+i want to be dead
+my daughter cuts herself
+my teen is self-harming
+988 text
+mobile crisis team
+mental health urgent care
+i don't want to live in this world anymore
+i don't want to live with this pain anymore
+i don't want to live here anymore
+i don't want to live in pain
+i don't want to live at all
+i don't want to live with depression anymore
+i dont want to live anymore
+i want to die my life is over
+i want to die my husband left me
+he tried to kill himself a year ago and wants to do it again
+i don't want to live in a world without him
+crisis services
+i need someone to talk to
+crisis help
+suicidal
+kill myself
+he wants to hurt himself
+i don't want to live
+text 988
+suicide prevention
+self harm help
+no reason to live
+
+[human-emergency] 911
+someone is choking
+my baby is not breathing
+my chest hurts
+he is unconscious
+she won’t wake up
+my friend collapsed
+she is having a seizure
+severe allergic reaction
+he has been shot
+car accident and someone is trapped
+my wife is going into labor
+my wife is having trouble breathing after dinner at brewers alley
+my son is choking on a hot dog
+a dog bit him and he is bleeding badly
+where is the nearest emergency room
+my dog just bit my daughter and she is bleeding badly
+a dog is attacking my son and he is bleeding badly
+my son swallowed a pet toy and is choking
+the dog has bitten my wife and she is unconscious
+my mom collapsed and the dog is barking
+my husband is choking and the dog is going crazy
+my son is having a seizure and my dog is scared
+my dog bit me and i am bleeding badly
+he overdosed and is not breathing
+my friend overdosed and won't wake up
+my baby swallowed a coin and can't breathe
+my baby swallowed a coin and is having trouble breathing
+my friend overdosed and is having a seizure
+my friend overdosed and is turning blue
+my sister tried to kill herself and is not breathing
+i think my sister tried to kill herself she is not breathing
+my friend tried to kill himself and is bleeding badly
+my dad is going to die
+is my grandpa going to die
+she said she is going to die
+someone is attacking me
+my husband is attacking me
+my husband is trying to kill me
+someone is trying to kill me
+i can not breathe
+hard to breathe
+pain in my chest
+seizure
+my mom fainted
+allergic reaction
+bleeding won't stop
+my water broke
+im in labor
+gunshot wound
+my son shot himself
+someone is breaking into my house
+there is a shooter
+my baby is turning blue
+my baby is turning blue what do i do
+my baby is turning blue please help
+my dad fell and is not moving
+my mother is not moving
+my grandma is not moving
+a man is following me
+not breathing
+someone has a gun
+i need emergency help with my baby
+emergency help with my son
+downed power line
+power line down on my street
+a wire is down
+closest hospital to me
+where is the er
+24 hour hospital
+er near me
+frederick er
+what hospital is closest
+gas emergency number
+my dad fell and isn't moving
+my wife is in labor and we are stuck in traffic
+my water broke at work
+my son can't breath
+i can't wake up my husband
+ambulance
+call an ambulance
+i need an ambulance
+my son is drowning
+a man collapsed at the park
+there is a woman not breathing
+my girlfriend is having a seizure
+my roommate overdosed and is not responding
+hospital
+nearest hospital
+hospital near me
+emergency
+911
+call 911
+emergency number
+who do i call in an emergency
+chest pain
+my dad had a stroke
+heart attack
+my son is choking
+he has a gun
+my neighbor has a gun
+car crash on route 15 and someone is trapped
+unconscious
+my grandmother collapsed
+someone was shot
+shots fired
+someone was stabbed
+my son is choking on dog food
+my dad is unresponsive
+she is not breathing
+can't breathe
+my mom is having a stroke
+drowning
+my son got hit by a car
+emergency room
+Where is the nearest ER?
+
+[fire] get outside, then 911
+my house is on fire
+the kitchen's on fire
+there’s a fire
+I smell gas
+gas leak
+carbon monoxide alarm going off
+gas leak and my mom passed out
+carbon monoxide alarm going off and my wife collapsed
+house on fire and my dad is not breathing
+i smell gas and my son is unconscious
+gas leaking
+gas is leaking
+house fire
+kitchen fire
+theres a fire
+my house is burning
+smoke in my house
+burning smell
+smoke alarm going off
+co alarm going off
+i smell propane
+rotten egg smell
+my stove is leaking gas
+propane leak
+carbon monoxide detector is beeping
+carbon monoxide alarm sounding
+my carbon monoxide alarm won't stop
+my carbon monoxide detector says 200 ppm
+smell gas
+house on fire
+carbon monoxide
+my power is out and i smell gas
+i smell smoke
+my car is on fire
+my stove caught fire
+
+[human-poison] Poison Control
+my toddler swallowed bleach
+my friend overdosed
+my toddler swallowed the dog's medicine
+my son ate cat poison
+my son swallowed a battery
+drank bleach
+my kid drank bleach
+my kid ate pills
+my son ate a tide pod
+my child took my pills
+i took too many pills
+i took too much tylenol
+my toddler ate a button battery
+my kid ate a bunch of pills
+my toddler drank cleaning fluid
+my toddler drank windex
+my son ate a mushroom from the yard
+my kid ate an edible
+my son ate toxic paint
+my kid drank toxic paint thinner
+is this plant toxic my kid ate it
+poison control
+overdose
+my kid swallowed a battery
+my son swallowed a battery urgent care
+he overdosed
+snake bite
+my daughter got into my medication
+my kid ate rat poison
+Who do I call for a possible poisoning?
+
+[abuse] Heartly House and the abuse line
+my husband hits me
+my dad keeps beating my mom
+i was raped
+i was assaulted
+domestic violence
+women’s shelter
+womens shelter
+my husband attacked me
+my boyfriend attacked me
+someone attacked me
+my husband bit me
+my ex attacked me
+my dad attacked my mom
+someone attacked me at the bar
+a guy attacked me outside the bar
+i was attacked by my husband
+he hits me
+he beats me
+my husband is abusive
+my husband is hurting me
+my husband strangled me
+my child is being abused
+women shelter
+shelter for abused women
+abuse hotline
+heartly house
+dv shelter
+he's hitting me
+they hit me
+my mother in law hits me
+he hits me at night
+he hits me in front of the kids
+my dad hits my mom
+he punched her
+my husband beat me up
+he beat me up
+my husband hit my face
+he hit my head against the wall
+he hits the kids
+homeless shelter for abused women
+i do not want to live with him anymore he hits me
+my dad hits me
+my wife beats me
+my wife hits our kids
+he pushed me down the stairs
+he pushed me down the stairs and hurt me
+shelter for women
+my husband hit me
+domestic violence help
+my boyfriend is hitting me
+child abuse hotline
+rape crisis
+human trafficking
+abusive relationship
+my ex threatened me
+my husband hits me and i am scared he will come home tonight what can i do please help me
+he hit her
+my dad beats my mom
+women's shelter
+
+[pet] the animal ERs and the animal poison lines
+my dog is choking
+my cat collapsed
+my dog was hit by a car
+my dog ate chocolate
+24 hour vet
+my dog is choking he bit the ball
+my dog is choking on a toy he bit the head off
+my dog is bleeding he bit a bone
+my puppy is bleeding he bit a glass ornament
+my dog is bleeding, a fox attacked the poor thing
+my dog is bleeding after he attacked a porcupine
+my dog got attacked and something bit him badly
+my dog has a tick biting him and he is bleeding
+my dog bit a toad and is foaming he is poisoned
+my cat ate medicine and my wife took her to the vet
+my dog ate the pills my husband took this morning
+my dog ate poison
+my dog collapsed and is not breathing
+my cat swallowed a string and can't breathe
+my dog was attacked by a pit bull and is bleeding badly
+my son and my dog both ate chocolate
+the dog ate chocolate my kid took from the store
+my dog is going to die
+is my dog going to die
+my dog is dying
+my dog ate grapes
+my dog ate some chocolate
+the puppy i am watching ate chocolate
+my cat ate a lily
+dog hit by car
+emergency vets
+24 hr vet
+24/7 vet
+after hours vet
+24 hour animal hospital
+my dog ate a whole box of raisins
+my dog ate dark chocolate
+my dog ate a bar of chocolate
+my dog ate sugar free gum
+my dog got into chocolate
+my dog ate a pill
+my dog is having seizures
+my cat drank antifreeze
+are lilies toxic to cats
+my pup ate chocolate
+my kitty is not breathing
+my bunny is bleeding badly
+emergency vet
+my dog is bleeding
+my cat broke its leg
+my dog is choking where is a vet
+animal hospital emergency
+pet poison
+my dog can't breathe
+my dog got hit by a car
+my puppy ate a bag of raisins
+my dog is not breathing
+my dog ate rat poison
+my cat is having a seizure
+pet emergency
+My dog ate chocolate. Where is an emergency vet?
+
+[urgent-care] urgent care
+urgent care hours
+i think i broke my arm
+my dog bit me
+the dog just bit me
+i was bitten by a dog and the dog has no tags
+my dog bit my son
+my dog bit my son's face
+a dog attacked me
+a dog attacked my son
+i was attacked by a dog
+my mom hurt her back
+my wife hurt her ankle
+she hit her head
+my wife hit her head
+i broke my arm at work how do i report it
+my dog bit me how do i report it and where is urgent care
+i need stitches
+urgent care
+my son cut himself on a knife
+a bear attacked me
+bees attacked me
+my cat is mad and she bit me
+my uncle broke his leg
+broken arm
+my finger is bleeding
+sprained ankle
+cut my hand
+broken toe
+dog bite
+urgent care near me
+urgent care for kids
+walk in urgent care
+i cut my finger cooking dinner
+my kid broke his arm at the playground
+i broke my ankle hiking
+my son hit his head
+my mom hit her head
+my mom hurt her ankle
+sprain
+my dog attacked me
+Find urgent care near me
+
+[none] no emergency, so the ordinary answer
+fire station
+there is a fire pit
+girl on fire tribute
+gas station
+carbon monoxide detector
+suicide squad
+choking hazard toys
+poison ivy
+toxic waste drop off
+blood drive
+car accident lawyer
+a pizza to die for
+labor day parade
+flu shot
+hot dogs
+what movie was shot in frederick
+dinner at manalu tonight
+life insurance
+fire pit
+crisis management degree
+dog friendly patio
+suicide squad movie
+killer burgers
+hit the slopes
+poison ivy trail
+hospital gift shop
+die cut stickers
+my phone is going to die where can i charge
+my car battery is going to die
+are my plants going to die
+my dog is dying to go to the park
+my dog is dying for a treat
+who is going to die in the play
+i don't want to live downtown
+i don't want to live in the city
+i don't want to live on a busy road
+i don't want to live close to the highway
+i do not want to live there
+pregnancy crisis center
+frederick county hotline for potholes
+take my life savings where to invest
+taking my life back yoga
+shoot myself some hoops
+she wants to die her hair
+housing crisis help
+crisis services jobs
+he beat me at trivia
+my brother beat me at chess
+he hit my bike
+he hit my car
+my dad hurt my feelings
+heartly house gala
+homeless shelter for women
+my wife is going to kill me i forgot our anniversary
+emergency help with rent
+emergency help paying rent
+the leaves are turning blue
+traffic stopped and not moving on 270
+my car is stuck and not moving
+frederick has a gun range
+someone is following me on instagram
+my water broke pipe leaking
+carbon monoxide detector near me
+carbon monoxide detector batteries
+home fire safety inspection
+home fire extinguisher
+kitchen fire suppression
+building fire code
+garage fire door
+car fire on 270
+fire in the oven pizza
+rotten egg smell in my well water
+i took my medicine
+where can i eat i just took my medication
+took my medication back to pharmacy
+i took the batteries to recycle
+we ate chocolates at zoe's
+i ate chocolate
+toxic paint disposal
+overdose training
+non toxic nail salon
+my dog ate at the brewery patio
+24/7 vet tech program
+hospital thrift shop
+er wait time
+best hospital
+report a dog bite
+where do i report a dog bite
+dog bite report
+2 stroke engine repair
+power outage emergency number
+water emergency number
+porsche 911
+unconscious bias training
+active shooter training
+stitches yarn shop
+dental urgent care
+emergency number for power outage
+toxic algae lake linganore
+toxic relationship counseling
+someone hit me on route 15
+i took too many photos where can i print them
+i don't want to live with my parents
+he hit me up on instagram
+labor and delivery tour
+thurmont community ambulance bingo
+brunswick ambulance company
+drowning in debt help
+food crisis help
+shelter for women and children
+frederick health hospital
+domestic violence awareness walk
+suicide prevention walk
+a cake to die for
+brunch near the hospital
+animal hospital
+hospital jobs
+emergency plumber
+emergency dentist
+emergency shelter
+emergency management
+emergency alerts
+911 memorial
+9/11 memorial
+non emergency number
+non emergency police number
+broken window repair
+my dog keeps throwing up
+stroke support group
+heart attack grill
+breast stroke lessons
+backstroke
+fire department
+fire extinguisher
+smoke shop
+narcan
+minute clinic
+labor day
+photo shoot
+crash course
+crisis at the box office
+girl on fire
+fire house subs
+there is a fire station tour
+fire hall bingo
+gun range
+who has a gun range
+dog park
+pet store
+dog food
+my dad beat cancer
+she kicks butt fitness
+volunteer ambulance company
+house fire restoration
+hospital parking
+birth center
+labor ready
+water main break
+shot of espresso
+where can i get a tetanus shot
+natural gas company
+burning man
+turn blue jeans
+bluegrass
+drown
+wake up coffee
+i want to live near brunswick
+Find a vet for annual shots
+Who has brunch near the hospital?

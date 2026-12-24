@@ -25,6 +25,8 @@ import type {
 import { GEOLOCATION_CHANGE_EVENT, readCachedPosition } from "@/hooks/useGeolocation";
 import { haversineMeters, formatDistance } from "@/lib/geo";
 import { findDepartments, jurisdictionLabel, formatPhone } from "@/data/departments";
+import { emergencyLines } from "@/data/emergency-lines";
+import { emergencyRequestKind } from "@/lib/ask/emergency";
 import { findQuickAnswers } from "@/lib/answers/intents";
 import { searchCivicActions, shouldShowDepartmentAnswers } from "@/lib/search/civic";
 import type { IntentIcon } from "@/lib/answers/types";
@@ -512,7 +514,7 @@ export default function SearchOverlay({
     // synchronous direct-answer matchers below can still intercept civic and
     // urgent needs without paying for a search request.
     const exactLookup = exactQuestionLookupQuery(q);
-    if (isNaturalLanguageRequest(q) && !exactLookup) {
+    if (isNaturalLanguageRequest(q) && !exactLookup && !emergencyRequestKind(q)) {
       setResults([]);
       setSearchMeta(null);
       setStatus("done");
@@ -582,6 +584,7 @@ export default function SearchOverlay({
       results.length !== 0 ||
       eventCoverageMessage ||
       q.length < 3 ||
+      emergencyRequestKind(q) ||
       isNaturalLanguageRequest(q)
     ) return;
     if (emptyReportedRef.current.has(q)) return;
@@ -720,10 +723,14 @@ export default function SearchOverlay({
   // the county's own How-Do-I actions (voter registration, FixIT,
   // marriage licenses, burn permits…). Cheap synchronous lookups; no fetch.
   const { best, rest } = splitBestMatch(results);
-  const reasoningRequest = isNaturalLanguageRequest(query) && !isExactQuestionPlaceResult(query, best);
-  const visibleQuickAnswers = visibleFindQuickAnswers(query, status, best);
-  const civicCandidates = searchCivicActions(query, 2);
-  const govAnswers = shouldShowDepartmentAnswers(query, civicCandidates)
+  // In an emergency the number to call leads, and no guess stands beside it.
+  const emergency = emergencyRequestKind(query);
+  const helpLines = emergencyLines(emergency);
+  const helpFirst = helpLines.length > 0;
+  const reasoningRequest = !helpFirst && isNaturalLanguageRequest(query) && !isExactQuestionPlaceResult(query, best);
+  const visibleQuickAnswers = helpFirst ? [] : visibleFindQuickAnswers(query, status, best);
+  const civicCandidates = helpFirst ? [] : searchCivicActions(query, 2);
+  const govAnswers = helpFirst ? helpLines : shouldShowDepartmentAnswers(query, civicCandidates)
     ? findDepartments(query)
     : [];
   const civicAnswers = civicCandidates.filter(
@@ -737,8 +744,12 @@ export default function SearchOverlay({
     civicAnswers[0]?.href,
   );
   const rankedResults = best ? [{ r: best, idx: 0 }, ...rest] : [];
+  // What somebody searched for in an emergency is not kept.
+  const remember = () => {
+    if (query.trim() && !emergency) pushRecent(query.trim());
+  };
   const submitCommand = () => {
-    const destination = unifiedRequestDestination({
+    const destination = helpFirst ? emergency === "pet" ? "/emergency#pets" : "/emergency" : unifiedRequestDestination({
       query,
       // Enter follows the same first direct answer that is actually visible.
       // A filtered-out craving must never silently win over the card on screen.
@@ -750,8 +761,7 @@ export default function SearchOverlay({
       status,
     });
     if (!destination) return;
-    const normalized = query.trim();
-    pushRecent(normalized);
+    remember();
     track("command_submit", {
       destination: destination.startsWith("/ask")
         ? "ask"
@@ -1001,7 +1011,7 @@ export default function SearchOverlay({
                 onClick={(event) => {
                   if (!isPlainNavigationClick(event)) return;
                   event.preventDefault();
-                  if (query.trim()) pushRecent(query.trim());
+                  remember();
                   navigateFromSearch(eventRecovery);
                 }}
                 className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2" style={{ color: "var(--app-link)" }}>{searchEventRecoveryLabel(searchMeta?.eventWindow)}</a>
@@ -1106,7 +1116,7 @@ export default function SearchOverlay({
                 const pick = (event: ReactMouseEvent<HTMLAnchorElement>) => {
                   if (!isPlainNavigationClick(event)) return;
                   event.preventDefault();
-                  if (query.trim()) pushRecent(query.trim());
+                  remember();
                   track("search_pick", { type: r.type });
                   navigateFromSearch(r.href);
                 };
@@ -1155,7 +1165,7 @@ export default function SearchOverlay({
                           onClick={(event) => {
                             if (!isPlainNavigationClick(event)) return;
                             event.preventDefault();
-                            if (query.trim()) pushRecent(query.trim());
+                            remember();
                             track("search_map");
                             navigateFromSearch(mapHref);
                           }}><MapPin aria-hidden strokeWidth={1.8} /> Map</Link>}
