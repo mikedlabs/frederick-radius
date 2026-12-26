@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "promoted_at": "2026-12-23T01:53:49.116Z",
+  "promoted_at": "2026-12-26T07:26:51.570Z",
   "artifacts": [
     {
       "path": "src/data/transit.json",
-      "sha256": "1ef2f3f50a3b4fd2e79845806dc9dbe2dc38acf717216c8c12acba77ab4e5814",
+      "sha256": "fd759392b901294691f8dab4cc4a9c5570f1024b9a75db3a1407526938f09d7c",
       "records": 8,
       "bytes": 81032
     },
