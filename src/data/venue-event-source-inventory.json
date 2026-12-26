@@ -1331,21 +1331,6 @@
     }
   },
   {
-    "title": "Brunch with Santa",
-    "starts_at": "2026-12-20T14:30:00.990Z",
-    "ends_at": "2026-12-20T19:00:00.990Z",
-    "ticket_url": "https://www.thebanyanmd.com/livemusic/brunch-with-santa",
-    "venue_slug": "banyan",
-    "venue_name": "The Banyan",
-    "category": "family",
-    "source": {
-      "url": "https://www.thebanyanmd.com/livemusic",
-      "requestedUrl": "https://www.thebanyanmd.com/livemusic",
-      "finalUrl": "https://www.thebanyanmd.com/livemusic",
-      "fetchedAt": "2026-12-20T11:12:33.297Z"
-    }
-  },
-  {
     "title": "The Midnight Masquerade",
     "starts_at": "2027-01-01T02:00:00.275Z",
     "ends_at": "2027-01-01T06:00:00.275Z",
@@ -1357,7 +1342,7 @@
       "url": "https://www.thebanyanmd.com/livemusic",
       "requestedUrl": "https://www.thebanyanmd.com/livemusic",
       "finalUrl": "https://www.thebanyanmd.com/livemusic",
-      "fetchedAt": "2026-12-20T11:12:33.297Z"
+      "fetchedAt": "2026-12-26T11:13:35.395Z"
     }
   },
   {
@@ -1372,52 +1357,7 @@
       "url": "https://www.thebanyanmd.com/livemusic",
       "requestedUrl": "https://www.thebanyanmd.com/livemusic",
       "finalUrl": "https://www.thebanyanmd.com/livemusic",
-      "fetchedAt": "2026-12-20T11:12:33.297Z"
-    }
-  },
-  {
-    "title": "Bah Humbug",
-    "starts_at": "2026-12-20T14:00-05:00",
-    "ticket_url": "https://weinbergcenter.org/shows/bah-humbug-2026/",
-    "ticket_status": "check_tickets",
-    "venue_slug": "new-spire",
-    "venue_name": "New Spire Arts",
-    "category": "theater",
-    "source": {
-      "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
-    }
-  },
-  {
-    "title": "Bah Humbug",
-    "starts_at": "2026-12-20T18:00-05:00",
-    "ticket_url": "https://weinbergcenter.org/shows/bah-humbug-2026/",
-    "ticket_status": "check_tickets",
-    "venue_slug": "new-spire",
-    "venue_name": "New Spire Arts",
-    "category": "theater",
-    "source": {
-      "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
-    }
-  },
-  {
-    "title": "Bah Humbug",
-    "starts_at": "2026-12-21T19:30-05:00",
-    "ticket_url": "https://weinbergcenter.org/shows/bah-humbug-2026/",
-    "ticket_status": "check_tickets",
-    "venue_slug": "new-spire",
-    "venue_name": "New Spire Arts",
-    "category": "theater",
-    "source": {
-      "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:35.395Z"
     }
   },
   {
@@ -1432,7 +1372,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1447,7 +1387,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1462,7 +1402,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1477,7 +1417,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1492,7 +1432,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1507,7 +1447,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1522,7 +1462,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1537,7 +1477,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1552,7 +1492,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1567,7 +1507,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1582,7 +1522,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1597,7 +1537,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1612,7 +1552,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1627,7 +1567,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1642,7 +1582,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1657,7 +1597,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1672,7 +1612,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1687,7 +1627,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1702,7 +1642,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1717,7 +1657,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1732,7 +1672,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1747,7 +1687,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1762,7 +1702,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1777,7 +1717,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1792,7 +1732,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1807,7 +1747,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1822,7 +1762,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1837,7 +1777,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1852,7 +1792,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   },
   {
@@ -1867,7 +1807,7 @@
       "url": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "requestedUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
       "finalUrl": "https://weinbergcenter.org/performances/?venue=new-spire-arts",
-      "fetchedAt": "2026-12-20T11:12:34.639Z"
+      "fetchedAt": "2026-12-26T11:13:36.560Z"
     }
   }
 ]
