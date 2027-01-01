@@ -1,17 +1,17 @@
 {
   "source": "https://feeds.mta.maryland.gov/gtfs/marc",
   "feedDate": null,
-  "generatedAt": "2026-12-01",
+  "generatedAt": "2027-01-01",
   "staticFeed": {
     "sourceUrl": "https://feeds.mta.maryland.gov/gtfs/marc",
-    "fetchedOn": "2026-12-01",
-    "observedAt": "2026-12-01T08:05:09.338Z",
-    "sourceSha256": "abfef0a980903baf55fad38d90f73a52615050745f2be0ff6e7129df949651e5",
+    "fetchedOn": "2027-01-01",
+    "observedAt": "2027-01-01T08:04:19.723Z",
+    "sourceSha256": "b093e63b33c42489521eab05c97a68579392da904f16c047d4901ec764a07dcf",
     "serviceWindowStart": "2022-11-14",
-    "serviceWindowEnd": "2027-11-26"
+    "serviceWindowEnd": "2027-12-31"
   },
   "stations": 8,
-  "departures": 54,
+  "departures": 52,
   "calendar": {
     "102": {
       "days": [
@@ -24,7 +24,7 @@
         0
       ],
       "start": "20221114",
-      "end": "20261231"
+      "end": "20271231"
     },
     "103": {
       "days": [
@@ -37,7 +37,7 @@
         1
       ],
       "start": "20221114",
-      "end": "20261231"
+      "end": "20271231"
     },
     "104": {
       "days": [
@@ -50,7 +50,7 @@
         0
       ],
       "start": "20221114",
-      "end": "20261231"
+      "end": "20271231"
     },
     "101P": {
       "days": [
@@ -63,7 +63,7 @@
         0
       ],
       "start": "20221114",
-      "end": "20261231"
+      "end": "20271231"
     },
     "101PF": {
       "days": [
@@ -76,7 +76,7 @@
         0
       ],
       "start": "20240429",
-      "end": "20261231"
+      "end": "20271231"
     },
     "101PMT": {
       "days": [
@@ -89,7 +89,7 @@
         0
       ],
       "start": "20240429",
-      "end": "20261231"
+      "end": "20271231"
     },
     "101C": {
       "days": [
@@ -102,7 +102,7 @@
         0
       ],
       "start": "20221114",
-      "end": "20261231"
+      "end": "20271231"
     },
     "101B": {
       "days": [
@@ -115,7 +115,7 @@
         0
       ],
       "start": "20221114",
-      "end": "20261231"
+      "end": "20271231"
     },
     "101PennR": {
       "days": [
@@ -128,7 +128,7 @@
         0
       ],
       "start": "20221114",
-      "end": "20261231"
+      "end": "20271231"
     },
     "101CamdenR": {
       "days": [
@@ -141,7 +141,7 @@
         0
       ],
       "start": "20221114",
-      "end": "20261231"
+      "end": "20271231"
     },
     "101BrunswickR": {
       "days": [
@@ -154,7 +154,7 @@
         0
       ],
       "start": "20221114",
-      "end": "20261231"
+      "end": "20271231"
     },
     "101PennRP": {
       "days": [
@@ -167,7 +167,7 @@
         0
       ],
       "start": "20221114",
-      "end": "20261231"
+      "end": "20271231"
     },
     "101CamdenRP": {
       "days": [
@@ -180,7 +180,7 @@
         0
       ],
       "start": "20221114",
-      "end": "20261231"
+      "end": "20271231"
     },
     "101BrunswickRP": {
       "days": [
@@ -193,7 +193,7 @@
         0
       ],
       "start": "20221114",
-      "end": "20261231"
+      "end": "20271231"
     },
     "103Normal": {
       "days": [
@@ -206,7 +206,7 @@
         1
       ],
       "start": "20221114",
-      "end": "20261231"
+      "end": "20271231"
     },
     "103Amtrak": {
       "days": [
@@ -219,20 +219,7 @@
         0
       ],
       "start": "20221114",
-      "end": "20261231"
-    },
-    "Bruns25Special": {
-      "days": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "start": "20250206",
-      "end": "20261231"
+      "end": "20271231"
     }
   },
   "exceptions": {
@@ -379,6 +366,52 @@
         "101C",
         "101B",
         "104"
+      ]
+    },
+    "20261223": {
+      "added": [
+        "104"
+      ],
+      "removed": []
+    },
+    "20261224": {
+      "added": [
+        "101PennR",
+        "101CamdenR",
+        "101BrunswickR"
+      ],
+      "removed": [
+        "101P",
+        "101C",
+        "101B"
+      ]
+    },
+    "20261225": {
+      "added": [],
+      "removed": [
+        "101P",
+        "101C",
+        "101B",
+        "101PF",
+        "104"
+      ]
+    },
+    "20261230": {
+      "added": [
+        "104"
+      ],
+      "removed": []
+    },
+    "20261231": {
+      "added": [
+        "101PennR",
+        "101CamdenR",
+        "101BrunswickR"
+      ],
+      "removed": [
+        "101P",
+        "101C",
+        "101B"
       ]
     },
     "20270101": {
@@ -725,13 +758,6 @@
         "svc": "101B",
         "head": "MARTINSBURG",
         "trip": "Train883"
-      },
-      {
-        "t": "20:23",
-        "min": 1223,
-        "svc": "Bruns25Special",
-        "head": "MARTINSBURG",
-        "trip": "Train883S"
       }
     ],
     "11971": [
@@ -857,13 +883,6 @@
         "svc": "101B",
         "head": "MARTINSBURG",
         "trip": "Train883"
-      },
-      {
-        "t": "20:47",
-        "min": 1247,
-        "svc": "Bruns25Special",
-        "head": "MARTINSBURG",
-        "trip": "Train883S"
       }
     ]
   }
