@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-20T09:23:03.191Z",
+  "generated_at": "2027-01-02T09:23:46.289Z",
   "places": [
     {
       "slug": "10tavern-thurmont",
       "source_url": "https://tentavern.com/",
       "source_name": "10Tavern",
-      "source_sha256": "239e962d75beccb85a4dad7d6c802a7830dd0f7434dd9e607a447081b6e61f02",
-      "observed_at": "2026-12-12T09:26:01.135Z",
-      "expires_at": "2026-12-19T09:26:01.135Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "0ccfd96b540ccf9007f0cdf679574ac61cd87363204b8d7bd658d262e87cdb82",
+      "observed_at": "2027-01-02T09:22:39.313Z",
+      "expires_at": "2027-01-09T09:22:39.313Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "tentavern.com",
         "matched_fields": [
@@ -36,8 +36,8 @@
         ],
         "thu": [
           {
-            "open": "11:00",
-            "close": "22:00"
+            "open": "12:00",
+            "close": "21:00"
           }
         ],
         "fri": [
@@ -54,21 +54,62 @@
         ],
         "sun": [
           {
-            "open": "11:00",
-            "close": "21:00"
+            "open": "12:00",
+            "close": "20:00"
           }
         ]
+      }
+    },
+    {
+      "slug": "145-west-by-elizabeth-bull",
+      "source_url": "https://elizabethbull.glossgenius.com/",
+      "source_name": "145 West by Elizabeth Bull",
+      "source_sha256": "b37a40267b4fdff7a731f99fa1514e1950ccf49c460a6afa6b17d110e26eebf4",
+      "observed_at": "2027-01-02T09:23:10.948Z",
+      "expires_at": "2027-01-09T09:23:10.948Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
+      "identity_proof": {
+        "hostname": "elizabethbull.glossgenius.com",
+        "matched_fields": [
+          "phone",
+          "street"
+        ]
+      },
+      "hours": {
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thu": [
+          {
+            "open": "12:00",
+            "close": "18:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "12:00",
+            "close": "18:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "17:00"
+          }
+        ],
+        "sun": []
       }
     },
     {
       "slug": "7th-street-cafe",
       "source_url": "https://www.7thstreetsandwich.com/",
       "source_name": "7th Street Cafe",
-      "source_sha256": "4fb6c0f7e5d1089bbc57f08665f16a5cb529983316fc55cdb0b6ea0de6ec033b",
-      "observed_at": "2026-12-19T09:23:31.837Z",
-      "expires_at": "2026-12-26T09:23:31.837Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "9cbab3acae3d11493eaeeb03840a041274def712c5e45709b80077f9f193396f",
+      "observed_at": "2027-01-02T09:22:56.462Z",
+      "expires_at": "2027-01-09T09:22:56.462Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "7thstreetsandwich.com",
         "matched_fields": [
@@ -124,11 +165,11 @@
       "slug": "acnb-bank",
       "source_url": "https://www.acnb.com/personal/contact-us",
       "source_name": "Acnb Bank",
-      "source_sha256": "0d2bd21ade11aad14be33453f2e4492f9f345048d7d283f0c9230b6d10ccc517",
-      "observed_at": "2026-12-12T09:25:59.983Z",
-      "expires_at": "2026-12-19T09:25:59.983Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "9aeaea2d63c29f3ddc719e349f5c8131bb487f05f8fb48072ef627b5eb731131",
+      "observed_at": "2027-01-02T09:22:43.436Z",
+      "expires_at": "2027-01-09T09:22:43.436Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "acnb.com",
         "matched_fields": [
@@ -174,6 +215,57 @@
           }
         ],
         "sun": []
+      }
+    },
+    {
+      "slug": "airbrush-faces",
+      "source_url": "https://www.fresha.com/lvp/airbrush-faces-west-patrick-street-frederick-W49Zev",
+      "source_name": "Airbrush Faces",
+      "source_sha256": "987b700f64493e38083fe525c297eec20734ddb8f3680eb7f5d6886dac5a52ba",
+      "observed_at": "2027-01-02T09:23:16.686Z",
+      "expires_at": "2027-01-09T09:23:16.686Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
+      "identity_proof": {
+        "hostname": "fresha.com",
+        "matched_fields": [
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [],
+        "tue": [],
+        "wed": [
+          {
+            "open": "09:00",
+            "close": "17:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "09:00",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "09:00",
+            "close": "18:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "09:00",
+            "close": "18:00"
+          }
+        ]
       }
     },
     {
@@ -243,11 +335,11 @@
       "slug": "alison-j-bomba-psyd-llc",
       "source_url": "https://www.drbomba.com/",
       "source_name": "Alison J Bomba Psyd LLC",
-      "source_sha256": "fe4bc2c41783d3b04668dc142d6904c39e46493d8489b2862f7b4e31aeb36c7d",
-      "observed_at": "2026-12-12T09:25:54.673Z",
-      "expires_at": "2026-12-19T09:25:54.673Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "ebb3a406d51207fac6bd48730d6d7269120e52e97f3e4cb6c3e088bdfb54b9ba",
+      "observed_at": "2027-01-02T09:22:37.992Z",
+      "expires_at": "2027-01-09T09:22:37.992Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "drbomba.com",
         "matched_fields": [
@@ -289,11 +381,11 @@
       "slug": "andaz-modern-indian-cuisine-frederick",
       "source_url": "https://andazmd.com/contact-us/",
       "source_name": "Andaz Modern Indian Cuisine",
-      "source_sha256": "37308d299e7c7742fcbca1784ffbbf0776d66c7a7bcbcd0de586ad7b1216081a",
-      "observed_at": "2026-12-19T09:23:33.562Z",
-      "expires_at": "2026-12-26T09:23:33.562Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "983473b91245c86c84b58fc32a0afacf3518f5203832c7db9a64a8647afeeb4d",
+      "observed_at": "2027-01-02T09:23:00.251Z",
+      "expires_at": "2027-01-09T09:23:00.251Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "andazmd.com",
         "matched_fields": [
@@ -349,11 +441,11 @@
       "slug": "apples-united-church-of-christ-thurmont",
       "source_url": "https://applesucc.org/contact-us-about/",
       "source_name": "Apples United Church of Christ",
-      "source_sha256": "db64d11ad5bcaa08971065002dfa73d821486b440f298508ac0de0a7ea9c2953",
-      "observed_at": "2026-12-19T09:23:23.617Z",
-      "expires_at": "2026-12-26T09:23:23.617Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "03ee80a4e6f7450101c28510695742af1ec2712d3811e72261222c91ae6166b8",
+      "observed_at": "2027-01-02T09:22:52.908Z",
+      "expires_at": "2027-01-09T09:22:52.908Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "applesucc.org",
         "matched_fields": [
@@ -382,11 +474,11 @@
       "slug": "ardor-home",
       "source_url": "https://ardorhome.com/",
       "source_name": "Ardor Home",
-      "source_sha256": "23dbdf306427317231e239ab277b96dc0cfb6919708b4b7fb97ccc85ae688bf5",
-      "observed_at": "2026-12-12T09:26:32.725Z",
-      "expires_at": "2026-12-19T09:26:32.725Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "15285c6c5c68c6ac4a40397db682085aef1adf9758ac3c9986c69359f056147a",
+      "observed_at": "2027-01-02T09:22:47.872Z",
+      "expires_at": "2027-01-09T09:22:47.872Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "ardorhome.com",
         "matched_fields": [
@@ -496,10 +588,10 @@
       "source_url": "https://baileystreasures.com/",
       "source_name": "Baileys Treasures",
       "source_sha256": "fbfb9665d5ad57f9788264dd23693b80aacebbe2ca9b3ef454d2259de7965674",
-      "observed_at": "2026-12-19T09:23:05.011Z",
-      "expires_at": "2026-12-26T09:23:05.011Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "observed_at": "2027-01-02T09:22:50.464Z",
+      "expires_at": "2027-01-09T09:22:50.464Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "baileystreasures.com",
         "matched_fields": [
@@ -661,11 +753,11 @@
       "slug": "battery-warehouse",
       "source_url": "https://batterywarehousemaryland.com/locations/bel-air/",
       "source_name": "Battery Warehouse",
-      "source_sha256": "197ab0dd103929f3f49a6779d154882d5a97eadb717586055257d1ceba675731",
-      "observed_at": "2026-12-12T09:26:01.696Z",
-      "expires_at": "2026-12-19T09:26:01.696Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "fa0ef3976d88b9438434329b2e15edd4cc67ff462aec089eff05e11b1a23f056",
+      "observed_at": "2027-01-02T09:22:41.008Z",
+      "expires_at": "2027-01-09T09:22:41.008Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "batterywarehousemaryland.com",
         "matched_fields": [
@@ -719,10 +811,10 @@
       "source_url": "http://www.beansnbagels.com/contact.html",
       "source_name": "Beans & Bagels",
       "source_sha256": "db029be070c7816dd7c0d45560ce04b84099c0b9c7bc5390273d5a03da869623",
-      "observed_at": "2026-12-19T09:23:24.388Z",
-      "expires_at": "2026-12-26T09:23:24.388Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "observed_at": "2027-01-02T09:22:56.159Z",
+      "expires_at": "2027-01-09T09:22:56.159Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "beansnbagels.com",
         "matched_fields": [
@@ -844,14 +936,15 @@
       "slug": "birdies-bar-grill-frederick",
       "source_url": "https://www.xgolffrederick.com/birdies",
       "source_name": "Birdies Bar & Grill",
-      "source_sha256": "f0b3d7ef08014757c85a407154568b9c783b99ddd3b62277151ac28ad569cd3c",
-      "observed_at": "2026-12-12T09:26:17.350Z",
-      "expires_at": "2026-12-19T09:26:17.350Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "6188e5963c7bb92dffba036d172c532c6bf13909f3970156095a02c8d998f1b2",
+      "observed_at": "2027-01-02T09:22:44.880Z",
+      "expires_at": "2027-01-09T09:22:44.880Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "xgolffrederick.com",
         "matched_fields": [
+          "phone",
           "postal",
           "street"
         ]
@@ -859,44 +952,44 @@
       "hours": {
         "mon": [
           {
-            "open": "11:00",
+            "open": "10:00",
             "close": "22:00"
           }
         ],
         "tue": [
           {
-            "open": "11:00",
+            "open": "10:00",
             "close": "22:00"
           }
         ],
         "wed": [
           {
-            "open": "11:00",
+            "open": "10:00",
             "close": "22:00"
           }
         ],
         "thu": [
           {
-            "open": "11:00",
+            "open": "10:00",
             "close": "22:00"
           }
         ],
         "fri": [
           {
-            "open": "11:00",
+            "open": "10:00",
             "close": "23:00"
           }
         ],
         "sat": [
           {
-            "open": "22:00",
+            "open": "09:00",
             "close": "23:00"
           }
         ],
         "sun": [
           {
-            "open": "10:00",
-            "close": "20:00"
+            "open": "09:00",
+            "close": "21:00"
           }
         ]
       }
@@ -905,11 +998,11 @@
       "slug": "bjs-restaurant-brewhouse-frederick",
       "source_url": "https://www.bjsrestaurants.com/locations/md/frederick",
       "source_name": "BJ's Restaurant & Brewhouse",
-      "source_sha256": "26849a9b6d2ebf2f21549406d605ba77e4c4681d4be79d2feac3ad7ce318970f",
-      "observed_at": "2026-12-19T09:23:24.520Z",
-      "expires_at": "2026-12-26T09:23:24.520Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "7a7f6eac4bb29c2da9e28f52d4953e0756f25213aea7ff05988f7fd4017febd3",
+      "observed_at": "2027-01-02T09:22:56.193Z",
+      "expires_at": "2027-01-09T09:22:56.193Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "bjsrestaurants.com",
         "matched_fields": [
@@ -967,10 +1060,10 @@
       "source_url": "https://www.bkjuicescafe.com/",
       "source_name": "Bk Juices",
       "source_sha256": "4f3e9bfe6b26c4c9d61d3d282b2f3fd750134af3e3926fa5bb3ae2d90cec77ac",
-      "observed_at": "2026-12-19T09:23:31.883Z",
-      "expires_at": "2026-12-26T09:23:31.883Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "observed_at": "2027-01-02T09:22:56.496Z",
+      "expires_at": "2027-01-09T09:22:56.496Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "bkjuicescafe.com",
         "matched_fields": [
@@ -1022,11 +1115,11 @@
       "slug": "black-ankle-vineyards-mount-airy",
       "source_url": "https://blackankle.com/",
       "source_name": "Black Ankle Vineyards",
-      "source_sha256": "1e992ae50278fc62d31957b6a8bad17339cea1e2761ba8636ad35add8c53d39a",
-      "observed_at": "2026-12-12T09:25:55.638Z",
-      "expires_at": "2026-12-19T09:25:55.638Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "68e84cebd22e8a0d1842a861760c7297225df0a450ec0db2b301fab6b8692f2e",
+      "observed_at": "2027-01-02T09:22:38.493Z",
+      "expires_at": "2027-01-09T09:22:38.493Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "blackankle.com",
         "matched_fields": [
@@ -1084,11 +1177,11 @@
       "slug": "bollingers-restaurant-and-uncle-dirtys-brew-works-thurmont",
       "source_url": "https://bollingersrestaurant.com/",
       "source_name": "Bollinger's Restaurant and Uncle Dirtys Brew Works",
-      "source_sha256": "f14047018a47997d5f714a30eb7416f352b120aeecd78a349be7034a9a6e164f",
-      "observed_at": "2026-12-14T09:32:00.168Z",
-      "expires_at": "2026-12-21T09:32:00.168Z",
-      "coverage_from": "2026-12-14",
-      "coverage_through": "2026-12-21",
+      "source_sha256": "2c3b9778103fe641f74fd3c6c39bc74963d5c5b14046746d9e8402a624de7b46",
+      "observed_at": "2027-01-02T09:22:47.874Z",
+      "expires_at": "2027-01-09T09:22:47.874Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "bollingersrestaurant.com",
         "matched_fields": [
@@ -1148,10 +1241,10 @@
       "source_url": "https://locations.bonefishgrill.com/maryland/frederick/1305-w.-7th-street",
       "source_name": "Bonefish Grill",
       "source_sha256": "047e671777d070570eb38c94b38632de0c05d281a9756b9fed728bd034d03330",
-      "observed_at": "2026-12-19T09:23:32.032Z",
-      "expires_at": "2026-12-26T09:23:32.032Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "observed_at": "2027-01-02T09:22:56.631Z",
+      "expires_at": "2027-01-09T09:22:56.631Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "locations.bonefishgrill.com",
         "matched_fields": [
@@ -1208,11 +1301,11 @@
       "slug": "boxcar-burgers-brunswick",
       "source_url": "https://boxcarburgers.com/location/",
       "source_name": "Boxcar Burgers",
-      "source_sha256": "86d943835d68d2ba5e99df596dcf459a0942e02ed8441b28a24790550d14ff4b",
-      "observed_at": "2026-12-19T09:23:11.510Z",
-      "expires_at": "2026-12-26T09:23:11.510Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "ad6bd58f8d2f2fc4f3e890866ca7538f4e6d9705afae6264807f648644fd3172",
+      "observed_at": "2027-01-02T09:22:50.889Z",
+      "expires_at": "2027-01-09T09:22:50.889Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "boxcarburgers.com",
         "matched_fields": [
@@ -1323,14 +1416,15 @@
       "slug": "brooks-behavioral-health-services-llc",
       "source_url": "https://www.brooksbhs.com/",
       "source_name": "Brooks Behavioral Health Services LLC",
-      "source_sha256": "06d25520f1f6fce9856c054cb0979b114b516289a7c70b49d8ecf3e6764c1f7b",
-      "observed_at": "2026-12-12T09:25:55.192Z",
-      "expires_at": "2026-12-19T09:25:55.192Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "9ed0aa38edc1ffc3b5049f4aa3705f223af7a0758e6cf1b6d558dace84552787",
+      "observed_at": "2027-01-02T09:22:38.082Z",
+      "expires_at": "2027-01-09T09:22:38.082Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "brooksbhs.com",
         "matched_fields": [
+          "phone",
           "street",
           "name"
         ]
@@ -1400,10 +1494,10 @@
       "source_url": "https://brunswickpsychiatry.com/",
       "source_name": "Brunswick Psychiatry and Wellness Services",
       "source_sha256": "fd98742b11c1fa95bbce0eb2ede616a284e339579589ca13328debbb2f9031f9",
-      "observed_at": "2026-12-19T09:23:06.524Z",
-      "expires_at": "2026-12-26T09:23:06.524Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "observed_at": "2027-01-02T09:22:50.665Z",
+      "expires_at": "2027-01-09T09:22:50.665Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "brunswickpsychiatry.com",
         "matched_fields": [
@@ -1445,11 +1539,11 @@
       "slug": "brusters-real-ice-cream-frederick",
       "source_url": "https://brusters.com/locations/frederick/269/",
       "source_name": "Bruster's Real Ice Cream",
-      "source_sha256": "ddb0c3f01eda5258c93f8237975ba3e73f7d3e20ba10c7c7ce0b75ad98f4dbed",
-      "observed_at": "2026-12-12T09:26:22.901Z",
-      "expires_at": "2026-12-19T09:26:22.901Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "fa50a50ed1c7ba8548f62ce51e5e13951f8956d4c647b7a306189d25c7cc3f7c",
+      "observed_at": "2027-01-02T09:22:48.439Z",
+      "expires_at": "2027-01-09T09:22:48.439Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "brusters.com",
         "matched_fields": [
@@ -1508,14 +1602,15 @@
       "slug": "caboose-farm-thurmont",
       "source_url": "https://www.caboosefarm.net/",
       "source_name": "Caboose Farm",
-      "source_sha256": "4c173377771cd28b3c995c49674ea0cc26069c670e3b209f1013ec584b437a2e",
-      "observed_at": "2026-12-12T09:26:22.168Z",
-      "expires_at": "2026-12-19T09:26:22.168Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "59c03075bb1b0b5c18763c9fe1e0a1975c3e0ef12a061264e2e3954d20b59638",
+      "observed_at": "2027-01-02T09:22:44.702Z",
+      "expires_at": "2027-01-09T09:22:44.702Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "caboosefarm.net",
         "matched_fields": [
+          "phone",
           "postal",
           "street",
           "name"
@@ -1571,10 +1666,10 @@
       "source_url": "https://businessesusa.com/details/caboose-visitor-center-ChIJnWB",
       "source_name": "Caboose Visitor Center",
       "source_sha256": "f569bfc036a41ac213790a3d5fe6acb31461c18602c6ed5c3cf7a8d491b97e14",
-      "observed_at": "2026-12-12T09:26:22.642Z",
-      "expires_at": "2026-12-19T09:26:22.642Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "observed_at": "2027-01-02T09:22:48.059Z",
+      "expires_at": "2027-01-09T09:22:48.059Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "businessesusa.com",
         "matched_fields": [
@@ -1664,13 +1759,13 @@
     },
     {
       "slug": "cafe-nola",
-      "source_url": "http://www.cafe-nola.com/",
+      "source_url": "https://www.cafe-nola.com/",
       "source_name": "Cafe Nola",
-      "source_sha256": "75a99cf25a4a918f6aa98816e2859bc481f30ba0e47e385cd419736bd9e40e3d",
-      "observed_at": "2026-12-12T09:26:00.280Z",
-      "expires_at": "2026-12-19T09:26:00.280Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "366c04994246aa764d0e1a9cb3a3f11bdade06e5475eabf7b08de30f23ca09f1",
+      "observed_at": "2027-01-02T09:22:39.234Z",
+      "expires_at": "2027-01-09T09:22:39.234Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "cafe-nola.com",
         "matched_fields": [
@@ -1727,11 +1822,11 @@
       "slug": "carefree-kitchens-inc",
       "source_url": "https://carefreeindustries.com/",
       "source_name": "Carefree Kitchens Inc",
-      "source_sha256": "18ea31bb51f459965f04c19ab8b3a5f2780d7eae6861a676d35c33b58fef5349",
-      "observed_at": "2026-12-12T09:25:54.630Z",
-      "expires_at": "2026-12-19T09:25:54.630Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "8f5ed6abb082ecde245699bf9fa476d9cb2678058cb62010cd4eba3dfb5fad6d",
+      "observed_at": "2027-01-02T09:22:38.028Z",
+      "expires_at": "2027-01-09T09:22:38.028Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "carefreeindustries.com",
         "matched_fields": [
@@ -1783,11 +1878,11 @@
       "slug": "carterque-bbq-grilling-co-mount-airy",
       "source_url": "https://www.carterque.com/",
       "source_name": "CarterQue BBQ & Grilling Co.",
-      "source_sha256": "2758ae60f62b194a309226be4d882aa1bed46276da8ff176acfa3701ca0c9ca6",
-      "observed_at": "2026-12-12T09:26:17.086Z",
-      "expires_at": "2026-12-19T09:26:17.086Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "21a0d59d8c14cc50f557630f70034f8871d10d96250dcbd6fe762e2705b3cf3e",
+      "observed_at": "2027-01-02T09:22:43.781Z",
+      "expires_at": "2027-01-09T09:22:43.781Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "carterque.com",
         "matched_fields": [
@@ -1902,11 +1997,11 @@
       "slug": "catoctin-creek-park-nature-center-burkittsville",
       "source_url": "https://www.recreater.com/151/Catoctin-Creek-Park-Nature-Center",
       "source_name": "Catoctin Creek Park & Nature Center",
-      "source_sha256": "778f11a9db12c034297dfe1910935072a01344e28bf30a62dbda39de4acfc180",
-      "observed_at": "2026-12-12T09:26:22.915Z",
-      "expires_at": "2026-12-19T09:26:22.915Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "eb87b0dceca2203d57773d9aa2ef40c195ceaaf1921d42122a1576dd330253d1",
+      "observed_at": "2027-01-02T09:22:48.229Z",
+      "expires_at": "2027-01-09T09:22:48.229Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "recreater.com",
         "matched_fields": [
@@ -1950,11 +2045,11 @@
       "slug": "catoctin-mountain-orchard-thurmont",
       "source_url": "https://www.catoctinmountainorchard.com/",
       "source_name": "Catoctin Mountain Orchard",
-      "source_sha256": "48579cfe3a997876185d94e187a722ea4a906dc831b086c5bac7eba2d6759745",
-      "observed_at": "2026-12-12T09:26:17.284Z",
-      "expires_at": "2026-12-19T09:26:17.284Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "1c78ba5761cd369e38ffe9b63633b53df3b00717d020f7387baa223c17761491",
+      "observed_at": "2027-01-02T09:22:44.006Z",
+      "expires_at": "2027-01-09T09:22:44.006Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "catoctinmountainorchard.com",
         "matched_fields": [
@@ -2014,10 +2109,10 @@
       "source_url": "https://chappelleandco.com/pages/contact",
       "source_name": "Chappelle Co",
       "source_sha256": "d27cabc4570734bdcfa82b050d7c0ad0d417c2865e38333b48c891cfc6d771e1",
-      "observed_at": "2026-12-19T09:23:24.957Z",
-      "expires_at": "2026-12-26T09:23:24.957Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "observed_at": "2027-01-02T09:22:56.617Z",
+      "expires_at": "2027-01-09T09:22:56.617Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "chappelleandco.com",
         "matched_fields": [
@@ -2064,11 +2159,11 @@
       "slug": "chick-fil-a-frederick",
       "source_url": "https://www.chick-fil-a.com/locations/md/ballenger-creek?utm_source=google&utm_medium=gmb",
       "source_name": "Chick-fil-A",
-      "source_sha256": "51fa3cfa3f15b307f05340847ebcc2fa553ea88d5dec8a896c328413a05da9c9",
-      "observed_at": "2026-12-14T09:32:19.174Z",
-      "expires_at": "2026-12-21T09:32:19.174Z",
-      "coverage_from": "2026-12-14",
-      "coverage_through": "2026-12-21",
+      "source_sha256": "8f527f87c25a31808b635761619950bf0ec28177af0370cc23c70de6d72afb12",
+      "observed_at": "2027-01-02T09:22:51.036Z",
+      "expires_at": "2027-01-09T09:22:51.036Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "chick-fil-a.com",
         "matched_fields": [
@@ -2121,11 +2216,11 @@
       "slug": "china-garden-frederick",
       "source_url": "https://www.frederickchinagarden.com/",
       "source_name": "China Garden",
-      "source_sha256": "d1b34eda64c37e1a75653f002fdb21f95dc0eab3af2ae1bba1d501335723e030",
-      "observed_at": "2026-12-19T09:23:31.785Z",
-      "expires_at": "2026-12-26T09:23:31.785Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "3b0c0522d2392fec63f6d9a330acf5f2e8b03ecf7824f07fb411b8a56fd328ce",
+      "observed_at": "2027-01-02T09:22:56.390Z",
+      "expires_at": "2027-01-09T09:22:56.390Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "frederickchinagarden.com",
         "matched_fields": [
@@ -2179,11 +2274,11 @@
       "slug": "china-wok-walkersville",
       "source_url": "https://walkersville.wixsite.com/chinawok",
       "source_name": "China Wok",
-      "source_sha256": "b1217612237a8d22412a73f81bb719211a09a19fb5b30f94c5b4d6660791323f",
-      "observed_at": "2026-12-12T09:26:01.143Z",
-      "expires_at": "2026-12-19T09:26:01.143Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "c406855c2fcd8e12b9c733fa74dbec6dcfbf755438a32a59710aa7fde7dfe839",
+      "observed_at": "2027-01-02T09:22:39.218Z",
+      "expires_at": "2027-01-09T09:22:39.218Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "walkersville.wixsite.com",
         "matched_fields": [
@@ -2238,10 +2333,10 @@
       "source_url": "https://christchurchchildrenscenter.net/",
       "source_name": "Christ Church Children's Center",
       "source_sha256": "1d4ac623021453057fd70274332ba225d422ec0dd48473a6ec4b59e938e0f493",
-      "observed_at": "2026-12-19T09:23:23.804Z",
-      "expires_at": "2026-12-26T09:23:23.804Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "observed_at": "2027-01-02T09:22:52.737Z",
+      "expires_at": "2027-01-09T09:22:52.737Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "christchurchchildrenscenter.net",
         "matched_fields": [
@@ -2290,11 +2385,11 @@
       "slug": "clearview-car-care",
       "source_url": "https://autorepairfrederickmd.com/",
       "source_name": "Clearview Car Care",
-      "source_sha256": "939170b63ad9b40286355f723bac3b37283bb0d1b8e101163b03e50fea3c7369",
-      "observed_at": "2026-12-12T09:25:54.928Z",
-      "expires_at": "2026-12-19T09:25:54.928Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "51929e7efc91858e4c2d23bcb0deedc750d6b4aa4d1dc8fa92162073ffc7af72",
+      "observed_at": "2027-01-02T09:22:38.290Z",
+      "expires_at": "2027-01-09T09:22:38.290Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "autorepairfrederickmd.com",
         "matched_fields": [
@@ -2342,11 +2437,11 @@
       "slug": "cold-stone-creamery-frederick",
       "source_url": "https://www.coldstonecreamery.com/stores/ice-cream-near-frederick/20941?utm_source=gmb&utm_medium=gmb&utm_campaign=gmb&utm_id=gmb",
       "source_name": "Cold Stone Creamery",
-      "source_sha256": "e08110dc23e314846d3a6e74e7fdbbac1e45710bbb4393b3c0f9df7340b49830",
-      "observed_at": "2026-12-12T09:26:23.025Z",
-      "expires_at": "2026-12-19T09:26:23.025Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "512624c3682bcc2219763e53d888ef419bdfc8141231469b6eb6d3885d93319b",
+      "observed_at": "2027-01-02T09:22:48.866Z",
+      "expires_at": "2027-01-09T09:22:48.866Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "coldstonecreamery.com",
         "matched_fields": [
@@ -2405,11 +2500,11 @@
       "slug": "colorful-canvas",
       "source_url": "https://www.thecolorfulcanvas.com/contact",
       "source_name": "Colorful Canvas",
-      "source_sha256": "6bc1c3300fe68c5ccee0d61ec2009d1a26bccd4b5f8d58b68af916e0aca291f2",
-      "observed_at": "2026-12-12T09:25:54.869Z",
-      "expires_at": "2026-12-19T09:25:54.869Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "6f0db5482a5eaff56ae01b35aa273e881042986c51ff5e2a3bbf1372972caf6f",
+      "observed_at": "2027-01-02T09:22:37.912Z",
+      "expires_at": "2027-01-09T09:22:37.912Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "thecolorfulcanvas.com",
         "matched_fields": [
@@ -2457,14 +2552,15 @@
       "slug": "critters-reptiles-exotics",
       "source_url": "https://www.crepets.com/",
       "source_name": "Critters Reptiles Exotics",
-      "source_sha256": "4eff5776f3bae58aeab5f38b02978a7f9d3c070eb4a7ba898c8dfce9880a3135",
-      "observed_at": "2026-12-19T09:23:06.510Z",
-      "expires_at": "2026-12-26T09:23:06.510Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "65591fd12a3913b3922b422c84fce84b720bb875129365b8a89a7ec2aa470e34",
+      "observed_at": "2027-01-02T09:22:50.855Z",
+      "expires_at": "2027-01-09T09:22:50.855Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "crepets.com",
         "matched_fields": [
+          "phone",
           "street",
           "name"
         ]
@@ -2518,11 +2614,11 @@
       "slug": "crown-rose-estate-weddings-and-distillery-brunswick",
       "source_url": "https://www.crownrose.com/visit",
       "source_name": "Crown Rose Estate Weddings and Distillery",
-      "source_sha256": "c7eb4d4ac757c2e355254a2325a8664606d7dc8a22a3163849a8d9353b670a99",
-      "observed_at": "2026-12-12T09:26:17.032Z",
-      "expires_at": "2026-12-19T09:26:17.032Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "2e8444aa27386bf120f8323a336eac24aa408721d6c629a2f47bdf7565161cac",
+      "observed_at": "2027-01-02T09:22:43.793Z",
+      "expires_at": "2027-01-09T09:22:43.793Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "crownrose.com",
         "matched_fields": [
@@ -2580,11 +2676,11 @@
       "slug": "crunch-fitness-frederick-frederick",
       "source_url": "https://www.crunch.com/locations/frederick",
       "source_name": "Crunch Fitness - Frederick",
-      "source_sha256": "5fc2e6fb80f35b3244de6c3a6077a69e675c796ec119a3dbbb82e09a68708881",
-      "observed_at": "2026-12-12T09:26:28.282Z",
-      "expires_at": "2026-12-19T09:26:28.282Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "0cf10584026544e860913e935927f0cb0a7cb38ef7725cc89ae92e7a36bde626",
+      "observed_at": "2027-01-02T09:22:47.828Z",
+      "expires_at": "2027-01-09T09:22:47.828Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "crunch.com",
         "matched_fields": [
@@ -2657,11 +2753,11 @@
       "slug": "crybaby-cafe-middletown",
       "source_url": "https://crybabycafefrederick.com/",
       "source_name": "Crybaby Café",
-      "source_sha256": "d4c9392879c0c66420fd8e9506f7d45e77e5780e06f5475ffe63efa7feaf8a72",
-      "observed_at": "2026-12-19T09:23:23.994Z",
-      "expires_at": "2026-12-26T09:23:23.994Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "721a98e85a4215ac43bb8fc822bd007d73a6ffd5b9974f15686d28bfd067d803",
+      "observed_at": "2027-01-02T09:22:52.886Z",
+      "expires_at": "2027-01-09T09:22:52.886Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "crybabycafefrederick.com",
         "matched_fields": [
@@ -2715,10 +2811,10 @@
       "source_url": "https://crystallumemedspa.com/contact-us",
       "source_name": "Crystallume Medspa",
       "source_sha256": "730c349bacc37b24ae45a3b504bf5f704d8d9f7150620c2ae33817275c5b73f2",
-      "observed_at": "2026-12-12T09:25:55.386Z",
-      "expires_at": "2026-12-19T09:25:55.386Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "observed_at": "2027-01-02T09:22:38.304Z",
+      "expires_at": "2027-01-09T09:22:38.304Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "crystallumemedspa.com",
         "matched_fields": [
@@ -2832,11 +2928,11 @@
       "slug": "daisy-cakes-bakery-jefferson-md-burkittsville",
       "source_url": "https://www.daisycakesjefferson.com/",
       "source_name": "Daisy Cakes Bakery Jefferson MD",
-      "source_sha256": "b71459dc97c32465659e853235e37cbbaeb2ec28009000a93ea6f9f3785eacbd",
-      "observed_at": "2026-12-19T09:23:21.212Z",
-      "expires_at": "2026-12-26T09:23:21.212Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "6cff9c67efec76a78c90c20dfda18808d3ed42f0c1b9c736b0b9fa84c1a7f91c",
+      "observed_at": "2027-01-02T09:22:55.992Z",
+      "expires_at": "2027-01-09T09:22:55.992Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "daisycakesjefferson.com",
         "matched_fields": [
@@ -2950,11 +3046,11 @@
       "slug": "dempseys-grille-middletown",
       "source_url": "https://dempseysgrille.com/",
       "source_name": "Dempseys Grille",
-      "source_sha256": "4967ccde54c19e645720078eb7e3dc7e7eb39dee0a937ca783dd24d315e2992c",
-      "observed_at": "2026-12-19T09:23:34.602Z",
-      "expires_at": "2026-12-26T09:23:34.602Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "46d81350a11ef3fc17cac6e3e33384020d534254f0db1820918a0a31a6844b54",
+      "observed_at": "2027-01-02T09:22:57.449Z",
+      "expires_at": "2027-01-09T09:22:57.449Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "dempseysgrille.com",
         "matched_fields": [
@@ -3013,11 +3109,11 @@
       "slug": "dollar-tree-thurmont",
       "source_url": "https://locations.dollartree.com/md/thurmont/229-tippin-drive?utm_source=google&utm_medium=organic&utm_campaign=maps",
       "source_name": "Dollar Tree",
-      "source_sha256": "500420a465ea910bb6a2aa57523439fb073aafb36ea06ac62d3b68f7f410719e",
-      "observed_at": "2026-12-19T09:23:17.584Z",
-      "expires_at": "2026-12-26T09:23:17.584Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "0c1be8a523be4e8d85f311d629f2fd5296b0c3afd2ef6e1869277b74781ad829",
+      "observed_at": "2027-01-02T09:22:52.657Z",
+      "expires_at": "2027-01-09T09:22:52.657Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "locations.dollartree.com",
         "matched_fields": [
@@ -3030,43 +3126,43 @@
       "hours": {
         "mon": [
           {
-            "open": "08:00",
+            "open": "09:00",
             "close": "22:00"
           }
         ],
         "tue": [
           {
-            "open": "08:00",
+            "open": "09:00",
             "close": "22:00"
           }
         ],
         "wed": [
           {
-            "open": "08:00",
+            "open": "09:00",
             "close": "22:00"
           }
         ],
         "thu": [
           {
-            "open": "08:00",
-            "close": "22:00"
+            "open": "09:00",
+            "close": "19:00"
           }
         ],
         "fri": [
           {
-            "open": "08:00",
-            "close": "22:00"
+            "open": "09:00",
+            "close": "19:00"
           }
         ],
         "sat": [
           {
-            "open": "08:00",
+            "open": "09:00",
             "close": "22:00"
           }
         ],
         "sun": [
           {
-            "open": "08:00",
+            "open": "09:00",
             "close": "21:00"
           }
         ]
@@ -3076,11 +3172,11 @@
       "slug": "dream-free-art-frederick",
       "source_url": "https://www.dreamfreeart.com/",
       "source_name": "Dream Free Art",
-      "source_sha256": "9e2744782362605d7c2a24a2648e7c20ee197cefa5f6fbf95f09a4a084f26209",
-      "observed_at": "2026-12-12T09:26:22.568Z",
-      "expires_at": "2026-12-19T09:26:22.568Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "571c905c71a731f2da4f12df6e1707c27f7417765f7270defece0da41fb028e6",
+      "observed_at": "2027-01-02T09:22:47.246Z",
+      "expires_at": "2027-01-09T09:22:47.246Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "dreamfreeart.com",
         "matched_fields": [
@@ -3196,11 +3292,11 @@
       "slug": "dream-kicks-taekwondo-martial-arts",
       "source_url": "https://www.dreamkickstma.com/",
       "source_name": "Dream Kicks Taekwondo Martial Arts",
-      "source_sha256": "6adf08004593878a110e8025be32d098658ef3c56425dd362fe67858688598de",
-      "observed_at": "2026-12-19T09:23:05.166Z",
-      "expires_at": "2026-12-26T09:23:05.166Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "118abf096d7cc515848339c78948e2f9b6a205e7db22d0daf747e0cbc5e90ee9",
+      "observed_at": "2027-01-02T09:22:50.451Z",
+      "expires_at": "2027-01-09T09:22:50.451Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "dreamkickstma.com",
         "matched_fields": [
@@ -3315,14 +3411,15 @@
       "slug": "earthly-elements",
       "source_url": "http://www.earthlyrocks.com/",
       "source_name": "Earthly Elements",
-      "source_sha256": "5edda714f08ee305b603ebb5a7f853d6ffc12d37549707929db41080596ff88b",
-      "observed_at": "2026-12-12T09:25:56.008Z",
-      "expires_at": "2026-12-19T09:25:56.008Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "07025b0539b2b2ba46042bce3259140b5c383f226c6095733d6a34cf97dd60cc",
+      "observed_at": "2027-01-02T09:22:38.214Z",
+      "expires_at": "2027-01-09T09:22:38.214Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "earthlyrocks.com",
         "matched_fields": [
+          "phone",
           "street",
           "name"
         ]
@@ -3377,10 +3474,10 @@
       "source_url": "https://eastpatrickbarbershop.com/contact-us",
       "source_name": "East Patrick Barbershop",
       "source_sha256": "7184fbf61be8d1cdfd3018218a6edd75a0609fe763b824af69239656c0b7e611",
-      "observed_at": "2026-12-19T09:23:24.384Z",
-      "expires_at": "2026-12-26T09:23:24.384Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "observed_at": "2027-01-02T09:22:53.074Z",
+      "expires_at": "2027-01-09T09:22:53.074Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "eastpatrickbarbershop.com",
         "matched_fields": [
@@ -3438,11 +3535,11 @@
       "slug": "el-chapito-latin-market-walkersville",
       "source_url": "https://elchapito2022.wixsite.com/website",
       "source_name": "El Chapito Latin Market",
-      "source_sha256": "841e9fcc2f1237ab6e0612b2419e9950a18de0afccb9255c5d7a9565b0aafcca",
-      "observed_at": "2026-12-19T09:23:11.812Z",
-      "expires_at": "2026-12-26T09:23:11.812Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "f3232b280c338abb625851155d191158d5327a630322200fda52c712e1d8440a",
+      "observed_at": "2027-01-02T09:22:50.839Z",
+      "expires_at": "2027-01-09T09:22:50.839Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "elchapito2022.wixsite.com",
         "matched_fields": [
@@ -3501,11 +3598,11 @@
       "slug": "elite-primary-care-group",
       "source_url": "https://eliteprimarycaregroup.com/hours",
       "source_name": "Elite Primary Care Group",
-      "source_sha256": "a3c7c99017ba869a7932977be42e1b03b409fcba6a3db1f80a965faddbade13c",
-      "observed_at": "2026-12-19T09:23:07.934Z",
-      "expires_at": "2026-12-26T09:23:07.934Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "07e5dde20f0c407b2c4f5eb93c9b72b50011d4b4c2ed40f1a3da277bea2b4947",
+      "observed_at": "2027-01-02T09:22:51.818Z",
+      "expires_at": "2027-01-09T09:22:51.818Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "eliteprimarycaregroup.com",
         "matched_fields": [
@@ -3722,11 +3819,11 @@
       "slug": "emmitsburg-tattoo-company-emmitsburg",
       "source_url": "https://www.emmitsburgtattoocompany.com/",
       "source_name": "Emmitsburg Tattoo Company",
-      "source_sha256": "de0c27a47d81c513c382db3d95f18832e3640513014b67c6f6daa474476c3271",
-      "observed_at": "2026-12-19T09:23:17.373Z",
-      "expires_at": "2026-12-26T09:23:17.373Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "c3d19cab2cae6b9864ac648540d288c961cd7aa1e75c2b284fe63340fb83a6ec",
+      "observed_at": "2027-01-02T09:22:52.405Z",
+      "expires_at": "2027-01-09T09:22:52.405Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "emmitsburgtattoocompany.com",
         "matched_fields": [
@@ -3776,10 +3873,10 @@
       "source_url": "https://emporiumantiques.com/",
       "source_name": "Emporium Antiques",
       "source_sha256": "3704ccae686343fd8171f81c9bd71d971ee23484ebf4fc9328b9721a0e199e75",
-      "observed_at": "2026-12-12T09:25:56.819Z",
-      "expires_at": "2026-12-19T09:25:56.819Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "observed_at": "2027-01-02T09:22:38.741Z",
+      "expires_at": "2027-01-09T09:22:38.741Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "emporiumantiques.com",
         "matched_fields": [
@@ -3836,11 +3933,11 @@
       "slug": "escape-this-frederick",
       "source_url": "https://escapethisfrederick.com/",
       "source_name": "Escape This Frederick",
-      "source_sha256": "c096d82d00bb5cbdb1870bbf3d144ced78a29d4108390cd5061c13c7684c169b",
-      "observed_at": "2026-12-19T09:23:06.444Z",
-      "expires_at": "2026-12-26T09:23:06.444Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "888b818c0b317fbb7d211e23d59757bbcbb6396c3e5f19e9df6a3c549ca9b94f",
+      "observed_at": "2027-01-02T09:22:50.807Z",
+      "expires_at": "2027-01-09T09:22:50.807Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "escapethisfrederick.com",
         "matched_fields": [
@@ -3897,11 +3994,11 @@
       "slug": "familys-choice-inc-walkersville",
       "source_url": "https://www.familyschoicefurnishings.com/",
       "source_name": "Family's Choice Inc.",
-      "source_sha256": "7e99d29125c3660a4ccae0a8ac468af0f128af04b04c78768a1762840705120f",
-      "observed_at": "2026-12-12T09:26:21.837Z",
-      "expires_at": "2026-12-19T09:26:21.837Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "0d2578a5f7027b37e20650439eab49b22ea675330ff1be33d42cb6228e3bd1c5",
+      "observed_at": "2027-01-02T09:22:44.435Z",
+      "expires_at": "2027-01-09T09:22:44.435Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "familyschoicefurnishings.com",
         "matched_fields": [
@@ -4016,11 +4113,11 @@
       "slug": "fifty-fifty-smash-burger",
       "source_url": "https://www.backslashburger.com/",
       "source_name": "BackSlash Burger",
-      "source_sha256": "804bebf5cb15eb214be306a499bc983d2b2c9edc090267fb8f636df32a21cde9",
-      "observed_at": "2026-12-19T09:23:31.498Z",
-      "expires_at": "2026-12-26T09:23:31.498Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "58238137df2a3c8bba5b313230005422732d575ebd79ee8f16d1258b35550d38",
+      "observed_at": "2027-01-02T09:22:56.245Z",
+      "expires_at": "2027-01-09T09:22:56.245Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "backslashburger.com",
         "matched_fields": [
@@ -4070,6 +4167,69 @@
           {
             "open": "11:00",
             "close": "19:00"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "francis-scott-key-mall-frederick",
+      "source_url": "https://www.shopfskmall.com/",
+      "source_name": "Francis Scott Key Mall",
+      "source_sha256": "f6a46f17e837d511af9a606c44239be630cdf43e2e1070262bc1b26cf0bf69f1",
+      "observed_at": "2027-01-02T09:23:29.178Z",
+      "expires_at": "2027-01-09T09:23:29.178Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
+      "identity_proof": {
+        "hostname": "shopfskmall.com",
+        "matched_fields": [
+          "phone",
+          "postal",
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "12:00",
+            "close": "18:00"
           }
         ]
       }
@@ -4283,11 +4443,11 @@
       "slug": "frederick-bodywork",
       "source_url": "https://www.frederickbodywork.com/services",
       "source_name": "Frederick Bodywork",
-      "source_sha256": "282a1f223939f72b4f755547d75176c72cdb14eee06371ab5c3130f847607c6e",
-      "observed_at": "2026-12-19T09:23:11.438Z",
-      "expires_at": "2026-12-26T09:23:11.438Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "b696faf5d3bea3b7745504f5f2826020e055c8a35f07f3e17ad4b7ad7fe871f7",
+      "observed_at": "2027-01-02T09:22:51.353Z",
+      "expires_at": "2027-01-09T09:22:51.353Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "frederickbodywork.com",
         "matched_fields": [
@@ -4334,11 +4494,11 @@
       "slug": "frederick-book-arts-center",
       "source_url": "https://www.frederickbookarts.org/",
       "source_name": "Frederick Book Arts Center",
-      "source_sha256": "8222226583b45b049425d3173dc34248929fb98807c05ba769a6599875a91205",
-      "observed_at": "2026-12-12T09:25:56.503Z",
-      "expires_at": "2026-12-19T09:25:56.503Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "735e0f60b63cfb3ae321a47448d3afe72cf93d152916887dff8339de2fb6681a",
+      "observed_at": "2027-01-02T09:22:38.282Z",
+      "expires_at": "2027-01-09T09:22:38.282Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "frederickbookarts.org",
         "matched_fields": [
@@ -4385,11 +4545,11 @@
       "slug": "frederick-county-building-industry-association",
       "source_url": "https://www.frederickbuilders.org/",
       "source_name": "Frederick County Building Industry Association",
-      "source_sha256": "0960a9fc000ac2d76bfc613cfc6de856085c083c9aed3eccb8a69155fa2fb2cb",
-      "observed_at": "2026-12-20T09:22:55.612Z",
-      "expires_at": "2026-12-27T09:22:55.612Z",
-      "coverage_from": "2026-12-20",
-      "coverage_through": "2026-12-27",
+      "source_sha256": "dc3894ecda95d22e7f06a0536e13ce8ff4a4bed3b7efa15697f13e750612720c",
+      "observed_at": "2027-01-02T09:22:57.775Z",
+      "expires_at": "2027-01-09T09:22:57.775Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "frederickbuilders.org",
         "matched_fields": [
@@ -4482,11 +4642,11 @@
       "slug": "frederick-discount-liquors",
       "source_url": "https://liquor-stores.cmac.ws/frederick-discount-liquors/13483/",
       "source_name": "Frederick Discount Liquors",
-      "source_sha256": "a4257aced8820cb671818b1bae6d872a654a59c70b7b1cb9e4be0f8c8919de48",
-      "observed_at": "2026-12-12T09:25:55.366Z",
-      "expires_at": "2026-12-19T09:25:55.366Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "b0d1e16e16d7d5ade4645344f8b709bb523bef189dd283f75d16c083e72a4242",
+      "observed_at": "2027-01-02T09:22:38.211Z",
+      "expires_at": "2027-01-09T09:22:38.211Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "liquor-stores.cmac.ws",
         "matched_fields": [
@@ -4543,11 +4703,11 @@
       "slug": "frederick-social",
       "source_url": "https://www.frederick-social.com/",
       "source_name": "Frederick Social",
-      "source_sha256": "fc4c2a4267f3b1424b055adc3d33812cc5e63bb4397239a2172f50bcd6139945",
-      "observed_at": "2026-12-12T09:25:56.646Z",
-      "expires_at": "2026-12-19T09:25:56.646Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "60dc4f7d684e5d48a628a3d45e590bf95e21fa0dbbbcaeddca0e1c6c1e064d76",
+      "observed_at": "2027-01-02T09:22:38.705Z",
+      "expires_at": "2027-01-09T09:22:38.705Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "frederick-social.com",
         "matched_fields": [
@@ -4658,11 +4818,11 @@
       "slug": "gateway-candyland-thurmont",
       "source_url": "https://www.gatewaycandy.com/",
       "source_name": "Gateway Candyland",
-      "source_sha256": "01e4843e52897f84c6433aa4ce177cb0e37cd28f8301f4d21c892777ed5b53e6",
-      "observed_at": "2026-12-12T09:26:02.935Z",
-      "expires_at": "2026-12-19T09:26:02.935Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "7fb0fb237f5b7f743cb89f03d55e596577e8e16f0ff31e08e8104f03085ee761",
+      "observed_at": "2027-01-02T09:22:44.683Z",
+      "expires_at": "2027-01-09T09:22:44.683Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "gatewaycandy.com",
         "matched_fields": [
@@ -4721,11 +4881,11 @@
       "slug": "gateway-liquors-thurmont",
       "source_url": "https://www.gatewayliquors.org/",
       "source_name": "Gateway Liquors",
-      "source_sha256": "03fa1c1401721c0694c6173349f27183863f19d84ac1295619727cb373d992e3",
-      "observed_at": "2026-12-12T09:26:17.153Z",
-      "expires_at": "2026-12-19T09:26:17.153Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "fc580a9ae5e96c3924882afbd840ed8486feac0aaaba941f21404f5f0e0a2df5",
+      "observed_at": "2027-01-02T09:22:43.865Z",
+      "expires_at": "2027-01-09T09:22:43.865Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "gatewayliquors.org",
         "matched_fields": [
@@ -4784,11 +4944,11 @@
       "slug": "gentlemens-choice-barber-stylist-rt-40-w",
       "source_url": "https://www.gentlemenschoicebarberstylist.com/",
       "source_name": "Gentlemens Choice Barber Stylist Rt 40 W",
-      "source_sha256": "45e71d5529e4acb8075b9121152930f039e413fa30aa6b17010245f4da9dbcda",
-      "observed_at": "2026-12-19T09:23:24.262Z",
-      "expires_at": "2026-12-26T09:23:24.262Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "5ce4d459c3444db57f7d8c8f70884e00f8e792cb193b1f162fc7f5fb6244e5b7",
+      "observed_at": "2027-01-02T09:22:53.066Z",
+      "expires_at": "2027-01-09T09:22:53.066Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "gentlemenschoicebarberstylist.com",
         "matched_fields": [
@@ -4898,11 +5058,11 @@
       "slug": "giant-food-kingfisher-frederick",
       "source_url": "https://stores.giantfood.com/md/frederick/1700-kingfisher-dr",
       "source_name": "Giant Food",
-      "source_sha256": "7de22f088a7675e02cb2f183f6787775d6acfd0dbe7c2854415e639eaaa2cb52",
-      "observed_at": "2026-12-12T09:25:54.059Z",
-      "expires_at": "2026-12-19T09:25:54.059Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "b04851dcbd62969870fe02cf43a90a2ba77ecf98c240bbdb16476b7d449bd548",
+      "observed_at": "2027-01-02T09:22:37.576Z",
+      "expires_at": "2027-01-09T09:22:37.576Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "stores.giantfood.com",
         "matched_fields": [
@@ -4960,11 +5120,11 @@
       "slug": "giant-food-new-design-frederick",
       "source_url": "https://stores.giantfood.com/md/frederick/5316-new-design-road",
       "source_name": "Giant Food",
-      "source_sha256": "0d476a81386992947dbefc3e774c24c2f96ebfea49766630677ddfd7d139cd9f",
-      "observed_at": "2026-12-12T09:25:54.073Z",
-      "expires_at": "2026-12-19T09:25:54.073Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "72b78fbd419490304a78b8d37f739daeb0e6568cfe0244d4a4513540817c0e52",
+      "observed_at": "2027-01-02T09:22:37.584Z",
+      "expires_at": "2027-01-09T09:22:37.584Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "stores.giantfood.com",
         "matched_fields": [
@@ -5021,11 +5181,11 @@
       "slug": "giant-food-sugarloaf-frederick",
       "source_url": "https://stores.giantfood.com/md/frederick/3530-sugarloaf-parkway",
       "source_name": "Giant Food",
-      "source_sha256": "7cb0b08973a02d2da586ed8dfdb8fa8c25bda7aa0d2a082409e80d0d5768fef2",
-      "observed_at": "2026-12-12T09:25:54.652Z",
-      "expires_at": "2026-12-19T09:25:54.652Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "6b87f646253716778b265b76b0d121c17577931cc01256eb698d28e488864fa0",
+      "observed_at": "2027-01-02T09:22:37.696Z",
+      "expires_at": "2027-01-09T09:22:37.696Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "stores.giantfood.com",
         "matched_fields": [
@@ -5084,10 +5244,10 @@
       "source_url": "https://goatforthesoul.com/",
       "source_name": "Goat for the Soul, Goat Yoga",
       "source_sha256": "0555555ee5be78ac56f6a1b80fd406563710eb9af5a0d9bf43524dd1ed07f23d",
-      "observed_at": "2026-12-12T09:26:29.347Z",
-      "expires_at": "2026-12-19T09:26:29.347Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "observed_at": "2027-01-02T09:22:47.520Z",
+      "expires_at": "2027-01-09T09:22:47.520Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "goatforthesoul.com",
         "matched_fields": [
@@ -5146,11 +5306,11 @@
       "slug": "golds-gym-frederick-frederick",
       "source_url": "https://www.goldsgymdcmetro.com/frederick-westview",
       "source_name": "Gold's Gym - Frederick",
-      "source_sha256": "746d91bbbbbec1f05097256137c70bedb16bed12d02757daf813c7189140fdb8",
-      "observed_at": "2026-12-12T09:26:29.608Z",
-      "expires_at": "2026-12-19T09:26:29.608Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "bf5f9a54d05ae6429912927b9ecb9ad3c0511e1688e36cd671ceedb775312822",
+      "observed_at": "2027-01-02T09:22:48.755Z",
+      "expires_at": "2027-01-09T09:22:48.755Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "goldsgymdcmetro.com",
         "matched_fields": [
@@ -5209,11 +5369,11 @@
       "slug": "grasshopper-grove-frederick",
       "source_url": "https://grasshopper-grove.com/",
       "source_name": "Grasshopper Grove",
-      "source_sha256": "95a99e55071a179d0c41c09c5be7e2e96e8c06aaf82bd0feddda3fa162f43283",
-      "observed_at": "2026-12-12T09:26:22.471Z",
-      "expires_at": "2026-12-19T09:26:22.471Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "810224f08bfedb881a49965878dad887ff2c6235396ffa6c58ca4ea55bb2308a",
+      "observed_at": "2027-01-02T09:22:47.913Z",
+      "expires_at": "2027-01-09T09:22:47.913Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "grasshopper-grove.com",
         "matched_fields": [
@@ -5317,11 +5477,11 @@
       "slug": "gwenies-pastries-frederick",
       "source_url": "https://www.gweniespastries.com/locations",
       "source_name": "Gwenie's Pastries",
-      "source_sha256": "0218f166f35ac08ba3163f51b6f6405e3134481bd53e345b5d5305bb0ac294b3",
-      "observed_at": "2026-12-12T09:26:17.217Z",
-      "expires_at": "2026-12-19T09:26:17.217Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "77829f00d906a03c4e389319f2f1408f4074a0cc45401ed8bff011c6b4e88473",
+      "observed_at": "2027-01-02T09:22:43.945Z",
+      "expires_at": "2027-01-09T09:22:43.945Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "gweniespastries.com",
         "matched_fields": [
@@ -5379,11 +5539,11 @@
       "slug": "harmony-lodge-massage-wellness-studio-myersville",
       "source_url": "https://harmonylodgemassage.com/",
       "source_name": "Harmony Lodge Massage & Wellness Studio",
-      "source_sha256": "6cec08f6958cad970f46a6b52e53e1b13ea9b2f198412bee69d25b758c537dc9",
-      "observed_at": "2026-12-19T09:23:18.190Z",
-      "expires_at": "2026-12-26T09:23:18.190Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "c508325062c0404c75a8d8aac0aa8c1d941dd1b2b6e56cb4bfa786c2b43aab63",
+      "observed_at": "2027-01-02T09:22:52.619Z",
+      "expires_at": "2027-01-09T09:22:52.619Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "harmonylodgemassage.com",
         "matched_fields": [
@@ -5440,11 +5600,11 @@
       "slug": "harmony-nails-spa-middletown",
       "source_url": "https://harmonynailsspa.com/",
       "source_name": "Harmony Nails & Spa",
-      "source_sha256": "f06bd9f52857dce2ce36c5d63ba6c01a0db32a66e9ad53cd3f60fdcf16d2bc4a",
-      "observed_at": "2026-12-19T09:23:18.991Z",
-      "expires_at": "2026-12-26T09:23:18.991Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "fc9ed062ce944d34bbbb4fb9a91eecd8deb77da73f35875fd0f11377acf192e8",
+      "observed_at": "2027-01-02T09:22:54.443Z",
+      "expires_at": "2027-01-09T09:22:54.443Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "harmonynailsspa.com",
         "matched_fields": [
@@ -5501,11 +5661,11 @@
       "slug": "hot-fired-arts-frederick",
       "source_url": "https://www.hotfiredarts.com/contact",
       "source_name": "Hot Fired Arts",
-      "source_sha256": "42b04ca9338bfa3e730dd56fd9368bc2912446ba51e6e66bfcc1ab2987bd1be1",
-      "observed_at": "2026-12-12T09:26:20.881Z",
-      "expires_at": "2026-12-19T09:26:20.881Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "cebbb1c4315c81a575a3861952cdfd8710b11aa799386869c4fa173d4b519ed3",
+      "observed_at": "2027-01-02T09:22:44.292Z",
+      "expires_at": "2027-01-09T09:22:44.292Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "hotfiredarts.com",
         "matched_fields": [
@@ -5558,11 +5718,11 @@
       "slug": "illuminate-beauty-studio",
       "source_url": "https://www.illuminatebeautystudio.com/",
       "source_name": "Illuminate Beauty Studio",
-      "source_sha256": "2675c00c861c125fcd081acd814cce8bb9b365530cdfe8d9a4c269d5726e72f7",
-      "observed_at": "2026-12-12T09:26:00.910Z",
-      "expires_at": "2026-12-19T09:26:00.910Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "0a05f64afce6788a82454e48c0b6ede776aef1ad3f97100fe8e82dabf429c6a8",
+      "observed_at": "2027-01-02T09:22:39.223Z",
+      "expires_at": "2027-01-09T09:22:39.223Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "illuminatebeautystudio.com",
         "matched_fields": [
@@ -5610,10 +5770,10 @@
       "source_url": "https://italianewyorkpizza.com/",
       "source_name": "Italia New York Pizza",
       "source_sha256": "e7affff8b0fe80e7a2e91899f385b59d8807595b6148a24f3c7d87c6ce813d5b",
-      "observed_at": "2026-12-19T09:23:31.632Z",
-      "expires_at": "2026-12-26T09:23:31.632Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "observed_at": "2027-01-02T09:22:56.370Z",
+      "expires_at": "2027-01-09T09:22:56.370Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "italianewyorkpizza.com",
         "matched_fields": [
@@ -5720,14 +5880,54 @@
       }
     },
     {
+      "slug": "jess-albright",
+      "source_url": "https://www.counselingwithjess.com/",
+      "source_name": "Jess Albright",
+      "source_sha256": "6aa18a08561747582b936696eb5aba7fb9b5915323249f68fd882ebcdc31fa30",
+      "observed_at": "2027-01-02T09:23:10.123Z",
+      "expires_at": "2027-01-09T09:23:10.123Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
+      "identity_proof": {
+        "hostname": "counselingwithjess.com",
+        "matched_fields": [
+          "street"
+        ]
+      },
+      "hours": {
+        "mon": [],
+        "tue": [
+          {
+            "open": "09:30",
+            "close": "17:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "09:30",
+            "close": "17:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "09:00",
+            "close": "15:00"
+          }
+        ],
+        "fri": [],
+        "sat": [],
+        "sun": []
+      }
+    },
+    {
       "slug": "jkw-beauty",
       "source_url": "https://jkwbeauty.com/contact",
       "source_name": "Jkw Beauty",
-      "source_sha256": "382ff1bb8ae18d953a5f59351b53e30e627f0bfb82db215630e7455a550548ea",
-      "observed_at": "2026-12-12T09:25:55.283Z",
-      "expires_at": "2026-12-19T09:25:55.283Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "8c2d99a1b26267bf0e56bb310033fda228e14c6a331dc08cea1122297c73167e",
+      "observed_at": "2027-01-02T09:22:38.294Z",
+      "expires_at": "2027-01-09T09:22:38.294Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "jkwbeauty.com",
         "matched_fields": [
@@ -5836,10 +6036,10 @@
       "source_url": "https://junobakery.com/",
       "source_name": "Juno Bakery",
       "source_sha256": "b7fe99850eef83e3eeb7e8716a083e5c4d97e6b3c376e7406bd9b51231e77061",
-      "observed_at": "2026-12-19T09:23:23.888Z",
-      "expires_at": "2026-12-26T09:23:23.888Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "observed_at": "2027-01-02T09:22:52.767Z",
+      "expires_at": "2027-01-09T09:22:52.767Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "junobakery.com",
         "matched_fields": [
@@ -5897,10 +6097,10 @@
       "source_url": "https://locations.kfc.com/md/thurmont/1-thurmont-blvd",
       "source_name": "KFC",
       "source_sha256": "adbc2f8dbbba2f7b3f844046b75bebda0c063365c838910509ec1e2a36f58c55",
-      "observed_at": "2026-12-19T09:23:31.709Z",
-      "expires_at": "2026-12-26T09:23:31.709Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "observed_at": "2027-01-02T09:22:56.429Z",
+      "expires_at": "2027-01-09T09:22:56.429Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "locations.kfc.com",
         "matched_fields": [
@@ -6015,11 +6215,11 @@
       "slug": "kramers-piano-shop-woodsboro",
       "source_url": "https://kramerspianoshop.com/",
       "source_name": "Kramer's Piano Shop",
-      "source_sha256": "a9b8f7b254144c173f9c7c215d3eb63ba6018258b73e607af8e0b59755b6352c",
-      "observed_at": "2026-12-19T09:23:15.045Z",
-      "expires_at": "2026-12-26T09:23:15.045Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "781937c5d857ca94d037f618cd91a5149d53623eca6dd9010e4056075bda2248",
+      "observed_at": "2027-01-02T09:22:52.288Z",
+      "expires_at": "2027-01-09T09:22:52.288Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "kramerspianoshop.com",
         "matched_fields": [
@@ -6073,11 +6273,11 @@
       "slug": "lazy-fish",
       "source_url": "https://lazyfishsushi.com/",
       "source_name": "Lazy Fish",
-      "source_sha256": "8f777c9b8bc549f259640dc56937dd2c0e924038cdb083ccfba4c0e0589c0e98",
-      "observed_at": "2026-12-19T09:23:32.329Z",
-      "expires_at": "2026-12-26T09:23:32.329Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "ce42e29a38ea5ac3250308990f65dde0054329f1ec4ae9cda8b24f06aa961f60",
+      "observed_at": "2027-01-02T09:22:56.923Z",
+      "expires_at": "2027-01-09T09:22:56.923Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "lazyfishsushi.com",
         "matched_fields": [
@@ -6155,11 +6355,11 @@
       "slug": "ledo-pizza-ijamsville",
       "source_url": "https://ledopizza.com/store/md-lake-linganore/",
       "source_name": "Ledo Pizza",
-      "source_sha256": "dd0857447f03ea7c36712540ba8f6de97ff72323b0565c9a9140a3786f86cdbf",
-      "observed_at": "2026-12-19T09:23:32.066Z",
-      "expires_at": "2026-12-26T09:23:32.066Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "eff8950db7e935127715004dc2a5c1c35452bc004fc8eb594d253099c613e832",
+      "observed_at": "2027-01-02T09:22:56.697Z",
+      "expires_at": "2027-01-09T09:22:56.697Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "ledopizza.com",
         "matched_fields": [
@@ -6219,10 +6419,10 @@
       "source_url": "https://lesliehomegallery.com/",
       "source_name": "Leslie Home Gallery",
       "source_sha256": "ceb56d7b4396f1309d56c9762f9918d2a7fd932f78083bcbd23f916ab7e5b381",
-      "observed_at": "2026-12-19T09:23:17.548Z",
-      "expires_at": "2026-12-26T09:23:17.548Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "observed_at": "2027-01-02T09:22:52.563Z",
+      "expires_at": "2027-01-09T09:22:52.563Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "lesliehomegallery.com",
         "matched_fields": [
@@ -6270,11 +6470,11 @@
       "slug": "lifecycle-fitness-studio-frederick",
       "source_url": "https://www.lifecyclestudio.com/",
       "source_name": "LifeCYCLE Fitness Studio",
-      "source_sha256": "521134a2bcbd0a301800cc56eedb259394887c1438d86df64036df3816840f32",
-      "observed_at": "2026-12-19T09:23:18.050Z",
-      "expires_at": "2026-12-26T09:23:18.050Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "3b2f5528c0a0b27043a724979032c23b9a1ed9990d2f838a5da2b8be247dd22b",
+      "observed_at": "2027-01-02T09:22:52.953Z",
+      "expires_at": "2027-01-09T09:22:52.953Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "lifecyclestudio.com",
         "matched_fields": [
@@ -6331,11 +6531,11 @@
       "slug": "lighthouse-seafood-new-market",
       "source_url": "https://www.lighthouseseafoodanddeli.com/",
       "source_name": "Lighthouse Seafood",
-      "source_sha256": "d1ac9080ce8eb5260e7fe2bd50b9e3315fee310c885a615008abf41617e115e9",
-      "observed_at": "2026-12-12T09:26:17.225Z",
-      "expires_at": "2026-12-19T09:26:17.225Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "febf7ab84c614e7ab1748650272a6bcccd4c5b0445a205d2b1843d3050847502",
+      "observed_at": "2027-01-02T09:22:44.272Z",
+      "expires_at": "2027-01-09T09:22:44.272Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "lighthouseseafoodanddeli.com",
         "matched_fields": [
@@ -6384,11 +6584,11 @@
       "slug": "linganore-winecellars-mount-airy",
       "source_url": "https://www.linganorewines.com/",
       "source_name": "Linganore Winecellars",
-      "source_sha256": "398ec7ad6da4df5fb83d20ff3baa6ec379811269e752b363009b8ad518224f63",
-      "observed_at": "2026-12-12T09:25:51.575Z",
-      "expires_at": "2026-12-19T09:25:51.575Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "ff434e4442ed1a01c1d0d84dee0e5d8c25e40aaaf27e7f9dc5377cf655eeecf1",
+      "observed_at": "2027-01-02T09:22:37.422Z",
+      "expires_at": "2027-01-09T09:22:37.422Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "linganorewines.com",
         "matched_fields": [
@@ -6445,14 +6645,15 @@
       "slug": "little-red-barn-ice-cream-cafe-burkittsville",
       "source_url": "https://www.littleredbarnicecream.com/",
       "source_name": "Little Red Barn Ice Cream Cafe",
-      "source_sha256": "bd81827dc69015767f001b22c25c583d651a4976cd200fa105ee580ebf831fc2",
-      "observed_at": "2026-12-19T09:23:14.622Z",
-      "expires_at": "2026-12-26T09:23:14.622Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "68055721c698305e646e728cc3fb28556f3f967de5257fe105a491cf5e161934",
+      "observed_at": "2027-01-02T09:22:52.451Z",
+      "expires_at": "2027-01-09T09:22:52.451Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "littleredbarnicecream.com",
         "matched_fields": [
+          "phone",
           "postal",
           "street",
           "name"
@@ -6507,11 +6708,11 @@
       "slug": "liveyoung-candle-company",
       "source_url": "https://liveyoungcandles.com/",
       "source_name": "Liveyoung Candle Company",
-      "source_sha256": "053db5277430b33efaa993e4f996e1110f647ffef54bb869484a84166f7bfe16",
-      "observed_at": "2026-12-19T09:23:11.141Z",
-      "expires_at": "2026-12-26T09:23:11.141Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "8fe9c1807743c0a60ed53234df573b4d2a45332aa471fb8f00d3e2e0eb91ee53",
+      "observed_at": "2027-01-02T09:22:51.023Z",
+      "expires_at": "2027-01-09T09:22:51.023Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "liveyoungcandles.com",
         "matched_fields": [
@@ -6558,11 +6759,11 @@
       "slug": "los-aztecas-ii-mount-airy",
       "source_url": "https://losaztecasmd.com/",
       "source_name": "Los Aztecas II",
-      "source_sha256": "ae2bfad93593b01dbcc13d0a3f375e2ad4f7ccab4be3d005c6d9e9ade40ccb11",
-      "observed_at": "2026-12-19T09:23:31.992Z",
-      "expires_at": "2026-12-26T09:23:31.992Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "177b8cf266ff0ce67aef38fb8df0a84b054155ab7c6210278d7881dbc5eb1c4f",
+      "observed_at": "2027-01-02T09:22:56.742Z",
+      "expires_at": "2027-01-09T09:22:56.742Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "losaztecasmd.com",
         "matched_fields": [
@@ -6671,11 +6872,11 @@
       "slug": "lynns-automotive",
       "source_url": "https://www.lynnsautomotivemd.com/",
       "source_name": "Lynns Automotive",
-      "source_sha256": "5e8c4246da96e2b3166cbb284c983c257397a11c12548601320a23e1b146b50e",
-      "observed_at": "2026-12-12T09:25:56.099Z",
-      "expires_at": "2026-12-19T09:25:56.099Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "2b359d7fab7b97fa7055b4bdeb50f2d1e14bb6639866067e282662c6f097fd53",
+      "observed_at": "2027-01-02T09:22:38.400Z",
+      "expires_at": "2027-01-09T09:22:38.400Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "lynnsautomotivemd.com",
         "matched_fields": [
@@ -6728,11 +6929,11 @@
       "slug": "manalu-italian-restaurant-frederick",
       "source_url": "https://manaluitalianrestaurant.com/",
       "source_name": "Manalu Italian Restaurant",
-      "source_sha256": "313baab9fc19f4c6fdd60f99071dcaa64e11a6434dcbb8fe9eb6d0a6323cf1ce",
-      "observed_at": "2026-12-14T09:31:54.742Z",
-      "expires_at": "2026-12-21T09:31:54.742Z",
-      "coverage_from": "2026-12-14",
-      "coverage_through": "2026-12-21",
+      "source_sha256": "db34eedf5329b2577206a898e02bd2c90d584823253a9928c32ad846eb55a1f8",
+      "observed_at": "2027-01-02T09:22:47.813Z",
+      "expires_at": "2027-01-09T09:22:47.813Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "manaluitalianrestaurant.com",
         "matched_fields": [
@@ -6784,11 +6985,11 @@
       "slug": "maria-hawkins-aesthetics",
       "source_url": "https://hawkinsaesthetics.com/",
       "source_name": "Maria Hawkins Aesthetics",
-      "source_sha256": "496e2940ce598c0d773f9f125a350258a1c2707c76c282bf036b59c38ae19b4d",
-      "observed_at": "2026-12-12T09:25:54.198Z",
-      "expires_at": "2026-12-19T09:25:54.198Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "9528c6c49b493dedffb6b69bd57d9df82aeae52ba65928e13bd488df05296f04",
+      "observed_at": "2027-01-02T09:22:37.643Z",
+      "expires_at": "2027-01-09T09:22:37.643Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "hawkinsaesthetics.com",
         "matched_fields": [
@@ -6841,11 +7042,11 @@
       "slug": "mcclintock-distillery",
       "source_url": "https://mcclintockdistilling.com/",
       "source_name": "McClintock Distillery",
-      "source_sha256": "f0dc1c59345bee942d42f2a9261a7201334efe4529b4689c6a908133c2b10734",
-      "observed_at": "2026-12-12T09:25:56.921Z",
-      "expires_at": "2026-12-19T09:25:56.921Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "37dca76a6aa3d7b3c2be40bd057fddff01968f7719e18c05714ca1d9aa4db783",
+      "observed_at": "2027-01-02T09:22:39.294Z",
+      "expires_at": "2027-01-09T09:22:39.294Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "mcclintockdistilling.com",
         "matched_fields": [
@@ -6957,10 +7158,10 @@
       "source_url": "https://midarfashion.com/contact",
       "source_name": "Midar Fashion LLC",
       "source_sha256": "5ca2f622c9f871f390561f80a3174f63f80eb7e029039e151282ba6f189687bc",
-      "observed_at": "2026-12-19T09:23:05.619Z",
-      "expires_at": "2026-12-26T09:23:05.619Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "observed_at": "2027-01-02T09:22:50.752Z",
+      "expires_at": "2027-01-09T09:22:50.752Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "midarfashion.com",
         "matched_fields": [
@@ -7006,11 +7207,11 @@
       "slug": "modern-asia-frederick",
       "source_url": "https://modernasiaonline.com/",
       "source_name": "Modern Asia",
-      "source_sha256": "11b2998338454298739b59a1231b9718c45a86616084db53db54bb35c9e5ea33",
-      "observed_at": "2026-12-12T09:26:28.934Z",
-      "expires_at": "2026-12-19T09:26:28.934Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "abc20c66bc95ecfaceccefcc65c99bf2bc94e5918dff395a389206592fc4a3d3",
+      "observed_at": "2027-01-02T09:22:47.718Z",
+      "expires_at": "2027-01-09T09:22:47.718Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "modernasiaonline.com",
         "matched_fields": [
@@ -7069,11 +7270,11 @@
       "slug": "mommy-magic-cakes-mount-airy",
       "source_url": "https://www.mommymagiccakes.com/",
       "source_name": "Mommy Magic Cakes",
-      "source_sha256": "db96a941674adddffc899261f0e4a9471e0268b22d3a639dfa69b07271e8d7ee",
-      "observed_at": "2026-12-12T09:26:17.250Z",
-      "expires_at": "2026-12-19T09:26:17.250Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "fa18717e74a53b43a461fec67cdd0757611211417e6e617fb402ded36f41deec",
+      "observed_at": "2027-01-02T09:22:43.979Z",
+      "expires_at": "2027-01-09T09:22:43.979Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "mommymagiccakes.com",
         "matched_fields": [
@@ -7195,10 +7396,10 @@
       "source_url": "https://locations.mtb.com/md/frederick/bank-branches-and-atms-frederick-md-6208.html",
       "source_name": "Mt Bank",
       "source_sha256": "685fd7e36d561ee1b8b4a580fb2b4a1b1d6c2c4170d8946697295808e323d1d2",
-      "observed_at": "2026-12-12T09:25:56.421Z",
-      "expires_at": "2026-12-19T09:25:56.421Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "observed_at": "2027-01-02T09:22:38.323Z",
+      "expires_at": "2027-01-09T09:22:38.323Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "locations.mtb.com",
         "matched_fields": [
@@ -7250,11 +7451,11 @@
       "slug": "new-market-united-methodist-new-market",
       "source_url": "https://newmarketumc.com/",
       "source_name": "New Market United Methodist",
-      "source_sha256": "1de1197da821f2e8239a08f25f7523523c748ce071d9ba2b820f2d3808bc4061",
-      "observed_at": "2026-12-12T09:26:28.650Z",
-      "expires_at": "2026-12-19T09:26:28.650Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "58fb80349985c5c63d075e2846ad663b14721557a2063b3be24f80262d5291e4",
+      "observed_at": "2027-01-02T09:22:47.345Z",
+      "expires_at": "2027-01-09T09:22:47.345Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "newmarketumc.com",
         "matched_fields": [
@@ -7306,11 +7507,11 @@
       "slug": "oaxaca-florist",
       "source_url": "https://www.oaxacafrederick.com/",
       "source_name": "Oaxaca Florist",
-      "source_sha256": "d8630ba562ef2e721537e43f29c6d9fb01e48f539569bd64d71b98e24685aeef",
-      "observed_at": "2026-12-12T09:25:54.604Z",
-      "expires_at": "2026-12-19T09:25:54.604Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "66a5502f15e2190b877815b611cd28a0deaa4d7d87435970587f970d5e8b43cd",
+      "observed_at": "2027-01-02T09:22:37.904Z",
+      "expires_at": "2027-01-09T09:22:37.904Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "oaxacafrederick.com",
         "matched_fields": [
@@ -7368,11 +7569,11 @@
       "slug": "odin-crossfit",
       "source_url": "https://www.odincrossfit.com/",
       "source_name": "Odin Crossfit",
-      "source_sha256": "9999e3e87f1dfad100937c773f29039ed155553dabf2060c73ed68bd626e98ef",
-      "observed_at": "2026-12-19T09:23:06.146Z",
-      "expires_at": "2026-12-26T09:23:06.146Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "99bbc04585cef38e87e118a9072daf8e3434a74230909785ad1e572c974ecdd9",
+      "observed_at": "2027-01-02T09:22:50.571Z",
+      "expires_at": "2027-01-09T09:22:50.571Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "odincrossfit.com",
         "matched_fields": [
@@ -7429,11 +7630,11 @@
       "slug": "olde-town-restaurant-mount-airy",
       "source_url": "https://oldetownrestaurant.com/contact-us/",
       "source_name": "Olde Town Restaurant",
-      "source_sha256": "e49a9de55e8a22edca19852a26db88ac4fca74dec31fca67f75c10c05004099a",
-      "observed_at": "2026-12-19T09:23:14.163Z",
-      "expires_at": "2026-12-26T09:23:14.163Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "7e9c7020431586a7933b3dd8b69f9b6415e5cf425416bcb9b9327ce2dfa26ed4",
+      "observed_at": "2027-01-02T09:22:54.237Z",
+      "expires_at": "2027-01-09T09:22:54.237Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "oldetownrestaurant.com",
         "matched_fields": [
@@ -7492,11 +7693,11 @@
       "slug": "olde-towne-tavern-frederick",
       "source_url": "https://www.ottfrederick.com/",
       "source_name": "Olde Towne Tavern",
-      "source_sha256": "0f845707d52bdc10dcf8ff2840bd4ba1853e01c75c7fb9dc8d0cf648daf905e5",
-      "observed_at": "2026-12-19T09:23:14.934Z",
-      "expires_at": "2026-12-26T09:23:14.934Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "6cbf44bf077899c83ffc4e69f5e70ca96f49e3f96ea9605fe17cb80832dfa65d",
+      "observed_at": "2027-01-02T09:22:52.485Z",
+      "expires_at": "2027-01-09T09:22:52.485Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "ottfrederick.com",
         "matched_fields": [
@@ -7555,11 +7756,11 @@
       "slug": "on-our-own-of-frederick-county",
       "source_url": "https://www.onourownfrederick.org/",
       "source_name": "On Our Own of Frederick County",
-      "source_sha256": "88542a93c6fc24e5baa345ec03352270ba507a2b0dd9719a7fc9ceff686b2b68",
-      "observed_at": "2026-12-12T09:25:56.740Z",
-      "expires_at": "2026-12-19T09:25:56.740Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "1be4ee358c6394d8adba2e698f060be25d84a99689acc2df861618fa459afc58",
+      "observed_at": "2027-01-02T09:22:38.724Z",
+      "expires_at": "2027-01-09T09:22:38.724Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "onourownfrederick.org",
         "matched_fields": [
@@ -7616,11 +7817,11 @@
       "slug": "onelife-fitness-north-frederick-frederick",
       "source_url": "https://www.onelifefitness.com/gyms/north-frederick",
       "source_name": "Onelife Fitness - North Frederick",
-      "source_sha256": "bc5c74dc85c3c215d49d7b603b04718760fbddc4f869fc4f20ad518eaf680867",
-      "observed_at": "2026-12-19T09:23:18.412Z",
-      "expires_at": "2026-12-26T09:23:18.412Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "3af51e94904b3c0493a63c2f358566e9a1173fcc2540376c2405eee2af14527f",
+      "observed_at": "2027-01-02T09:22:53.400Z",
+      "expires_at": "2027-01-09T09:22:53.400Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "onelifefitness.com",
         "matched_fields": [
@@ -7679,11 +7880,11 @@
       "slug": "onelife-fitness-south-frederick-frederick",
       "source_url": "https://www.onelifefitness.com/gyms/south-frederick",
       "source_name": "Onelife Fitness - South Frederick",
-      "source_sha256": "981a4a2a5967b1c3604f6641658470b602b39aa096376e0694f10418ee904be3",
-      "observed_at": "2026-12-19T09:23:18.377Z",
-      "expires_at": "2026-12-26T09:23:18.377Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "8d1ee49fa14b18f850f8540edc8241eb531af1470fa9e6cbaf8c53e6e36eb2fa",
+      "observed_at": "2027-01-02T09:22:53.160Z",
+      "expires_at": "2027-01-09T09:22:53.160Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "onelifefitness.com",
         "matched_fields": [
@@ -7742,14 +7943,15 @@
       "slug": "orchid-cellar-meadery-middletown",
       "source_url": "https://www.orchidcellar.com/",
       "source_name": "Orchid Cellar Meadery & Winery",
-      "source_sha256": "308582ee2c4d265002ac6bcc35c333b8a97d2ea0951e86ac32c0f39ee90979b7",
-      "observed_at": "2026-12-12T09:25:51.690Z",
-      "expires_at": "2026-12-19T09:25:51.690Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "c596d90a379097cd079d3295917c622ae879b5f2c643bf5a878778326da0a889",
+      "observed_at": "2027-01-02T09:22:37.681Z",
+      "expires_at": "2027-01-09T09:22:37.681Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "orchidcellar.com",
         "matched_fields": [
+          "phone",
           "street"
         ]
       },
@@ -7787,11 +7989,11 @@
       "slug": "oscars-alehouse",
       "source_url": "https://www.oscarsalehouse.net/eldersburg-contact",
       "source_name": "Oscar's Alehouse",
-      "source_sha256": "f332ed559dc41737ebfd22a96b072a4bde45a5e2007d3770a272e17fb574d8a9",
-      "observed_at": "2026-12-12T09:25:57.970Z",
-      "expires_at": "2026-12-19T09:25:57.970Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "7c3e4bd4c0d73d78fe463f0898bd2c97e7f477b1db26238ebaaf13e667e11ed3",
+      "observed_at": "2027-01-02T09:22:39.047Z",
+      "expires_at": "2027-01-09T09:22:39.047Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "oscarsalehouse.net",
         "matched_fields": [
@@ -7849,10 +8051,10 @@
       "source_url": "https://locations.papajohns.com/united-states/md/21716/brunswick/1201-dutchmans-creek-drive?utm_source=gmb&utm_medium=organic&y_source=1_MTA2OTA1NTMtNzE1LWxvY2F0aW9uLndlYnNpdGU%3D",
       "source_name": "Papa Johns Pizza",
       "source_sha256": "a3a1f25dfa5561bc008437b270fcdd7aa6b6cec38da7c6752c15230f03d8273f",
-      "observed_at": "2026-12-12T09:26:15.205Z",
-      "expires_at": "2026-12-19T09:26:15.205Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "observed_at": "2027-01-02T09:22:43.778Z",
+      "expires_at": "2027-01-09T09:22:43.778Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "locations.papajohns.com",
         "matched_fields": [
@@ -7911,11 +8113,11 @@
       "slug": "paris-baguette-frederick",
       "source_url": "https://parisbaguette.com/locations/md/frederick/520-snowshill-street/",
       "source_name": "Paris Baguette",
-      "source_sha256": "172a336fe4fd37ab3e1341e146f2c32b1bb10011677e57704a232dddb0ee6f98",
-      "observed_at": "2026-12-12T09:26:02.032Z",
-      "expires_at": "2026-12-19T09:26:02.032Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "b9823ccbdc82e6b0193b811f2157f18ba6347b05db39fc69024785c46016a113",
+      "observed_at": "2027-01-02T09:22:40.221Z",
+      "expires_at": "2027-01-09T09:22:40.221Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "parisbaguette.com",
         "matched_fields": [
@@ -8033,10 +8235,10 @@
       "source_url": "https://www.pillar2wellness.com/about/location",
       "source_name": "Pillar2Wellness",
       "source_sha256": "dd655a719a64e28efacbbf85cb02491a331b7d7fbfe2d4f8483b466fc82f6a71",
-      "observed_at": "2026-12-19T09:23:24.028Z",
-      "expires_at": "2026-12-26T09:23:24.028Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "observed_at": "2027-01-02T09:22:52.826Z",
+      "expires_at": "2027-01-09T09:22:52.826Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "pillar2wellness.com",
         "matched_fields": [
@@ -8094,11 +8296,11 @@
       "slug": "pizza-hut-walkersville",
       "source_url": "https://locations.pizzahut.com/md/walkersville/24-e-frederick?utm_medium=organic&utm_source=local&utm_campaign=googlelistings&utm_content=website&utm_term=300241",
       "source_name": "Pizza Hut",
-      "source_sha256": "686b6ee5b5895115b7fbf2d57999ee0355a268d84d22f5b6485ef92812c36c74",
-      "observed_at": "2026-12-19T09:23:31.773Z",
-      "expires_at": "2026-12-26T09:23:31.773Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "e537f45a4dfa6c205ddb200ef348f15c754d6346fa809a7cc0c15ace35e4866a",
+      "observed_at": "2027-01-02T09:22:56.468Z",
+      "expires_at": "2027-01-09T09:22:56.468Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "locations.pizzahut.com",
         "matched_fields": [
@@ -8157,11 +8359,11 @@
       "slug": "players-fitness-and-performance-frederick",
       "source_url": "https://playersfitnessandperformance.com/",
       "source_name": "Player's Fitness and Performance",
-      "source_sha256": "e0d6068eee309dfe23ba22c772c70db55c49119edabff9d2df7664bf134d63d9",
-      "observed_at": "2026-12-12T09:26:29.268Z",
-      "expires_at": "2026-12-19T09:26:29.268Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "cd156eab15c62ba1edb74c5e32c03be5c469b03c38cfe43488bc7b6c6802a6e5",
+      "observed_at": "2027-01-02T09:22:47.502Z",
+      "expires_at": "2027-01-09T09:22:47.502Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "playersfitnessandperformance.com",
         "matched_fields": [
@@ -8213,11 +8415,11 @@
       "slug": "plaza-mexico",
       "source_url": "https://www.plazamexicomd.com/",
       "source_name": "Plaza Mexico",
-      "source_sha256": "e27f359f1312a2f79090f2d2e285fe193eeb514e2437d8f09ab8963da2db4982",
-      "observed_at": "2026-12-12T09:25:57.135Z",
-      "expires_at": "2026-12-19T09:25:57.135Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "0dc441a21ea0f9710547170107e03b4388ea8335220a9c380b0e4a9046a563a7",
+      "observed_at": "2027-01-02T09:22:38.839Z",
+      "expires_at": "2027-01-09T09:22:38.839Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "plazamexicomd.com",
         "matched_fields": [
@@ -8275,10 +8477,10 @@
       "source_url": "https://pleasanthillproduce.com/",
       "source_name": "Pleasant Hill Produce",
       "source_sha256": "0ca6368fe449a1b68f19e26c5461bc0a9bfd4cb2d1db41ad8502bb4100a9d90a",
-      "observed_at": "2026-12-19T09:23:17.521Z",
-      "expires_at": "2026-12-26T09:23:17.521Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "observed_at": "2027-01-02T09:22:52.425Z",
+      "expires_at": "2027-01-09T09:22:52.425Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "pleasanthillproduce.com",
         "matched_fields": [
@@ -8337,11 +8539,11 @@
       "slug": "potomac-tile-and-carpet",
       "source_url": "https://www.potomactileandcarpet.com/",
       "source_name": "Potomac Tile and Carpet",
-      "source_sha256": "4d9a166fc1a9dd34649c48cca694b407bf2ad1c7785fd10f70c8381de49b5eb0",
-      "observed_at": "2026-12-19T09:23:25.089Z",
-      "expires_at": "2026-12-26T09:23:25.089Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "38e8796f34b3971a91af28e9f77e1b04181bd7ed3f7a56e9ce733dd2d6013561",
+      "observed_at": "2027-01-02T09:22:56.787Z",
+      "expires_at": "2027-01-09T09:22:56.787Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "potomactileandcarpet.com",
         "matched_fields": [
@@ -8393,14 +8595,15 @@
       "slug": "promise-land-feed-seed-myersville",
       "source_url": "https://promiselandfeed.com/",
       "source_name": "Promise Land Feed & Seed",
-      "source_sha256": "c1f816c94934dc1d314987baf30e47a35fd9107ba485997d99ddd400615cb44d",
-      "observed_at": "2026-12-12T09:26:29.520Z",
-      "expires_at": "2026-12-19T09:26:29.520Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "636cd0d3312d754892692d7897254443e02f4295a55c9b8ff37803ea402955bb",
+      "observed_at": "2027-01-02T09:22:47.506Z",
+      "expires_at": "2027-01-09T09:22:47.506Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "promiselandfeed.com",
         "matched_fields": [
+          "phone",
           "postal",
           "street",
           "name"
@@ -8450,14 +8653,15 @@
       "slug": "prospect-point-brewing-frederick",
       "source_url": "https://www.prospectpointbrewing.com/",
       "source_name": "Prospect Point Brewing",
-      "source_sha256": "4d9ef167ae2d2502e0f9b5085899e7e5f39c462337f85c6c086d4215452ec8dc",
-      "observed_at": "2026-12-12T09:26:17.202Z",
-      "expires_at": "2026-12-19T09:26:17.202Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "a6e96b7de0f4a93dddee2b40aacc032105b6f88c2bf0b639d645c33d0786d8e2",
+      "observed_at": "2027-01-02T09:22:44.082Z",
+      "expires_at": "2027-01-09T09:22:44.082Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "prospectpointbrewing.com",
         "matched_fields": [
+          "phone",
           "postal",
           "name"
         ]
@@ -8465,11 +8669,16 @@
       "hours": {
         "mon": [],
         "tue": [],
-        "wed": [],
+        "wed": [
+          {
+            "open": "15:00",
+            "close": "21:00"
+          }
+        ],
         "thu": [
           {
             "open": "15:00",
-            "close": "19:00"
+            "close": "21:00"
           }
         ],
         "fri": [
@@ -8496,11 +8705,11 @@
       "slug": "pumpernickel-rye-urbana",
       "source_url": "https://pumpandrye.com/",
       "source_name": "Pumpernickel + Rye",
-      "source_sha256": "7daf06476b087690a04e69c1dec74dfc7e9ca18b0a13dbd2bc4a9eb9f11190e2",
-      "observed_at": "2026-12-19T09:23:31.908Z",
-      "expires_at": "2026-12-26T09:23:31.908Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "cb44a0daa6a3cea1dbcd413a5dff4485ea314e684d9f88784f936f0336b958d0",
+      "observed_at": "2027-01-02T09:22:56.595Z",
+      "expires_at": "2027-01-09T09:22:56.595Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "pumpandrye.com",
         "matched_fields": [
@@ -8560,10 +8769,10 @@
       "source_url": "https://www.qc-cigars.com/",
       "source_name": "Quartermasters Cigars",
       "source_sha256": "eab5e10e13bf2c262dd68538f7e1f1dbceeea4d4c99649be7a0368de0f2ee66a",
-      "observed_at": "2026-12-20T09:23:03.191Z",
-      "expires_at": "2026-12-27T09:23:03.191Z",
-      "coverage_from": "2026-12-20",
-      "coverage_through": "2026-12-27",
+      "observed_at": "2027-01-02T09:22:57.146Z",
+      "expires_at": "2027-01-09T09:22:57.146Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "qc-cigars.com",
         "matched_fields": [
@@ -8621,10 +8830,10 @@
       "source_url": "https://quechivopupuseria.com/",
       "source_name": "Que Chivo Pupuseria & Restaurant",
       "source_sha256": "4aed10f3fcddbb3794471dbbec266313eead1f319bfc479b6867ad6ca3534269",
-      "observed_at": "2026-12-19T09:23:31.812Z",
-      "expires_at": "2026-12-26T09:23:31.812Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "observed_at": "2027-01-02T09:22:56.389Z",
+      "expires_at": "2027-01-09T09:22:56.389Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "quechivopupuseria.com",
         "matched_fields": [
@@ -8744,11 +8953,11 @@
       "slug": "roasthouse-pub-frederick",
       "source_url": "https://roasthousepubfrederick.com/",
       "source_name": "Roasthouse Pub",
-      "source_sha256": "9c1d8483ae84846ba869b44547d670cb4641412cb3e81baec3178f951863f97c",
-      "observed_at": "2026-12-12T09:26:35.728Z",
-      "expires_at": "2026-12-19T09:26:35.728Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "4a43eeb48f4b0ebdac558c1125d4ad5eecd47b1e049a263111e53f55fafdbf7e",
+      "observed_at": "2027-01-02T09:22:50.106Z",
+      "expires_at": "2027-01-09T09:22:50.106Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "roasthousepubfrederick.com",
         "matched_fields": [
@@ -8806,14 +9015,15 @@
       "slug": "rockwell-brewery-frederick-2",
       "source_url": "https://www.rockwellbrewery.com/",
       "source_name": "Rockwell Brewery Riverside",
-      "source_sha256": "1af5a22ebed71114f89493b5c6a25517ff66800230d89f2a06ed43fd77f5ae89",
-      "observed_at": "2026-12-12T09:26:17.137Z",
-      "expires_at": "2026-12-19T09:26:17.137Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "5bf9379141fc409b019efab135e898e8842cb8c372b2e6462f543b2daf182338",
+      "observed_at": "2027-01-02T09:22:44.066Z",
+      "expires_at": "2027-01-09T09:22:44.066Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "rockwellbrewery.com",
         "matched_fields": [
+          "phone",
           "postal",
           "street",
           "name"
@@ -8868,11 +9078,11 @@
       "slug": "rocky-point-creamery-brunswick",
       "source_url": "https://www.rockypointcreamery.com/",
       "source_name": "Rocky Point Creamery",
-      "source_sha256": "4b144cdc0cb525917f97c74f75096770ab5a1ce26444c5919e441e40633eed91",
-      "observed_at": "2026-12-12T09:26:20.424Z",
-      "expires_at": "2026-12-19T09:26:20.424Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "2e215563dd9d04e9cb753abd3072584a5d741a80f3cc73cfd6d9d4c94ba68ca3",
+      "observed_at": "2027-01-02T09:22:44.157Z",
+      "expires_at": "2027-01-09T09:22:44.157Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "rockypointcreamery.com",
         "matched_fields": [
@@ -8915,11 +9125,11 @@
       "slug": "roggenart-european-bakery-bistro-cafe-frederick",
       "source_url": "https://roggenart.com/locations/frederick/",
       "source_name": "Roggenart European Bakery, Bistro & Cafe",
-      "source_sha256": "286f649b1d1ab2393da943a50d29cf9e51e197d7d319d44f268c04476d39447b",
-      "observed_at": "2026-12-12T09:26:32.982Z",
-      "expires_at": "2026-12-19T09:26:32.982Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "640ce0fc8ba3d1e48fb1be4976ae0955890d1cfb653a90f201b650f0b1d7c9a8",
+      "observed_at": "2027-01-02T09:22:47.864Z",
+      "expires_at": "2027-01-09T09:22:47.864Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "roggenart.com",
         "matched_fields": [
@@ -8978,11 +9188,11 @@
       "slug": "rosatis-pizza-5",
       "source_url": "https://www.rosatispizza.com/location/frederick-md",
       "source_name": "Rosati's Pizza",
-      "source_sha256": "c65b3cb4436cba8461ffe135e1c864c711f399b299b4ef3ac23c640f7596cd50",
-      "observed_at": "2026-12-12T09:26:01.724Z",
-      "expires_at": "2026-12-19T09:26:01.724Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "d3dcd1294f9ee237de17b23050e9378ccd2cafa16b18fc39431723dc9b6da203",
+      "observed_at": "2027-01-02T09:22:39.739Z",
+      "expires_at": "2027-01-09T09:22:39.739Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "rosatispizza.com",
         "matched_fields": [
@@ -9039,11 +9249,11 @@
       "slug": "roseda-farm-market-at-hedgeapple-frederick",
       "source_url": "https://roseda.com/farm-stores/",
       "source_name": "Roseda Farm Market at Hedgeapple",
-      "source_sha256": "801493da4c556225bf4167cf1e73b12f421c7212af72278cbc715697571f4c0a",
-      "observed_at": "2026-12-12T09:26:21.468Z",
-      "expires_at": "2026-12-19T09:26:21.468Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "5b9d8c6e574e8cfdfeedc325019caa1895edb07e5069ddf5e289a1ea7b2eb520",
+      "observed_at": "2027-01-02T09:22:44.864Z",
+      "expires_at": "2027-01-09T09:22:44.864Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "roseda.com",
         "matched_fields": [
@@ -9195,11 +9405,11 @@
       "slug": "rubes-crab-shack-llc-emmitsburg",
       "source_url": "https://rubescrabshack.com/holiday-hours",
       "source_name": "Rube's Crab Shack LLC",
-      "source_sha256": "34eb6ee5c78f8bef0b238fa9754f6402ff1666c6647016df1b278778033aded4",
-      "observed_at": "2026-12-14T09:32:07.203Z",
-      "expires_at": "2026-12-21T09:32:07.203Z",
-      "coverage_from": "2026-12-14",
-      "coverage_through": "2026-12-21",
+      "source_sha256": "13aeb6952bf62fdb10767d572366aaeba5f2673058c888b003b441284f92d378",
+      "observed_at": "2027-01-02T09:22:52.034Z",
+      "expires_at": "2027-01-09T09:22:52.034Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "rubescrabshack.com",
         "matched_fields": [
@@ -9254,10 +9464,10 @@
       "source_url": "https://sabordecubarestaurant.com/",
       "source_name": "Sabor de Cuba Restaurant",
       "source_sha256": "e5a272d455a5b471e0f207fbaba43200cb863c8124ebc5e9147e8a26aca53a79",
-      "observed_at": "2026-12-19T09:23:31.703Z",
-      "expires_at": "2026-12-26T09:23:31.703Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "observed_at": "2027-01-02T09:22:56.289Z",
+      "expires_at": "2027-01-09T09:22:56.289Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "sabordecubarestaurant.com",
         "matched_fields": [
@@ -9316,14 +9526,15 @@
       "slug": "sage-cakery-new-market",
       "source_url": "https://www.sagecakery.com/",
       "source_name": "Sage Cakery",
-      "source_sha256": "e5d5efc1c0fa97d7c50d5ce9dcf1acfa0f0cba8fade32b6989e436c177f62c06",
-      "observed_at": "2026-12-12T09:26:17.324Z",
-      "expires_at": "2026-12-19T09:26:17.324Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "4c4816b0741dd3d960c56127c7455fa5dfc46b793bc00bef9a96836198660135",
+      "observed_at": "2027-01-02T09:22:44.170Z",
+      "expires_at": "2027-01-09T09:22:44.170Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "sagecakery.com",
         "matched_fields": [
+          "phone",
           "postal",
           "street",
           "name"
@@ -9368,11 +9579,11 @@
       "slug": "savoir-salon",
       "source_url": "https://www.fresha.com/lvp/savoir-salon-motter-avenue-frederick-4Pj4oD",
       "source_name": "Savoir Salon",
-      "source_sha256": "9ff1d241d73dd1d9532602ca197bcadf9d61d8fed565fed9b32b33adbdb196c5",
-      "observed_at": "2026-12-12T09:25:56.378Z",
-      "expires_at": "2026-12-19T09:25:56.378Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "3010010611db36e064a0d68d5e4d2ee10bee2221c87779d071cd48d5aebaccd9",
+      "observed_at": "2027-01-02T09:22:38.246Z",
+      "expires_at": "2027-01-09T09:22:38.246Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "fresha.com",
         "matched_fields": [
@@ -9419,11 +9630,11 @@
       "slug": "schroyers-tavern-at-maryland-national-golf-club-middletown",
       "source_url": "https://www.marylandnational.com/clubhouse-info/schroyers-tavern/",
       "source_name": "Schroyer's Tavern at Maryland National Golf Club",
-      "source_sha256": "8680780b7722d61dcc9bfcfd1f794b6309306233fae6ab5279bae27ec729fdc7",
-      "observed_at": "2026-11-30T16:58:49.905Z",
-      "expires_at": "2026-12-07T16:58:49.905Z",
-      "coverage_from": "2026-11-30",
-      "coverage_through": "2026-12-07",
+      "source_sha256": "eab694755fb574c941f498af1e670764a9779ea36afb406b88b4a0079ba1e3a3",
+      "observed_at": "2027-01-02T09:22:34.302Z",
+      "expires_at": "2027-01-09T09:22:34.302Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "marylandnational.com",
         "matched_fields": [
@@ -9435,44 +9646,44 @@
       "hours": {
         "mon": [
           {
-            "open": "08:00",
-            "close": "19:00"
+            "open": "09:00",
+            "close": "17:00"
           }
         ],
         "tue": [
           {
-            "open": "08:00",
-            "close": "19:00"
+            "open": "09:00",
+            "close": "17:00"
           }
         ],
         "wed": [
           {
-            "open": "08:00",
-            "close": "19:00"
+            "open": "09:00",
+            "close": "17:00"
           }
         ],
         "thu": [
           {
-            "open": "08:00",
-            "close": "19:00"
+            "open": "09:00",
+            "close": "17:00"
           }
         ],
         "fri": [
           {
-            "open": "08:00",
-            "close": "19:00"
+            "open": "09:00",
+            "close": "17:00"
           }
         ],
         "sat": [
           {
-            "open": "08:00",
-            "close": "19:00"
+            "open": "09:00",
+            "close": "17:00"
           }
         ],
         "sun": [
           {
-            "open": "08:00",
-            "close": "19:00"
+            "open": "09:00",
+            "close": "17:00"
           }
         ]
       }
@@ -9481,11 +9692,11 @@
       "slug": "second-chances-garage",
       "source_url": "https://secondchancesgarage.org/",
       "source_name": "Second Chances Garage",
-      "source_sha256": "b116011c63f8d64b71ed56b7a8023774d30f71f1155c3e2b10c168fe654b33e0",
-      "observed_at": "2026-12-19T09:23:24.284Z",
-      "expires_at": "2026-12-26T09:23:24.284Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "207b3029fc282924a59e86af9c302e40e8929eb2555ebc5d60a484995cf0a906",
+      "observed_at": "2027-01-02T09:22:53.215Z",
+      "expires_at": "2027-01-09T09:22:53.215Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "secondchancesgarage.org",
         "matched_fields": [
@@ -9591,11 +9802,11 @@
       "slug": "shab-row-tea-emporium",
       "source_url": "https://fredericktea.com/?srsltid=AfmBOorvgoQXPnROMIJYFhKy1DB8Jz9fkuTsKszgOxSzqX1yrUI-Wj0p",
       "source_name": "Shab Row Tea Emporium",
-      "source_sha256": "809483bd268d69310882186a34f21a01e8f22703b9dc62895ccb25154339c623",
-      "observed_at": "2026-12-19T09:23:31.321Z",
-      "expires_at": "2026-12-26T09:23:31.321Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "bc16851cde2e50735f191c853ad0cc70c7db3e0301aaad98bb3f5a32a7f8d0b6",
+      "observed_at": "2027-01-02T09:23:04.234Z",
+      "expires_at": "2027-01-09T09:23:04.234Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "fredericktea.com",
         "matched_fields": [
@@ -9652,11 +9863,11 @@
       "slug": "showroom-frederick",
       "source_url": "https://www.showroomfrederick.com/",
       "source_name": "Showroom",
-      "source_sha256": "f66edaa3ebd1fd8ebcd51b9de6824b1249eead567cf81bd7b3dd238a6b0767a2",
-      "observed_at": "2026-12-14T09:32:26.222Z",
-      "expires_at": "2026-12-21T09:32:26.222Z",
-      "coverage_from": "2026-12-14",
-      "coverage_through": "2026-12-21",
+      "source_sha256": "7ee6d640133508472350a1755bd9dc9867477ed8d43638951c79d6bc76ed86d8",
+      "observed_at": "2027-01-02T09:22:50.616Z",
+      "expires_at": "2027-01-09T09:22:50.616Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "showroomfrederick.com",
         "matched_fields": [
@@ -9796,11 +10007,11 @@
       "slug": "smoketown-brewing-brunswick",
       "source_url": "https://www.smoketownbrewing.com/",
       "source_name": "Smoketown Brewing Station",
-      "source_sha256": "efbab78c8be9925b94e6f4f7e8d80afb25005626aa8dbf58a9d6a708caf81495",
-      "observed_at": "2026-12-12T09:25:53.776Z",
-      "expires_at": "2026-12-19T09:25:53.776Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "ef70a0a16bed920ffb413730de2362e0e773a21db17c920bb720735a7f520f28",
+      "observed_at": "2027-01-02T09:22:37.525Z",
+      "expires_at": "2027-01-09T09:22:37.525Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "smoketownbrewing.com",
         "matched_fields": [
@@ -9844,14 +10055,64 @@
       }
     },
     {
+      "slug": "soft-images-salon-frederick-maryland",
+      "source_url": "https://softimagessalon.com/",
+      "source_name": "Soft Images Salon Frederick Maryland",
+      "source_sha256": "f95afc8e3d83291c12f6dd38fc7393f65caa5a8d785022bf1c082056fbbdf6d7",
+      "observed_at": "2027-01-02T09:23:10.938Z",
+      "expires_at": "2027-01-09T09:23:10.938Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
+      "identity_proof": {
+        "hostname": "softimagessalon.com",
+        "matched_fields": [
+          "street"
+        ]
+      },
+      "hours": {
+        "mon": [],
+        "tue": [
+          {
+            "open": "09:00",
+            "close": "20:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "10:00",
+            "close": "20:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "10:00",
+            "close": "17:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "09:00",
+            "close": "16:30"
+          }
+        ],
+        "sat": [
+          {
+            "open": "09:00",
+            "close": "16:30"
+          }
+        ],
+        "sun": []
+      }
+    },
+    {
       "slug": "sonus-center",
       "source_url": "https://sonusfrederick.com/",
       "source_name": "Sonus Hearing Care Professionals",
-      "source_sha256": "7ac0524c841e0762de17cd959dda6253b0cc66a05df78de00fc88b3c8e6b632b",
-      "observed_at": "2026-12-19T09:23:07.392Z",
-      "expires_at": "2026-12-26T09:23:07.392Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "4bf063f84480cfa26ac1ae5ad2c0f2a76db36418e4a076a2b1c0c3098a81841c",
+      "observed_at": "2027-01-02T09:22:51.527Z",
+      "expires_at": "2027-01-09T09:22:51.527Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "sonusfrederick.com",
         "matched_fields": [
@@ -9900,10 +10161,10 @@
       "source_url": "https://southmarketsandwiches.com/",
       "source_name": "South Market Sandwich Co",
       "source_sha256": "894644fe7bedef359ee1d6b2201e9408b9018891fc9234c0ce7b3383a185a03e",
-      "observed_at": "2026-12-19T09:23:31.996Z",
-      "expires_at": "2026-12-26T09:23:31.996Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "observed_at": "2027-01-02T09:22:56.601Z",
+      "expires_at": "2027-01-09T09:22:56.601Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "southmarketsandwiches.com",
         "matched_fields": [
@@ -9956,11 +10217,11 @@
       "slug": "south-mountain-creamery-middletown",
       "source_url": "https://southmountaincreamery.com/visit/",
       "source_name": "South Mountain Creamery",
-      "source_sha256": "1d554d3bd454d0974c6c3e53a6da0ed93d6b8cb0742951cb8ef51ac764c0c6d2",
-      "observed_at": "2026-12-19T09:23:05.189Z",
-      "expires_at": "2026-12-26T09:23:05.189Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "b38da270126f17524e084a37a24eefc89fec1a43eb445f6a511a3557d924f65c",
+      "observed_at": "2027-01-02T09:22:50.870Z",
+      "expires_at": "2027-01-09T09:22:50.870Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "southmountaincreamery.com",
         "matched_fields": [
@@ -10017,11 +10278,11 @@
       "slug": "spacie-gracie-frederick",
       "source_url": "https://spacie-gracie.com/",
       "source_name": "Spacie Gracie",
-      "source_sha256": "28350b4e3dc72d772bbc1b22a106aa05f6505811dd0113d48d3ada42f75c0d12",
-      "observed_at": "2026-12-19T09:23:24.245Z",
-      "expires_at": "2026-12-26T09:23:24.245Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "2506b7a195d64a6008ac8825e96a298f40615a1a270400d2692ecfed8fcb63e5",
+      "observed_at": "2027-01-02T09:22:54.125Z",
+      "expires_at": "2027-01-09T09:22:54.125Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "spacie-gracie.com",
         "matched_fields": [
@@ -10080,11 +10341,11 @@
       "slug": "spinners-pinball-arcade",
       "source_url": "https://www.spinnerspinball.org/",
       "source_name": "Spinners Pinball Arcade",
-      "source_sha256": "cd7b918851d780753290902ced9a00917320eec0e8d197ad2c45b96c937e77eb",
-      "observed_at": "2026-12-19T09:23:05.470Z",
-      "expires_at": "2026-12-26T09:23:05.470Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "fb9e53ccd17652362adff5046031a3b18846beea0efecfed29b15b53a7051dcd",
+      "observed_at": "2027-01-02T09:22:50.642Z",
+      "expires_at": "2027-01-09T09:22:50.642Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "spinnerspinball.org",
         "matched_fields": [
@@ -10141,11 +10402,11 @@
       "slug": "spot-laundromat",
       "source_url": "https://spotlaundromats.com/east-street-laundromat/",
       "source_name": "Spot Laundromat",
-      "source_sha256": "d1ca83377c4629480f5984c7908ea26a8d370030baca9a1eed0af18d99fab74b",
-      "observed_at": "2026-12-12T09:25:58.741Z",
-      "expires_at": "2026-12-19T09:25:58.741Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "59fc0fe1c2fd5a3a50c931e9859112316ae07c371ae5e4c07de98f87332bd38b",
+      "observed_at": "2027-01-02T09:22:41.103Z",
+      "expires_at": "2027-01-09T09:22:41.103Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "spotlaundromats.com",
         "matched_fields": [
@@ -10202,11 +10463,11 @@
       "slug": "stadler-nurseries-frederick",
       "source_url": "https://www.stadlergardencenters.com/?utm_source=google&utm_medium=organic&utm_campaign=gbp&utm_content=frederick",
       "source_name": "Stadler Nurseries",
-      "source_sha256": "ced409da8c6b7cfd31d0d26502a3150fbe17862d982105f0d09e3879021c7cb2",
-      "observed_at": "2026-12-12T09:26:28.482Z",
-      "expires_at": "2026-12-19T09:26:28.482Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "b06e572b5285a9be2b7309791beede540398efd0972f2ca0d3e6dcb58f2fbff1",
+      "observed_at": "2027-01-02T09:22:47.364Z",
+      "expires_at": "2027-01-09T09:22:47.364Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "stadlergardencenters.com",
         "matched_fields": [
@@ -10317,11 +10578,11 @@
       "slug": "structures-salon-and-spa",
       "source_url": "https://www.structuressalon.com/",
       "source_name": "Structures Salon and Spa",
-      "source_sha256": "37ecf08720d35dce0024f0f70c51e63868c1ed774ea3f83b48d039d7519149b7",
-      "observed_at": "2026-12-19T09:23:07.062Z",
-      "expires_at": "2026-12-26T09:23:07.062Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "a64e7dbec8089623859a0b47f1fd9f8afdc6eb5a1f38c06cafd4c4f15b98860c",
+      "observed_at": "2027-01-02T09:22:50.921Z",
+      "expires_at": "2027-01-09T09:22:50.921Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "structuressalon.com",
         "matched_fields": [
@@ -10367,14 +10628,15 @@
       "slug": "studio-24e-thurmont",
       "source_url": "https://www.studio24e.com/",
       "source_name": "Studio 24E",
-      "source_sha256": "1c650dedd426369a3f98ac297be19904b24e8e5c8978f1f311d5ff839609f77b",
-      "observed_at": "2026-12-12T09:26:22.257Z",
-      "expires_at": "2026-12-19T09:26:22.257Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "e7a8a8f4d9244b2a10320af4f3cfe7dc908b7a13e8cbf3a1845ecbbad3ccfc9a",
+      "observed_at": "2027-01-02T09:22:44.841Z",
+      "expires_at": "2027-01-09T09:22:44.841Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "studio24e.com",
         "matched_fields": [
+          "phone",
           "postal",
           "street",
           "name"
@@ -10414,11 +10676,11 @@
       "slug": "subway-196",
       "source_url": "https://restaurants.subway.com/united-states/md/frederick/913-w-7th-street",
       "source_name": "Subway",
-      "source_sha256": "4ca2a1056ccdb29abb7abfc7800682ccb1bc5dbc75cc4cff3c81ec31695df7a2",
-      "observed_at": "2026-12-14T09:32:19.160Z",
-      "expires_at": "2026-12-21T09:32:19.160Z",
-      "coverage_from": "2026-12-14",
-      "coverage_through": "2026-12-21",
+      "source_sha256": "144e52354d23713c5dad7f90404fb49946e0f6c5ee4276d9871e4a8a79811e0f",
+      "observed_at": "2027-01-02T09:22:50.542Z",
+      "expires_at": "2027-01-09T09:22:50.542Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "restaurants.subway.com",
         "matched_fields": [
@@ -10476,11 +10738,11 @@
       "slug": "subway-middletown",
       "source_url": "https://restaurants.subway.com/united-states/md/middletown/5-e-main-st?utm_source=yxt-goog&utm_medium=local&utm_term=acq&utm_content=12388&utm_campaign=evergreen-2020&y_source=1_MTQ4OTY4ODQtNzE1LWxvY2F0aW9uLndlYnNpdGU%3D",
       "source_name": "Subway",
-      "source_sha256": "cb2da09478d525c2430d6a3ddb384df4f8bc399e74b1a686226c91bdf2d5344b",
-      "observed_at": "2026-12-14T09:32:19.340Z",
-      "expires_at": "2026-12-21T09:32:19.340Z",
-      "coverage_from": "2026-12-14",
-      "coverage_through": "2026-12-21",
+      "source_sha256": "6c2c49701b5e7d7704daa9a1821bc5ef109f2a946d55a9abc88dfdc269d20706",
+      "observed_at": "2027-01-02T09:22:50.413Z",
+      "expires_at": "2027-01-09T09:22:50.413Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "restaurants.subway.com",
         "matched_fields": [
@@ -10539,11 +10801,11 @@
       "slug": "superfoods-cafe-market-mount-airy",
       "source_url": "https://www.superfoodscafeandmarket.com/contact",
       "source_name": "Superfoods Cafe & Market",
-      "source_sha256": "1030e18a5081c48f512444fdbb3a19abee21f2727d384b4f73302cdae4d48aac",
-      "observed_at": "2026-12-19T09:23:32.274Z",
-      "expires_at": "2026-12-26T09:23:32.274Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "4bfd78037e36ab07b2d396c19a6adee7902a10afd6c8b76439e801f0e3936249",
+      "observed_at": "2027-01-02T09:22:56.916Z",
+      "expires_at": "2027-01-09T09:22:56.916Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "superfoodscafeandmarket.com",
         "matched_fields": [
@@ -10660,6 +10922,67 @@
       }
     },
     {
+      "slug": "surelocked-in-escape-games-frederick",
+      "source_url": "https://www.surelockedin.com/",
+      "source_name": "Surelocked In Escape Games",
+      "source_sha256": "315e437311824aa071ef29cb559d751abf61b85605d62a73cbe3005fef0c8ccd",
+      "observed_at": "2027-01-02T09:23:05.591Z",
+      "expires_at": "2027-01-09T09:23:05.591Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
+      "identity_proof": {
+        "hostname": "surelockedin.com",
+        "matched_fields": [
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "11:30",
+            "close": "21:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:30",
+            "close": "21:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:30",
+            "close": "21:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:30",
+            "close": "21:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:30",
+            "close": "21:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "11:30",
+            "close": "21:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:30",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    {
       "slug": "surreybrooke-middletown",
       "source_url": "https://surreybrooke.com/",
       "source_name": "Surreybrooke",
@@ -10741,11 +11064,11 @@
       "slug": "sweetfrog-frederick",
       "source_url": "https://www.sweetfrog.com/stores/frozen-yogurt-frederick/35377?utm_source=gmb&utm_medium=gmb&utm_campaign=gmb&utm_id=gmb",
       "source_name": "sweetFrog",
-      "source_sha256": "5b87cc5413d98503b183aa9c2d1a8f21eb0c0d7bc302ae7a250963d53f09097a",
-      "observed_at": "2026-12-19T09:23:15.888Z",
-      "expires_at": "2026-12-26T09:23:15.888Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "cac99e727b7e9f98d2a4d334ce00353d9c394f3322236bdc4aed8ab562210d77",
+      "observed_at": "2027-01-02T09:22:53.303Z",
+      "expires_at": "2027-01-09T09:22:53.303Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "sweetfrog.com",
         "matched_fields": [
@@ -10804,11 +11127,11 @@
       "slug": "take-root-frederick",
       "source_url": "https://takerootplants.com/",
       "source_name": "Take Root",
-      "source_sha256": "d3415061d8be52ceaf2ae3c34a54d249c42ad975a45e676c4c22553c0c8f5c0a",
-      "observed_at": "2026-12-12T09:26:29.259Z",
-      "expires_at": "2026-12-19T09:26:29.259Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "031e0940c2e2be1c8f18a3d59a383649e8db0dcf36e77b4aed48c4b24132429f",
+      "observed_at": "2027-01-02T09:22:47.986Z",
+      "expires_at": "2027-01-09T09:22:47.986Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "takerootplants.com",
         "matched_fields": [
@@ -10862,10 +11185,10 @@
       "source_url": "http://tapiasonmain.com/index.php/hours/",
       "source_name": "Tapia's on Main",
       "source_sha256": "127dde0327c9485c5e6669c21952b25f4fb1cf9f2dfb1c1bd37c43ae6ef87d46",
-      "observed_at": "2026-12-12T09:26:20.186Z",
-      "expires_at": "2026-12-19T09:26:20.186Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "observed_at": "2027-01-02T09:22:45.441Z",
+      "expires_at": "2027-01-09T09:22:45.441Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "tapiasonmain.com",
         "matched_fields": [
@@ -10922,14 +11245,15 @@
       "slug": "tattoo-alchemy",
       "source_url": "https://www.tattooalchemy.ink/",
       "source_name": "Tattoo Alchemy",
-      "source_sha256": "e1c9bb9dfb3bedfed6b9899f7e9423e16716c2f4d67407d7a467f91925b75fbd",
-      "observed_at": "2026-12-12T09:25:55.020Z",
-      "expires_at": "2026-12-19T09:25:55.020Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "7f80fb3acac3d089a748ec07e4514dd4e259afa175c49aa6e31f1680a97815f3",
+      "observed_at": "2027-01-02T09:22:38.040Z",
+      "expires_at": "2027-01-09T09:22:38.040Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "tattooalchemy.ink",
         "matched_fields": [
+          "phone",
           "street"
         ]
       },
@@ -10972,11 +11296,11 @@
       "slug": "tempo-di-pasta",
       "source_url": "https://www.tempodipasta.com/contact-us",
       "source_name": "Tempo Di Pasta",
-      "source_sha256": "5354b4bd2a90d054e85099dc13a393f9d7966ab8b7cb64e021afc62b837d2653",
-      "observed_at": "2026-12-14T09:31:58.181Z",
-      "expires_at": "2026-12-21T09:31:58.181Z",
-      "coverage_from": "2026-12-14",
-      "coverage_through": "2026-12-21",
+      "source_sha256": "09078cd9e9b3dd8da3669c1a5ce451fddce9fe4005272b56af2139c60c10bae3",
+      "observed_at": "2027-01-02T09:22:48.027Z",
+      "expires_at": "2027-01-09T09:22:48.027Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "tempodipasta.com",
         "matched_fields": [
@@ -11029,11 +11353,11 @@
       "slug": "tenth-ward-distilling-company",
       "source_url": "https://www.tenthwarddistilling.com/visit/",
       "source_name": "Tenth Ward Distilling Company",
-      "source_sha256": "833dfb2fee33803cd410089cca7decf2083bcf63686be79a32a103700f4502ab",
-      "observed_at": "2026-11-30T16:58:43.558Z",
-      "expires_at": "2026-12-07T16:58:43.558Z",
-      "coverage_from": "2026-11-30",
-      "coverage_through": "2026-12-07",
+      "source_sha256": "e649aa1320d3becee0b3654f51027bd00878c31358444f8eda81cb6708a2b3c3",
+      "observed_at": "2027-01-02T09:22:34.291Z",
+      "expires_at": "2027-01-09T09:22:34.291Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "tenthwarddistilling.com",
         "matched_fields": [
@@ -11090,11 +11414,11 @@
       "slug": "the-altar-space",
       "source_url": "https://www.thealtar.space/",
       "source_name": "The Altar Space",
-      "source_sha256": "4b9cdf0589e5dbbb1d4a453dedf5ede851b78fb6775bd7ad8fcd8e8929993e35",
-      "observed_at": "2026-12-12T09:25:56.541Z",
-      "expires_at": "2026-12-19T09:25:56.541Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "f1be9b8f83948b4b7ffda2593fc8c2c9421907efcd735056a913a2a11d456f3f",
+      "observed_at": "2027-01-02T09:22:38.846Z",
+      "expires_at": "2027-01-09T09:22:38.846Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "thealtar.space",
         "matched_fields": [
@@ -11138,14 +11462,70 @@
       }
     },
     {
+      "slug": "the-cellar-door",
+      "source_url": "https://www.cellardoorfrederick.com/",
+      "source_name": "The Cellar Door",
+      "source_sha256": "13b5be677bebb18b5dd3cf5a46ba1b9a8da957b76a31b81424ced0926639ea99",
+      "observed_at": "2027-01-02T09:23:16.106Z",
+      "expires_at": "2027-01-09T09:23:16.106Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
+      "identity_proof": {
+        "hostname": "cellardoorfrederick.com",
+        "matched_fields": [
+          "phone",
+          "street"
+        ]
+      },
+      "hours": {
+        "mon": [],
+        "tue": [
+          {
+            "open": "16:00",
+            "close": "23:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "16:00",
+            "close": "23:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "16:00",
+            "close": "01:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "16:00",
+            "close": "01:30"
+          }
+        ],
+        "sat": [
+          {
+            "open": "16:00",
+            "close": "01:30"
+          }
+        ],
+        "sun": [
+          {
+            "open": "16:00",
+            "close": "22:00"
+          }
+        ]
+      }
+    },
+    {
       "slug": "the-dessert-depot-mount-airy",
       "source_url": "https://thedessertdepot.com/",
       "source_name": "The Dessert Depot",
-      "source_sha256": "cf1a75583f4bc500e6366bb8480d4711a3aa10753cae480fc7875638366b6f4e",
-      "observed_at": "2026-12-12T09:26:22.049Z",
-      "expires_at": "2026-12-19T09:26:22.049Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "f2a73f4ec3b9c30615a9a8f5974c1604d105e6bbfcdb82b8b600dcb503c8b35d",
+      "observed_at": "2027-01-02T09:22:44.817Z",
+      "expires_at": "2027-01-09T09:22:44.817Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "thedessertdepot.com",
         "matched_fields": [
@@ -11189,11 +11569,11 @@
       "slug": "the-farmhouse-exchange-thurmont",
       "source_url": "https://www.farmhouseexchange.net/",
       "source_name": "The Farmhouse Exchange",
-      "source_sha256": "08843a323aaaf29b4460157a60c52be0b8df083e498ab679666c51c9e27f37ef",
-      "observed_at": "2026-12-19T09:23:13.601Z",
-      "expires_at": "2026-12-26T09:23:13.601Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "ffb007500cfe40ffb9d08d792afa1557305982d6d0392801b5037f4374775f20",
+      "observed_at": "2027-01-02T09:22:50.961Z",
+      "expires_at": "2027-01-09T09:22:50.961Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "farmhouseexchange.net",
         "matched_fields": [
@@ -11242,11 +11622,11 @@
       "slug": "the-garage-frederick",
       "source_url": "https://www.thegaragemd.com/",
       "source_name": "The Garage",
-      "source_sha256": "547af0bc7c265370f7f2d6da97d55c3805b71a4c4f49e8055eed14d709979e3a",
-      "observed_at": "2026-12-12T09:26:17.456Z",
-      "expires_at": "2026-12-19T09:26:17.456Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "b06ac262d223f9086981e97073c5ada4879eaaab28e27a30abf3e88ecf917954",
+      "observed_at": "2027-01-02T09:22:44.086Z",
+      "expires_at": "2027-01-09T09:22:44.086Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "thegaragemd.com",
         "matched_fields": [
@@ -11290,11 +11670,11 @@
       "slug": "the-healing-storm-holistic-wellness",
       "source_url": "https://thehealingstorm.com/",
       "source_name": "The Healing Storm Holistic Wellness",
-      "source_sha256": "b1093cc7335bceb5a1df5f922092b27903bfdceb12ed1b177f71b86cb322521f",
-      "observed_at": "2026-12-19T09:23:06.574Z",
-      "expires_at": "2026-12-26T09:23:06.574Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "f17e846aa81789fe066ba0a472a1016ea5e83342c4f026a575fa7d283cb87eab",
+      "observed_at": "2027-01-02T09:22:50.673Z",
+      "expires_at": "2027-01-09T09:22:50.673Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "thehealingstorm.com",
         "matched_fields": [
@@ -11346,11 +11726,11 @@
       "slug": "the-national-shrine-of-saint-elizabeth-ann-seton-emmitsburg",
       "source_url": "https://setonshrine.org/",
       "source_name": "The National Shrine of Saint Elizabeth Ann Seton",
-      "source_sha256": "4e6fed28eaf54bd03507f2ea1c590689460fad68dd7ecd84ef87a547941534e0",
-      "observed_at": "2026-12-19T09:23:14.928Z",
-      "expires_at": "2026-12-26T09:23:14.928Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "8f44372732ce633c8849e8cd7ca288b2a6f2b98934ce679e30f9a43dd727f2c9",
+      "observed_at": "2027-01-02T09:22:52.230Z",
+      "expires_at": "2027-01-09T09:22:52.230Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "setonshrine.org",
         "matched_fields": [
@@ -11466,11 +11846,11 @@
       "slug": "the-spice-tea-exchange",
       "source_url": "https://www.spiceandtea.com/a/store-locator/frederick.html?srsltid=AfmBOopr8kiAODM0KOYwtutgQEKdSLJeaydgo0o-dDuvq0npyKYlko-o",
       "source_name": "The Spice Tea Exchange",
-      "source_sha256": "443b12a5f97f509e322301202f2a88bdb187eea6adc0e548351f0aaa7670cd41",
-      "observed_at": "2026-12-12T09:26:32.954Z",
-      "expires_at": "2026-12-19T09:26:32.954Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "1a9ae3b4d12c129601439b21ac8e5347140a37fcc7fdc7b56e1e7ab951e9b2d5",
+      "observed_at": "2027-01-02T09:22:47.855Z",
+      "expires_at": "2027-01-09T09:22:47.855Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "spiceandtea.com",
         "matched_fields": [
@@ -11529,10 +11909,10 @@
       "source_url": "https://thestationmarketandcafe.com/",
       "source_name": "The Station Market and Cafe",
       "source_sha256": "8ce08e39cd046a2255aa8ea2ae0275bccf1e30f9ff800321f69a32ce1d2a073a",
-      "observed_at": "2026-12-19T09:23:05.289Z",
-      "expires_at": "2026-12-26T09:23:05.289Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "observed_at": "2027-01-02T09:22:50.477Z",
+      "expires_at": "2027-01-09T09:22:50.477Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "thestationmarketandcafe.com",
         "matched_fields": [
@@ -11579,11 +11959,11 @@
       "slug": "the-tire-mart-automotive",
       "source_url": "https://www.tiremart.biz/Location",
       "source_name": "The Tire Mart Automotive",
-      "source_sha256": "cc5718e85bceb1fd5215b1baff83417069420d4e3470e11930760fdb354a205f",
-      "observed_at": "2026-12-19T09:23:24.806Z",
-      "expires_at": "2026-12-26T09:23:24.806Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "42998a6f752775352c0615bd1fbe6cb430dd009dc2faebebedcc13c320db340c",
+      "observed_at": "2027-01-02T09:22:56.819Z",
+      "expires_at": "2027-01-09T09:22:56.819Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "tiremart.biz",
         "matched_fields": [
@@ -11630,14 +12010,15 @@
       "slug": "the-trail-house",
       "source_url": "https://www.trailhouse.com/",
       "source_name": "The Trail House",
-      "source_sha256": "6293ebd40fc589de18dd222dc04fc5cd85fa1ed21a86e6e7f5c5640687b154ae",
-      "observed_at": "2026-12-12T09:26:00.888Z",
-      "expires_at": "2026-12-19T09:26:00.888Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "c0d5876421948b847cb87726a07857076e820f19c5a69c19e7dc1c72327625e2",
+      "observed_at": "2027-01-02T09:22:39.351Z",
+      "expires_at": "2027-01-09T09:22:39.351Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "trailhouse.com",
         "matched_fields": [
+          "phone",
           "street",
           "name"
         ]
@@ -11691,11 +12072,11 @@
       "slug": "threaded-by-melissa",
       "source_url": "https://threaded.glossgenius.com/",
       "source_name": "Threaded by Melissa",
-      "source_sha256": "a21af1a79aff19cf7259a79a2347911c344b69c1efef4e5db53d953dad0d3e0b",
-      "observed_at": "2026-12-12T09:25:57.438Z",
-      "expires_at": "2026-12-19T09:25:57.438Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "969f4a25566c181c6bfa9e712d25ebfe8631b4def724efbd830c1be3b0c63db0",
+      "observed_at": "2027-01-02T09:22:39.258Z",
+      "expires_at": "2027-01-09T09:22:39.258Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "threaded.glossgenius.com",
         "matched_fields": [
@@ -11742,11 +12123,11 @@
       "slug": "thurmont-kountry-kitchen-thurmont",
       "source_url": "https://thurmontkountrykitchen.com/",
       "source_name": "Thurmont Kountry Kitchen",
-      "source_sha256": "24f937df489fd5e45506a370b96127c86e5666f30e8c0c28b62928bb22f68ffc",
-      "observed_at": "2026-12-12T09:26:02.280Z",
-      "expires_at": "2026-12-19T09:26:02.280Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "c00a366e854f8a58291c501f95e8bfdbf57efaf8304c98642adc3bc0ed937270",
+      "observed_at": "2027-01-02T09:22:45.089Z",
+      "expires_at": "2027-01-09T09:22:45.089Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "thurmontkountrykitchen.com",
         "matched_fields": [
@@ -11800,11 +12181,11 @@
       "slug": "thurmont-luxe-nails-thurmont",
       "source_url": "https://thurmontluxenails.com/",
       "source_name": "Thurmont Luxe Nails",
-      "source_sha256": "40eb70736cc6d5ae085f2aeb7532d965b7eac62db5739e5f7f31cc44e558e9f8",
-      "observed_at": "2026-12-19T09:23:17.632Z",
-      "expires_at": "2026-12-26T09:23:17.632Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "d2d1301af2834b45e183360e7e4382e528b102c646d867604c91c00c9c4901c2",
+      "observed_at": "2027-01-02T09:22:52.713Z",
+      "expires_at": "2027-01-09T09:22:52.713Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "thurmontluxenails.com",
         "matched_fields": [
@@ -11863,14 +12244,15 @@
       "slug": "thurmont-united-methodist-church-thurmont",
       "source_url": "https://www.tumcthurmont.org/",
       "source_name": "Thurmont United Methodist Church",
-      "source_sha256": "7f61190238829bac9b21a0689c8beeb5e63fa76d769fe7483fdf18ec209db18f",
-      "observed_at": "2026-12-12T09:26:29.077Z",
-      "expires_at": "2026-12-19T09:26:29.077Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "f26192951dc042e877f5131c051a78274c21d3764367b3b17b599008dcc4deb0",
+      "observed_at": "2027-01-02T09:22:48.197Z",
+      "expires_at": "2027-01-09T09:22:48.197Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "tumcthurmont.org",
         "matched_fields": [
+          "phone",
           "postal",
           "street"
         ]
@@ -11976,11 +12358,11 @@
       "slug": "tire-pros-of-frederick",
       "source_url": "https://www.tireprosoffrederick.com/Contact/Find-Us",
       "source_name": "Tire Pros of Frederick",
-      "source_sha256": "0c8ea4e6d35ad4f88df690028b2e89d7278184497940ecbaa5fa9c42d100990c",
-      "observed_at": "2026-12-12T09:26:00.583Z",
-      "expires_at": "2026-12-19T09:26:00.583Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "d2b780474ccf4b9bcc65bfd2c2bf21cd9ecaed5af3c72047bbe6b6cec4d854d8",
+      "observed_at": "2027-01-02T09:22:39.422Z",
+      "expires_at": "2027-01-09T09:22:39.422Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "tireprosoffrederick.com",
         "matched_fields": [
@@ -12090,11 +12472,11 @@
       "slug": "tony-pazzo-italian-ristorante-and-bar-mount-airy",
       "source_url": "https://www.tonypazzo.com/",
       "source_name": "Tony Pazzo Italian Ristorante and Bar",
-      "source_sha256": "47e6adca93ca2c248e5489e0e42f8df789ccaafa80a809eb0a032d7023645855",
-      "observed_at": "2026-12-12T09:26:17.064Z",
-      "expires_at": "2026-12-19T09:26:17.064Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "181bc262e58e57c1374dc361fa7303d10c39dd6d9a8263ddbe4c2b2693c2c552",
+      "observed_at": "2027-01-02T09:22:44.009Z",
+      "expires_at": "2027-01-09T09:22:44.009Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "tonypazzo.com",
         "matched_fields": [
@@ -12147,11 +12529,11 @@
       "slug": "top-gun-collision",
       "source_url": "https://www.topguncollisionrepair.com/",
       "source_name": "Top Gun Collision",
-      "source_sha256": "ce3629be311f514164fa1a518867706b3ff9c191d0c1e54d41e7e3ecbf878e25",
-      "observed_at": "2026-12-12T09:25:57.086Z",
-      "expires_at": "2026-12-19T09:25:57.086Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "fdd98679afb9dc739d2335f3e4485f61ea957b1c2db1e014a878bdcc672c2045",
+      "observed_at": "2027-01-02T09:22:38.940Z",
+      "expires_at": "2027-01-09T09:22:38.940Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "topguncollisionrepair.com",
         "matched_fields": [
@@ -12423,11 +12805,11 @@
       "slug": "uncle-ralphs-bakery",
       "source_url": "https://www.uncleralphsbakery.com/",
       "source_name": "Uncle Ralph's Bakery",
-      "source_sha256": "816fd1c7cd89b1d01dc85dbfd57ea5336ef668d2ddd28f89c0e62f17c0df9519",
-      "observed_at": "2026-12-12T09:25:57.334Z",
-      "expires_at": "2026-12-19T09:25:57.334Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "f1be683451452b79c6e71aa5ded732d7f3c9e13e71c7f504a458c0ff0366815b",
+      "observed_at": "2027-01-02T09:22:38.952Z",
+      "expires_at": "2027-01-09T09:22:38.952Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "uncleralphsbakery.com",
         "matched_fields": [
@@ -12470,11 +12852,11 @@
       "slug": "united-states-postal-service-woodsboro",
       "source_url": "https://tools.usps.com/locations/details/1434479?utm_source=google-my-business-url&utm_medium=search&utm_campaign=yext",
       "source_name": "United States Postal Service",
-      "source_sha256": "0b2538eb0a2096814734aac41a4f9bf03654cac0a6287443ebf6c3c69e73224f",
-      "observed_at": "2026-12-12T09:26:16.843Z",
-      "expires_at": "2026-12-19T09:26:16.843Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "7796ecbc7ba8366c49feb2374de36974f408cdd411714ad6c57106d60894c373",
+      "observed_at": "2027-01-02T09:22:44.070Z",
+      "expires_at": "2027-01-09T09:22:44.070Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "tools.usps.com",
         "matched_fields": [
@@ -12525,11 +12907,11 @@
       "slug": "unrivaled-iron-gym-frederick",
       "source_url": "https://unrivaledirongym.com/",
       "source_name": "Unrivaled Iron Gym",
-      "source_sha256": "fc2d800a9431eb3afdb6512c7aa104fdc17fb98d19271594655b1f915a27fe34",
-      "observed_at": "2026-12-12T09:26:29.018Z",
-      "expires_at": "2026-12-19T09:26:29.018Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "6ae1a22f39cd147652be8694942f8df4d2e05f4192cf976d6d5acf6b288e7c07",
+      "observed_at": "2027-01-02T09:22:47.867Z",
+      "expires_at": "2027-01-09T09:22:47.867Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "unrivaledirongym.com",
         "matched_fields": [
@@ -12587,11 +12969,11 @@
       "slug": "up-on-market",
       "source_url": "https://www.uponmarket301.com/",
       "source_name": "Up on Market",
-      "source_sha256": "f65fc91253c77b14ba57700465d0149937e45962050fc4ba6ad11c31adafe83d",
-      "observed_at": "2026-12-14T09:31:59.281Z",
-      "expires_at": "2026-12-21T09:31:59.281Z",
-      "coverage_from": "2026-12-14",
-      "coverage_through": "2026-12-21",
+      "source_sha256": "7b3a491587ce8262046ec0c4c3a60c0fc075c413751aea0043abb3dff472fd30",
+      "observed_at": "2027-01-02T09:22:47.833Z",
+      "expires_at": "2027-01-09T09:22:47.833Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "uponmarket301.com",
         "matched_fields": [
@@ -12648,11 +13030,11 @@
       "slug": "urban-air-adventure-park-frederick",
       "source_url": "https://www.urbanair.com/maryland-frederick/",
       "source_name": "Urban Air Trampoline and Adventure Park",
-      "source_sha256": "29c5f3e2bfaf13662ec1a849c600152749ca8b3bc9f78d3f3e77cabaf39f870a",
-      "observed_at": "2026-12-12T09:25:54.343Z",
-      "expires_at": "2026-12-19T09:25:54.343Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "312c2010c04cfb875af92211977fd3ce10db7b62af4422f1977752af26f97318",
+      "observed_at": "2027-01-02T09:22:38.198Z",
+      "expires_at": "2027-01-09T09:22:38.198Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "urbanair.com",
         "matched_fields": [
@@ -12708,14 +13090,15 @@
       "slug": "verbena-salon-spa",
       "source_url": "https://www.verbenasalonspa.com/?srsltid=AfmBOorvkqSZvBYANIXwZISCCeZ3ZvfFWjZsEvSYfOmTfqJhrb0JkeIM",
       "source_name": "Verbena Salon Spa",
-      "source_sha256": "46d6311fbbde965eab8651ecd9bb111cb5e84315f02af83d0f8e3161d975a190",
-      "observed_at": "2026-12-19T09:23:24.228Z",
-      "expires_at": "2026-12-26T09:23:24.228Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "0e33f02c1a9fec2aa2af7832fc5add77108bad8f9b6b5256a9b66a1f411a55b4",
+      "observed_at": "2027-01-02T09:22:53.198Z",
+      "expires_at": "2027-01-09T09:22:53.198Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "verbenasalonspa.com",
         "matched_fields": [
+          "phone",
           "street",
           "name"
         ]
@@ -12769,11 +13152,11 @@
       "slug": "verilife-dispensary-new-market",
       "source_url": "https://www.verilife.com/md/locations/new-market?utm_source=gbp&utm_medium=organic",
       "source_name": "Verilife Dispensary",
-      "source_sha256": "8315ebaa4daca0839f3c93188e3fc148051fae7d8d01f315d2c4975feaebe538",
-      "observed_at": "2026-12-12T09:26:02.207Z",
-      "expires_at": "2026-12-19T09:26:02.207Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "cd9cd54f952bf316abb58284875ab4f2eb59e1cd4491564fc011a9d7602cf3d9",
+      "observed_at": "2027-01-02T09:22:40.179Z",
+      "expires_at": "2027-01-09T09:22:40.179Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "verilife.com",
         "matched_fields": [
@@ -12828,17 +13211,79 @@
       }
     },
     {
+      "slug": "vintage-mc-frederick",
+      "source_url": "https://vintage-mc.com/",
+      "source_name": "Vintage Mc Frederick",
+      "source_sha256": "54cafb7c8461aa579b2ec50ae88eca804bd20fcd982418e83a4c0ae2fb8957d4",
+      "observed_at": "2027-01-02T09:23:16.126Z",
+      "expires_at": "2027-01-09T09:23:16.126Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
+      "identity_proof": {
+        "hostname": "vintage-mc.com",
+        "matched_fields": [
+          "street",
+          "name"
+        ]
+      },
+      "hours": {
+        "mon": [
+          {
+            "open": "11:00",
+            "close": "17:00"
+          }
+        ],
+        "tue": [
+          {
+            "open": "11:00",
+            "close": "17:00"
+          }
+        ],
+        "wed": [
+          {
+            "open": "11:00",
+            "close": "17:00"
+          }
+        ],
+        "thu": [
+          {
+            "open": "11:00",
+            "close": "17:00"
+          }
+        ],
+        "fri": [
+          {
+            "open": "11:00",
+            "close": "17:00"
+          }
+        ],
+        "sat": [
+          {
+            "open": "10:00",
+            "close": "19:00"
+          }
+        ],
+        "sun": [
+          {
+            "open": "11:00",
+            "close": "18:00"
+          }
+        ]
+      }
+    },
+    {
       "slug": "vintage-restaurant-new-market",
       "source_url": "http://www.vintage-eats.com/",
       "source_name": "Vintage Restaurant",
-      "source_sha256": "ac529a815b32eae635b91f3dcc01b72e29273a9ab90c6eb295c54217efde01bb",
-      "observed_at": "2026-12-12T09:26:01.985Z",
-      "expires_at": "2026-12-19T09:26:01.985Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "f339b903ff8fe79617e2d052bb3bb0c6bd1de2e0945aff760f6aa70d09064adb",
+      "observed_at": "2027-01-02T09:22:39.779Z",
+      "expires_at": "2027-01-09T09:22:39.779Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "vintage-eats.com",
         "matched_fields": [
+          "phone",
           "postal",
           "street",
           "name"
@@ -12884,10 +13329,10 @@
       "source_url": "https://walkersonmain.com/",
       "source_name": "Walker’s on Main",
       "source_sha256": "f75566a5438ea085a6da68e5c3470eacc47de231d85de1a8c9adcb3ef24a229f",
-      "observed_at": "2026-12-14T09:32:11.986Z",
-      "expires_at": "2026-12-21T09:32:11.986Z",
-      "coverage_from": "2026-12-14",
-      "coverage_through": "2026-12-21",
+      "observed_at": "2027-01-02T09:22:50.973Z",
+      "expires_at": "2027-01-09T09:22:50.973Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "walkersonmain.com",
         "matched_fields": [
@@ -12946,11 +13391,11 @@
       "slug": "wegmans-frederick",
       "source_url": "https://www.wegmans.com/stores/frederick-md",
       "source_name": "Wegmans",
-      "source_sha256": "aa012dda48de53d8ddcc719bba3b42769b473cf86682bff0ed97ef3d7b9ac2c6",
-      "observed_at": "2026-12-12T09:25:54.494Z",
-      "expires_at": "2026-12-19T09:25:54.494Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "ae0c6083744215f2927db1f8eedcbd759c139d8456485a57dbec50f1fa59865a",
+      "observed_at": "2027-01-02T09:22:38.180Z",
+      "expires_at": "2027-01-09T09:22:38.180Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "wegmans.com",
         "matched_fields": [
@@ -13121,11 +13566,11 @@
       "slug": "windo-vango",
       "source_url": "https://www.windovango.com/",
       "source_name": "Windo Vango",
-      "source_sha256": "5ecf818dd378ba1f7db363d99f1e1b77a1a8cfdcdbc4a2fc43a6cad0d6ec36ed",
-      "observed_at": "2026-12-12T09:26:00.481Z",
-      "expires_at": "2026-12-19T09:26:00.481Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "source_sha256": "b265151cf14e1d37e0e5c61e0acce85f963b4d3072cb562ba2d0fa0d48645dcb",
+      "observed_at": "2027-01-02T09:22:39.259Z",
+      "expires_at": "2027-01-09T09:22:39.259Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "windovango.com",
         "matched_fields": [
@@ -13179,10 +13624,10 @@
       "source_url": "https://www.yanethreyes.com/visit.html",
       "source_name": "Yaneth Reyes Jewelry LLC",
       "source_sha256": "40a8db9b8acd36203c435a7e9fc01c45a70e3cca816c3bbac355b43f44eed8b7",
-      "observed_at": "2026-12-12T09:26:00.711Z",
-      "expires_at": "2026-12-19T09:26:00.711Z",
-      "coverage_from": "2026-12-12",
-      "coverage_through": "2026-12-19",
+      "observed_at": "2027-01-02T09:22:39.416Z",
+      "expires_at": "2027-01-09T09:22:39.416Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "yanethreyes.com",
         "matched_fields": [
@@ -13234,14 +13679,15 @@
       "slug": "yogamour-yoga-healing-arts-center-frederick",
       "source_url": "https://yogamour.org/",
       "source_name": "Yogamour Yoga & Healing Arts Center",
-      "source_sha256": "df0bb7f2bc5a6eaf13a89e26499bad9a980200679f8b5ac7033e5fd02e3c9290",
-      "observed_at": "2026-12-19T09:23:15.173Z",
-      "expires_at": "2026-12-26T09:23:15.173Z",
-      "coverage_from": "2026-12-19",
-      "coverage_through": "2026-12-26",
+      "source_sha256": "7f4458692d23c262b124d82d09130dbc15f5616148723b3a3164beb195141c5e",
+      "observed_at": "2027-01-02T09:22:52.534Z",
+      "expires_at": "2027-01-09T09:22:52.534Z",
+      "coverage_from": "2027-01-02",
+      "coverage_through": "2027-01-09",
       "identity_proof": {
         "hostname": "yogamour.org",
         "matched_fields": [
+          "phone",
           "postal",
           "street"
         ]
