@@ -1251,7 +1251,7 @@
     "name": "Black Hog BBQ Bar",
     "commerce_source": {
       "url": "https://blackhogbbq.com/",
-      "checkedAt": "2026-07-29T12:40:47.382Z"
+      "checkedAt": "2027-01-02T12:42:05.769Z"
     },
     "commerce_links": [
       {
@@ -2228,7 +2228,7 @@
     "name": "Avery's Maryland Grille",
     "commerce_source": {
       "url": "https://averysmarylandgrille.com/",
-      "checkedAt": "2026-07-29T12:45:41.631Z"
+      "checkedAt": "2027-01-02T12:42:04.142Z"
     },
     "commerce_links": [
       {
@@ -2241,6 +2241,18 @@
         "type": "menu",
         "url": "https://averysmarylandgrille.com/kids-menu",
         "anchor_text": "Kids Menu",
+        "source_url": "https://averysmarylandgrille.com/"
+      },
+      {
+        "type": "menu",
+        "url": "https://averysmarylandgrille.com/new-years-specials",
+        "anchor_text": "See the menu",
+        "source_url": "https://averysmarylandgrille.com/"
+      },
+      {
+        "type": "reservation",
+        "url": "https://averysmarylandgrille.com/reservation-information",
+        "anchor_text": "BOOK A PARTY TABLE (parties of 7 OR MORE)",
         "source_url": "https://averysmarylandgrille.com/"
       }
     ]
@@ -2911,6 +2923,10 @@
       "fetchedAt": "2026-08-01T09:52:01.577Z",
       "contentHash": "6b0357ce0f6239595dd2c08a345ce96fee6b60b25cbddcd94b56520bf37444ba",
       "extractorVersion": "business-deep-info-v2-plain-copy"
+    },
+    "commerce_source": {
+      "url": "https://bentztown.com/",
+      "checkedAt": "2027-01-02T12:42:05.067Z"
     }
   },
   "quartermasters-cigars": {
@@ -3510,6 +3526,74 @@
         "url": "https://www.fratellispasta.com/reservations",
         "anchor_text": "Reservations",
         "source_url": "https://www.fratellispasta.com/location/fratellis-middletown/"
+      }
+    ]
+  },
+  "bakery-de-france-frederick": {
+    "name": "Bakery de France",
+    "commerce_source": {
+      "url": "https://bakerydefrance.com/",
+      "checkedAt": "2027-01-02T12:42:04.545Z"
+    }
+  },
+  "big-bellys-brunswick": {
+    "name": "Big Belly's",
+    "commerce_source": {
+      "url": "https://bigbellysmenu.com/",
+      "checkedAt": "2027-01-02T12:42:05.171Z"
+    }
+  },
+  "black-hog-bbq-bar-middletown": {
+    "name": "Black Hog BBQ & Bar",
+    "commerce_source": {
+      "url": "https://blackhogbbq.com/",
+      "checkedAt": "2027-01-02T12:42:05.963Z"
+    },
+    "commerce_links": [
+      {
+        "type": "menu",
+        "url": "https://blackhogbbq.com/menu/",
+        "anchor_text": "Menu",
+        "source_url": "https://blackhogbbq.com/"
+      },
+      {
+        "type": "catering",
+        "url": "https://blackhogbbq.com/catering/",
+        "anchor_text": "Catering",
+        "source_url": "https://blackhogbbq.com/"
+      },
+      {
+        "type": "catering",
+        "url": "https://blackhogbbq.com/wp-content/uploads/2024/11/BH_Catering_Menu_111124.pdf",
+        "anchor_text": "Download Catering Menu",
+        "source_url": "https://blackhogbbq.com/"
+      },
+      {
+        "type": "order",
+        "url": "https://blackhogbbq.com/order-online/",
+        "anchor_text": "Order Online",
+        "source_url": "https://blackhogbbq.com/"
+      },
+      {
+        "type": "gift_card",
+        "url": "https://www.toasttab.com/black-hog-bbq-middletown/giftcards",
+        "anchor_text": "Purchase a Gift Card",
+        "source_url": "https://blackhogbbq.com/"
+      }
+    ]
+  },
+  "bollingers-restaurant-and-uncle-dirtys-brew-works-thurmont": {
+    "name": "Bollinger's Restaurant and Uncle Dirtys Brew Works",
+    "commerce_source": {
+      "url": "https://bollingersrestaurant.com/",
+      "checkedAt": "2027-01-02T12:42:06.322Z"
+    },
+    "commerce_links": [
+      {
+        "type": "menu",
+        "url": "https://bollingersrestaurant.com/our-menu",
+        "anchor_text": "Our Menu",
+        "source_url": "https://bollingersrestaurant.com/"
       }
     ]
   }
